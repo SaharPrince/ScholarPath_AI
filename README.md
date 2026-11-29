@@ -79,6 +79,8 @@ These are separate concepts:
 
 A reachable page, an official provider name, or a future deadline alone does not prove that applications are open.
 
+Matching results keep eligibility and application availability separate. Current rounds are ranked before upcoming, unknown, closed, shortlisted-only, and discontinued rounds; closed opportunities remain visible but are clearly labelled. Within an application-status group, criterion fit is ranked before source-verification state and deadline. The interface says that published criteria appear to fit rather than presenting an unverified live extraction as a confirmed eligibility decision.
+
 ## API
 
 - `GET /api/health` — live-discovery service health.
