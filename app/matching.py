@@ -567,7 +567,6 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("pass", f"Your age ({int(age)}) is within the published range of {minimum}–{maximum}.")
             return _result("fail", f"Your age ({int(age)}) is outside the published range of {minimum}–{maximum}.")
 
-        limits = [int(x) for x in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)]
         if not limits:
             return _result("unknown", "The age wording needs manual review; no numeric limit was safely identified.")
         limit = min(limits) if len(limits) == 1 else min(limits)
@@ -575,6 +574,21 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             ok = age >= limit
             return _result("pass" if ok else "fail",
                            f"Your age ({int(age)}) {'meets' if ok else 'is below'} the published minimum of {limit}.")
+
+        # If the source publishes multiple distinct age thresholds, do not
+        # choose the smallest one by default. Those values may belong to
+        # different applicant categories (for example, degree level or
+        # employment group); without a supported category-specific parser,
+        # the result must remain unknown rather than produce a false pass/fail.
+        limits = [
+            int(value)
+            for value in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)
+        ]
+        if len(set(limits)) > 1:
+            return _result(
+                "unknown",
+                "The source lists more than one age threshold or applicant category; confirm the applicable limit with the provider.",
+            )
 
         # Strict upper-bound wording ("under 45", "younger than 45",
         # German "unter/jünger als 45") excludes applicants at the boundary.
