@@ -242,6 +242,8 @@ try {
     }));
 
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
+    assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
+    assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
     const catalogueCardText = await page.locator(".card").first().innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
