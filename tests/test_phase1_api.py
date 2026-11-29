@@ -310,6 +310,23 @@ class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(row["is_stale"] for row in rows))
             self.assertEqual(api._discovery_cache_report["status"], "stale")
             self.assertEqual(api._discovery_cache_report["stale_age_seconds"], 30)
+
+            # The stale snapshot must replace the served cache. A second request
+            # inside the retry window must not resurrect the original open state.
+            self.assertEqual(
+                [row["application_status"] for row in api._discovery_cache_rows],
+                ["unknown", "unknown", "closed", "unknown"],
+            )
+            with patch("app.main.monotonic", return_value=135), patch(
+                "app.main.discover_live_scholarships",
+                new=AsyncMock(side_effect=AssertionError("retry window should use cache")),
+            ):
+                cached_rows = await api._live_results()
+            self.assertEqual(
+                [row["application_status"] for row in cached_rows],
+                ["unknown", "unknown", "closed", "unknown"],
+            )
+            self.assertTrue(all(row["is_stale"] for row in cached_rows))
         finally:
             (
                 api._discovery_cache_rows,
