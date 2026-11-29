@@ -42,7 +42,7 @@ import unittest
 
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
-    _safe_official_origin,
+    _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
 )
 
@@ -81,6 +81,101 @@ class OfficialExtractionOriginTests(unittest.TestCase):
             _safe_official_origin("https://evil.example/"),
             _safe_official_origin(source),
         )
+
+
+class _FakePageResponse:
+    def __init__(self, *, status_code=200, url="https://www.daad.de/page", content_type="text/html; charset=utf-8", chunks=None):
+        self.status_code = status_code
+        self.url = url
+        self.headers = {"content-type": content_type}
+        self.encoding = "utf-8"
+        self._chunks = list(chunks if chunks is not None else [b"<html>ok</html>"])
+
+    async def aiter_bytes(self):
+        for chunk in self._chunks:
+            yield chunk
+
+
+class _FakePageStream:
+    def __init__(self, response):
+        self.response = response
+
+    async def __aenter__(self):
+        return self.response
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+
+class _FakePageClient:
+    def __init__(self, response):
+        self.response = response
+        self.requested_url = None
+
+    def stream(self, method, url):
+        self.requested_url = url
+        return _FakePageStream(self.response)
+
+
+class OfficialExtractionFetchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_rejects_candidate_outside_configured_source_before_network_request(self):
+        client = _FakePageClient(_FakePageResponse())
+        html, error = await _fetch_page(
+            client,
+            "https://attacker.example/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("outside its configured official HTTPS origin", error)
+        self.assertIsNone(client.requested_url)
+
+    async def test_rejects_response_whose_final_url_changes_origin(self):
+        client = _FakePageClient(
+            _FakePageResponse(url="https://attacker.example/landing")
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("Cross-origin redirect", error)
+
+    async def test_rejects_non_html_response(self):
+        client = _FakePageClient(
+            _FakePageResponse(content_type="application/pdf")
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("did not return HTML", error)
+
+    async def test_rejects_body_over_limit_even_without_content_length(self):
+        client = _FakePageClient(
+            _FakePageResponse(chunks=[b"x" * (MAX_RESPONSE_BYTES + 1)])
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("exceeded the response size limit", error)
+
+    async def test_accepts_bounded_html_from_configured_origin(self):
+        client = _FakePageClient(
+            _FakePageResponse(chunks=[b"<html>", b"<body>official</body></html>"])
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(error)
+        self.assertEqual(html, "<html><body>official</body></html>")
 
 
 class ScholarshipPageExtractionTests(unittest.TestCase):
