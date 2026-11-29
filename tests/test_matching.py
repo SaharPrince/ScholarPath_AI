@@ -1362,3 +1362,53 @@ class SafeOfficialRedirectTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class DomicileRegionAliasBoundaryTests(unittest.TestCase):
+    def criterion(self, requirement):
+        return {
+            "criterion_type": "nationality",
+            "criterion_label": "Domicile",
+            "requirement_text": requirement,
+            "is_mandatory": True,
+        }
+
+    def test_short_region_codes_require_token_boundaries(self):
+        from app.matching import _contains_region_alias
+
+        self.assertTrue(_contains_region_alias("Applicants from GB may apply", ("gb",)))
+        self.assertTrue(_contains_region_alias("Applicants from K.P. may apply", ("k.p.",)))
+        self.assertTrue(_contains_region_alias("Applicants from AJK may apply", ("ajk",)))
+        self.assertFalse(_contains_region_alias("Applicants from GBA may apply", ("gb",)))
+        self.assertFalse(_contains_region_alias("Applicants from XAJK may apply", ("ajk",)))
+
+    def test_gilgit_baltistan_abbreviation_is_not_matched_inside_longer_code(self):
+        accepted = evaluate_criterion(
+            self.criterion("Applicants must hold domicile in GB."),
+            {"nationality": "Pakistani", "domicile_region": "Gilgit-Baltistan"},
+        )
+        ambiguous = evaluate_criterion(
+            self.criterion("Applicants must hold domicile in GBA."),
+            {"nationality": "Pakistani", "domicile_region": "Gilgit-Baltistan"},
+        )
+        self.assertEqual(accepted["status"], "pass")
+        self.assertEqual(ambiguous["status"], "unknown")
+
+    def test_kpk_and_dotted_kp_aliases_are_recognized_as_complete_tokens(self):
+        for wording in (
+            "Applicants must have domicile in KPK.",
+            "Applicants must have domicile in K.P.",
+        ):
+            with self.subTest(wording=wording):
+                result = evaluate_criterion(
+                    self.criterion(wording),
+                    {"nationality": "Pakistani", "domicile_region": "Khyber Pakhtunkhwa"},
+                )
+                self.assertEqual(result["status"], "pass")
+
+    def test_multiple_explicit_domicile_regions_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion("Applicants must have domicile in Punjab or Sindh."),
+            {"nationality": "Pakistani", "domicile_region": "Punjab"},
+        )
+        self.assertEqual(result["status"], "unknown")
+
