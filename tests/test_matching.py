@@ -834,8 +834,6 @@ class ProfileMatchingTests(unittest.TestCase):
         )
         self.assertEqual([item["id"] for item in results], [2, 1])
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class GermanScholarshipMatchingTests(unittest.TestCase):
@@ -1299,3 +1297,7 @@ class SafeOfficialRedirectTests(unittest.TestCase):
                 "https://user:password@official.example/private",
                 "official.example",
             )
+
+
+if __name__ == "__main__":
+    unittest.main()
