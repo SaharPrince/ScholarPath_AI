@@ -1081,11 +1081,29 @@ def match_profile_to_scholarships(rows: list[dict[str, Any]], criteria_by_id: di
         if mismatch:
             continue
         results.append(match_scholarship(row, criteria, profile))
-    priority = {"likely_eligible": 0, "needs_more_information": 1, "not_eligible": 2}
+    # Application availability is independent from eligibility. Keep closed and
+    # uncertain opportunities visible, but rank actionable rounds first so a
+    # good academic match never makes an expired award look like a current option.
+    application_priority = {
+        "open": 0,
+        "upcoming": 1,
+        "unknown": 2,
+        "closed": 3,
+        "shortlisted_only": 4,
+        "discontinued": 5,
+    }
+    verification_priority = {
+        "verified": 0,
+        "unverified": 1,
+        "candidate": 2,
+        "rejected": 3,
+    }
+    match_priority = {"likely_eligible": 0, "needs_more_information": 1, "not_eligible": 2}
     return sorted(results, key=lambda x: (
-        x["application_status"] == "closed",
-        priority[x["match_status"]],
-        x["deadline_date"] is None,
-        x["deadline_date"] or "9999-12-31",
-        x["title"].lower(),
+        application_priority.get(str(x.get("application_status") or "unknown").casefold(), 2),
+        verification_priority.get(str(x.get("verification_status") or "unverified").casefold(), 4),
+        match_priority.get(x.get("match_status"), 3),
+        x.get("deadline_date") is None,
+        x.get("deadline_date") or "9999-12-31",
+        str(x.get("title") or "").casefold(),
     ))
