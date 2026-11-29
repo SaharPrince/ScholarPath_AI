@@ -128,7 +128,10 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"financial\s+(?:circumstances|situation|hardship|challenges?)|"
         r"low[- ]income|means[- ]tested|means\s+test|poverty|economically\s+disadvantaged|"
         r"household\s+income|"
-        r"parent(?:s|al)?\s+income|baf[oö]g|income\s+assessment",
+        r"parent(?:s|al)?\s+income|baf[oö]g|income\s+assessment|"
+        r"finanzielle\s+(?:bed[uü]rftigkeit|notlage|lage|schwierigkeiten)|"
+        r"einkommensverh[aä]ltnisse|familien(?:-)?einkommen|haushaltseinkommen|elterneinkommen|"
+        r"einkommensschwach|soziale\s+bed[uü]rftigkeit",
         lower,
     ):
         return _result(
@@ -147,9 +150,15 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"political\s+(?:engagement|activity|activities|party|affiliation|membership)|"
         r"members?\s+of\s+(?:a|the)\s+political\s+part(?:y|ies)|"
         r"politisch(?:es|er|e)?\s+engagement|politische\s+partei|parteimitglied|"
+        r"parteizugehoerigkeit|parteizugehörigkeit|politische\s+ueberzeugung|politische\s+überzeugung|"
         r"konfession(?:ell|elle|eller|ellen)?|glaubensgemeinschaft|religioese\s+gemeinschaft|"
+        r"religionszugehoerigkeit|religionszugehörigkeit|kirchenmitgliedschaft|kirchenzugehoerigkeit|"
+        r"kirchenzugehörigkeit|mitglied(?:er|schaft)\s+(?:einer|der)\s+kirche|weltanschauung|"
         r"geschlecht(?:sidentitaet|szugehoerigkeit)?|geschlechtsidentitaet|geschlechtsidentität|sexuelle\s+orientierung|"
         r"weiblich|maennlich|männlich|intergeschlechtlich|trans(?:sexuell|identitaet|identität)|"
+        r"geschlechtliche\s+identit[aä]t|"
+        r"alleinerziehend|alleinerziehende|betreuungspflicht(?:en)?|pflegeverantwortung|"
+        r"pflege von\s+(?:kindern|angeh[oö]rigen)|minderj[aä]hrige\s+kinder|"
         r"sexual\s+orientation|gender\s+identity|"
         r"gender|women|woman|female|men|man|male|transgender|non[- ]?binary|single\s+parent|"
         r"minor\s+child(?:ren)?|caregiv(?:er|ing)|care\s+responsibilit(?:y|ies)|"
