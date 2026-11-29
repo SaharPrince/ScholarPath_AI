@@ -1,7 +1,7 @@
 import unittest
+from unittest.mock import AsyncMock, patch
 
 import httpx
-from unittest.mock import AsyncMock, patch
 
 from app import main as api
 
