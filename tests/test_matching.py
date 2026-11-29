@@ -1007,6 +1007,12 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
             ("Gender", "This scholarship is for male applicants."),
             ("Political activity", "Applicants must be active members of a political party."),
             ("Care responsibilities", "Applicants caring for minor children are eligible."),
+            ("German denomination", "Applicants must belong to a recognised Konfession."),
+            ("German faith community", "Applicants must be members of a Glaubensgemeinschaft."),
+            ("German political party", "Applicants must be a Parteimitglied."),
+            ("Gender identity", "Applicants must disclose their Geschlechtsidentität."),
+            ("Sexual orientation", "Applicants must disclose their sexual orientation."),
+            ("Intersex status", "Applicants must disclose whether they are intergeschlechtlich."),
         ]
         for label, requirement in examples:
             with self.subTest(label=label):
