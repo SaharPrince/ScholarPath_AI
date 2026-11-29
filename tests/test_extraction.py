@@ -102,11 +102,11 @@ class OfficialExtractionOriginTests(unittest.TestCase):
 
 
 class _FakePageResponse:
-    def __init__(self, *, status_code=200, url="https://www.daad.de/page", content_type="text/html; charset=utf-8", chunks=None):
+    def __init__(self, *, status_code=200, url="https://www.daad.de/page", content_type="text/html; charset=utf-8", chunks=None, encoding="utf-8"):
         self.status_code = status_code
         self.url = url
         self.headers = {"content-type": content_type}
-        self.encoding = "utf-8"
+        self.encoding = encoding
         self._chunks = list(chunks if chunks is not None else [b"<html>ok</html>"])
 
     async def aiter_bytes(self):
@@ -182,6 +182,21 @@ class OfficialExtractionFetchTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsNone(html)
         self.assertIn("exceeded the response size limit", error)
+
+    async def test_unsupported_charset_falls_back_to_utf8_with_replacement(self):
+        client = _FakePageClient(
+            _FakePageResponse(
+                chunks=[b"<html>caf\\xc3\\xa9</html>"],
+                encoding="not-a-real-codec",
+            )
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(error)
+        self.assertEqual(html, "<html>café</html>")
 
     async def test_accepts_bounded_html_from_configured_origin(self):
         client = _FakePageClient(
