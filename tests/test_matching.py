@@ -803,6 +803,37 @@ class ProfileMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
 
 
+
+    def test_results_rank_current_rounds_before_closed_rounds(self):
+        rows = [
+            {"id": 1, "title": "Closed award", "application_status": "closed", "status": "unverified"},
+            {"id": 2, "title": "Unknown award", "application_status": "unknown", "status": "unverified"},
+            {"id": 3, "title": "Upcoming award", "application_status": "upcoming", "status": "unverified"},
+            {"id": 4, "title": "Open award", "application_status": "open", "status": "unverified"},
+            {"id": 5, "title": "Discontinued award", "application_status": "discontinued", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {row["id"]: [] for row in rows},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual(
+            [item["id"] for item in results],
+            [4, 3, 2, 1, 5],
+        )
+
+    def test_results_rank_verified_source_before_unverified_at_same_status(self):
+        rows = [
+            {"id": 1, "title": "Unverified award", "application_status": "open", "status": "unverified"},
+            {"id": 2, "title": "Verified award", "application_status": "open", "status": "verified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {row["id"]: [] for row in rows},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [2, 1])
+
 if __name__ == "__main__":
     unittest.main()
 
