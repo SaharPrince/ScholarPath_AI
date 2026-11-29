@@ -701,6 +701,7 @@ initCurrencyConverter();
 
 const nice=v=>String(v||"unknown").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const statusClass=v=>["open","closed","upcoming"].includes(v)?v:"unknown";
+const sourceVerificationLabel=v=>v==="verified"?"Verified":"Not independently verified ("+nice(v)+")";
 const shortText=v=>v?String(v):"Not stated by the source";
 function hasMultipleClauses(value){
  return /[;,]|\b(?:and|or|but|unless|except|as well as|whereas|while|und|oder|aber|außer|ausgenommen|sowie|während|auch wenn)\b/i.test(String(value||""));
@@ -852,7 +853,7 @@ function render(){
  $("openCount").textContent=rows.filter(x=>x.application_status==="open").length;
  $("sourceCount").textContent=activeSourceCount;
  $("cards").innerHTML=rows.length?rows.map(x=>`<article class="card">
- <div class="cardtop"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="trust">Source: ${esc(nice(x.status))} · not independently verified</span></div>
+ <div class="cardtop"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="trust">Source: ${esc(sourceVerificationLabel(x.status))}</span></div>
  <h3>${esc(x.title)}</h3><div class="provider">${esc(x.provider_name||"Provider not stated")}</div>
  <div class="meta"><span>⌖ ${esc(x.study_destination||x.country||"Destination not stated")}</span><span>◷ ${esc(x.deadline_text||"Deadline not stated")}</span></div>
  <div class="funding">${esc(x.funding_summary||"Funding details are not stated on the source page.")}</div>
@@ -900,14 +901,14 @@ async function showDetail(id){
  if(!x)return;
  $("overlay").classList.add("show");document.body.style.overflow="hidden";
  $("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
- const facts=[["Application status",nice(x.application_status)],["Source verification",nice(x.status)+" · not independently verified"],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
+ const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
  const criteria=x.criteria||[];
  const groups={};criteria.forEach(c=>(groups[c.criterion_type]??=[]).push(c));
   $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div>
  <div class="links">${externalLink(x.source_url,"Official source page ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>
  <h3>Eligibility Requirements</h3>
  ${renderRequirements(criteria)}
- <p class="notice">These details were fetched from the official source during this search and are not stored by ScholarPath. The information is not independently verified; confirm all requirements and deadlines with the provider.</p>`;
+ <p class="notice">${x.status==="verified"?"This source record has passed ScholarPath's source review.":"These details were fetched from the official source during this search and have not been independently verified."} The information is not stored by ScholarPath; confirm all requirements and deadlines with the provider.</p>`;
  
 }
 function closeDetail(){$("overlay").classList.remove("show");document.body.style.overflow="";}
