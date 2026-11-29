@@ -1492,5 +1492,47 @@ class CatalogueLinkTrustBoundaryTests(unittest.TestCase):
         )
 
 
+class AmbiguousAgeThresholdTests(unittest.TestCase):
+    def criterion(self, requirement):
+        return {
+            "criterion_type": "age_limit",
+            "criterion_label": "Age limit",
+            "requirement_text": requirement,
+            "is_mandatory": True,
+        }
+
+    def test_multiple_age_thresholds_do_not_select_the_smallest_automatically(self):
+        requirement = (
+            "Applicants must be under 30 years old for Bachelor's study "
+            "and under 35 years old for Master's study."
+        )
+        for age in (25, 32, 36):
+            with self.subTest(age=age):
+                result = evaluate_criterion(self.criterion(requirement), {"age": age})
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("more than one age threshold", result["explanation"])
+
+    def test_multiple_age_thresholds_with_employment_categories_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Maximum age is 35 years for general applicants and 40 years "
+                "for public university faculty."
+            ),
+            {"age": 37, "regular_government_employee": False,
+             "public_university_faculty": True, "approved_rd_researcher": False},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_single_strict_age_limit_keeps_boundary_exclusive(self):
+        criterion = self.criterion("Applicants must be under 35 years old.")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 34})["status"], "pass")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 35})["status"], "fail")
+
+    def test_single_age_range_remains_comparable(self):
+        criterion = self.criterion("Applicants must be between 18 and 30 years old.")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 24})["status"], "pass")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 31})["status"], "fail")
+
+
 if __name__ == "__main__":
     unittest.main()
