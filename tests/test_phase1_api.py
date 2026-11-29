@@ -1,4 +1,6 @@
 import unittest
+
+import httpx
 from unittest.mock import AsyncMock, patch
 
 from app import main as api
@@ -363,6 +365,29 @@ class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
             ) = previous
 
 
+
+
+class MatchingRequestSizeLimitTests(unittest.IsolatedAsyncioTestCase):
+    async def test_oversized_matching_body_is_rejected_before_profile_parsing(self):
+        payload = (
+            b'{"nationality":"Pakistani","current_education_level":"intermediate",'
+            b'"target_study_level":"bachelors","padding":"'
+            + b"x" * (api.MAX_MATCH_REQUEST_BYTES + 1)
+            + b'"}'
+        )
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api.app),
+            base_url="http://test",
+        ) as client:
+            response = await client.post(
+                "/api/match",
+                content=payload,
+                headers={"content-type": "application/json"},
+            )
+
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(response.json()["detail"], "Matching request is too large.")
+        self.assertEqual(response.headers["cache-control"], "no-store")
 
 
 if __name__ == "__main__":
