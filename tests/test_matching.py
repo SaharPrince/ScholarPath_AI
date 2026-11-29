@@ -1,6 +1,6 @@
 import unittest
 
-from app.matching import evaluate_criterion, match_scholarship, _safe_public_https_url
+from app.matching import evaluate_criterion, match_scholarship
 from scripts.live_source_verification import _safe_redirect_target
 
 
