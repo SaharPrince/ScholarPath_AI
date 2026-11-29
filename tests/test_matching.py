@@ -1,6 +1,6 @@
 import unittest
 
-from app.matching import evaluate_criterion, match_scholarship
+from app.matching import evaluate_criterion, match_scholarship, _safe_public_https_url
 from scripts.live_source_verification import _safe_redirect_target
 
 
@@ -1408,6 +1408,77 @@ class DomicileRegionAliasBoundaryTests(unittest.TestCase):
             {"nationality": "Pakistani", "domicile_region": "Punjab"},
         )
         self.assertEqual(result["status"], "unknown")
+
+
+
+
+class CatalogueLinkTrustBoundaryTests(unittest.TestCase):
+    def test_only_absolute_public_https_links_are_exposed(self):
+        from app.matching import _safe_public_https_url
+
+        accepted = (
+            "https://www.example.edu/scholarship",
+            "https://example.edu:443/apply",
+        )
+        rejected = (
+            "http://example.edu/apply",
+            "javascript:alert(1)",
+            "data:text/html,hello",
+            "https://user:pass@example.edu/apply",
+            "https://example.edu:8443/apply",
+            "https://localhost/apply",
+            "https://127.0.0.1/apply",
+            "https://[::1]/apply",
+            "//example.edu/apply",
+            "https://example.edu/line\nbreak",
+            "https://example.edu/" + ("x" * 2050),
+            None,
+            {"url": "https://example.edu"},
+        )
+        for value in accepted:
+            with self.subTest(value=value):
+                self.assertEqual(_safe_public_https_url(value), value)
+        for value in rejected:
+            with self.subTest(value=value):
+                self.assertIsNone(_safe_public_https_url(value))
+
+    def test_match_result_does_not_expose_unsafe_catalogue_or_evidence_links(self):
+        scholarship = {
+            "id": 9001,
+            "title": "Link Boundary Scholarship",
+            "source_url": "https://user:pass@example.edu/source",
+            "application_url": "javascript:alert(1)",
+        }
+        criteria = [{
+            "id": 1,
+            "criterion_type": "eligibility",
+            "criterion_label": "Eligibility",
+            "requirement_text": "A requirement that needs manual review.",
+            "is_mandatory": True,
+            "evidence_url": "http://example.edu/criteria",
+        }]
+
+        result = match_scholarship(scholarship, criteria, {})
+
+        self.assertIsNone(result["source_url"])
+        self.assertIsNone(result["application_url"])
+        self.assertIsNone(result["checks"][0]["evidence_url"])
+        self.assertEqual(result["match_status"], "needs_more_information")
+
+    def test_valid_catalogue_links_are_preserved(self):
+        scholarship = {
+            "id": 9002,
+            "title": "Valid Link Scholarship",
+            "source_url": "https://www.example.edu/source",
+            "application_url": "https://apply.example.edu/form",
+        }
+        result = match_scholarship(scholarship, [], {})
+        self.assertEqual(result["source_url"], scholarship["source_url"])
+        self.assertEqual(result["application_url"], scholarship["application_url"])
+        self.assertEqual(
+            result["checks"][0]["evidence_url"],
+            scholarship["source_url"],
+        )
 
 
 if __name__ == "__main__":
