@@ -12,6 +12,22 @@ class ProfileMatchingTests(unittest.TestCase):
             "evidence_url": "https://official.example/eligibility",
         }
 
+    def test_mandatory_flag_requires_a_valid_boolean_or_sqlite_integer(self):
+        criterion = self.criterion(
+            "selection_criteria",
+            "Selection preference",
+            "Preference is given to applicants with community involvement.",
+        )
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
+        for malformed in ("false", "true", None, 2, []):
+            with self.subTest(malformed=malformed):
+                criterion["is_mandatory"] = malformed
+                self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+        criterion["is_mandatory"] = 0
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
+        criterion["is_mandatory"] = 1
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+
     def test_out_of_range_profile_numbers_remain_unknown(self):
         cases = [
             (
