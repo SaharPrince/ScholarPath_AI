@@ -65,8 +65,9 @@ The website interface is intentionally English-only. It does not call a translat
 
 ## Application security and privacy
 
-- Applicant profile fields are validated and bounded before matching; unsupported fields are rejected.
+- Applicant profile fields are validated and bounded before matching; unsupported fields are rejected. The matching endpoint rejects request bodies larger than 16 KiB before JSON profile parsing.
 - Applicant-specific matching responses use `Cache-Control: no-store`.
+- Catalogue source, application, and criterion-evidence URLs are revalidated before being included in match responses: only absolute public HTTPS destinations on the default port are exposed; credentials, IP literals, local/single-label hosts, control characters, whitespace, backslashes, and oversized URLs are rejected.
 - Dynamic external links are rendered only for HTTPS destinations without embedded URL credentials.
 - Live page fetches are restricted to the configured official source origin; linked eligibility pages must remain on that origin, while separately curated pages are explicitly allowlisted. Fetches reject credentials, nonstandard ports, non-HTML responses, oversized bodies, and cross-origin redirects.
 - Baseline browser headers restrict framing, object embedding, referrers, device permissions, and resource origins. Inline scripts and styles remain allowed because the current single-page interface uses them.
