@@ -1287,8 +1287,11 @@ def _classify_application_status(
     body_text: str,
     deadline_date: str | None,
     source_status: str | None = None,
+    *,
+    today: date | None = None,
 ) -> str:
-    """Classify current availability without letting a stale status revive an expired round."""
+    """Classify availability against one explicit UTC date, preserving deadline-day access."""
+    today = today or datetime.now(timezone.utc).date()
     normalized = ""
     if source_status:
         normalized = _clean(source_status).casefold().replace("-", " ").replace("_", " ")
@@ -1304,7 +1307,7 @@ def _classify_application_status(
         return "closed"
     if deadline_date:
         try:
-            if datetime.strptime(deadline_date, "%Y-%m-%d").date() < datetime.now(timezone.utc).date():
+            if datetime.strptime(deadline_date, "%Y-%m-%d").date() < today:
                 return "closed"
         except ValueError:
             # An unreadable date must not be used to infer either open or closed.
