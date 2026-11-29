@@ -218,6 +218,19 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+
+    async def test_matching_response_discloses_stale_source_scan(self):
+        row = self.scholarship([])
+        row["is_stale"] = True
+        row["application_status"] = "unknown"
+        with patch("app.main._live_results", new=AsyncMock(return_value=[row])):
+            result = await api.match_profile(self.profile())
+
+        self.assertTrue(result["source_scan_stale"])
+        self.assertIn("last successful scan", result["notice"])
+        self.assertIn("downgraded to unknown", result["notice"])
+
+
 class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
     async def test_security_headers_apply_without_caching_applicant_post_responses(self):
         from starlette.requests import Request
