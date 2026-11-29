@@ -56,10 +56,16 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
     text = re.sub(r"\s+", " ", _text(criterion.get("requirement_text"))).strip()
     lower = f"{label} {text}".lower()
 
-    # Germany-specific residence and apprenticeship conditions. These checks
-    # work across source-specific criterion labels while preserving unknowns.
-    if not criterion.get("is_mandatory", True):
+    # Older catalogue rows may omit this flag, so absence retains the
+    # historical mandatory default. When present, however, accept only actual
+    # booleans or SQLite's integer 0/1 representation. A string such as
+    # "false" is malformed metadata, not permission to evaluate a preference
+    # as a hard eligibility gate.
+    mandatory = criterion.get("is_mandatory", True)
+    if mandatory is False or (type(mandatory) is int and mandatory == 0):
         return _result("informational", "This is selection or programme information, not a mandatory eligibility check.")
+    if mandatory is not True and not (type(mandatory) is int and mandatory == 1):
+        return _result("unknown", "The provider's requirement classification needs review; no eligibility decision was inferred.")
 
     # Sensitive circumstances are not collected or inferred by this matcher.
     if re.search(
