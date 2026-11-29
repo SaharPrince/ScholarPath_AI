@@ -755,6 +755,14 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(_parse_deadline_date("August 1, 2020"), "2020-08-01")
         self.assertEqual(_parse_deadline_date("30 September 2027"), "2027-09-30")
 
+
+    def test_normalizes_standalone_german_numeric_and_iso_deadlines(self) -> None:
+        self.assertEqual(_parse_deadline_date("Bewerbungsschluss: 15.06.2027"), "2027-06-15")
+        self.assertEqual(_parse_deadline_date("Deadline: 2027-06-15"), "2027-06-15")
+
+    def test_does_not_guess_ambiguous_slash_separated_deadline(self) -> None:
+        self.assertIsNone(_parse_deadline_date("Deadline: 06/07/2027"))
+
     def test_application_windows_extract_closing_date_not_opening_date(self) -> None:
         value = "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027"
         self.assertEqual(_parse_deadline_date(value), "2027-03-01")
