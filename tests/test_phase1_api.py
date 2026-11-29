@@ -257,6 +257,73 @@ class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+    async def test_recent_stale_discovery_cache_downgrades_open_and_upcoming_statuses(self):
+        previous = (
+            api._discovery_cache_rows,
+            api._discovery_cache_report,
+            api._discovery_cache_expires_at,
+            api._discovery_cache_success_at,
+        )
+        api._discovery_cache_rows = [
+            {"id": 1, "application_status": "open"},
+            {"id": 2, "application_status": "upcoming"},
+            {"id": 3, "application_status": "closed"},
+            {"id": 4, "application_status": "unknown"},
+        ]
+        api._discovery_cache_report = {"status": "complete", "partial": False}
+        api._discovery_cache_expires_at = 0
+        api._discovery_cache_success_at = 100
+        try:
+            with patch("app.main.monotonic", return_value=130), patch(
+                "app.main.discover_live_scholarships",
+                new=AsyncMock(side_effect=TimeoutError("source timeout")),
+            ):
+                rows = await api._live_results()
+
+            self.assertEqual(
+                [row["application_status"] for row in rows],
+                ["unknown", "unknown", "closed", "unknown"],
+            )
+            self.assertTrue(all(row["is_stale"] for row in rows))
+            self.assertEqual(api._discovery_cache_report["status"], "stale")
+            self.assertEqual(api._discovery_cache_report["stale_age_seconds"], 30)
+        finally:
+            (
+                api._discovery_cache_rows,
+                api._discovery_cache_report,
+                api._discovery_cache_expires_at,
+                api._discovery_cache_success_at,
+            ) = previous
+
+    async def test_stale_discovery_cache_is_not_used_after_maximum_age(self):
+        previous = (
+            api._discovery_cache_rows,
+            api._discovery_cache_report,
+            api._discovery_cache_expires_at,
+            api._discovery_cache_success_at,
+        )
+        api._discovery_cache_rows = [{"id": 1, "application_status": "open"}]
+        api._discovery_cache_report = {"status": "complete", "partial": False}
+        api._discovery_cache_expires_at = 0
+        api._discovery_cache_success_at = 100
+        try:
+            with patch("app.main.monotonic", return_value=100 + api._DISCOVERY_STALE_MAX_AGE_SECONDS + 1), patch(
+                "app.main.discover_live_scholarships",
+                new=AsyncMock(side_effect=TimeoutError("source timeout")),
+            ):
+                with self.assertRaises(api.HTTPException) as raised:
+                    await api._live_results()
+            self.assertEqual(raised.exception.status_code, 504)
+        finally:
+            (
+                api._discovery_cache_rows,
+                api._discovery_cache_report,
+                api._discovery_cache_expires_at,
+                api._discovery_cache_success_at,
+            ) = previous
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
