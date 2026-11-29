@@ -610,9 +610,16 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 </section>
 </main>
 <footer class="footer"><div class="shell"><span>© 2026 ScholarPath AI · Scholarship discovery and eligibility</span><span>Always confirm details on the official provider page before applying.</span></div></footer>
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Scholarship details"><section class="drawer"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
+<div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 <script>
 const $=id=>document.getElementById(id);
+let detailReturnFocus=null;
+function openDetail(){
+ detailReturnFocus=document.activeElement;
+ $("overlay").classList.add("show");
+ document.body.style.overflow="hidden";
+ $("close").focus();
+}
 let allScholarships=[];
 let activeSourceCount=0;
 function renderDiscoveryCoverage(report){
@@ -905,7 +912,7 @@ async function load(){
 async function showDetail(id){
  const x=allScholarships.find(item=>Number(item.id)===Number(id));
  if(!x)return;
- $("overlay").classList.add("show");document.body.style.overflow="hidden";
+ openDetail();
  $("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
  const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
  const criteria=x.criteria||[];
@@ -917,9 +924,24 @@ async function showDetail(id){
  <p class="notice">${x.status==="verified"?"This source record has passed ScholarPath's source review.":"These details were fetched from the official source during this search and have not been independently verified."} The information is not stored by ScholarPath; confirm all requirements and deadlines with the provider.</p>`;
  
 }
-function closeDetail(){$("overlay").classList.remove("show");document.body.style.overflow="";}
+function closeDetail(){
+ $("overlay").classList.remove("show");
+ document.body.style.overflow="";
+ if(detailReturnFocus&&typeof detailReturnFocus.focus==="function"&&detailReturnFocus.isConnected)detailReturnFocus.focus();
+ detailReturnFocus=null;
+}
 $("close").addEventListener("click",closeDetail);$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDetail();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});
+document.addEventListener("keydown",e=>{
+ if(!$("overlay").classList.contains("show"))return;
+ if(e.key==="Escape"){e.preventDefault();closeDetail();return;}
+ if(e.key!=="Tab")return;
+ const focusable=Array.from($("overlay").querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+  .filter(el=>el.getClientRects().length>0);
+ if(!focusable.length){e.preventDefault();$("close").focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&(document.activeElement===first||!$("overlay").contains(document.activeElement))){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(document.activeElement===last||!$("overlay").contains(document.activeElement))){e.preventDefault();first.focus();}
+});
 ["search","status","trust"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
 
 // Keep the profile form short: reveal only fields relevant to the selected study route.
@@ -1120,7 +1142,7 @@ profileForm.addEventListener("submit",event=>{
 },true);
 
 function showMatchDetail(id,rows){
- const x=rows.find(v=>v.id===id);if(!x)return;$("overlay").classList.add("show");document.body.style.overflow="hidden";$("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
+ const x=rows.find(v=>v.id===id);if(!x)return;openDetail();$("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
  const labels={pass:"Meets requirement",fail:"Does not meet",unknown:"Needs checking",informational:"Information"};
  const facts=[["Application status",matchResultLabel(x)],["Source verification",sourceVerificationLabel(x.verification_status)],["Deadline",x.deadline_text||"Not stated"],["Funding",x.funding_summary||"Not stated"],["Study destination",x.study_destination||"Germany"]];
  $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div><div class="links">${externalLink(x.source_url,"Official source ↗")}${externalLink(x.application_url,"Application portal ↗")}</div><h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(c.criterion_label)}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(summarizeRequirement(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View full source wording</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${externalLink(c.evidence_url,"Official evidence ↗")}</article>`).join("")}<p class="notice">Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
