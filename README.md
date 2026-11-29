@@ -36,6 +36,7 @@ After the cache windows expire, the next request fetches the sources again. Resu
 - Generic directory descriptions, incomplete statements, and application instructions are not presented as applicant eligibility rules.
 - Explicit requirements are distinguished from preferences such as “priority is given to”.
 - Missing facts remain unknown. The application never invents deadlines, funding amounts, providers, nationality rules, or eligibility thresholds.
+- Age criteria with multiple thresholds for different applicant categories are left as unknown unless the published wording can be safely interpreted; the matcher never assumes the smallest threshold applies to everyone.
 - An official source is evidence of what that provider published; it does not automatically prove that an application cycle is currently open or that the opportunity has been independently verified.
 
 Some providers restrict automated requests or return HTTP 403. Those sources may be temporarily unavailable; the application must not fill the gap with guessed scholarship data.
