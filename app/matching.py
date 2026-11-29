@@ -563,7 +563,10 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                     "unknown",
                     "You are at or above the stated age guideline, but the provider describes exceptions. Review those exceptions privately with the provider; no family or personal-circumstance details are requested here.",
                 )
-        range_match = re.search(r"\b(\d{2})\s*(?:-|–|to|and)\s*(\d{2})\s*(?:years?|yrs?)?\b", lower)
+        range_match = (
+            re.search(r"\bbetween\s+(\d{2})\s+and\s+(\d{2})\s*(?:years?|yrs?)?\b", lower)
+            or re.search(r"\b(\d{2})\s*(?:-|–|to)\s*(\d{2})\s*(?:years?|yrs?)?\b", lower)
+        )
         if range_match:
             minimum, maximum = (int(range_match.group(1)), int(range_match.group(2)))
             if minimum <= age <= maximum:
