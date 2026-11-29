@@ -1537,6 +1537,14 @@ class AmbiguousAgeThresholdTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(criterion, {"age": 34})["status"], "pass")
         self.assertEqual(evaluate_criterion(criterion, {"age": 35})["status"], "fail")
 
+    def test_reversed_age_range_is_not_treated_as_a_valid_rule(self):
+        result = evaluate_criterion(
+            self.criterion("Applicants must be between 30 and 18 years old."),
+            {"age": 24},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("inconsistent", result["explanation"])
+
     def test_single_age_range_remains_comparable(self):
         criterion = self.criterion("Applicants must be between 18 and 30 years old.")
         self.assertEqual(evaluate_criterion(criterion, {"age": 24})["status"], "pass")
