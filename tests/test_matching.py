@@ -836,6 +836,47 @@ class ProfileMatchingTests(unittest.TestCase):
 
 
 
+    def test_closed_opportunities_remain_visible_with_closed_status(self):
+        rows = [
+            {"id": 11, "title": "Closed award", "application_status": "closed", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {11: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["application_status"], "closed")
+        self.assertEqual(results[0]["verification_status"], "unverified")
+
+    def test_missing_application_status_is_unknown_not_open(self):
+        rows = [
+            {"id": 12, "title": "Unclassified award", "status": "unverified"},
+            {"id": 13, "title": "Open award", "application_status": "open", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {12: [], 13: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [13, 12])
+        self.assertEqual(results[1]["application_status"], "unknown")
+
+    def test_missing_deadline_ranks_after_dated_opportunity_with_same_status(self):
+        rows = [
+            {"id": 14, "title": "Undated award", "application_status": "open", "status": "unverified"},
+            {"id": 15, "title": "Dated award", "application_status": "open", "deadline_date": "2027-03-01", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {14: [], 15: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [15, 14])
+
+
+
+
 class GermanScholarshipMatchingTests(unittest.TestCase):
     def criterion(self, kind, label, text, mandatory=True):
         return {
