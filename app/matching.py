@@ -5,9 +5,11 @@ Unknown or unsupported criteria are surfaced as needing review, never guessed.
 """
 from __future__ import annotations
 
+import ipaddress
 import math
 import re
 import unicodedata
+from urllib.parse import urlsplit
 from typing import Any
 
 
@@ -52,6 +54,38 @@ def _contains_region_alias(text: str, aliases: tuple[str, ...]) -> bool:
         if re.search(pattern, text.casefold()):
             return True
     return False
+
+
+def _safe_public_https_url(value: Any) -> str | None:
+    """Expose only absolute public HTTPS links from the trusted scholarship catalogue."""
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        return None
+    if any(ord(char) < 32 or char.isspace() for char in value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        host = parsed.hostname
+        port = parsed.port
+        if (
+            parsed.scheme.casefold() != "https"
+            or not host
+            or parsed.username is not None
+            or parsed.password is not None
+            or port not in (None, 443)
+        ):
+            return None
+        normalized_host = host.encode("idna").decode("ascii").casefold().rstrip(".")
+        if "." not in normalized_host:
+            return None
+        try:
+            ipaddress.ip_address(normalized_host)
+        except ValueError:
+            pass
+        else:
+            return None
+        return value
+    except (UnicodeError, ValueError):
+        return None
 
 
 def _result(state: str, explanation: str) -> dict[str, str]:
@@ -934,7 +968,7 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
             "criterion_type": criterion.get("criterion_type"),
             "criterion_label": criterion.get("criterion_label"),
             "requirement_text": criterion.get("requirement_text"),
-            "evidence_url": criterion.get("evidence_url"),
+            "evidence_url": _safe_public_https_url(criterion.get("evidence_url")),
             **outcome,
         })
 
@@ -958,7 +992,7 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
             "criterion_type": "review",
             "criterion_label": "Eligibility criteria unavailable",
             "requirement_text": "No mandatory structured criteria are recorded for this scholarship.",
-            "evidence_url": scholarship.get("source_url"),
+            "evidence_url": _safe_public_https_url(scholarship.get("source_url")),
             "status": "unknown",
             "explanation": "We cannot safely mark this scholarship as eligible without structured mandatory criteria.",
         })
@@ -985,8 +1019,8 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
         "source_scan_stale": bool(scholarship.get("is_stale", False)),
         "source_scan_age_seconds": scholarship.get("stale_age_seconds"),
         "source_name": scholarship.get("source_name"),
-        "source_url": scholarship.get("source_url"),
-        "application_url": scholarship.get("application_url"),
+        "source_url": _safe_public_https_url(scholarship.get("source_url")),
+        "application_url": _safe_public_https_url(scholarship.get("application_url")),
         "match_status": status,
         "checks_passed": sum(c["status"] == "pass" for c in checks),
         "checks_failed": len(failed),
