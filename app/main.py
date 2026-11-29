@@ -447,8 +447,20 @@ async def match_profile(profile: dict) -> dict:
     criteria_by_id = {row["id"]: row.get("criteria", []) for row in scholarships}
     results = match_profile_to_scholarships(scholarships, criteria_by_id, profile)
     visible_results = [item for item in results if item["match_status"] != "not_eligible"]
+    source_scan_stale = any(row.get("is_stale") for row in scholarships)
+    notice = (
+        "The latest official-source refresh failed. This match uses a last successful scan; "
+        "previously open or upcoming rounds have been downgraded to unknown. Recheck the "
+        "provider's current application status before acting."
+        if source_scan_stale
+        else "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. "
+             "Application availability is shown separately from eligibility. Newly discovered source records "
+             "are not independently verified by ScholarPath; any verification state is shown separately. "
+             "Confirm the current round, deadline and requirements directly with the official provider."
+    )
     return {
         "total": len(results),
+        "source_scan_stale": source_scan_stale,
         "likely_eligible": sum(item["match_status"] == "likely_eligible" for item in results),
         "needs_more_information": sum(item["match_status"] == "needs_more_information" for item in results),
         "not_eligible": sum(item["match_status"] == "not_eligible" for item in results),
@@ -457,7 +469,7 @@ async def match_profile(profile: dict) -> dict:
         "closed_opportunities": sum(item.get("application_status") == "closed" for item in visible_results),
         "unknown_application_status": sum(item.get("application_status") == "unknown" for item in visible_results),
         "results": visible_results,
-        "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Application availability is shown separately from eligibility. Newly discovered source records are not independently verified by ScholarPath; any verification state is shown separately. Confirm the current round, deadline and requirements directly with the official provider.",
+        "notice": notice,
     }
 
 
