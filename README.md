@@ -20,6 +20,7 @@ The product is deliberately limited to two jobs:
 - Results and extracted criteria are assembled in memory; no scholarship result is written to a database.
 - Each extracted opportunity includes a `last_checked_at` timestamp for when its source page was fetched; this timestamp is not independent verification.
 - `GET /api/discovery-status` reports source checks, timeouts, unavailable pages, and whether the latest scan was partial. The website warns students when coverage is incomplete; an incomplete scan is never presented as a complete catalogue.
+- If a fresh scan fails, the service may serve the last successful in-process scan for at most five minutes. During that fallback, previously open/upcoming rounds are downgraded to `unknown`, the API marks records as stale, and the website explains the age and limitation. Older cached data is not served as a substitute for a fresh scan.
 - The source registry is configuration in `app/source_catalog.py`; it is not a stored scholarship catalogue.
 - A URL-derived identifier refers to a result within a response. It is not a database record.
 - Applicant-specific `POST /api/match` responses are never placed in a shared public cache.
