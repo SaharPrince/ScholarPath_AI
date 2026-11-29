@@ -1360,9 +1360,6 @@ class SafeOfficialRedirectTests(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class DomicileRegionAliasBoundaryTests(unittest.TestCase):
     def criterion(self, requirement):
         return {
@@ -1412,3 +1409,6 @@ class DomicileRegionAliasBoundaryTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "unknown")
 
+
+if __name__ == "__main__":
+    unittest.main()
