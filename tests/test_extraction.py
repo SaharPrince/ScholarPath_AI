@@ -1412,6 +1412,38 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             "faculty",
         )
 
+    def test_faculty_reference_letter_mention_does_not_reclassify_students(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "For currently enrolled undergraduate students. "
+                "Applicants should request recommendation letters from faculty members."
+            ),
+            "student",
+        )
+
+    def test_faculty_applicant_audience_is_recognized(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "Faculty members may apply for this professional development award."
+            ),
+            "faculty",
+        )
+        self.assertEqual(
+            _classify_applicant_category(
+                "This programme is for university professors."
+            ),
+            "faculty",
+        )
+
+    def test_faculty_partner_mention_alone_does_not_set_applicant_category(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "Students may apply. Faculty members at partner universities "
+                "will review the applications."
+            ),
+            "student",
+        )
+
     def test_extracts_heading_based_eligibility_and_prose_funding(self) -> None:
         html = """
         <html><body><main>
