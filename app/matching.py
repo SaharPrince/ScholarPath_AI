@@ -49,6 +49,18 @@ def _result(state: str, explanation: str) -> dict[str, str]:
     return {"status": state, "explanation": explanation}
 
 
+def _mandatory_state(criterion: dict[str, Any]) -> bool | None:
+    """Return True/False for valid metadata, or None when classification is malformed."""
+    if "is_mandatory" not in criterion:
+        return True  # Backward compatibility for older catalogue rows.
+    value = criterion["is_mandatory"]
+    if isinstance(value, bool):
+        return value
+    if type(value) is int and value in (0, 1):
+        return bool(value)
+    return None
+
+
 def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> dict[str, str]:
     """Return pass/fail/unknown for one mandatory criterion."""
     kind = _text(criterion.get("criterion_type")).lower()
@@ -61,10 +73,10 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
     # booleans or SQLite's integer 0/1 representation. A string such as
     # "false" is malformed metadata, not permission to evaluate a preference
     # as a hard eligibility gate.
-    mandatory = criterion.get("is_mandatory", True)
-    if mandatory is False or (type(mandatory) is int and mandatory == 0):
+    mandatory = _mandatory_state(criterion)
+    if mandatory is False:
         return _result("informational", "This is selection or programme information, not a mandatory eligibility check.")
-    if mandatory is not True and not (type(mandatory) is int and mandatory == 1):
+    if mandatory is None:
         return _result("unknown", "The provider's requirement classification needs review; no eligibility decision was inferred.")
 
     # Sensitive circumstances are not collected or inferred by this matcher.
@@ -1001,7 +1013,7 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
     criteria_text = " ".join(
         f"{item.get('criterion_label') or ''} {item.get('requirement_text') or ''}"
         for item in criteria
-        if item.get("is_mandatory", True)
+        if _mandatory_state(item) is True
     ).lower()
     text = re.sub(r"[^a-z0-9]+", " ", f"{title} {criteria_text}").strip()
     if target_key in {"matric", "intermediate", "bachelors"} and re.search(
