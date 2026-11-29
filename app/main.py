@@ -413,7 +413,7 @@ async def match_profile(profile: dict) -> dict:
         "needs_more_information": sum(item["match_status"] == "needs_more_information" for item in results),
         "not_eligible": sum(item["match_status"] == "not_eligible" for item in results),
         "results": visible_results,
-        "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Confirm current details with the official provider.",
+        "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Application availability is shown separately from eligibility. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the official provider.",
     }
 
 
