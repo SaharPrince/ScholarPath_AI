@@ -4025,6 +4025,21 @@ def augment_curated_programme(
     return parsed
 
 
+def _is_hec_knowledge_corridor_overview_url(url: str) -> bool:
+    """Recognize only the official HEC host and expected corridor overview path."""
+    try:
+        parsed = urlparse(url)
+        hostname = (parsed.hostname or "").casefold().rstrip(".")
+        path = parsed.path.casefold()
+        return (
+            hostname in {"hec.gov.pk", "www.hec.gov.pk"}
+            and "/us-pakcorridor/pages/" in path
+            and path.endswith("/default.aspx")
+        )
+    except ValueError:
+        return False
+
+
 def _safe_official_origin(url: str) -> tuple[str, int] | None:
     """Normalize a public HTTPS origin, rejecting IP literals and nonstandard ports."""
     try:
@@ -4138,13 +4153,8 @@ async def extract_candidate_details(
                 client, candidate["candidate_url"], candidate["source_official_url"]
             )
             candidate_path = urlparse(candidate["candidate_url"]).path.casefold()
-            candidate_hostname = (
-                urlparse(candidate["candidate_url"]).hostname or ""
-            ).casefold().rstrip(".")
-            is_hec_corridor_overview = (
-                candidate_hostname in {"hec.gov.pk", "www.hec.gov.pk"}
-                and "/us-pakcorridor/pages/" in candidate_path
-                and candidate_path.endswith("/default.aspx")
+            is_hec_corridor_overview = _is_hec_knowledge_corridor_overview_url(
+                candidate["candidate_url"]
             )
             is_hec_commonwealth_announcement = (
                 (urlparse(candidate["candidate_url"]).hostname or "").casefold() == "www.hec.gov.pk"
