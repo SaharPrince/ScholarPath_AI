@@ -319,9 +319,6 @@ class SourcePagePromotionTests(unittest.TestCase):
         self.assertGreaterEqual(report["pages_succeeded"], 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
     def test_linked_eligibility_pages_must_use_the_same_safe_https_origin(self):
         from app.live_discovery import _eligibility_links
@@ -348,3 +345,5 @@ class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
         self.assertIsNone(_normalized_host("https://provider.example:8443/path"))
         self.assertIsNone(_normalized_host("https://user:pass@provider.example/path"))
 
+if __name__ == "__main__":
+    unittest.main()
