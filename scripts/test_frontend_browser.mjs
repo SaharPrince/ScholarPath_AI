@@ -191,6 +191,8 @@ try {
           upcoming_opportunities: 1,
           closed_opportunities: 1,
           unknown_application_status: 1,
+          shortlisted_only_opportunities: 1,
+          discontinued_opportunities: 1,
           notice: "Preliminary matching only.",
           results: [{
             id: 501,
@@ -356,6 +358,7 @@ try {
     assert.match(matchResultsText, /source unverified/, "eligibility fit must remain distinct from source verification");
     assert.match(matchResultsText, /Closed rounds/, "application availability must be counted separately from criteria fit");
     assert.match(matchResultsText, /1 upcoming · 1 unknown/, "upcoming and unknown application states must be visible in the summary");
+    assert.match(matchResultsText, /1 shortlisted · 1 discontinued/, "restricted and discontinued rounds must be visible in the summary");
     const staleCoverage = await page.evaluate(() => {
       const target = document.getElementById("discoveryCoverage");
       target.textContent = "";
