@@ -1119,6 +1119,15 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
     def test_past_deadline_marks_that_cycle_closed(self) -> None:
         self.assertEqual(_classify_application_status("Application deadline: 1 January 2020", "2020-01-01"), "closed")
 
+    def test_expired_deadline_is_not_overridden_by_rolling_language(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Applications accepted throughout the year. Application deadline: 1 January 2020",
+                "2020-01-01",
+            ),
+            "closed",
+        )
+
     def test_stale_explicit_open_or_upcoming_status_cannot_override_past_deadline(self) -> None:
         self.assertEqual(
             _classify_application_status("Applications are open", "2020-01-01", "open"),
