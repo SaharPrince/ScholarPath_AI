@@ -201,20 +201,30 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         unknown_row = self.scholarship([])
         unknown_row["id"] = 704
         unknown_row.pop("application_status")
+        shortlisted_row = self.scholarship([])
+        shortlisted_row["id"] = 705
+        shortlisted_row["application_status"] = "shortlisted_only"
+        discontinued_row = self.scholarship([])
+        discontinued_row["id"] = 706
+        discontinued_row["application_status"] = "discontinued"
         with patch(
             "app.main._live_results",
-            new=AsyncMock(return_value=[open_row, closed_row, upcoming_row, unknown_row]),
+            new=AsyncMock(return_value=[
+                open_row, closed_row, upcoming_row, unknown_row, shortlisted_row, discontinued_row
+            ]),
         ):
             result = await api.match_profile(self.profile())
 
-        self.assertEqual(result["needs_more_information"], 4)
+        self.assertEqual(result["needs_more_information"], 6)
         self.assertEqual(result["open_opportunities"], 1)
         self.assertEqual(result["closed_opportunities"], 1)
         self.assertEqual(result["upcoming_opportunities"], 1)
         self.assertEqual(result["unknown_application_status"], 1)
+        self.assertEqual(result["shortlisted_only_opportunities"], 1)
+        self.assertEqual(result["discontinued_opportunities"], 1)
         self.assertEqual(
             [item["application_status"] for item in result["results"]],
-            ["open", "upcoming", "unknown", "closed"],
+            ["open", "upcoming", "unknown", "closed", "shortlisted_only", "discontinued"],
         )
 
 
