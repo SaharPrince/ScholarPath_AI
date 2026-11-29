@@ -1027,6 +1027,15 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
             ("Gender identity", "Applicants must disclose their Geschlechtsidentität."),
             ("Sexual orientation", "Applicants must disclose their sexual orientation."),
             ("Intersex status", "Applicants must disclose whether they are intergeschlechtlich."),
+            ("German religious affiliation", "Applicants must disclose their Religionszugehörigkeit."),
+            ("German church membership", "Applicants must provide proof of Kirchenmitgliedschaft."),
+            ("German political affiliation", "Applicants must disclose Parteizugehörigkeit."),
+            ("German political beliefs", "Applicants must disclose their politische Überzeugung."),
+            ("German financial need", "Applicants must demonstrate finanzielle Bedürftigkeit."),
+            ("German family income", "Applicants must disclose their Familieneinkommen."),
+            ("German caregiving", "Applicants with Betreuungspflichten may apply."),
+            ("German single parent status", "Alleinerziehende applicants may apply."),
+            ("German gender identity", "Applicants must disclose their geschlechtliche Identität."),
         ]
         for label, requirement in examples:
             with self.subTest(label=label):
