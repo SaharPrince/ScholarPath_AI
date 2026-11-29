@@ -187,12 +187,16 @@ try {
           likely_eligible: 1,
           needs_more_information: 0,
           not_eligible: 0,
+          open_opportunities: 0,
+          closed_opportunities: 1,
           notice: "Preliminary matching only.",
           results: [{
             id: 501,
             title: "Adaptive Test Scholarship",
             provider_name: "Official Provider",
             deadline_text: "Not stated",
+            application_status: "closed",
+            verification_status: "unverified",
             source_url: "javascript:alert(1)",
             match_status: "likely_eligible",
             checks_passed: 1,
@@ -344,7 +348,12 @@ try {
     await page.locator("#adaptiveContinue").click();
     await page.waitForFunction(() => document.querySelector("#matchResults h3")?.textContent === "Your scholarship matches");
     assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
-    assert.match(await page.locator("#matchResults").innerText(), /Adaptive Test Scholarship/);
+    const matchResultsText = await page.locator("#matchResults").innerText();
+    assert.match(matchResultsText, /Adaptive Test Scholarship/);
+    assert.match(matchResultsText, /Closed — published criteria appear to fit/, "closed rounds must not be presented as actionable");
+    assert.match(matchResultsText, /source unverified/, "eligibility fit must remain distinct from source verification");
+    assert.match(matchResultsText, /Closed rounds/, "application availability must be counted separately from criteria fit");
+    assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
     await page.waitForSelector("#overlay.show");
     assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
