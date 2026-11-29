@@ -68,6 +68,7 @@ The website interface is intentionally English-only. It does not call a translat
 - Applicant profile fields are validated and bounded before matching; unsupported fields are rejected.
 - Applicant-specific matching responses use `Cache-Control: no-store`.
 - Dynamic external links are rendered only for HTTPS destinations without embedded URL credentials.
+- Live page fetches are restricted to the configured official source origin; linked eligibility pages must remain on that origin, while separately curated pages are explicitly allowlisted. Fetches reject credentials, nonstandard ports, non-HTML responses, oversized bodies, and cross-origin redirects.
 - Baseline browser headers restrict framing, object embedding, referrers, device permissions, and resource origins. Inline scripts and styles remain allowed because the current single-page interface uses them.
 - Matching is performed in memory. The application does not write applicant profiles or match results to its scholarship database.
 
