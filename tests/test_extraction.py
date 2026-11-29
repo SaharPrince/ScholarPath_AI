@@ -66,6 +66,21 @@ class LabeledFieldExtractionBoundaryTests(unittest.TestCase):
             "30 June 2027.",
         )
 
+    def test_label_does_not_take_a_value_from_a_later_section(self):
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>Application deadline</p>
+              <h2>Other information</h2>
+              <p>Applications close on 30 June 2027.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
+
     def test_embedded_label_without_a_standalone_field_is_not_extracted(self):
         soup = BeautifulSoup(
             "<main><p>For more details, application deadline: 15 June 2027.</p></main>",
