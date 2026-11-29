@@ -250,7 +250,13 @@ try {
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
     assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
+    await page.keyboard.press("Shift+Tab");
+    assert.match(await page.evaluate(() => document.activeElement?.getAttribute("href") || ""), /^https:\/\//, "Shift+Tab should remain inside the detail dialog");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
     await page.locator("#close").click();
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("detailbtn")), true, "closing the dialog should restore focus to its opener");
     const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
       title: "Private eligibility condition",
       checks: [{status:"unknown",explanation:"The provider lists a personal, political, or sensitive circumstance. This matcher does not ask you to disclose it; review the official condition privately with the provider."}]
