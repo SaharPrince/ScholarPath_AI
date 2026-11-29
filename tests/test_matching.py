@@ -556,14 +556,17 @@ class ProfileMatchingTests(unittest.TestCase):
         self.assertEqual(result["checks"][1]["status"], "pass")
 
     def test_financial_challenges_remain_manual_provider_review(self):
-        criterion = self.criterion(
-            "eligibility",
-            "Financial circumstances",
-            "Applicants must be facing financial challenges during their studies.",
+        examples = (
+            ("Financial circumstances", "Applicants must be facing financial challenges during their studies."),
+            ("German financial need", "Applicants must demonstrate finanzielle Bedürftigkeit."),
+            ("German family income", "Applicants must disclose their Familieneinkommen."),
         )
-        result = evaluate_criterion(criterion, {})
-        self.assertEqual(result["status"], "unknown")
-        self.assertIn("does not ask for income", result["explanation"])
+        for label, requirement in examples:
+            with self.subTest(label=label):
+                criterion = self.criterion("eligibility", label, requirement)
+                result = evaluate_criterion(criterion, {})
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("does not ask for income", result["explanation"])
 
     def test_two_remaining_semesters_rule_is_matched_exactly(self):
         criterion = self.criterion(
@@ -1031,8 +1034,6 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
             ("German church membership", "Applicants must provide proof of Kirchenmitgliedschaft."),
             ("German political affiliation", "Applicants must disclose Parteizugehörigkeit."),
             ("German political beliefs", "Applicants must disclose their politische Überzeugung."),
-            ("German financial need", "Applicants must demonstrate finanzielle Bedürftigkeit."),
-            ("German family income", "Applicants must disclose their Familieneinkommen."),
             ("German caregiving", "Applicants with Betreuungspflichten may apply."),
             ("German single parent status", "Alleinerziehende applicants may apply."),
             ("German gender identity", "Applicants must disclose their geschlechtliche Identität."),
