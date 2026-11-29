@@ -189,6 +189,35 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["total"], 0)
 
 
+    async def test_application_availability_counts_are_separate_from_eligibility(self):
+        open_row = self.scholarship([])
+        open_row["application_status"] = "open"
+        closed_row = self.scholarship([])
+        closed_row["id"] = 702
+        closed_row["application_status"] = "closed"
+        upcoming_row = self.scholarship([])
+        upcoming_row["id"] = 703
+        upcoming_row["application_status"] = "upcoming"
+        unknown_row = self.scholarship([])
+        unknown_row["id"] = 704
+        unknown_row.pop("application_status")
+        with patch(
+            "app.main._live_results",
+            new=AsyncMock(return_value=[open_row, closed_row, upcoming_row, unknown_row]),
+        ):
+            result = await api.match_profile(self.profile())
+
+        self.assertEqual(result["needs_more_information"], 4)
+        self.assertEqual(result["open_opportunities"], 1)
+        self.assertEqual(result["closed_opportunities"], 1)
+        self.assertEqual(result["upcoming_opportunities"], 1)
+        self.assertEqual(result["unknown_application_status"], 1)
+        self.assertEqual(
+            [item["application_status"] for item in result["results"]],
+            ["open", "upcoming", "unknown", "closed"],
+        )
+
+
 class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
     async def test_security_headers_apply_without_caching_applicant_post_responses(self):
         from starlette.requests import Request
@@ -226,35 +255,6 @@ class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
         self.assertIn("connect-src 'self'", response.headers["Content-Security-Policy"])
         self.assertEqual(response.headers["Cache-Control"], "no-store")
-
-
-    async def test_application_availability_counts_are_separate_from_eligibility(self):
-        open_row = self.scholarship([])
-        open_row["application_status"] = "open"
-        closed_row = self.scholarship([])
-        closed_row["id"] = 702
-        closed_row["application_status"] = "closed"
-        upcoming_row = self.scholarship([])
-        upcoming_row["id"] = 703
-        upcoming_row["application_status"] = "upcoming"
-        unknown_row = self.scholarship([])
-        unknown_row["id"] = 704
-        unknown_row.pop("application_status")
-        with patch(
-            "app.main._live_results",
-            new=AsyncMock(return_value=[open_row, closed_row, upcoming_row, unknown_row]),
-        ):
-            result = await api.match_profile(self.profile())
-
-        self.assertEqual(result["needs_more_information"], 4)
-        self.assertEqual(result["open_opportunities"], 1)
-        self.assertEqual(result["closed_opportunities"], 1)
-        self.assertEqual(result["upcoming_opportunities"], 1)
-        self.assertEqual(result["unknown_application_status"], 1)
-        self.assertEqual(
-            [item["application_status"] for item in result["results"]],
-            ["open", "upcoming", "unknown", "closed"],
-        )
 
 
     async def test_recent_stale_discovery_cache_downgrades_open_and_upcoming_statuses(self):
