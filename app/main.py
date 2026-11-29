@@ -135,12 +135,45 @@ _discovery_cache_report: dict = {
     "pages_unavailable": 0,
     "pages_cancelled": 0,
 }
+_DISCOVERY_STALE_MAX_AGE_SECONDS = 300
+_DISCOVERY_STALE_RETRY_SECONDS = 15
+_discovery_cache_success_at = 0.0
 _discovery_cache_expires_at = 0.0
 _discovery_cache_lock = asyncio.Lock()
 
 
+def _stale_discovery_snapshot() -> list[dict] | None:
+    """Serve a very recent last-good scan conservatively during a source outage."""
+    global _discovery_cache_report, _discovery_cache_expires_at
+    if _discovery_cache_rows is None or _discovery_cache_success_at <= 0:
+        return None
+    age = monotonic() - _discovery_cache_success_at
+    if age < 0 or age > _DISCOVERY_STALE_MAX_AGE_SECONDS:
+        return None
+
+    rows = copy.deepcopy(_discovery_cache_rows)
+    for row in rows:
+        # A stale scan cannot support a current "open" or "upcoming" claim.
+        if row.get("application_status") in {"open", "upcoming"}:
+            row["application_status"] = "unknown"
+        row["is_stale"] = True
+        row["stale_age_seconds"] = int(age)
+
+    report = copy.deepcopy(_discovery_cache_report)
+    report.update({
+        "partial": True,
+        "status": "stale",
+        "stale": True,
+        "stale_age_seconds": int(age),
+    })
+    _discovery_cache_report = report
+    _discovery_cache_expires_at = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
+    return rows
+
+
 async def _live_results() -> list[dict]:
     global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
+    global _discovery_cache_success_at
 
     now = monotonic()
     if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
@@ -156,17 +189,24 @@ async def _live_results() -> list[dict]:
             clear_last_discovery_report()
             rows = await discover_live_scholarships()
         except TimeoutError as exc:
+            stale_rows = _stale_discovery_snapshot()
+            if stale_rows is not None:
+                return stale_rows
             raise HTTPException(
                 status_code=504,
                 detail="Official-source discovery took too long. Please try again.",
             ) from exc
         except Exception as exc:
+            stale_rows = _stale_discovery_snapshot()
+            if stale_rows is not None:
+                return stale_rows
             raise HTTPException(
                 status_code=502,
                 detail="Live discovery could not reach the official sources. Please try again.",
             ) from exc
 
         _discovery_cache_rows = copy.deepcopy(rows)
+        _discovery_cache_success_at = monotonic()
         report = get_last_discovery_report()
         if report:
             report["status"] = "partial" if report.get("partial") else "complete"
