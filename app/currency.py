@@ -115,13 +115,17 @@ async def get_currency_snapshot() -> dict:
     """Return an in-process cached provider snapshot; never expose it from the API."""
     global _cache, _cache_expires_at
     now = monotonic()
-    if _cache is not None and now < _cache_expires_at and _cached_snapshot_is_usable(_cache):
-        return copy.deepcopy(_cache)
+    if _cache is not None and now < _cache_expires_at:
+        # A failed refresh deliberately downgrades the cached snapshot. Honour
+        # its short retry window instead of returning the original fresh copy.
+        if _cache.get("is_stale") or _cached_snapshot_is_usable(_cache):
+            return copy.deepcopy(_cache)
 
     async with _cache_lock:
         now = monotonic()
-        if _cache is not None and now < _cache_expires_at and _cached_snapshot_is_usable(_cache):
-            return copy.deepcopy(_cache)
+        if _cache is not None and now < _cache_expires_at:
+            if _cache.get("is_stale") or _cached_snapshot_is_usable(_cache):
+                return copy.deepcopy(_cache)
         try:
             snapshot = await _fetch_snapshot()
             if snapshot.get("is_stale"):
@@ -137,8 +141,12 @@ async def get_currency_snapshot() -> dict:
                     stale = copy.deepcopy(_cache)
                     stale["is_stale"] = True
                     stale["notice"] = "Showing the last successful rate snapshot because the source could not be refreshed."
+                    # Persist the downgrade in memory for the retry window. If
+                    # only the returned copy is downgraded, the next visitor can
+                    # incorrectly receive the same old snapshot as fresh.
+                    _cache = copy.deepcopy(stale)
                     _cache_expires_at = monotonic() + 300
-                    return stale
+                    return copy.deepcopy(_cache)
                 raise CurrencyRateUnavailable(
                     "The exchange-rate source is unavailable and the last saved rate snapshot is too old to display."
                 ) from exc
