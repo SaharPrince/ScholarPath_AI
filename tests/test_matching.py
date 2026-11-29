@@ -28,6 +28,42 @@ class ProfileMatchingTests(unittest.TestCase):
         criterion["is_mandatory"] = 1
         self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
 
+    def test_malformed_mandatory_metadata_cannot_hide_study_level_mismatch(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 94, "title": "Doctoral Scholarship"}
+        for malformed in ("false", None, 2, []):
+            with self.subTest(malformed=malformed):
+                criteria = [{
+                    "criterion_type": "study_level",
+                    "criterion_label": "Academic qualification",
+                    "requirement_text": "Applicants must be admitted to a doctoral programme.",
+                    "is_mandatory": malformed,
+                }]
+                # Malformed metadata cannot be trusted to filter a scholarship
+                # out of discovery; the criterion remains unknown in evaluation.
+                self.assertIsNone(
+                    _target_level_mismatch(
+                        scholarship, criteria, {"target_study_level": "master"}
+                    )
+                )
+
+    def test_optional_study_level_preference_does_not_filter_discovery(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 95, "title": "Graduate Scholarship"}
+        criteria = [{
+            "criterion_type": "selection_criteria",
+            "criterion_label": "Preferred background",
+            "requirement_text": "Preference for doctoral applicants.",
+            "is_mandatory": False,
+        }]
+        self.assertIsNone(
+            _target_level_mismatch(
+                scholarship, criteria, {"target_study_level": "master"}
+            )
+        )
+
     def test_out_of_range_profile_numbers_remain_unknown(self):
         cases = [
             (
