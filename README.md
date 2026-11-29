@@ -74,7 +74,7 @@ The website interface is intentionally English-only. It does not call a translat
 
 These are separate concepts:
 
-- `status` is the verification state. Newly discovered records remain `unverified`.
+- `status` is the verification state. Newly discovered records remain `unverified`; the interface never describes an unverified record as verified.
 - `application_status` describes the application cycle when the source provides enough evidence: `open`, `upcoming`, `closed`, `discontinued`, `shortlisted_only`, or `unknown`.
 
 A reachable page, an official provider name, or a future deadline alone does not prove that applications are open.
