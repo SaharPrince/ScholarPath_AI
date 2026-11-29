@@ -373,6 +373,22 @@ try {
     assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"]').count(), 0);
 
+    await page.evaluate(() => adaptiveRenderResults({
+      total:0,likely_eligible:0,needs_more_information:0,not_eligible:0,
+      results:[],notice:"Preliminary matching only."
+    }));
+    const noCatalogueResults = await page.locator("#matchResults").innerText();
+    assert.match(noCatalogueResults, /No opportunities were found for this study level/);
+    assert.match(noCatalogueResults, /not a decision about your eligibility overall/);
+
+    await page.evaluate(() => adaptiveRenderResults({
+      total:2,likely_eligible:0,needs_more_information:0,not_eligible:2,
+      results:[],notice:"Preliminary matching only."
+    }));
+    const noMatchingResults = await page.locator("#matchResults").innerText();
+    assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
+    assert.match(noMatchingResults, /not a provider decision/);
+
     await page.close();
   }
 } finally {
