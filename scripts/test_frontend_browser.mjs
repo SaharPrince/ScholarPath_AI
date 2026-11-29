@@ -356,6 +356,14 @@ try {
     assert.match(matchResultsText, /source unverified/, "eligibility fit must remain distinct from source verification");
     assert.match(matchResultsText, /Closed rounds/, "application availability must be counted separately from criteria fit");
     assert.match(matchResultsText, /1 upcoming · 1 unknown/, "upcoming and unknown application states must be visible in the summary");
+    const staleCoverage = await page.evaluate(() => {
+      const target = document.getElementById("discoveryCoverage");
+      target.textContent = "";
+      renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
+      return target.innerText;
+    });
+    assert.match(staleCoverage, /last successful scan from about 2 minutes ago/);
+    assert.match(staleCoverage, /changed to unknown/);
     assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
     await page.waitForSelector("#overlay.show");
