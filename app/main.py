@@ -143,8 +143,8 @@ _discovery_cache_lock = asyncio.Lock()
 
 
 def _stale_discovery_snapshot() -> list[dict] | None:
-    """Serve a very recent last-good scan conservatively during a source outage."""
-    global _discovery_cache_report, _discovery_cache_expires_at
+    """Serve and cache a very recent last-good scan conservatively during an outage."""
+    global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
     if _discovery_cache_rows is None or _discovery_cache_success_at <= 0:
         return None
     age = monotonic() - _discovery_cache_success_at
@@ -166,6 +166,10 @@ def _stale_discovery_snapshot() -> list[dict] | None:
         "stale": True,
         "stale_age_seconds": int(age),
     })
+    # Cache the downgraded snapshot too. Otherwise requests arriving during
+    # the short retry window would hit the original fresh rows and could briefly
+    # see an expired "open"/"upcoming" claim after the first stale response.
+    _discovery_cache_rows = copy.deepcopy(rows)
     _discovery_cache_report = report
     _discovery_cache_expires_at = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
     return rows
