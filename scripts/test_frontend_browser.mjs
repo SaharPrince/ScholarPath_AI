@@ -235,6 +235,14 @@ try {
 
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".card");
+    const catalogueCardText = await page.locator(".card").first().innerText();
+    assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
+    assert.match(catalogueCardText, /Not independently verified/, "live extraction must not be presented as independently verified");
+    await page.locator(".detailbtn").first().click();
+    const catalogueDetailText = await page.locator("#detailBody").innerText();
+    assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
+    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    await page.locator("#close").click();
     const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
       title: "Private eligibility condition",
       checks: [{status:"unknown",explanation:"The provider lists a personal, political, or sensitive circumstance. This matcher does not ask you to disclose it; review the official condition privately with the provider."}]
