@@ -4138,8 +4138,11 @@ async def extract_candidate_details(
                 client, candidate["candidate_url"], candidate["source_official_url"]
             )
             candidate_path = urlparse(candidate["candidate_url"]).path.casefold()
+            candidate_hostname = (
+                urlparse(candidate["candidate_url"]).hostname or ""
+            ).casefold().rstrip(".")
             is_hec_corridor_overview = (
-                "hec.gov.pk" in (urlparse(candidate["candidate_url"]).hostname or "").casefold()
+                candidate_hostname in {"hec.gov.pk", "www.hec.gov.pk"}
                 and "/us-pakcorridor/pages/" in candidate_path
                 and candidate_path.endswith("/default.aspx")
             )
