@@ -58,6 +58,7 @@ GERMAN_NUMERIC_DATE_RANGE_PATTERN = re.compile(
     r"(?i)\b(?P<start_day>\d{1,2})\.(?P<start_month>\d{1,2})\.?\s*[-–]\s*"
     r"(?P<end_day>\d{1,2})\.(?P<end_month>\d{1,2})\.?(?P<year>\d{4})\b"
 )
+ISO_DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 ROLLING_PATTERN = re.compile(r"(?i)\b(rolling basis|no fixed deadline|applications? accepted throughout the year|open year[- ]round)\b")
 OPEN_PATTERN = re.compile(r"(?i)\b(applications? (?:(?:are )?(?:now )?)open|now accepting applications|currently accepting applications|apply now)\b")
 UPCOMING_PATTERN = re.compile(r"(?i)\b(applications? (?:will|are expected to) open|opens? for applications|(?:online )?application portal (?:will )?open(?:s)?\s+(?:on|from|in)|applications? (?:are )?open(?:s)?\s+(?:on|from|starting|beginning))\b")
@@ -455,7 +456,11 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
             return None
 
     matches = sorted(
-        [*DATE_PATTERN.finditer(value), *GERMAN_DATE_PATTERN.finditer(value)],
+        [
+            *DATE_PATTERN.finditer(value),
+            *GERMAN_DATE_PATTERN.finditer(value),
+            *ISO_DATE_PATTERN.finditer(value),
+        ],
         key=lambda item: item.start(),
     )
     if not matches:
@@ -486,11 +491,35 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
                 continue
             continue
 
+        # German official pages also publish standalone numeric dates such as
+        # 15.06.2027. Parse the unambiguous dotted day-month-year form and ISO
+        # dates; do not guess the meaning of ambiguous slash-separated dates.
+        numeric_german = re.fullmatch(
+            r"(?P<day>\d{1,2})\.(?P<month>\d{1,2})\.(?P<year>\d{4})",
+            candidate,
+        )
+        if numeric_german:
+            try:
+                parsed_dates.append(date(
+                    int(numeric_german.group("year")),
+                    int(numeric_german.group("month")),
+                    int(numeric_german.group("day")),
+                ))
+            except ValueError:
+                continue
+            continue
+        if ISO_DATE_PATTERN.fullmatch(candidate):
+            try:
+                parsed_dates.append(date.fromisoformat(candidate))
+            except ValueError:
+                continue
+            continue
+
         # English university pages commonly use ordinal dates such as "November 30th, 2026".
         candidate = re.sub(r"(?i)(\d{1,2})(?:st|nd|rd|th)\b", r"\1", candidate)
         for date_format in (
             "%B %d, %Y", "%B %d %Y", "%b %d, %Y", "%b %d %Y",
-            "%d %B %Y", "%d %b %Y", "%Y-%m-%d",
+            "%d %B %Y", "%d %b %Y",
         ):
             try:
                 parsed_dates.append(datetime.strptime(candidate, date_format).date())
