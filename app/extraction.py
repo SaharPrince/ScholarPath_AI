@@ -615,8 +615,12 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
             match = re.search(rf"^\s*{re.escape(label)}\s*(?:(?:is|are)\s+|[:–—-]\s*)(.+)$", text, re.I)
             value = _clean(match.group(1)) if match else ""
             if not value and text.lower().rstrip(":") == label:
-                sibling = node.find_next(["p", "li", "td", "dd"])
-                value = _clean(sibling.get_text(" ", strip=True)) if sibling else ""
+                # Only accept the immediately following sibling. A broad
+                # document-order search can jump across unrelated sections
+                # and attach an unrelated paragraph as this field's value.
+                sibling = node.find_next_sibling()
+                if sibling is not None and sibling.name in {"p", "li", "td", "dd"}:
+                    value = _clean(sibling.get_text(" ", strip=True))
             if not value or len(value) > 1200:
                 continue
             if field_name == "eligibility":
