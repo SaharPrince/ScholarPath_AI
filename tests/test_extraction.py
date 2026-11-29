@@ -767,6 +767,18 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         value = "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027"
         self.assertEqual(_parse_deadline_date(value), "2027-03-01")
 
+    def test_english_from_to_window_extracts_final_closing_date(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date("Applications run from 2027-06-01 to 2027-07-15"),
+            "2027-07-15",
+        )
+
+    def test_date_range_with_dash_extracts_final_closing_date(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date("Application period: 1 June 2027 – 15 July 2027"),
+            "2027-07-15",
+        )
+
     def test_application_windows_skip_past_round_when_a_later_round_is_upcoming(self) -> None:
         from datetime import date
 
