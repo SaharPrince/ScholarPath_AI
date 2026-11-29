@@ -1101,8 +1101,8 @@ def match_profile_to_scholarships(rows: list[dict[str, Any]], criteria_by_id: di
     match_priority = {"likely_eligible": 0, "needs_more_information": 1, "not_eligible": 2}
     return sorted(results, key=lambda x: (
         application_priority.get(str(x.get("application_status") or "unknown").casefold(), 2),
-        verification_priority.get(str(x.get("verification_status") or "unverified").casefold(), 4),
         match_priority.get(x.get("match_status"), 3),
+        verification_priority.get(str(x.get("verification_status") or "unverified").casefold(), 4),
         x.get("deadline_date") is None,
         x.get("deadline_date") or "9999-12-31",
         str(x.get("title") or "").casefold(),
