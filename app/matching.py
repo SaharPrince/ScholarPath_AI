@@ -569,6 +569,8 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         )
         if range_match:
             minimum, maximum = (int(range_match.group(1)), int(range_match.group(2)))
+            if minimum > maximum:
+                return _result("unknown", "The published age range is inconsistent and needs provider review.")
             if minimum <= age <= maximum:
                 return _result("pass", f"Your age ({int(age)}) is within the published range of {minimum}–{maximum}.")
             return _result("fail", f"Your age ({int(age)}) is outside the published range of {minimum}–{maximum}.")
