@@ -1298,9 +1298,6 @@ def _classify_application_status(
         return "shortlisted_only"
     if normalized == "closed" or CLOSED_PATTERN.search(body_text):
         return "closed"
-    if ROLLING_PATTERN.search(body_text):
-        return "open"
-
     if deadline_date:
         try:
             if datetime.strptime(deadline_date, "%Y-%m-%d").date() < datetime.now(timezone.utc).date():
@@ -1308,6 +1305,11 @@ def _classify_application_status(
         except ValueError:
             # An unreadable date must not be used to infer either open or closed.
             pass
+
+    # A generic rolling/annual statement must not revive an explicitly expired
+    # application cycle on a page that still contains a stale deadline.
+    if ROLLING_PATTERN.search(body_text):
+        return "open"
 
     explicit_statuses = {
         "open": "open",
