@@ -4094,7 +4094,14 @@ async def _fetch_page(
                 if total > MAX_RESPONSE_BYTES:
                     return None, "Page exceeded the response size limit."
                 chunks.append(chunk)
-            return b"".join(chunks).decode(response.encoding or "utf-8", errors="replace"), None
+            body = b"".join(chunks)
+            try:
+                decoded = body.decode(response.encoding or "utf-8", errors="replace")
+            except LookupError:
+                # A malformed or unsupported charset label must not abort the
+                # entire live-source scan; UTF-8 replacement decoding is safe.
+                decoded = body.decode("utf-8", errors="replace")
+            return decoded, None
     except httpx.TimeoutException:
         return None, "Request timed out."
     except httpx.HTTPError as exc:
