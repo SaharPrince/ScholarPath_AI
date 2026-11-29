@@ -624,6 +624,12 @@ function renderDiscoveryCoverage(report){
   box.textContent="We could not check all official sources. This list may be incomplete.";
   return;
  }
+ if(report.status==="stale"){
+  box.classList.add("partial");
+  const age=Math.max(1,Math.round(Number(report.stale_age_seconds||0)/60));
+  box.textContent="Official sources could not be refreshed. Showing a last successful scan from about "+age+" minute"+(age===1?"":"s")+" ago. Open and upcoming rounds have been changed to unknown until sources can be checked again.";
+  return;
+ }
  const succeeded=Number(report.pages_succeeded||0),attempted=Number(report.pages_attempted||0);
  const failed=report.failed_sources||[],timedOut=report.timed_out_sources||[],unavailable=report.sources_with_unavailable_pages||[];
  if(report.partial)box.classList.add("partial");
