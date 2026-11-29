@@ -1512,6 +1512,15 @@ class AmbiguousAgeThresholdTests(unittest.TestCase):
                 self.assertEqual(result["status"], "unknown")
                 self.assertIn("more than one age threshold", result["explanation"])
 
+    def test_separate_minimum_and_maximum_age_thresholds_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Minimum age is 18 years and maximum age is 30 years."
+            ),
+            {"age": 24},
+        )
+        self.assertEqual(result["status"], "unknown")
+
     def test_multiple_age_thresholds_with_employment_categories_remain_unknown(self):
         result = evaluate_criterion(
             self.criterion(
