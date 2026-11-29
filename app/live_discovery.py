@@ -220,7 +220,7 @@ def _eligibility_links(html: str, page_url: str, limit: int = 3) -> list[str]:
         if not any(word in searchable_link for word in keywords):
             continue
         parsed = urlparse(target)
-        if parsed.scheme != "https" or parsed.hostname != base.hostname:
+        if _normalized_host(target) != _normalized_host(page_url):
             continue
         normalized = parsed._replace(fragment="").geturl()
         if normalized == page_url or normalized in seen:
@@ -320,12 +320,20 @@ async def discover_live_scholarships() -> list[dict]:
         follow_redirects=False,
     ) as client:
 
-        async def fetch(url: str, source_name: str):
+        async def fetch(
+            url: str,
+            source_name: str,
+            allowed_source_url: str | None = None,
+        ):
             nonlocal pages_attempted, successful_pages, pages_unavailable, pages_cancelled
             async with semaphore:
                 pages_attempted += 1
                 try:
-                    html, error = await _fetch_page(client, url)
+                    html, error = await _fetch_page(
+                        client,
+                        url,
+                        allowed_source_url=allowed_source_url or url,
+                    )
                 except asyncio.CancelledError:
                     pages_cancelled += 1
                     sources_with_unavailable_pages.add(source_name)
@@ -338,7 +346,7 @@ async def discover_live_scholarships() -> list[dict]:
                 return html, error
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
-            html, error = await fetch(url, source["name"])
+            html, error = await fetch(url, source["name"], source["official_url"])
             if not html:
                 logger.warning(
                     "Official source page unavailable: source=%s url=%s error=%s",
@@ -366,7 +374,7 @@ async def discover_live_scholarships() -> list[dict]:
 
             async def fetch_eligibility_pages():
                 return await asyncio.gather(
-                    *(fetch(url, source["name"]) for url in eligibility_urls),
+                    *(fetch(url, source["name"], url) for url in eligibility_urls),
                     return_exceptions=True,
                 )
 
@@ -384,7 +392,7 @@ async def discover_live_scholarships() -> list[dict]:
                 if not requests:
                     return
                 pages = await asyncio.gather(
-                    *(fetch(url, record["source_name"]) for record, url in requests),
+                    *(fetch(url, record["source_name"], record["source_url"]) for record, url in requests),
                     return_exceptions=True,
                 )
                 for (record, requirements_url), page_result in zip(requests, pages):
