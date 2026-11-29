@@ -228,5 +228,31 @@ class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.headers["Cache-Control"], "no-store")
 
 
+    async def test_application_availability_counts_are_separate_from_eligibility(self):
+        open_row = self.scholarship([])
+        open_row["application_status"] = "open"
+        closed_row = self.scholarship([])
+        closed_row["id"] = 702
+        closed_row["application_status"] = "closed"
+        unknown_row = self.scholarship([])
+        unknown_row["id"] = 703
+        unknown_row.pop("application_status")
+        with patch(
+            "app.main._live_results",
+            new=AsyncMock(return_value=[open_row, closed_row, unknown_row]),
+        ):
+            result = await api.match_profile(self.profile())
+
+        self.assertEqual(result["needs_more_information"], 3)
+        self.assertEqual(result["open_opportunities"], 1)
+        self.assertEqual(result["closed_opportunities"], 1)
+        self.assertEqual(result["unknown_application_status"], 1)
+        self.assertEqual(
+            [item["application_status"] for item in result["results"]],
+            ["open", "unknown", "closed"],
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()
