@@ -105,7 +105,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"members?\s+of\s+(?:a|the)\s+political\s+part(?:y|ies)|"
         r"politisch(?:es|er|e)?\s+engagement|politische\s+partei|parteimitglied|"
         r"konfession(?:ell|elle|eller|ellen)?|glaubensgemeinschaft|religioese\s+gemeinschaft|"
-        r"geschlecht(?:sidentitaet|szugehoerigkeit)?|geschlechtsidentitaet|sexuelle\s+orientierung|"
+        r"geschlecht(?:sidentitaet|szugehoerigkeit)?|geschlechtsidentitaet|geschlechtsidentität|sexuelle\s+orientierung|"
         r"weiblich|maennlich|männlich|intergeschlechtlich|trans(?:sexuell|identitaet|identität)|"
         r"sexual\s+orientation|gender\s+identity|"
         r"gender|women|woman|female|men|man|male|transgender|non[- ]?binary|single\s+parent|"
