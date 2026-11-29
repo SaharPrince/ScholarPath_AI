@@ -370,6 +370,11 @@ try {
     assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
     await page.waitForSelector("#overlay.show");
+    const matchDetailText = await page.locator("#detailBody").innerText();
+    assert.match(matchDetailText, /Application status/);
+    assert.match(matchDetailText, /Closed — published criteria appear to fit/);
+    assert.match(matchDetailText, /Source verification/);
+    assert.match(matchDetailText, /Not independently verified/);
     assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"]').count(), 0);
 
