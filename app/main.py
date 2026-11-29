@@ -417,7 +417,7 @@ async def match_profile(profile: dict) -> dict:
         "closed_opportunities": sum(item.get("application_status") == "closed" for item in visible_results),
         "unknown_application_status": sum(item.get("application_status") == "unknown" for item in visible_results),
         "results": visible_results,
-        "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Application availability is shown separately from eligibility. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the official provider.",
+        "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Application availability is shown separately from eligibility. Newly discovered source records are not independently verified by ScholarPath; any verification state is shown separately. Confirm the current round, deadline and requirements directly with the official provider.",
     }
 
 
