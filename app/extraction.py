@@ -1338,13 +1338,17 @@ def _classify_applicant_category(body_text: str) -> str:
     text = body_text.lower()
     if re.search(r"\b(universit(?:y|ies)|institutions?|organisations?|organizations?) (?:may|can) apply\b", text):
         return "institution"
-    # Explicit faculty-training identity takes precedence over degree words in
-    # a programme title (for example, a faculty programme leading to a PhD).
-    if re.search(
-        r"\b(faculty members?|professors?|academic staff|faculty training|"
-        r"faculty development|university faculty)\b",
+    # A passing mention of faculty in a reference-letter or partner section
+    # is not enough to classify the intended applicant. Require audience or
+    # programme wording; this still takes precedence over a degree in a
+    # faculty-training programme title (for example, training leading to a PhD).
+    faculty_audience = re.search(
+        r"\b(?:for|to|among)\s+(?:university\s+)?(?:faculty members?|professors?|academic staff)\b|"
+        r"\b(?:faculty members?|professors?|academic staff)\s+(?:may|can|are eligible to)\s+apply\b|"
+        r"\b(?:faculty training|faculty development|university faculty programme|university faculty program)\b",
         text,
-    ):
+    )
+    if faculty_audience:
         return "faculty"
     # Degree-level eligibility is stronger evidence than incidental mentions
     # of work experience or professional references elsewhere on the page.
