@@ -64,6 +64,20 @@ class ProfileMatchingTests(unittest.TestCase):
             )
         )
 
+    def test_stale_source_freshness_is_carried_into_match_result(self):
+        scholarship = {
+            "id": 81,
+            "title": "Stale source opportunity",
+            "is_stale": True,
+            "stale_age_seconds": 125,
+            "application_status": "unknown",
+        }
+        result = match_scholarship(scholarship, [
+            self.criterion("age_limit", "Age limit", "Applicants must be 35 years old or younger.")
+        ], {"age": 20})
+        self.assertTrue(result["source_scan_stale"])
+        self.assertEqual(result["source_scan_age_seconds"], 125)
+
     def test_out_of_range_profile_numbers_remain_unknown(self):
         cases = [
             (
