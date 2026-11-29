@@ -43,6 +43,7 @@ import unittest
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
     _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
+    _is_hec_knowledge_corridor_overview_url,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
 )
 
@@ -70,6 +71,23 @@ class OfficialExtractionOriginTests(unittest.TestCase):
         ):
             with self.subTest(url=url):
                 self.assertIsNone(_safe_official_origin(url))
+
+    def test_hec_corridor_special_case_requires_exact_official_host_and_path(self):
+        self.assertTrue(_is_hec_knowledge_corridor_overview_url(
+            "https://www.hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx"
+        ))
+        self.assertTrue(_is_hec_knowledge_corridor_overview_url(
+            "https://hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx"
+        ))
+        for url in (
+            "https://hec.gov.pk.attacker.example/english/US-PakCorridor/Pages/Default.aspx",
+            "https://attacker-hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx",
+            "https://www.hec.gov.pk.attacker.example/english/US-PakCorridor/Pages/Default.aspx",
+            "https://www.hec.gov.pk/other/Default.aspx",
+            "not a url",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(_is_hec_knowledge_corridor_overview_url(url))
 
     def test_candidate_must_match_configured_source_origin(self):
         source = "https://www.daad.de/en/"
