@@ -412,6 +412,10 @@ async def match_profile(profile: dict) -> dict:
         "likely_eligible": sum(item["match_status"] == "likely_eligible" for item in results),
         "needs_more_information": sum(item["match_status"] == "needs_more_information" for item in results),
         "not_eligible": sum(item["match_status"] == "not_eligible" for item in results),
+        "open_opportunities": sum(item.get("application_status") == "open" for item in visible_results),
+        "upcoming_opportunities": sum(item.get("application_status") == "upcoming" for item in visible_results),
+        "closed_opportunities": sum(item.get("application_status") == "closed" for item in visible_results),
+        "unknown_application_status": sum(item.get("application_status") == "unknown" for item in visible_results),
         "results": visible_results,
         "notice": "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. Application availability is shown separately from eligibility. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the official provider.",
     }
