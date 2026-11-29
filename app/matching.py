@@ -60,7 +60,7 @@ def _safe_public_https_url(value: Any) -> str | None:
     """Expose only absolute public HTTPS links from the trusted scholarship catalogue."""
     if not isinstance(value, str) or not value or len(value) > 2048:
         return None
-    if any(ord(char) < 32 or char.isspace() for char in value):
+    if "\\" in value or any(ord(char) < 32 or char.isspace() for char in value):
         return None
     try:
         parsed = urlsplit(value)
