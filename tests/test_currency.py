@@ -181,6 +181,18 @@ class CurrencyCacheFallbackTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["is_stale"])
         self.assertIn("last successful rate snapshot", result["notice"])
 
+    async def test_stale_fallback_remains_marked_stale_during_retry_window(self):
+        currency_service._cache = self.snapshot(timedelta(hours=1))
+        fetch = AsyncMock(side_effect=CurrencyRateUnavailable("offline"))
+        with patch("app.currency._fetch_snapshot", new=fetch):
+            first = await currency_service.get_currency_snapshot()
+            second = await currency_service.get_currency_snapshot()
+
+        self.assertTrue(first["is_stale"])
+        self.assertTrue(second["is_stale"])
+        self.assertIn("last successful rate snapshot", second["notice"])
+        self.assertEqual(fetch.await_count, 1)
+
     async def test_expired_cached_snapshot_is_not_used_indefinitely(self):
         currency_service._cache = self.snapshot(timedelta(days=4))
         with patch(
