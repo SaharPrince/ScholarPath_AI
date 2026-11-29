@@ -468,6 +468,8 @@ async def match_profile(profile: dict) -> dict:
         "upcoming_opportunities": sum(item.get("application_status") == "upcoming" for item in visible_results),
         "closed_opportunities": sum(item.get("application_status") == "closed" for item in visible_results),
         "unknown_application_status": sum(item.get("application_status") == "unknown" for item in visible_results),
+        "shortlisted_only_opportunities": sum(item.get("application_status") == "shortlisted_only" for item in visible_results),
+        "discontinued_opportunities": sum(item.get("application_status") == "discontinued" for item in visible_results),
         "results": visible_results,
         "notice": notice,
     }
