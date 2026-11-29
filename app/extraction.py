@@ -3715,7 +3715,9 @@ async def _fetch_hec_knowledge_corridor(
         if name == "overview":
             continue
         url = urljoin(HEC_KNOWLEDGE_CORRIDOR_BASE, filename)
-        html, error = await _fetch_page(client, url)
+        html, error = await _fetch_page(
+            client, url, allowed_source_url=HEC_KNOWLEDGE_CORRIDOR_BASE
+        )
         if html:
             pages[name] = (html, url)
     return _parse_hec_knowledge_corridor(pages)
