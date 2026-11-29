@@ -72,6 +72,8 @@ The website interface is intentionally English-only. It does not call a translat
 - Live page fetches are restricted to the configured official source origin; linked eligibility pages must remain on that origin, while separately curated pages are explicitly allowlisted. Fetches reject credentials, nonstandard ports, non-HTML responses, oversized bodies, and cross-origin redirects.
 - Baseline browser headers restrict framing, object embedding, referrers, device permissions, and resource origins. Inline scripts and styles remain allowed because the current single-page interface uses them.
 - Matching is performed in memory. The application does not write applicant profiles or match results to its scholarship database.
+- Sensitive eligibility criteria are detected in English and supported German wording (including financial need, religious/church affiliation, political affiliation, gender identity, and family-care circumstances) and are left for private provider review rather than applicant disclosure.
+- Official-page extraction falls back to UTF-8 replacement decoding when a provider advertises an unsupported charset, so one malformed charset label does not abort the discovery scan.
 
 ## Trust and application status
 
