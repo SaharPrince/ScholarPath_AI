@@ -39,13 +39,41 @@ from app.extraction import (
 )
 import sqlite3
 import unittest
+from bs4 import BeautifulSoup
 
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
+    _find_labeled_text,
     _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
     _is_hec_knowledge_corridor_overview_url,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
 )
+
+
+class LabeledFieldExtractionBoundaryTests(unittest.TestCase):
+    def test_field_label_must_begin_the_content_node(self):
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>For more details, application deadline: 15 June 2027.</p>
+              <p>Application deadline: 30 June 2027.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertEqual(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text"),
+            "30 June 2027.",
+        )
+
+    def test_embedded_label_without_a_standalone_field_is_not_extracted(self):
+        soup = BeautifulSoup(
+            "<main><p>For more details, application deadline: 15 June 2027.</p></main>",
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
 
 
 class OfficialExtractionOriginTests(unittest.TestCase):
