@@ -45,6 +45,15 @@ def _text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def _contains_region_alias(text: str, aliases: tuple[str, ...]) -> bool:
+    """Match region abbreviations as tokens, never as arbitrary substrings."""
+    for alias in aliases:
+        pattern = r"(?<![a-z0-9])" + re.escape(alias.casefold()) + r"(?![a-z0-9])"
+        if re.search(pattern, text.casefold()):
+            return True
+    return False
+
+
 def _result(state: str, explanation: str) -> dict[str, str]:
     return {"status": state, "explanation": explanation}
 
@@ -433,7 +442,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                     "Gilgit-Baltistan": ("gilgit-baltistan", "gilgit baltistan", "gb"),
                 }
                 required_regions = [name for name, aliases in region_aliases.items()
-                                    if any(alias in lower for alias in aliases)]
+                                    if _contains_region_alias(lower, aliases)]
                 domicile = _text(profile.get("domicile_region")).lower()
                 if len(required_regions) != 1:
                     return _result("unknown", "The official domicile rule lists multiple or unclear regions; it needs a closer check.")
@@ -453,7 +462,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 "Gilgit-Baltistan": ("gilgit-baltistan", "gilgit baltistan", "gb"),
             }
             required_regions = [name for name, aliases in region_aliases.items()
-                                if any(alias in lower for alias in aliases)]
+                                if _contains_region_alias(lower, aliases)]
             domicile = _text(profile.get("domicile_region")).lower()
             if len(required_regions) != 1:
                 return _result("unknown", "The official domicile rule lists multiple or unclear regions; it needs a closer check.")
