@@ -561,7 +561,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   <div><strong id="guideProgressText">Loading your checklist…</strong><span id="guideProgressCount">—</span></div>
   <div class="guide-progress-track"><span id="guideProgressBar"></span></div>
  </div>
- <div class="guide-notice" id="guideNotice">Loading the latest guide content…</div>
+ <div class="guide-notice" id="guideNotice" role="status" aria-live="polite">Loading the latest guide content…</div>
  <div class="guide-sections" id="guideSections"></div>
  <p class="guide-footnote">Visa rules, financial amounts and local housing availability can change. Always confirm details with the German Missions in Pakistan, your university or the relevant German authority.</p>
 </section>
@@ -605,7 +605,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  <div class="match-results" id="matchResults" aria-live="polite"></div>
 </section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
 <div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></div></div>
-<div class="resultsline"><span id="resultCount">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
+<div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 </main>
