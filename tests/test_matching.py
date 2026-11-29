@@ -1431,6 +1431,7 @@ class CatalogueLinkTrustBoundaryTests(unittest.TestCase):
             "https://[::1]/apply",
             "//example.edu/apply",
             "https://example.edu/line\nbreak",
+            r"https://trusted.example\\@evil.example/path",
             "https://example.edu/" + ("x" * 2050),
             None,
             {"url": "https://example.edu"},
