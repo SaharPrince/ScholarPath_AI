@@ -973,6 +973,8 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
         "deadline_date": scholarship.get("deadline_date"),
         "application_status": scholarship.get("application_status", "unknown"),
         "verification_status": scholarship.get("status", "unverified"),
+        "source_scan_stale": bool(scholarship.get("is_stale", False)),
+        "source_scan_age_seconds": scholarship.get("stale_age_seconds"),
         "source_name": scholarship.get("source_name"),
         "source_url": scholarship.get("source_url"),
         "application_url": scholarship.get("application_url"),
