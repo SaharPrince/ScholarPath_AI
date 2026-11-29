@@ -553,8 +553,11 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         age = _profile_number(profile, "age", 13, 100)
         if age is None:
             return _result("unknown", "Add your age to check the published age limit.")
+        limits = [
+            int(value)
+            for value in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)
+        ]
         if re.search(r"(?i)\b(?:exceptions?|ausnahmen?)\b", lower):
-            limits = [int(x) for x in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)]
             if limits and age >= min(limits):
                 return _result(
                     "unknown",
