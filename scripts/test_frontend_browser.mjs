@@ -188,7 +188,9 @@ try {
           needs_more_information: 0,
           not_eligible: 0,
           open_opportunities: 0,
+          upcoming_opportunities: 1,
           closed_opportunities: 1,
+          unknown_application_status: 1,
           notice: "Preliminary matching only.",
           results: [{
             id: 501,
@@ -353,6 +355,7 @@ try {
     assert.match(matchResultsText, /Closed — published criteria appear to fit/, "closed rounds must not be presented as actionable");
     assert.match(matchResultsText, /source unverified/, "eligibility fit must remain distinct from source verification");
     assert.match(matchResultsText, /Closed rounds/, "application availability must be counted separately from criteria fit");
+    assert.match(matchResultsText, /1 upcoming · 1 unknown/, "upcoming and unknown application states must be visible in the summary");
     assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
     await page.waitForSelector("#overlay.show");
