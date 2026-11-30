@@ -3283,15 +3283,17 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
           <h1>International Research Scholarship</h1>
           <p>The programme is aimed at early-career researchers.</p>
           <p>The scholarship is restricted to doctoral candidates.</p>
+          <p>The award is available exclusively to doctoral candidates.</p>
         </main></body></html>
         """
         from app.extraction import _is_mandatory_criterion
 
         criteria = extract_criteria_from_html(html)
         audiences = [item for item in criteria if item[0] == "target_audience"]
-        self.assertEqual(len(audiences), 2)
+        self.assertEqual(len(audiences), 3)
         self.assertFalse(_is_mandatory_criterion(audiences[0][0], audiences[0][2]))
         self.assertTrue(_is_mandatory_criterion(audiences[1][0], audiences[1][2]))
+        self.assertTrue(_is_mandatory_criterion(audiences[2][0], audiences[2][2]))
 
 
 if __name__ == "__main__":
