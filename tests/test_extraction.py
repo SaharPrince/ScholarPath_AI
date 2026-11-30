@@ -3260,9 +3260,11 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
         cases = (
             ("The programme is aimed at early-career researchers.", False),
             ("The scholarship is intended for international students.", False),
+            ("The programme is only for doctoral candidates.", True),
             ("The programme is restricted to doctoral candidates.", True),
             ("The award is limited to applicants enrolled at a German university.", True),
             ("Das Stipendium richtet sich ausschließlich an Promovierende.", True),
+            ("Das Stipendium richtet sich nur an Promovierende.", True),
         )
         for statement, expected_mandatory in cases:
             with self.subTest(statement=statement):
