@@ -413,7 +413,11 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         return True
     if re.search(
         r"\b(preferred|preferable|encouraged|recommended|desirable|an advantage|"
-        r"priority (?:will be|is) given|particularly welcome|should be poised|poised to assume)\b",
+        r"priority (?:will be|is) given|particularly welcome|should be poised|poised to assume|"
+        r"optional|not required|not mandatory|not compulsory|not essential|"
+        r"not a prerequisite|nice to have|may be considered|can strengthen (?:the )?application|"
+        r"wünschenswert|freiwillig|nicht erforderlich|nicht verpflichtend|keine voraussetzung|"
+        r"von vorteil)\b",
         text,
     ):
         return False
