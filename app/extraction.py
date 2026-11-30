@@ -346,8 +346,14 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         r"(?:submit|upload|provide|send|complete|fill in|register|apply|contact|"
         r"einreichen|hochladen|vorlegen|ausfüllen|registrieren|kontaktieren|"
         r"bewerben)\b|"
-        r"(?i)\b(?:applications?|application forms?)\s+(?:must|should|need to)\s+"
-        r"(?:be submitted|be completed|be uploaded)\b",
+        r"(?i)\b(?:applications?|application forms?)\s+(?:must|should|need to|can only)\s+"
+        r"(?:be submitted|be completed|be uploaded|be filed)\b|"
+        r"(?i)\b(?:applications?|application forms?)\s+(?:are|is)\s+"
+        r"(?:submitted|completed|uploaded|filed)\s+(?:only\s+)?(?:through|via|using)\b|"
+        r"(?i)\b(?:bewerbungen?|antr[aä]ge?)\s+(?:m[uü]ssen|muss|k[oö]nnen nur)\s+"
+        r"(?:online\s+)?(?:eingereicht|gestellt|abgegeben|ausgefüllt)\s+werden\b|"
+        r"(?i)\b(?:die )?bewerbung\s+erfolgt\s+(?:ausschließlich|nur)\s+"
+        r"(?:online|über)\b",
         statement,
     ):
         return "application_requirements", "Application process"
