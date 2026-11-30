@@ -362,7 +362,7 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
     # neutral phrases such as "aimed at" remain descriptive only.
     if re.search(
         r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|"
-        r"for applicants? who|richtet sich an|ist gedacht für|konzipiert für|"
+        r"for applicants? who|richtet sich (?:ausschließlich )?an|ist gedacht für|konzipiert für|"
         r"zielgruppe sind)\b",
         statement,
     ):
@@ -1054,7 +1054,7 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"cannot apply|preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
         r"particularly welcome|priority (?:will be|is) given|at least|minimum of|maximum age|no older than|"
         r"no more than|between \d|professional experience|from the following countries|"
-        r"aimed at|intended for|designed for|target(?:ed)? at|richtet sich an|"
+        r"aimed at|intended for|designed for|target(?:ed)? at|richtet sich (?:ausschließlich )?an|"
         r"ist gedacht für|konzipiert für|zielgruppe sind|"
         r"citizens? of|nationals? of|resident in|residing in|"
         r"hold a (?:bachelor|master|doctoral)|have completed|"
