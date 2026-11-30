@@ -337,6 +337,20 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         text,
     ):
         return "application_requirements", "Previous education or training clarification"
+    # Instructions for completing or transmitting an application are process
+    # steps, not personal eligibility gates. Keep them visible, but prevent
+    # matching from treating a portal action as a qualification.
+    if re.search(
+        r"(?i)\b(?:must|should|required to|need to|needs to|please|müssen|muss|"
+        r"erforderlich ist es|bitte)\s+(?:also\s+)?"
+        r"(?:submit|upload|provide|send|complete|fill in|register|apply|contact|"
+        r"einreichen|hochladen|vorlegen|ausfüllen|registrieren|kontaktieren|"
+        r"bewerben)\b|"
+        r"(?i)\b(?:applications?|application forms?)\s+(?:must|should|need to)\s+"
+        r"(?:be submitted|be completed|be uploaded)\b",
+        statement,
+    ):
+        return "application_requirements", "Application process"
     if re.search(r"\b(?:under|less than|below)\s+\d{1,2}\s+years?\s+old\b|\b\d{1,2}\s+years?\s+old\b", text):
         return "age_limit", "Age limit"
     if re.search(r"\b(?:unter\s+\d{1,2}\s+jahre|jünger\s+als\s+\d{1,2}\s+jahre)\b", text):
