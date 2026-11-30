@@ -3254,5 +3254,41 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
         self.assertEqual(study_kind, "study_level")
 
 
+    def test_target_audience_is_informational_unless_source_explicitly_restricts_it(self):
+        from app.extraction import _classify_eligibility_statement, _is_mandatory_criterion
+
+        cases = (
+            ("The programme is aimed at early-career researchers.", False),
+            ("The scholarship is intended for international students.", False),
+            ("The programme is restricted to doctoral candidates.", True),
+            ("The award is limited to applicants enrolled at a German university.", True),
+            ("Das Stipendium richtet sich ausschließlich an Promovierende.", True),
+        )
+        for statement, expected_mandatory in cases:
+            with self.subTest(statement=statement):
+                kind, _ = _classify_eligibility_statement(statement)
+                self.assertEqual(kind, "target_audience")
+                self.assertEqual(
+                    _is_mandatory_criterion(kind, statement),
+                    expected_mandatory,
+                )
+
+    def test_unlabelled_target_audience_statements_are_preserved_without_becoming_gates(self):
+        html = """
+        <html><body><main>
+          <h1>International Research Scholarship</h1>
+          <p>The programme is aimed at early-career researchers.</p>
+          <p>The scholarship is restricted to doctoral candidates.</p>
+        </main></body></html>
+        """
+        from app.extraction import _is_mandatory_criterion
+
+        criteria = extract_criteria_from_html(html)
+        audiences = [item for item in criteria if item[0] == "target_audience"]
+        self.assertEqual(len(audiences), 2)
+        self.assertFalse(_is_mandatory_criterion(audiences[0][0], audiences[0][2]))
+        self.assertTrue(_is_mandatory_criterion(audiences[1][0], audiences[1][2]))
+
+
 if __name__ == "__main__":
     unittest.main()
