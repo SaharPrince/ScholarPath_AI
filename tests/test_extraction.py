@@ -3262,6 +3262,8 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
             ("The scholarship is intended for international students.", False),
             ("The programme is only for doctoral candidates.", True),
             ("The programme is restricted to doctoral candidates.", True),
+            ("The scholarship is available exclusively to doctoral candidates.", True),
+            ("For international students only, the award is available.", True),
             ("The award is limited to applicants enrolled at a German university.", True),
             ("Das Stipendium richtet sich ausschließlich an Promovierende.", True),
             ("Das Stipendium richtet sich nur an Promovierende.", True),
