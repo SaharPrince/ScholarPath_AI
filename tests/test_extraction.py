@@ -1694,6 +1694,31 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertFalse(_is_mandatory_criterion("eligibility", "Applicants with science backgrounds are particularly encouraged."))
         self.assertFalse(_is_mandatory_criterion("eligibility", "Relevant experience is preferred."))
 
+    def test_explicitly_optional_eligibility_details_are_not_mandatory(self) -> None:
+        optional_statements = (
+            "A second language is optional.",
+            "Prior research experience is not required.",
+            "A portfolio is not a prerequisite.",
+            "Additional certificates are not compulsory.",
+            "Knowledge of German is nice to have.",
+            "Applicants with publications may be considered favourably.",
+            "Volunteer experience can strengthen the application.",
+            "Deutschkenntnisse sind wünschenswert.",
+            "Ein Praktikum ist keine Voraussetzung.",
+            "Zusätzliche Sprachkenntnisse sind von Vorteil.",
+        )
+        for statement in optional_statements:
+            with self.subTest(statement=statement):
+                self.assertFalse(_is_mandatory_criterion("eligibility", statement))
+
+    def test_optional_wording_does_not_override_explicit_age_boundary(self) -> None:
+        self.assertTrue(
+            _is_mandatory_criterion(
+                "age_limit",
+                "Applicants should be between 18 and 30 years old; no upper age limit applies to the second category.",
+            )
+        )
+
     def test_klu_scholarship_overview_is_not_misclassified_as_one_award(self) -> None:
         self.assertTrue(_is_generic_title("Scholarships & Financial Aid"))
         self.assertTrue(_is_generic_title("KLU Scholarships & Financial Aid"))
