@@ -3215,5 +3215,42 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
         self.assertIsNone(result)
 
 
+    def test_application_submission_steps_are_not_misclassified_as_eligibility(self):
+        html = """
+        <html><body><main>
+          <h1>International Student Scholarship</h1>
+          <h2>Eligibility</h2>
+          <p>Applicants must be enrolled at a recognised university.</p>
+          <p>Applicants must submit the completed application through the online portal.</p>
+          <p>Bewerber müssen ihre Unterlagen über das Bewerbungsportal einreichen.</p>
+        </main></body></html>
+        """
+        criteria = extract_criteria_from_html(html)
+        process_steps = [
+            item for item in criteria
+            if item[0] == "application_requirements"
+        ]
+        eligibility = [
+            item for item in criteria
+            if item[0] not in {"application_requirements", "required_documents"}
+            and _is_mandatory_criterion(item[0], item[2])
+        ]
+        self.assertEqual(len(process_steps), 2)
+        self.assertTrue(all(not _is_mandatory_criterion(item[0], item[2]) for item in process_steps))
+        self.assertTrue(any("enrolled at a recognised university" in item[2] for item in eligibility))
+
+    def test_application_process_classification_does_not_hide_academic_eligibility(self):
+        from app.extraction import _classify_eligibility_statement
+
+        process_kind, _ = _classify_eligibility_statement(
+            "Applicants must upload proof of their completed application through the portal."
+        )
+        study_kind, _ = _classify_eligibility_statement(
+            "Applicants must hold a recognised bachelor's degree."
+        )
+        self.assertEqual(process_kind, "application_requirements")
+        self.assertEqual(study_kind, "study_level")
+
+
 if __name__ == "__main__":
     unittest.main()
