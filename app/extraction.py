@@ -357,6 +357,16 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         statement,
     ):
         return "application_requirements", "Application process"
+    # Keep broad audience descriptions separate from eligibility gates. Explicit
+    # exclusivity is preserved in the text and later treated as a hard boundary;
+    # neutral phrases such as "aimed at" remain descriptive only.
+    if re.search(
+        r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|"
+        r"for applicants? who|richtet sich an|ist gedacht für|konzipiert für|"
+        r"zielgruppe sind)\b",
+        statement,
+    ):
+        return "target_audience", "Target audience"
     if re.search(r"\b(?:under|less than|below)\s+\d{1,2}\s+years?\s+old\b|\b\d{1,2}\s+years?\s+old\b", text):
         return "age_limit", "Age limit"
     if re.search(r"\b(?:unter\s+\d{1,2}\s+jahre|jünger\s+als\s+\d{1,2}\s+jahre)\b", text):
@@ -398,7 +408,15 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         # This describes a funding type the foundation does not offer; it is
         # not a personal exclusion that should make doctoral applicants fail.
         return False
-    if criterion_type in {"target_audience", "selection_process", "selection_criteria"}:
+    if criterion_type == "target_audience":
+        # A descriptive target group is not automatically exclusive. Only
+        # explicit restriction language may become an eligibility boundary.
+        return bool(re.search(
+            r"(?i)\b(?:only|exclusively|restricted to|limited to|solely|"
+            r"must be|may only|can only|ausschließlich|nur|vorbehalten)\b",
+            requirement_text,
+        ))
+    if criterion_type in {"selection_process", "selection_criteria"}:
         # These describe award administration or ranking, not applicant eligibility.
         return False
     if criterion_type == "age_limit" and re.search(
@@ -1036,6 +1054,8 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"cannot apply|preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
         r"particularly welcome|priority (?:will be|is) given|at least|minimum of|maximum age|no older than|"
         r"no more than|between \d|professional experience|from the following countries|"
+        r"aimed at|intended for|designed for|target(?:ed)? at|richtet sich an|"
+        r"ist gedacht für|konzipiert für|zielgruppe sind|"
         r"citizens? of|nationals? of|resident in|residing in|"
         r"hold a (?:bachelor|master|doctoral)|have completed|"
         r"müssen|muss|sollten|soll|voraussetzung(?:en)?|erforderlich|"
