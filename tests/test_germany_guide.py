@@ -67,6 +67,8 @@ class GermanyGuideTests(unittest.TestCase):
         self.assertIn("guarantee", content)
         self.assertIn("one-time codes", content)
         self.assertIn("do not require agents", content)
+        self.assertIn("references independently", content)
+        self.assertIn("written list of services and fees", content)
 
     def test_guide_uses_live_official_pages_for_changeable_information(self):
         guide = get_germany_guide()
