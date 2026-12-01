@@ -43,7 +43,7 @@ class PublicScholarshipCacheHeaderTests(unittest.IsolatedAsyncioTestCase):
                 response = await client.post("/api/match", json=profile)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsNone(response.headers.get("cache-control"))
+        self.assertEqual(response.headers.get("cache-control"), "no-store")
 
     async def test_matching_accepts_optional_current_university_details(self):
         transport = httpx.ASGITransport(app=main.app)
