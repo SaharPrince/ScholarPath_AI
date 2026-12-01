@@ -991,7 +991,7 @@ const adaptiveQuestions = {
  age:["How old are you?","number",13,100],
  residence_country:["Which country is your permanent residence?","text"],
  dual_national:["Do you hold another nationality as well?","yesno"],
- domicile_region:["Which province or region is your permanent domicile?","text"],
+ domicile_region:["Which province or region is your permanent domicile?","options",[["Punjab","Punjab"],["Sindh","Sindh"],["Khyber Pakhtunkhwa","Khyber Pakhtunkhwa"],["Balochistan","Balochistan"],["Islamabad Capital Territory","Islamabad Capital Territory"],["Azad Jammu and Kashmir","Azad Jammu and Kashmir"],["Gilgit-Baltistan","Gilgit-Baltistan"]]],
  german_language_level:["What is your current German language level?","options",[["NONE","No German yet"],["A1","A1"],["A2","A2"],["B1","B1"],["B2","B2"],["C1","C1"],["C2","C2"]]],
  months_in_germany:["How many months have you lived in Germany?","number",0,1200],
  residence_duration_exception:["Does either published exception apply?","options",[["prior_study","I previously studied in Germany"],["study_preparation","I completed study preparation in Germany"],["none","Neither exception applies"]]],
@@ -1005,7 +1005,7 @@ const adaptiveQuestions = {
  current_semester_in_program:["Which semester are you currently studying in?","number",1,30],
  first_semester_timing:["What is the status of your Master's programme?","options",[["not_started","It has not started yet"],["at_beginning","At the beginning of semester 1"],["after_beginning","Semester 1 has progressed"],["later_semester","I am in a later semester"]]],
  months_remaining_in_program:["How many months remain in your current study programme?","number",0,120],
- apprenticeship_year:["Which year of your apprenticeship are you in?","number",1,5],
+ apprenticeship_year:["Which year of your apprenticeship are you in?","number",1,4],
  apprenticeship_second_year_stage:["Are you still at the beginning of your second apprenticeship year?","options",[["beginning","Yes, at the beginning"],["later","No, later in the year"]]],
  recognized_apprenticeship:["Is your apprenticeship recognised under the training framework named by the provider?","yesno"],
  has_training_contract:["Do you have an apprenticeship contract or written training-place offer?","yesno"],
@@ -1095,6 +1095,24 @@ function adaptiveNormalize(){
  ["dual_national","currently_enrolled_in_germany","currently_enrolled_at_current_university","applied_to_current_university","recognized_apprenticeship","has_training_contract","receiving_other_scholarship","has_phd","doctoral_admission_confirmed","doctoral_project_final_phase","admission_confirmed","regular_government_employee","public_university_faculty","approved_rd_researcher"].forEach(k=>{if(data[k]==="true")data[k]=true;else if(data[k]==="false")data[k]=false;});
  return data;
 }
+const adaptiveIntegerFields=new Set([
+ "age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters",
+ "current_semester_in_program","months_remaining_in_program","apprenticeship_year",
+ "hat_score","gre_score","years_of_education","university_qs_rank"
+]);
+const adaptiveTextLimits={
+ residence_country:80,
+ current_university_name:140,
+ education_field:120
+};
+function adaptiveInputStep(key){
+ if(adaptiveIntegerFields.has(key))return "1";
+ if(key==="professional_experience_years")return "0.5";
+ return "any";
+}
+function adaptiveInputTextLimit(key){
+ return adaptiveTextLimits[key]||140;
+}
 function adaptiveRenderQuestion(question){
  const box=$("matchResults"),[label,type,a,b]=question.definition;
  box.classList.add("show");
@@ -1111,7 +1129,7 @@ function adaptiveRenderQuestion(question){
   control=document.createElement("input");control.type=type;control.placeholder=type==="number"?"Enter a number":"Type your answer";
   if(a!==undefined)control.min=a;if(b!==undefined)control.max=b;
  }
- control.id="adaptiveAnswer";if(type==="number"){control.step="any";control.inputMode="decimal";}else if(type==="text"){control.maxLength=140;}control.required=true;control.setAttribute("aria-describedby","adaptiveScholarship");control.style.cssText="width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:10px;font:inherit";
+ control.id="adaptiveAnswer";if(type==="number"){control.step=adaptiveInputStep(question.key);control.inputMode=adaptiveIntegerFields.has(question.key)?"numeric":"decimal";}else if(type==="text"){control.maxLength=adaptiveInputTextLimit(question.key);}control.required=true;control.setAttribute("aria-describedby","adaptiveScholarship");control.style.cssText="width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:10px;font:inherit";
  box.querySelector("#adaptiveControl").appendChild(control);
  box.querySelector("#adaptiveContinue").addEventListener("click",()=>{if(!control.reportValidity())return;adaptiveProfile[question.key]=control.value;adaptiveRun();});
 }
