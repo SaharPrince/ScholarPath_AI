@@ -75,7 +75,11 @@ def _safe_public_https_url(value: Any) -> str | None:
         ):
             return None
         normalized_host = host.encode("idna").decode("ascii").casefold().rstrip(".")
-        if "." not in normalized_host:
+        if (
+            normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+            or "." not in normalized_host
+        ):
             return None
         try:
             ipaddress.ip_address(normalized_host)
