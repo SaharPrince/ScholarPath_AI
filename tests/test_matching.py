@@ -112,6 +112,21 @@ class ProfileMatchingTests(unittest.TestCase):
             "fail",
         )
 
+    def test_german_exclusive_doctoral_audience_matches_phd_level(self):
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "Das Stipendium richtet sich ausschließlich an Promovierende.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            "fail",
+        )
+
     def test_non_academic_exclusive_audience_stays_for_manual_review(self):
         from app.matching import _target_level_mismatch
 
