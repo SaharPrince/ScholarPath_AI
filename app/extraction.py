@@ -1239,6 +1239,7 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
                 # mandatory-status check can distinguish descriptive reach
                 # from an explicit applicant-only restriction.
                 kind, label = classified_kind, classified_label
+            elif re.search(r"(?i)\b(preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
                          r"particularly welcome|priority (?:will be|is) given|welcome applications|"
                          r"an advantage|besonders willkommen|engagiert(?:e|en)?|"
                          r"ausdrücklich zu einer bewerbung ermutigt|bevorzugt berücksichtigt)\b", statement):

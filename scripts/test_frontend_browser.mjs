@@ -319,7 +319,7 @@ try {
     const originalChecks = [
       [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
       [/A third-party application portal/, "third-party portal wording"],
-      [/Anträge müssen bis zum 15\\. Oktober/, "untranslated application deadline"]
+      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"]
     ];
     for (const [pattern, label] of originalChecks) {
       const detail = original.filter({ hasText: pattern });
