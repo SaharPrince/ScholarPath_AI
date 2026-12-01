@@ -232,7 +232,7 @@ class OfficialExtractionFetchTests(unittest.IsolatedAsyncioTestCase):
     async def test_unsupported_charset_falls_back_to_utf8_with_replacement(self):
         client = _FakePageClient(
             _FakePageResponse(
-                chunks=[b"<html>caf\\xc3\\xa9</html>"],
+                chunks=[b"<html>caf\xc3\xa9</html>"],
                 encoding="not-a-real-codec",
             )
         )
@@ -1735,13 +1735,17 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertIsNone(parse_scholarship_page(html, "https://example.org/scholarship"))
 
 
-    def test_explicit_official_current_status_overrides_date_inference(self) -> None:
+    def test_expired_deadline_beats_stale_open_flag_but_explicit_current_status_is_used(self) -> None:
         self.assertEqual(
             _classify_application_status("Deadline: 1 January 2099", "2099-01-01", "Closed"),
             "closed",
         )
         self.assertEqual(
             _classify_application_status("Deadline: 1 January 2020", "2020-01-01", "Open"),
+            "closed",
+        )
+        self.assertEqual(
+            _classify_application_status("Current application window", "2099-01-01", "Open"),
             "open",
         )
         self.assertEqual(
