@@ -200,10 +200,10 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
     # "false" is malformed metadata, not permission to evaluate a preference
     # as a hard eligibility gate.
     mandatory = _mandatory_state(criterion)
-    if mandatory is False:
-        return _result("informational", "This is selection or programme information, not a mandatory eligibility check.")
     if mandatory is None:
         return _result("unknown", "The provider's requirement classification needs review; no eligibility decision was inferred.")
+    if kind in {"selection_criteria", "selection_process"} or mandatory is False:
+        return _result("informational", "This is selection or programme information, not a mandatory eligibility check.")
 
     # Sensitive circumstances are not collected or inferred by this matcher.
     if re.search(
@@ -792,7 +792,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         target_key = _target_study_level_key(target)
         explicit_applicant_levels = _explicit_applicant_study_levels(lower)
         study_level_matched = False
-        if explicit_applicant_levels:
+        if len(explicit_applicant_levels) > 1:
             if target_key is None:
                 return _result("unknown", "Choose your intended study level to check the applicant group named by the provider.")
             if target_key not in explicit_applicant_levels:
