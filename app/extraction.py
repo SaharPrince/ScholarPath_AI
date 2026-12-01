@@ -362,9 +362,11 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
     # neutral phrases such as "aimed at" remain descriptive only.
     if re.search(
         r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|"
+        r"(?:aimed|intended|designed|targeted) (?:only|exclusively) (?:at|for)|"
+        r"(?:only|exclusively) (?:aimed|intended|designed|targeted) (?:at|for)|"
         r"only for|only to|only applicants?|only candidates?|only students?|"
         r"exclusively for|exclusively to|available (?:only|exclusively) to|"
-        r"open (?:only|exclusively) to|restricted to|limited to|solely for|solely to|"
+        r"open (?:only|exclusively) to|restricted to|limited to|solely for|solely to|reserved for|"
         r"for\s+(?:international|domestic|doctoral|phd|master'?s|bachelor'?s|"
         r"undergraduate|postgraduate|graduate|early-career)\s+"
         r"(?:students?|candidates?|applicants?)\s+only|"
