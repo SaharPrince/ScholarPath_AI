@@ -934,6 +934,16 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         # division, entry-test scores, or unrelated percentages as equivalent.
         if (not re.search(r"\b(?:hat|gre)\b", lower)
                 and any(term in lower for term in ("marks", "aggregate", "percentage", "percent"))):
+            if re.search(
+                r"\b(?:maximum|max\.?|at most|not more than|no more than|below|less than|under|"
+                r"not exceed(?:s|ed)?|does not exceed|must not exceed)\s*(?:of\s*)?"
+                r"\d{1,3}(?:\.\d+)?\s*(?:%|percent|marks?)",
+                lower,
+            ):
+                return _result(
+                    "unknown",
+                    "The provider includes an upper percentage or marks limit. This combined range needs manual review before it can be compared safely.",
+                )
             percentage_matches = list(re.finditer(
                 r"(?:minimum|at least|not less than|above|aggregate of|score of)\s*(\d{1,3}(?:\.\d+)?)\s*%?",
                 lower,
@@ -960,6 +970,17 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("pass", f"Your reported marks ({percentage:g}%) meet the published minimum of {minimum_percentage:g}%.")
 
         if "cgpa" in lower:
+            if re.search(
+                r"\b(?:maximum|max\.?|at most|not more than|no more than|below|less than|under|"
+                r"not exceed(?:s|ed)?|does not exceed|must not exceed)\b.{0,40}\b(?:cgpa|cumulative grade point average)\b|"
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,40}\b(?:maximum|max\.?|at most|"
+                r"not more than|no more than|below|less than|under|not exceed(?:s|ed)?|does not exceed)\b",
+                lower,
+            ):
+                return _result(
+                    "unknown",
+                    "The provider includes an upper CGPA limit or range. Review the complete grading rule with the provider.",
+                )
             threshold_matches = list(re.finditer(
                 r"(?:minimum|min\.?|at least|required|of)?\s*(?:a\s+)?(?:cgpa|cumulative grade point average)\s*(?:of|:)?\s*(\d+(?:\.\d+)?)\s*(?:/\s*(\d+(?:\.\d+)?))?",
                 lower,
