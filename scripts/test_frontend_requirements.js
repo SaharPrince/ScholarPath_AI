@@ -51,7 +51,7 @@ const compoundPairs = requirementPairs("study_level", "Study requirements", comp
 assert.equal(compoundPairs.length, 1, "compound requirements must not be split into partial summaries");
 assert.match(compoundPairs[0][1], /all disciplines.*full-time.*state-recognized university/i);
 
-const freshnessStart = inlineScript.indexOf("function sourceCheckedLabel(");
+const freshnessStart = inlineScript.indexOf("function elapsedAgeLabel(");
 const freshnessEnd = inlineScript.indexOf("\\nfunction criteriaEvidenceLabel(", freshnessStart);
 assert.ok(freshnessStart >= 0 && freshnessEnd > freshnessStart, "source freshness helper must remain available");
 const fixedNow = Date.parse("2026-12-01T10:00:00Z");
@@ -61,15 +61,15 @@ class FixedDate extends Date {
 const freshnessSandbox = { Date: FixedDate };
 vm.runInNewContext(
   inlineScript.slice(freshnessStart, freshnessEnd) +
-    "\\nglobalThis.sourceCheckedLabel = sourceCheckedLabel;",
+    "\\nglobalThis.freshnessHelpers = { sourceCheckedLabel, elapsedAgeLabel };",
   freshnessSandbox
 );
 assert.equal(
-  freshnessSandbox.sourceCheckedLabel({ last_checked_at: "2026-12-01T09:55:00Z" }),
+  freshnessSandbox.freshnessHelpers.sourceCheckedLabel({ last_checked_at: "2026-12-01T09:55:00Z" }),
   "Checked 5 mins ago"
 );
 assert.equal(
-  freshnessSandbox.sourceCheckedLabel({ source_scan_stale: true, source_scan_age_seconds: 3600 }),
+  freshnessSandbox.freshnessHelpers.sourceCheckedLabel({ source_scan_stale: true, source_scan_age_seconds: 3600 }),
   "Last successful scan · 1 hr ago"
 );
 assert.match(inlineScript, /Extracted source notes/);
