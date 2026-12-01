@@ -361,16 +361,19 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
     # exclusivity is preserved in the text and later treated as a hard boundary;
     # neutral phrases such as "aimed at" remain descriptive only.
     if re.search(
-        r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|only for|only applicants?|only candidates?|only students?|"
-        r"exclusively for|exclusively to|available only to|available exclusively to|open only to|open exclusively to|"
-        r"restricted to|limited to|solely for|solely|must be|may only|can only|"
-        r"for (?:doctoral|phd|master'?s|bachelor'?s|international|domestic|undergraduate|graduate|postgraduate) "
-        r"(?:students?|candidates?|applicants?) only|for applicants? who|"
-        r"richtet sich (?:(?:ausschließlich|nur) )?an|ist gedacht für|konzipiert für|"
-        r"ausschließlich für|nur für|zielgruppe sind)\b",
+        r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|"
+        r"only for|only to|only applicants?|only candidates?|only students?|"
+        r"exclusively for|exclusively to|available (?:only|exclusively) to|"
+        r"open (?:only|exclusively) to|restricted to|limited to|solely for|solely to|"
+        r"for\s+(?:international|domestic|doctoral|phd|master'?s|bachelor'?s|"
+        r"undergraduate|postgraduate|graduate|early-career)\s+"
+        r"(?:students?|candidates?|applicants?)\s+only|"
+        r"for applicants? who|richtet sich (?:(?:ausschließlich|nur) )?an|"
+        r"ist gedacht für|konzipiert für|ausschließlich für|nur für|"
+        r"zielgruppe sind)\b",
         statement,
     ):
-        return "target_audience", "Target audience"
+        return "target_audience", "Target audience"        return "target_audience", "Target audience"
     if re.search(r"\b(?:under|less than|below)\s+\d{1,2}\s+years?\s+old\b|\b\d{1,2}\s+years?\s+old\b", text):
         return "age_limit", "Age limit"
     if re.search(r"\b(?:unter\s+\d{1,2}\s+jahre|jünger\s+als\s+\d{1,2}\s+jahre)\b", text):
