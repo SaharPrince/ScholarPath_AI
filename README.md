@@ -18,7 +18,7 @@ The product is deliberately limited to two jobs:
 - Each serverless instance also shares one in-memory source scan for 60 seconds; concurrent requests wait for the same scan instead of launching duplicate provider requests.
 - The static source registry is edge-cached for one hour because it changes only with a code deployment.
 - Results and extracted criteria are assembled in memory; no scholarship result is written to a database.
-- Each extracted opportunity includes a `last_checked_at` timestamp for when its source page was fetched; this timestamp is not independent verification.
+- Each extracted opportunity includes a `last_checked_at` timestamp for when its source page was fetched; this timestamp is not independent verification. Catalogue and match details display this age, extracted source notes, and how many structured eligibility criteria have a usable official evidence link.
 - `GET /api/discovery-status` reports source checks, timeouts, unavailable pages, and whether the latest scan was partial. The website warns students when coverage is incomplete; an incomplete scan is never presented as a complete catalogue.
 - If a fresh scan fails, the service may serve the last successful in-process scan for at most five minutes. During that fallback, previously open/upcoming rounds are downgraded to `unknown`, the API marks records as stale, and the website explains the age and limitation. Older cached data is not served as a substitute for a fresh scan.
 - The source registry is configuration in `app/source_catalog.py`; it is not a stored scholarship catalogue.
@@ -61,15 +61,16 @@ The website interface is intentionally English-only. It does not call a translat
 - The Germany preparation guide provides concise practical guidance with links to official sources. Its checklist progress is stored in the visitor's browser only; it is not sent to the API.
 - The currency converter uses ExchangeRate-API Open Access to show indicative daily conversions, with PKR as its reference base. It displays the provider attribution and update time, and falls back to the last successful in-memory snapshot when a refresh fails.
 - Currency values are estimates for planning, not bank, card, remittance, or tuition-payment quotes. Banks and transfer services may apply different rates and fees.
-- The eligibility form reveals marks for school/intermediate education and CGPA for university-level education. It asks follow-up questions only when a published criterion needs a missing answer; GRE/HEC-HAT alternatives ask which test the applicant wants to use before requesting that score.
+- The eligibility form reveals marks for school/intermediate education and CGPA for university-level education. It asks follow-up questions only when a published criterion needs a missing answer; GRE/HEC-HAT alternatives ask which test the applicant wants to use before requesting that score. Adaptive answer choices and numeric steps are aligned with the API validation rules.
 - Personal, political, religious, health, disability, refugee-status, family-care, gender, ethnicity, caste, and financial-need conditions are left for applicants to review privately with the provider rather than being collected by the matcher.
 
 ## Application security and privacy
 
 - Applicant profile fields are validated and bounded before matching; unsupported fields are rejected. The matching endpoint rejects request bodies larger than 16 KiB before JSON profile parsing.
 - Applicant-specific matching responses use `Cache-Control: no-store`.
-- Catalogue source, application, and criterion-evidence URLs are revalidated before being included in match responses: only absolute public HTTPS destinations on the default port are exposed; credentials, IP literals, local/single-label hosts, control characters, whitespace, backslashes, and oversized URLs are rejected.
-- Dynamic external links are rendered only for HTTPS destinations without embedded URL credentials.
+- Catalogue source, application, and criterion-evidence URLs are revalidated before being included in match responses: only absolute public HTTPS destinations on the default port are exposed; credentials, IP literals, localhost and reserved local DNS suffixes (`.localhost`, `.local`, `.internal`), single-label hosts, control characters, whitespace, backslashes, and oversized URLs are rejected.
+- The browser applies the same external-link policy before rendering links, including source notes and application portals. The backend remains authoritative and sanitizes URLs before sending them to the client.
+- Numeric profile inputs are validated against the same bounded ranges as the form controls; unsupported choices, invalid whole-number fields, non-finite values, and out-of-range measurements are rejected with HTTP 422 rather than silently compared.
 - Live page fetches are restricted to the configured official source origin; linked eligibility pages must remain on that origin, while separately curated pages are explicitly allowlisted. Fetches reject credentials, nonstandard ports, non-HTML responses, oversized bodies, and cross-origin redirects.
 - Baseline browser headers restrict framing, object embedding, referrers, device permissions, and resource origins. Inline scripts and styles remain allowed because the current single-page interface uses them.
 - Matching is performed in memory. The application does not write applicant profiles or match results to its scholarship database.
