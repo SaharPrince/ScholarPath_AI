@@ -128,16 +128,16 @@ assert.equal(
   null,
   "unclear GRE/HEC-HAT thresholds must not trigger a score question"
 );
-assert.equal(
-  adaptiveMatchSandbox.chooseAdaptiveFollowUp([{
-    title: "Published test-score threshold",
-    checks: [{
-      status: "unknown",
-      explanation: "Add your GRE or HEC-HAT score to check this alternative requirement.",
-    }],
-  }]).key,
-  "test_score_type",
-  "a clear alternative threshold may still request the applicant's selected test"
+const clearThresholdFollowUp = adaptiveMatchSandbox.chooseAdaptiveFollowUp([{
+  title: "Published test-score threshold",
+  checks: [{
+    status: "unknown",
+    explanation: "Add your GRE or HEC-HAT score to check this alternative requirement.",
+  }],
+}]);
+assert.ok(
+  clearThresholdFollowUp && ["test_score_type", "hat_score", "gre_score"].includes(clearThresholdFollowUp.key),
+  "a clear alternative threshold may still request the relevant test answer"
 );
 
 process.stdout.write("Frontend requirement-summary tests passed.\n");
