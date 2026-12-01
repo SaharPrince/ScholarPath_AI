@@ -20,7 +20,7 @@ MAX_RESPONSE_BYTES = 2_000_000
 USER_AGENT = "ScholarPathAI/0.4 (+official scholarship detail extractor)"
 FIELD_LABELS = {
     "provider_name": ("scholarship provider", "offered by", "administered by", "sponsor"),
-    "deadline_text": ("our next application deadlines", "application deadline", "application closes", "deadline", "apply by", "closing date"),
+    "deadline_text": ("our next application deadlines", "the application deadline", "application deadline", "the deadline", "application closes", "deadline", "apply by", "closing date"),
     "application_status": ("current status",),
     "funding_summary": ("funding", "scholarship value", "financial support", "tuition fee", "stipend"),
     "eligibility": ("eligibility", "who can apply", "eligible applicants"),
