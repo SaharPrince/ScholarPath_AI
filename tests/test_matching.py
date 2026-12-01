@@ -426,6 +426,17 @@ class ProfileMatchingTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "unknown")
 
+    def test_prerequisite_degree_list_is_not_misread_as_the_target_applicant_group(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Previous qualification",
+                "Applicants must already hold a Master's or PhD degree before applying.",
+            ),
+            {"target_study_level": "bachelors"},
+        )
+        self.assertEqual(result["status"], "unknown")
+
     def test_multi_level_study_scope_still_checks_other_requirements_in_same_text(self):
         criterion = self.criterion(
             "academic_requirements",
