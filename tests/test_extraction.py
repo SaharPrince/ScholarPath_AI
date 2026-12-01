@@ -3262,6 +3262,10 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
             ("The scholarship is intended for international students.", False),
             ("The programme is only for doctoral candidates.", True),
             ("The programme is restricted to doctoral candidates.", True),
+            ("The scholarship is intended exclusively for doctoral candidates.", True),
+            ("The award is designed only for doctoral applicants.", True),
+            ("The programme is aimed exclusively at PhD students.", True),
+            ("The award is reserved for doctoral students.", True),
             ("The scholarship is available exclusively to doctoral candidates.", True),
             ("For international students only, the award is available.", True),
             ("The award is limited to applicants enrolled at a German university.", True),
@@ -3295,16 +3299,20 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
           <p>The programme is aimed at early-career researchers.</p>
           <p>The scholarship is restricted to doctoral candidates.</p>
           <p>The award is available exclusively to doctoral candidates.</p>
+          <p>The programme is intended exclusively for doctoral students.</p>
+          <p>The award is reserved for PhD candidates.</p>
         </main></body></html>
         """
         from app.extraction import _is_mandatory_criterion
 
         criteria = extract_criteria_from_html(html)
         audiences = [item for item in criteria if item[0] == "target_audience"]
-        self.assertEqual(len(audiences), 3)
+        self.assertEqual(len(audiences), 5)
         self.assertFalse(_is_mandatory_criterion(audiences[0][0], audiences[0][2]))
-        self.assertTrue(_is_mandatory_criterion(audiences[1][0], audiences[1][2]))
-        self.assertTrue(_is_mandatory_criterion(audiences[2][0], audiences[2][2]))
+        self.assertTrue(all(
+            _is_mandatory_criterion(item[0], item[2])
+            for item in audiences[1:]
+        ))
 
 
 if __name__ == "__main__":
