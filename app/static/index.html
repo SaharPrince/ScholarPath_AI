@@ -502,7 +502,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .guide-progress-track{height:7px;margin-top:11px;border-radius:20px;background:#e2eae4;overflow:hidden}
 .guide-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:#287653;transition:width .2s}
 .guide-notice{padding:12px 14px;margin:12px 0;border-radius:10px;background:#f2f6f2;color:#61736a;font-size:12px}
-.guide-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide-sections{display:grid;grid-template-columns:1fr;gap:9px;max-width:900px;margin:0 auto}
 .guide-section{min-width:0;border:1px solid #e4ebe5;border-radius:13px;background:#fff;overflow:hidden}
 .guide-section summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;list-style:none}
 .guide-section summary::-webkit-details-marker{display:none}
@@ -553,12 +553,12 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  <div class="guide-heading">
   <div><div class="eyebrow" style="color:#397d60">Pakistan to Germany · practical roadmap</div>
    <h2 id="germanyGuideTitle">Your Germany preparation guide</h2>
-   <p>Short, practical checklists for the journey, accommodation, money and settling in. Open only the topics you need.</p>
+   <p>A simple checklist for students coming from Pakistan. Start with Step 1 and complete one step at a time.</p>
   </div>
   <span class="guide-source-badge">Official-source linked</span>
  </div>
  <div class="guide-progress" aria-live="polite">
-  <div><strong id="guideProgressText">Loading your checklist…</strong><span id="guideProgressCount">—</span></div>
+  <div><strong id="guideProgressText">Loading your steps…</strong><span id="guideProgressCount">—</span></div>
   <div class="guide-progress-track"><span id="guideProgressBar"></span></div>
  </div>
  <div class="guide-notice" id="guideNotice" role="status" aria-live="polite">Loading the latest guide content…</div>
@@ -1200,7 +1200,7 @@ function showMatchDetail(id,rows){
 })();
 
 
-const GUIDE_PROGRESS_KEY="scholarpath:germany-guide:completed:v1";
+const GUIDE_PROGRESS_KEY="scholarpath:germany-guide:completed:v2";
 let germanyGuideData=null;
 let germanyGuideCompleted={};
 function readGuideProgress(){
@@ -1214,7 +1214,7 @@ function saveGuideProgress(){
 function updateGuideProgress(){
  const boxes=[...document.querySelectorAll("[data-guide-task]")];
  const total=boxes.length,done=boxes.filter(box=>box.checked).length;
- $("guideProgressText").textContent=total?(done===total?"Preparation checklist complete":done+" of "+total+" tasks completed"):"Checklist unavailable";
+ $("guideProgressText").textContent=total?(done===total?"All steps completed":done+" of "+total+" steps completed"):"Checklist unavailable";
  $("guideProgressCount").textContent=total?Math.round(done/total*100)+"%":"—";
  $("guideProgressBar").style.width=total?(done/total*100)+"%":"0%";
 }
@@ -1222,12 +1222,13 @@ function renderGermanyGuide(payload){
  germanyGuideData=payload;
  germanyGuideCompleted=readGuideProgress();
  const sections=payload.sections||[];
- $("guideNotice").textContent="A practical guide for students travelling from Pakistan. Mark tasks as you complete them; your checklist is saved only in this browser.";
- $("guideSections").innerHTML=sections.map((section,index)=>'<details class="guide-section" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body">'+(section.items||[]).map((item,itemIndex)=>{
-  const taskId=section.id+":"+itemIndex;
+ $("guideNotice").textContent="Follow the steps in order. Open one step at a time and mark it complete when you are ready. Your progress is saved only in this browser.";
+ $("guideSections").innerHTML=sections.map((section,index)=>{
+  const item=(section.items||[])[0]||{};
+  const taskId=section.id+":step";
   const checked=Boolean(germanyGuideCompleted[taskId]);
-  return '<article class="guide-topic"><h4>'+esc(item.title)+'</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>Mark this topic as completed</span></label></article>';
- }).join("")+'</div></details>').join("");
+  return '<details class="guide-section" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
+ }).join("");
  $("guideSections").addEventListener("change",event=>{
   const box=event.target.closest("[data-guide-task]");
   if(!box)return;
