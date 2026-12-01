@@ -138,6 +138,38 @@ def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
     }
 
 
+def _explicit_applicant_study_levels(value: str) -> set[str]:
+    """Read study levels only when they are explicitly named as an applicant group."""
+    level = (
+        r"(?:bachelor(?:['’]s)?|undergraduate|master(?:['’]s)?|postgraduate|"
+        r"ph\.?d\.?|doctoral|doctorate|intermediate|hssc|matric|ssc|"
+        r"vocational(?:\s+training)?|ausbildung|apprenticeship|ms|mphil)"
+    )
+    pattern = re.compile(
+        rf"\b(?:for|available to|open to|intended for|designed for|"
+        rf"restricted to|limited to)\s+(?:both\s+)?"
+        rf"(?P<levels>{level}(?:\s*(?:,|and|or|&|/)\s*(?:the\s+)?{level}){{0,5}})"
+        rf"\s+(?:students?|applicants?|candidates?|scholars?)\b",
+        re.IGNORECASE,
+    )
+    match = pattern.search(value)
+    if not match:
+        return set()
+    group = match.group("levels")
+    patterns = {
+        "matric": r"\b(?:matric|ssc)\b",
+        "intermediate": r"\b(?:intermediate|hssc)\b",
+        "bachelors": r"\b(?:bachelor(?:['’]s)?|undergraduate)\b",
+        "master": r"\b(?:master(?:['’]s)?|postgraduate|ms|mphil)\b",
+        "phd": r"\b(?:ph\.?d\.?|doctoral|doctorate)\b",
+        "vocational_training": r"\b(?:vocational(?:\s+training)?|ausbildung|apprenticeship)\b",
+    }
+    return {
+        key for key, expression in patterns.items()
+        if re.search(expression, group, re.IGNORECASE)
+    }
+
+
 def _target_study_level_key(value: Any) -> str | None:
     """Normalize the applicant's next intended study level for matching."""
     normalized = re.sub(r"[^a-z0-9]+", " ", _text(value).casefold()).strip()
@@ -757,20 +789,39 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
     if kind in {"academic_requirements", "study_level", "category_i_eligibility", "category_ii_eligibility"}:
         target = _text(profile.get("target_study_level")).lower()
-        if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?master(?:'s)?\b", lower) or "master scholarship" in lower:
-            if not target:
-                return _result("unknown", "Choose your intended study level to check this Master's-specific requirement.")
-            if target in {"bachelors", "bachelor", "undergraduate"}:
-                return _result("fail", "This scholarship criterion is for Master's applicants, not undergraduate study.")
-            if target not in {"master", "masters", "master's"}:
-                return _result("informational", "This rule applies to Master's applicants, not your selected study level.")
-        if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?(?:phd|doctoral)\b", lower) or "phd scholarship" in lower:
-            if not target:
-                return _result("unknown", "Choose your intended study level to check this PhD-specific requirement.")
-            if target in {"bachelors", "bachelor", "undergraduate"}:
-                return _result("fail", "This scholarship criterion is for PhD applicants, not undergraduate study.")
-            if target not in {"phd", "doctoral"}:
-                return _result("informational", "This rule applies to PhD applicants, not your selected study level.")
+        target_key = _target_study_level_key(target)
+        explicit_applicant_levels = _explicit_applicant_study_levels(lower)
+        study_level_matched = False
+        if explicit_applicant_levels:
+            if target_key is None:
+                return _result("unknown", "Choose your intended study level to check the applicant group named by the provider.")
+            if target_key not in explicit_applicant_levels:
+                names = {
+                    "matric": "Matric / secondary",
+                    "intermediate": "Intermediate",
+                    "bachelors": "Bachelor's / undergraduate",
+                    "master": "Master's / postgraduate",
+                    "phd": "PhD / doctoral",
+                    "vocational_training": "vocational training",
+                }
+                allowed = ", ".join(names[level] for level in sorted(explicit_applicant_levels))
+                return _result("fail", f"This opportunity is for {allowed} applicants, not your selected study level.")
+            study_level_matched = True
+        else:
+            if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?master(?:'s)?\b", lower) or "master scholarship" in lower:
+                if not target:
+                    return _result("unknown", "Choose your intended study level to check this Master's-specific requirement.")
+                if target in {"bachelors", "bachelor", "undergraduate"}:
+                    return _result("fail", "This scholarship criterion is for Master's applicants, not undergraduate study.")
+                if target not in {"master", "masters", "master's"}:
+                    return _result("informational", "This rule applies to Master's applicants, not your selected study level.")
+            if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?(?:phd|doctoral)\b", lower) or "phd scholarship" in lower:
+                if not target:
+                    return _result("unknown", "Choose your intended study level to check this PhD-specific requirement.")
+                if target in {"bachelors", "bachelor", "undergraduate"}:
+                    return _result("fail", "This scholarship criterion is for PhD applicants, not undergraduate study.")
+                if target not in {"phd", "doctoral"}:
+                    return _result("informational", "This rule applies to PhD applicants, not your selected study level.")
 
         if re.search(r"\b(?:not eligible|not funded|cannot be funded|excluded|not supported)\b", lower):
             excluded_level = None
@@ -1061,7 +1112,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             return _result("fail" if value else "pass",
                            "You already hold a PhD." if value else "You do not already hold a PhD.")
 
-        return _result("unknown", "This academic requirement is shown for transparency but needs a specific check.")
+        return _result("pass", "Your intended study level is included in the provider-listed applicant group.") if study_level_matched else _result("unknown", "This academic requirement is shown for transparency but needs a specific check.")
 
     if kind in {"required_documents", "application_requirements"}:
         return _result("informational", "Application preparation item: review this requirement before applying. It is not treated as an applicant-eligibility failure.")
