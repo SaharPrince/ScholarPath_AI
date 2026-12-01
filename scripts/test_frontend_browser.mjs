@@ -307,10 +307,13 @@ try {
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
     const original = page.locator(".original-wording");
-    assert.equal(await original.count(), 1);
-    await original.locator("summary").click();
-    assert.notEqual(await original.getAttribute("open"), null, viewport.name + ": original wording did not expand");
-    assert.match(await original.locator("p").innerText(), /Sehr gute Deutschkenntnisse/);
+    assert.equal(await original.count(), 2, "both untranslated German criteria must preserve their provider wording");
+    await original.nth(0).locator("summary").click();
+    assert.notEqual(await original.nth(0).getAttribute("open"), null, viewport.name + ": language wording did not expand");
+    assert.match(await original.nth(0).locator("p").innerText(), /Sehr gute Deutschkenntnisse/);
+    await original.nth(1).locator("summary").click();
+    assert.notEqual(await original.nth(1).getAttribute("open"), null, viewport.name + ": selection wording did not expand");
+    assert.match(await original.nth(1).locator("p").innerText(), /gesellschaftliches Engagement/);
 
     const evidenceHref = await page.locator(".criterion a").first().getAttribute("href");
     const sourceHref = await page.locator(".links a").first().getAttribute("href");
