@@ -63,7 +63,7 @@ GERMANY_GUIDE = [
             "bullets": [
                 "After admission, open the German Missions in Pakistan student-visa page and follow its instructions for your region.",
                 "Use the Consular Services Portal checklist for your case. Do not rely on old lists shared on social media.",
-                "Check the current financial-proof amount and accepted alternatives on the official pages before applying."
+                "Check the current amount of money you must show for your visa and accepted alternatives on official pages."
             ],
             "links": [
                 {"label": "German Missions in Pakistan — student visa", "url": "https://pakistan.diplo.de/pk-en/service/2-study-visa-seite-1676104"},
