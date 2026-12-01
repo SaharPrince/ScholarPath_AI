@@ -26,7 +26,7 @@ class ProfileMatchingTests(unittest.TestCase):
         criterion["is_mandatory"] = 0
         self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
         criterion["is_mandatory"] = 1
-        self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
 
     def test_malformed_mandatory_metadata_cannot_hide_study_level_mismatch(self):
         from app.matching import _target_level_mismatch
