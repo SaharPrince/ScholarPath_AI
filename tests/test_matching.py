@@ -1759,6 +1759,57 @@ class MatchProvenanceTests(unittest.TestCase):
         self.assertEqual(result["source_evidence"], [])
 
 
+class AmbiguousAcademicThresholdTests(unittest.TestCase):
+    def criterion(self, text, label="Academic result"):
+        return {
+            "criterion_type": "academic_requirements",
+            "criterion_label": label,
+            "requirement_text": text,
+            "is_mandatory": True,
+        }
+
+    def test_different_marks_thresholds_for_applicant_groups_remain_unknown(self):
+        criterion = self.criterion(
+            "Minimum 60% marks for Bachelor's applicants and minimum 70% marks for Master's applicants."
+        )
+        for percentage in (60, 65, 70, 95):
+            with self.subTest(percentage=percentage):
+                result = evaluate_criterion(
+                    criterion,
+                    {"academic_percentage": percentage, "target_study_level": "master"},
+                )
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("more than one percentage threshold", result["explanation"])
+
+    def test_different_cgpa_thresholds_or_scales_remain_unknown(self):
+        criterion = self.criterion(
+            "Minimum CGPA of 3.0/4.0 for Master's applicants and minimum CGPA of 3.5/4.0 for PhD applicants.",
+            label="CGPA requirement",
+        )
+        result = evaluate_criterion(
+            criterion,
+            {"cgpa": 3.4, "target_study_level": "phd"},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("more than one CGPA threshold", result["explanation"])
+
+    def test_repeated_identical_academic_thresholds_remain_comparable(self):
+        marks = self.criterion(
+            "Minimum 60% marks are required. A minimum of 60% is also required in the final certificate."
+        )
+        cgpa = self.criterion(
+            "Minimum CGPA of 3.0/4.0 is required; the minimum CGPA is 3.0/4.0."
+        )
+        self.assertEqual(
+            evaluate_criterion(marks, {"academic_percentage": 65})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(cgpa, {"cgpa": 3.2})["status"],
+            "pass",
+        )
+
+
 class AmbiguousAgeThresholdTests(unittest.TestCase):
     def criterion(self, requirement):
         return {
