@@ -106,11 +106,11 @@ def _mandatory_state(criterion: dict[str, Any]) -> bool | None:
 
 def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
     """Extract study levels from an explicitly exclusive target-audience statement."""
-    value = re.sub(r"\\s+", " ", _text(requirement_text)).casefold()
+    value = re.sub(r"\s+", " ", _text(requirement_text)).casefold()
     restrictive = re.search(
-        r"\\b(?:only|exclusively|restricted to|limited to|solely|"
+        r"\b(?:only|exclusively|restricted to|limited to|solely|"
         r"available only|available exclusively|open only|open exclusively|"
-        r"ausschließlich|nur|vorbehalten)\\b",
+        r"ausschließlich|nur|vorbehalten)\b",
         value,
     )
     if not restrictive:
@@ -121,12 +121,12 @@ def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
     # must not be mistaken for the audience being restricted.
     audience_suffix = r"(?:students?|applicants?|candidates?|researchers?|scholars?|fellows?|programme|program|degree programme|degree program)"
     patterns = {
-        "phd": rf"\\b(?:ph\\.?d\\.?|doctoral|doctorate|promovierende|doktorand(?:innen|en)?)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:ph\\.?d\\.?|doctoral|doctorate)\\b",
-        "master": rf"\\b(?:master(?:'s)?|postgraduate)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:master(?:'s)?|postgraduate)\\b",
-        "bachelors": rf"\\b(?:bachelor(?:'s)?|undergraduate)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:bachelor(?:'s)?|undergraduate)\\b",
-        "intermediate": rf"\\b(?:intermediate|hssc|higher secondary)\\s+{audience_suffix}\\b",
-        "matric": rf"\\b(?:matric|ssc|secondary school)\\s+{audience_suffix}\\b",
-        "vocational_training": r"\\b(?:apprentices?|vocational trainees?|auszubildende)\\b",
+        "phd": rf"\b(?:ph\.?d\.?|doctoral|doctorate|promovierende|doktorand(?:innen|en)?)\s+{audience_suffix}\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:ph\.?d\.?|doctoral|doctorate)\b",
+        "master": rf"\b(?:master(?:'s)?|postgraduate)\s+{audience_suffix}\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:master(?:'s)?|postgraduate)\b",
+        "bachelors": rf"\b(?:bachelor(?:'s)?|undergraduate)\s+{audience_suffix}\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:bachelor(?:'s)?|undergraduate)\b",
+        "intermediate": rf"\b(?:intermediate|hssc|higher secondary)\s+{audience_suffix}\b",
+        "matric": rf"\b(?:matric|ssc|secondary school)\s+{audience_suffix}\b",
+        "vocational_training": r"\b(?:apprentices?|vocational trainees?|auszubildende)\b",
     }
     return {
         level for level, pattern in patterns.items()
