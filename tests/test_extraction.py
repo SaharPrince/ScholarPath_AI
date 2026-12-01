@@ -3277,6 +3277,17 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
                     expected_mandatory,
                 )
 
+    def test_selection_timing_word_only_does_not_make_target_audience_exclusive(self):
+        from app.extraction import _classify_eligibility_statement, _is_mandatory_criterion
+
+        statement = (
+            "The programme is aimed at early-career researchers, and candidates "
+            "are shortlisted only after an interview."
+        )
+        kind, _ = _classify_eligibility_statement(statement)
+        self.assertEqual(kind, "target_audience")
+        self.assertFalse(_is_mandatory_criterion(kind, statement))
+
     def test_unlabelled_target_audience_statements_are_preserved_without_becoming_gates(self):
         html = """
         <html><body><main>
