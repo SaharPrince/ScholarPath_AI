@@ -433,6 +433,34 @@ async def match_profile(profile: dict) -> dict:
         if not math.isfinite(numeric_value):
             raise HTTPException(status_code=422, detail=f"{field} must be a finite number.")
 
+    # Mirror the input controls' actual domains at the API boundary. Browser
+    # min/max attributes are helpful UX, not a security or data-quality check.
+    numeric_ranges = {
+        "age": (13, 100),
+        "academic_percentage": (0, 100),
+        "cgpa": (0, 4),
+        "years_of_education": (0, 30),
+        "hat_score": (0, 100),
+        "gre_score": (0, 340),
+        "university_qs_rank": (1, 2000),
+        "professional_experience_years": (0, 60),
+        "months_in_germany": (0, 1200),
+        "months_remaining_in_program": (0, 120),
+        "remaining_semesters_in_program": (0, 30),
+        "current_semester_in_program": (1, 30),
+        "standard_programme_semesters": (1, 30),
+    }
+    for field, (minimum, maximum) in numeric_ranges.items():
+        value = profile.get(field)
+        if value is None or value == "":
+            continue
+        numeric_value = float(value)
+        if not minimum <= numeric_value <= maximum:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{field} must be between {minimum} and {maximum}.",
+            )
+
     required_fields = {
         "nationality": "nationality",
         "current_education_level": "highest education completed",
