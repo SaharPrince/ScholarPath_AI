@@ -923,11 +923,16 @@ async function showDetail(id){
  if(!x)return;
  openDetail();
  $("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
- const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
+ const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Source checked",sourceCheckedLabel(x)],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
  const criteria=x.criteria||[];
- const groups={};criteria.forEach(c=>(groups[c.criterion_type]??=[]).push(c));
-  $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div>
+ const sourceEvidence=(x.evidence||[]).slice(0,20).map(item=>{
+  if(!item||typeof item!=="object")return "";
+  const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
+  return `<article class="criterion"><h4>${esc(fieldLabel)}</h4><p>${esc(item.evidence_text||"Evidence text was not extracted.")}</p>${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
+ }).filter(Boolean).join("");
+ $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div>
  <div class="links">${externalLink(x.source_url,"Official source page ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>
+ ${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}
  <h3>Eligibility Requirements</h3>
  ${renderRequirements(criteria)}
  <p class="notice">${x.status==="verified"?"This source record has passed ScholarPath's source review.":"These details were fetched from the official source during this search and have not been independently verified."} The information is not stored by ScholarPath; confirm all requirements and deadlines with the provider.</p>`;
