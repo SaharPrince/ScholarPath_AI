@@ -341,20 +341,21 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
     # steps, not personal eligibility gates. Keep them visible, but prevent
     # matching from treating a portal action as a qualification.
     if re.search(
-        r"(?i)\b(?:must|should|required to|need to|needs to|please|müssen|muss|"
+        r"\b(?:must|should|required to|need to|needs to|please|müssen|muss|"
         r"erforderlich ist es|bitte)\s+(?:also\s+)?"
         r"(?:submit|upload|provide|send|complete|fill in|register|apply|contact|"
         r"einreichen|hochladen|vorlegen|ausfüllen|registrieren|kontaktieren|"
         r"bewerben)\b|"
-        r"(?i)\b(?:applications?|application forms?)\s+(?:must|should|need to|can only)\s+"
+        r"\b(?:applications?|application forms?)\s+(?:must|should|need to|can only)\s+"
         r"(?:be submitted|be completed|be uploaded|be filed)\b|"
-        r"(?i)\b(?:applications?|application forms?)\s+(?:are|is)\s+"
+        r"\b(?:applications?|application forms?)\s+(?:are|is)\s+"
         r"(?:submitted|completed|uploaded|filed)\s+(?:only\s+)?(?:through|via|using)\b|"
-        r"(?i)\b(?:bewerbungen?|antr[aä]ge?)\s+(?:m[uü]ssen|muss|k[oö]nnen nur)\s+"
+        r"\b(?:bewerbungen?|antr[aä]ge?)\s+(?:m[uü]ssen|muss|k[oö]nnen nur)\s+"
         r"(?:online\s+)?(?:eingereicht|gestellt|abgegeben|ausgefüllt)\s+werden\b|"
-        r"(?i)\b(?:die )?bewerbung\s+erfolgt\s+(?:ausschließlich|nur)\s+"
+        r"\b(?:die )?bewerbung\s+erfolgt\s+(?:ausschließlich|nur)\s+"
         r"(?:online|über)\b",
         statement,
+        re.IGNORECASE,
     ):
         return "application_requirements", "Application process"
     # Keep broad audience descriptions separate from eligibility gates. Explicit
@@ -371,7 +372,7 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         r"undergraduate|postgraduate|graduate|early-career)\s+"
         r"(?:students?|candidates?|applicants?)\s+only|"
         r"for applicants? who|richtet sich (?:(?:ausschließlich|nur) )?an|"
-        r"ist gedacht für|konzipiert für|ausschließlich für|nur für|"
+        r"ist gedacht für|konzipiert für|ausschließlich für|ausschliesslich für|nur für|"
         r"zielgruppe sind)\b",
         statement,
     ):
@@ -443,6 +444,10 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         return False
     if criterion_type == "age_limit" and re.search(
         r"(?i)\bno\s+(?:upper\s+)?age\s+limit\b",
+        requirement_text,
+    ) and not re.search(
+        r"(?i)\b(?:between\s+\d{1,2}\s+and\s+\d{1,2}|under\s+\d{1,2}|below\s+\d{1,2}|"
+        r"less than\s+\d{1,2}|up to\s+\d{1,2}|\d{1,2}\s+years?\s+old)\b",
         requirement_text,
     ):
         # An explicit statement that there is no age ceiling is informational,
@@ -1429,7 +1434,7 @@ def _classify_applicant_category(body_text: str) -> str:
     # Degree-level eligibility is stronger evidence than incidental mentions
     # of work experience or professional references elsewhere on the page.
     if re.search(
-        r"\b(undergraduate students?|graduate students?|currently enrolled students?|students currently enrolled|"
+        r"\b(undergraduate students?|graduate students?|students?\s+(?:may|can)\s+apply|currently enrolled students?|students currently enrolled|"
         r"master'?s applicants?|phd applicants?|degree applicants?|graduate study|"
         r"master'?s\b|phd\b|"
         r"master'?s (?:degree|programme|program)|phd (?:degree|programme|program)|"
