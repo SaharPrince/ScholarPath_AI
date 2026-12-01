@@ -91,9 +91,9 @@ assert.equal(
 );
 
 const adaptiveMatcherStart = inlineScript.indexOf("const adaptiveMatchers = [");
-const adaptiveMatcherEnd = inlineScript.indexOf("\\n];", adaptiveMatcherStart) + 3;
+const adaptiveMatcherEnd = inlineScript.indexOf("\n];", adaptiveMatcherStart) + 3;
 const adaptiveFunctionStart = inlineScript.indexOf("function adaptiveNextQuestion(", adaptiveMatcherEnd);
-const adaptiveFunctionEnd = inlineScript.indexOf("\\nfunction adaptiveNormalize(", adaptiveFunctionStart);
+const adaptiveFunctionEnd = inlineScript.indexOf("\nfunction adaptiveNormalize(", adaptiveFunctionStart);
 assert.ok(
   adaptiveMatcherStart >= 0 &&
     adaptiveMatcherEnd > adaptiveMatcherStart &&
@@ -112,9 +112,9 @@ const adaptiveMatchSandbox = {
 };
 vm.runInNewContext(
   inlineScript.slice(adaptiveMatcherStart, adaptiveMatcherEnd) +
-    "\\n" +
+    "\n" +
     inlineScript.slice(adaptiveFunctionStart, adaptiveFunctionEnd) +
-    "\\nglobalThis.chooseAdaptiveFollowUp = adaptiveNextQuestion;",
+    "\nglobalThis.chooseAdaptiveFollowUp = adaptiveNextQuestion;",
   adaptiveMatchSandbox
 );
 assert.equal(
