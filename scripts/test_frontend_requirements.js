@@ -100,12 +100,12 @@ for (const unsafeUrl of [
 }
 
 const adaptiveStart = inlineScript.indexOf("const adaptiveQuestions = {");
-const adaptiveEnd = inlineScript.indexOf("\\n};", adaptiveStart);
+const adaptiveEnd = inlineScript.indexOf("\n};", adaptiveStart);
 assert.ok(adaptiveStart >= 0 && adaptiveEnd > adaptiveStart, "adaptive question catalogue must remain available");
 const adaptiveSandbox = {};
 vm.runInNewContext(
   inlineScript.slice(adaptiveStart, adaptiveEnd + 3) +
-    "\\nglobalThis.adaptiveQuestions = adaptiveQuestions;",
+    "\nglobalThis.adaptiveQuestions = adaptiveQuestions;",
   adaptiveSandbox
 );
 const questions = adaptiveSandbox.adaptiveQuestions;
@@ -124,12 +124,12 @@ assert.deepEqual(
   "adaptive domicile choices must match the API's accepted region values"
 );
 const adaptiveHelpersStart = inlineScript.indexOf("const adaptiveIntegerFields=");
-const adaptiveHelpersEnd = inlineScript.indexOf("\\nfunction adaptiveRenderQuestion(", adaptiveHelpersStart);
+const adaptiveHelpersEnd = inlineScript.indexOf("\nfunction adaptiveRenderQuestion(", adaptiveHelpersStart);
 assert.ok(adaptiveHelpersStart >= 0 && adaptiveHelpersEnd > adaptiveHelpersStart, "adaptive input rules must remain testable");
 const adaptiveHelpersSandbox = {};
 vm.runInNewContext(
   inlineScript.slice(adaptiveHelpersStart, adaptiveHelpersEnd) +
-    "\\nglobalThis.adaptiveRules = { adaptiveInputStep, adaptiveInputTextLimit };",
+    "\nglobalThis.adaptiveRules = { adaptiveInputStep, adaptiveInputTextLimit };",
   adaptiveHelpersSandbox
 );
 assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("age"), "1");
