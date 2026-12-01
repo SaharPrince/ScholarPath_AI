@@ -61,7 +61,12 @@ def _normalized_host(url: str) -> str | None:
         ):
             return None
         normalized_host = host.encode("idna").decode("ascii").casefold().rstrip(".")
-        if not normalized_host or "." not in normalized_host:
+        if (
+            not normalized_host
+            or normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+            or "." not in normalized_host
+        ):
             return None
         try:
             ipaddress.ip_address(normalized_host)
