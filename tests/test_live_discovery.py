@@ -294,9 +294,11 @@ class SourcePagePromotionTests(unittest.TestCase):
             },
         )
 
-        async def fake_fetch(_client, url):
+        slow_source_gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
             if "slow.example" in url:
-                await asyncio.sleep(0.1)
+                await slow_source_gate.wait()
             return "<html><body><main>No individual awards listed.</main></body></html>", None
 
         async def run():
