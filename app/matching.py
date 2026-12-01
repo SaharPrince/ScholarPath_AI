@@ -976,6 +976,12 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 r"\b(?:cgpa|cumulative grade point average)\b.{0,40}\b(?:maximum|max\.?|at most|"
                 r"not more than|no more than|below|less than|under|not exceed(?:s|ed)?|does not exceed)\b",
                 lower,
+            ) or re.search(
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,40}\b(?:between|from|range(?: of)?)\b|"
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,25}\d+(?:\.\d+)?\s*(?:to|[-–])\s*\d+(?:\.\d+)?|"
+                r"\b(?:between|from)\s+\d+(?:\.\d+)?\s*(?:and|to|[-–])\s*\d+(?:\.\d+)?"
+                r".{0,20}\b(?:cgpa|cumulative grade point average)\b",
+                lower,
             ):
                 return _result(
                     "unknown",
