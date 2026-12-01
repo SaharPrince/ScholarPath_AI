@@ -52,7 +52,7 @@ assert.equal(compoundPairs.length, 1, "compound requirements must not be split i
 assert.match(compoundPairs[0][1], /all disciplines.*full-time.*state-recognized university/i);
 
 const freshnessStart = inlineScript.indexOf("function elapsedAgeLabel(");
-const freshnessEnd = inlineScript.indexOf("\\nfunction criteriaEvidenceLabel(", freshnessStart);
+const freshnessEnd = inlineScript.indexOf("\nfunction criteriaEvidenceLabel(", freshnessStart);
 assert.ok(freshnessStart >= 0 && freshnessEnd > freshnessStart, "source freshness helper must remain available");
 const fixedNow = Date.parse("2026-12-01T10:00:00Z");
 class FixedDate extends Date {
@@ -61,7 +61,7 @@ class FixedDate extends Date {
 const freshnessSandbox = { Date: FixedDate };
 vm.runInNewContext(
   inlineScript.slice(freshnessStart, freshnessEnd) +
-    "\\nglobalThis.freshnessHelpers = { sourceCheckedLabel, elapsedAgeLabel };",
+    "\nglobalThis.freshnessHelpers = { sourceCheckedLabel, elapsedAgeLabel };",
   freshnessSandbox
 );
 assert.equal(
@@ -73,14 +73,14 @@ assert.equal(
   "Last successful scan · 1 hr ago"
 );
 assert.match(inlineScript, /Extracted source notes/);
-assert.match(inlineScript, /criteriaEvidenceLabel\\(x\\)/);
+assert.ok(inlineScript.includes("criteriaEvidenceLabel(x)"));
 
 const linkStart = inlineScript.indexOf("const safeExternalUrl=");
-const linkEnd = inlineScript.indexOf("\\nconst externalLink=", linkStart);
+const linkEnd = inlineScript.indexOf("\nconst externalLink=", linkStart);
 assert.ok(linkStart >= 0 && linkEnd > linkStart, "the browser external-link guard must remain available");
 const linkSandbox = { URL };
 vm.runInNewContext(
-  inlineScript.slice(linkStart, linkEnd) + "\\nglobalThis.safeExternalUrl = safeExternalUrl;",
+  inlineScript.slice(linkStart, linkEnd) + "\nglobalThis.safeExternalUrl = safeExternalUrl;",
   linkSandbox
 );
 assert.equal(linkSandbox.safeExternalUrl("https://www.example.edu/scholarship"), "https://www.example.edu/scholarship");
@@ -94,7 +94,7 @@ for (const unsafeUrl of [
   "https://www.example.edu:8443/apply",
   "https://user:password@www.example.edu/apply",
   "//www.example.edu/apply",
-  "https://www.example.edu/line\\nbreak",
+  "https://www.example.edu/line" + String.fromCharCode(10) + "break",
 ]) {
   assert.equal(linkSandbox.safeExternalUrl(unsafeUrl), "", "unsafe URL must be rejected: " + unsafeUrl);
 }
