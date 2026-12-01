@@ -75,4 +75,28 @@ assert.equal(
 assert.match(inlineScript, /Extracted source notes/);
 assert.match(inlineScript, /criteriaEvidenceLabel\\(x\\)/);
 
+const linkStart = inlineScript.indexOf("const safeExternalUrl=");
+const linkEnd = inlineScript.indexOf("\\nconst externalLink=", linkStart);
+assert.ok(linkStart >= 0 && linkEnd > linkStart, "the browser external-link guard must remain available");
+const linkSandbox = { URL };
+vm.runInNewContext(
+  inlineScript.slice(linkStart, linkEnd) + "\\nglobalThis.safeExternalUrl = safeExternalUrl;",
+  linkSandbox
+);
+assert.equal(linkSandbox.safeExternalUrl("https://www.example.edu/scholarship"), "https://www.example.edu/scholarship");
+assert.equal(linkSandbox.safeExternalUrl("https://www.example.edu:443/apply"), "https://www.example.edu/apply");
+for (const unsafeUrl of [
+  "http://www.example.edu/apply",
+  "https://localhost/admin",
+  "https://service.local/admin",
+  "https://127.0.0.1/admin",
+  "https://[::1]/admin",
+  "https://www.example.edu:8443/apply",
+  "https://user:password@www.example.edu/apply",
+  "//www.example.edu/apply",
+  "https://www.example.edu/line\\nbreak",
+]) {
+  assert.equal(linkSandbox.safeExternalUrl(unsafeUrl), "", "unsafe URL must be rejected: " + unsafeUrl);
+}
+
 process.stdout.write("Frontend requirement-summary tests passed.\n");
