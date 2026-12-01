@@ -1618,6 +1618,76 @@ class CatalogueLinkTrustBoundaryTests(unittest.TestCase):
         )
 
 
+class MatchProvenanceTests(unittest.TestCase):
+    def test_match_results_preserve_only_safe_source_evidence_and_report_link_coverage(self):
+        scholarship = {
+            "id": 9101,
+            "title": "Evidence Coverage Scholarship",
+            "source_url": "https://provider.example/scholarship",
+            "last_checked_at": "2026-12-01T09:55:00+00:00",
+            "evidence": [
+                {
+                    "field_name": "funding_summary",
+                    "evidence_text": "Monthly funding is available to selected students.",
+                    "evidence_url": "https://provider.example/funding",
+                },
+                {
+                    "field_name": "deadline_text",
+                    "evidence_text": "Applications close on 15 December.",
+                    "evidence_url": "http://provider.example/deadline",
+                },
+                {
+                    "field_name": "ignored",
+                    "evidence_text": {"unexpected": "object"},
+                    "evidence_url": "javascript:alert(1)",
+                },
+            ],
+        }
+        criteria = [
+            {
+                "id": 1,
+                "criterion_type": "eligibility",
+                "criterion_label": "Nationality",
+                "requirement_text": "International applicants may apply.",
+                "is_mandatory": True,
+                "evidence_url": "https://provider.example/eligibility",
+            },
+            {
+                "id": 2,
+                "criterion_type": "eligibility",
+                "criterion_label": "Language",
+                "requirement_text": "Applicants must meet the language requirement.",
+                "is_mandatory": True,
+                "evidence_url": "http://provider.example/language",
+            },
+        ]
+
+        result = match_scholarship(scholarship, criteria, {})
+
+        self.assertEqual(result["last_checked_at"], scholarship["last_checked_at"])
+        self.assertEqual(result["criteria_evidence_status"], "partial")
+        self.assertEqual(result["criteria_evidence_linked_count"], 1)
+        self.assertEqual(result["criteria_evidence_total_count"], 2)
+        self.assertEqual(len(result["source_evidence"]), 2)
+        self.assertEqual(
+            result["source_evidence"][0]["evidence_url"],
+            "https://provider.example/funding",
+        )
+        self.assertIsNone(result["source_evidence"][1]["evidence_url"])
+        self.assertNotIn("ignored", [item["field_name"] for item in result["source_evidence"]])
+
+    def test_match_without_structured_criteria_marks_evidence_unavailable(self):
+        result = match_scholarship(
+            {"id": 9102, "title": "No Criteria Scholarship"},
+            [],
+            {},
+        )
+        self.assertEqual(result["criteria_evidence_status"], "unavailable")
+        self.assertEqual(result["criteria_evidence_linked_count"], 0)
+        self.assertEqual(result["criteria_evidence_total_count"], 0)
+        self.assertEqual(result["source_evidence"], [])
+
+
 class AmbiguousAgeThresholdTests(unittest.TestCase):
     def criterion(self, requirement):
         return {
