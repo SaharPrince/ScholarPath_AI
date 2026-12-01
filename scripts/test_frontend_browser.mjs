@@ -379,7 +379,7 @@ try {
       renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
       return target.innerText;
     });
-    assert.match(staleCoverage, /last successful scan from about 2 minutes ago/);
+    assert.match(staleCoverage, /last successful scan from about 2 mins ago/);
     assert.match(staleCoverage, /changed to unknown/);
     assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
