@@ -315,9 +315,10 @@ try {
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
     const original = page.locator(".original-wording");
-    assert.equal(await original.count(), 3, "language, application timing and portal summaries must preserve source wording");
+    assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
     const originalChecks = [
       [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
+      [/ausgeprägtes gesellschaftliches Engagement/, "social-engagement wording"],
       [/A third-party application portal/, "third-party portal wording"],
       [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"]
     ];
