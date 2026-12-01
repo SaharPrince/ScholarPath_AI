@@ -294,9 +294,11 @@ class SourcePagePromotionTests(unittest.TestCase):
             },
         )
 
-        async def fake_fetch(_client, url):
+        slow_source_gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
             if "slow.example" in url:
-                await asyncio.sleep(0.1)
+                await slow_source_gate.wait()
             return "<html><body><main>No individual awards listed.</main></body></html>", None
 
         async def run():
@@ -318,6 +320,32 @@ class SourcePagePromotionTests(unittest.TestCase):
         self.assertGreaterEqual(report["pages_attempted"], 1)
         self.assertGreaterEqual(report["pages_succeeded"], 1)
 
+
+class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
+    def test_linked_eligibility_pages_must_use_the_same_safe_https_origin(self):
+        from app.live_discovery import _eligibility_links
+
+        html = """
+        <html><body>
+          <a href="/requirements/">Eligibility requirements</a>
+          <a href="https://provider.example:8443/requirements/">Alternate port</a>
+          <a href="https://user:pass@provider.example/requirements/">Credential URL</a>
+          <a href="http://provider.example/requirements/">Insecure scheme</a>
+          <a href="https://attacker.example/requirements/">External host</a>
+          <a href="//attacker.example/requirements/">Protocol-relative external host</a>
+        </body></html>
+        """
+        self.assertEqual(
+            _eligibility_links(html, "https://provider.example/scholarship/"),
+            ["https://provider.example/requirements/"],
+        )
+
+    def test_same_hostname_with_nonstandard_port_is_not_a_trusted_origin(self):
+        from app.discovery import _normalized_host
+
+        self.assertEqual(_normalized_host("https://provider.example/path"), "provider.example")
+        self.assertIsNone(_normalized_host("https://provider.example:8443/path"))
+        self.assertIsNone(_normalized_host("https://user:pass@provider.example/path"))
 
 if __name__ == "__main__":
     unittest.main()

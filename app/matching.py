@@ -5,8 +5,11 @@ Unknown or unsupported criteria are surfaced as needing review, never guessed.
 """
 from __future__ import annotations
 
+import ipaddress
 import math
 import re
+import unicodedata
+from urllib.parse import urlsplit
 from typing import Any
 
 
@@ -21,6 +24,19 @@ def _number(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def _profile_number(
+    profile: dict[str, Any],
+    field: str,
+    minimum: float,
+    maximum: float,
+) -> float | None:
+    """Accept a numeric answer only when it falls inside the UI's valid domain."""
+    number = _number(profile.get(field))
+    if number is None or not minimum <= number <= maximum:
+        return None
+    return number
+
+
 def _boolean(value: Any) -> bool | None:
     """Accept only actual JSON booleans; never interpret strings or numbers as consent/status."""
     return value if isinstance(value, bool) else None
@@ -31,8 +47,144 @@ def _text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def _contains_region_alias(text: str, aliases: tuple[str, ...]) -> bool:
+    """Match region abbreviations as tokens, never as arbitrary substrings."""
+    for alias in aliases:
+        pattern = r"(?<![a-z0-9])" + re.escape(alias.casefold()) + r"(?![a-z0-9])"
+        if re.search(pattern, text.casefold()):
+            return True
+    return False
+
+
+def _safe_public_https_url(value: Any) -> str | None:
+    """Expose only absolute public HTTPS links from the trusted scholarship catalogue."""
+    if not isinstance(value, str) or not value or len(value) > 2048:
+        return None
+    if "\\" in value or any(ord(char) < 32 or char.isspace() for char in value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        host = parsed.hostname
+        port = parsed.port
+        if (
+            parsed.scheme.casefold() != "https"
+            or not host
+            or parsed.username is not None
+            or parsed.password is not None
+            or port not in (None, 443)
+        ):
+            return None
+        normalized_host = host.encode("idna").decode("ascii").casefold().rstrip(".")
+        if (
+            normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+            or "." not in normalized_host
+        ):
+            return None
+        try:
+            ipaddress.ip_address(normalized_host)
+        except ValueError:
+            pass
+        else:
+            return None
+        return value
+    except (UnicodeError, ValueError):
+        return None
+
+
 def _result(state: str, explanation: str) -> dict[str, str]:
     return {"status": state, "explanation": explanation}
+
+
+def _mandatory_state(criterion: dict[str, Any]) -> bool | None:
+    """Return True/False for valid metadata, or None when classification is malformed."""
+    if "is_mandatory" not in criterion:
+        return True  # Backward compatibility for older catalogue rows.
+    value = criterion["is_mandatory"]
+    if isinstance(value, bool):
+        return value
+    if type(value) is int and value in (0, 1):
+        return bool(value)
+    return None
+
+
+def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
+    """Extract study levels from an explicitly exclusive target-audience statement."""
+    value = re.sub(r"\s+", " ", _text(requirement_text)).casefold()
+    restrictive = re.search(
+        r"\b(?:only|exclusively|restricted to|limited to|solely|"
+        r"available only|available exclusively|open only|open exclusively|reserved for|"
+        r"ausschließlich|ausschliesslich|nur|vorbehalten)\b",
+        value,
+    )
+    if not restrictive:
+        return set()
+
+    # Require the level to describe applicants/students/candidates or a study
+    # programme. A prerequisite degree mentioned in the same sentence alone
+    # must not be mistaken for the audience being restricted.
+    audience_suffix = r"(?:students?|applicants?|candidates?|researchers?|scholars?|fellows?|programme|program|degree programme|degree program)"
+    patterns = {
+        "phd": rf"\b(?:ph\.?d\.?|doctoral|doctorate)\s+{audience_suffix}\b|\b(?:promovierende|doktorand(?:innen|en)?)\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:ph\.?d\.?|doctoral|doctorate)\b",
+        "master": rf"\b(?:master(?:'s)?|postgraduate)(?:\s+(?:and|or)\s+(?:ph\.?d\.?|doctoral|doctorate))?\s+{audience_suffix}\b|\b(?:masterstudierende|masterstudent(?:innen|en)?)\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:master(?:'s)?|postgraduate)\b",
+        "bachelors": rf"\b(?:bachelor(?:'s)?|undergraduate)\s+{audience_suffix}\b|\b{audience_suffix}\s+(?:for|in)\s+(?:a\s+)?(?:bachelor(?:'s)?|undergraduate)\b",
+        "intermediate": rf"\b(?:intermediate|hssc|higher secondary)\s+{audience_suffix}\b",
+        "matric": rf"\b(?:matric|ssc|secondary school)\s+{audience_suffix}\b",
+        "vocational_training": r"\b(?:apprentices?|vocational trainees?|auszubildende)\b",
+    }
+    return {
+        level for level, pattern in patterns.items()
+        if re.search(pattern, value, re.IGNORECASE)
+    }
+
+
+def _explicit_applicant_study_levels(value: str) -> set[str]:
+    """Read study levels only when they are explicitly named as an applicant group."""
+    level = (
+        r"(?:bachelor(?:['’]s)?|undergraduate|master(?:['’]s)?|postgraduate|"
+        r"ph\.?d\.?|doctoral|doctorate|intermediate|hssc|matric|ssc|"
+        r"vocational(?:\s+training)?|ausbildung|apprenticeship|ms|mphil)"
+    )
+    pattern = re.compile(
+        rf"\b(?:for|available to|open to|intended for|designed for|"
+        rf"restricted to|limited to)\s+(?:both\s+)?"
+        rf"(?P<levels>{level}(?:\s*(?:,|and|or|&|/)\s*(?:the\s+)?{level}){{0,5}})"
+        rf"\s+(?:students?|applicants?|candidates?|scholars?)\b",
+        re.IGNORECASE,
+    )
+    matches = list(pattern.finditer(value))
+    if not matches:
+        return set()
+    groups = [match.group("levels") for match in matches]
+    patterns = {
+        "matric": r"\b(?:matric|ssc)\b",
+        "intermediate": r"\b(?:intermediate|hssc)\b",
+        "bachelors": r"\b(?:bachelor(?:['’]s)?|undergraduate)\b",
+        "master": r"\b(?:master(?:['’]s)?|postgraduate|ms|mphil)\b",
+        "phd": r"\b(?:ph\.?d\.?|doctoral|doctorate)\b",
+        "vocational_training": r"\b(?:vocational(?:\s+training)?|ausbildung|apprenticeship)\b",
+    }
+    return {
+        key for key, expression in patterns.items()
+        if any(re.search(expression, group, re.IGNORECASE) for group in groups)
+    }
+
+
+def _target_study_level_key(value: Any) -> str | None:
+    """Normalize the applicant's next intended study level for matching."""
+    normalized = re.sub(r"[^a-z0-9]+", " ", _text(value).casefold()).strip()
+    aliases = {
+        "matric": {"matric", "ssc", "secondary", "secondary school"},
+        "intermediate": {"intermediate", "hssc", "college", "fa", "f a", "fsc", "f sc", "ics", "i com"},
+        "bachelors": {"bachelor", "bachelors", "bachelor s", "undergraduate", "undergraduate degree", "bs", "b s"},
+        "master": {"master", "masters", "master s", "postgraduate", "ms", "mphil", "m phil"},
+        "phd": {"phd", "ph d", "doctoral", "doctorate"},
+        "vocational_training": {"vocational training", "ausbildung", "apprenticeship", "vocational"},
+    }
+    for key, options in aliases.items():
+        if normalized in options:
+            return key
+    return None
 
 
 def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> dict[str, str]:
@@ -42,17 +194,27 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
     text = re.sub(r"\s+", " ", _text(criterion.get("requirement_text"))).strip()
     lower = f"{label} {text}".lower()
 
-    # Germany-specific residence and apprenticeship conditions. These checks
-    # work across source-specific criterion labels while preserving unknowns.
-    if not criterion.get("is_mandatory", True):
+    # Older catalogue rows may omit this flag, so absence retains the
+    # historical mandatory default. When present, however, accept only actual
+    # booleans or SQLite's integer 0/1 representation. A string such as
+    # "false" is malformed metadata, not permission to evaluate a preference
+    # as a hard eligibility gate.
+    mandatory = _mandatory_state(criterion)
+    if mandatory is None:
+        return _result("unknown", "The provider's requirement classification needs review; no eligibility decision was inferred.")
+    if kind in {"selection_criteria", "selection_process"} or mandatory is False:
         return _result("informational", "This is selection or programme information, not a mandatory eligibility check.")
 
     # Sensitive circumstances are not collected or inferred by this matcher.
     if re.search(
         r"(?i)financial(?:ly)?\s+(?:need|needy|disadvantaged|hardship)|"
         r"financial\s+(?:circumstances|situation|hardship|challenges?)|"
+        r"low[- ]income|means[- ]tested|means\s+test|poverty|economically\s+disadvantaged|"
         r"household\s+income|"
-        r"parent(?:s|al)?\s+income|baf[oö]g|income\s+assessment",
+        r"parent(?:s|al)?\s+income|baf[oö]g|income\s+assessment|"
+        r"finanzielle\s+(?:bed[uü]rftigkeit|notlage|lage|schwierigkeiten)|"
+        r"einkommensverh[aä]ltnisse|familien(?:-)?einkommen|haushaltseinkommen|elterneinkommen|"
+        r"einkommensschwach|soziale\s+bed[uü]rftigkeit",
         lower,
     ):
         return _result(
@@ -61,16 +223,67 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         )
 
     if re.search(
-        r"(?i)\b(?:refugee|asylum\s+seeker|disabilit(?:y|ies)|disabled|"
-        r"chronic\s+illness|religion|religious|denomination|muslim|christian|political\s+engagement|politisch(?:es|er|e)?\s+engagement|"
-        r"protestant|catholic|gender|women|woman|female|single\s+parent|"
+        r"(?i)\b(?:refugee|asylum\s+(?:seeker|status)|disabilit(?:y|ies)|disabled|"
+        r"chronic\s+illness|medical\s+(?:condition|history)|health\s+(?:condition|status)|"
+        r"diagnos(?:is|ed)|religion|religious|denomination|faith\s+(?:affiliation|identity|membership)|"
+        r"race|racial|ethnic(?:ity|\s+group|\s+background)?|caste|"
+        r"muslim|christian|protestant|catholic|jewish|judaism|buddhist|buddhism|hindu|hinduism|"
+        r"sikh|sikhism|orthodox|anglican|church\s+membership|church\s+member|"
+        r"members?\s+of\s+(?:a|the)\s+church|"
+        r"political\s+(?:engagement|activity|activities|party|affiliation|membership)|"
+        r"members?\s+of\s+(?:a|the)\s+political\s+part(?:y|ies)|"
+        r"politisch(?:es|er|e)?\s+engagement|politische\s+partei|parteimitglied|"
+        r"parteizugehoerigkeit|parteizugehörigkeit|politische\s+ueberzeugung|politische\s+überzeugung|"
+        r"konfession(?:ell|elle|eller|ellen)?|glaubensgemeinschaft|religioese\s+gemeinschaft|"
+        r"religionszugehoerigkeit|religionszugehörigkeit|kirchenmitgliedschaft|kirchenzugehoerigkeit|"
+        r"kirchenzugehörigkeit|mitglied(?:er|schaft)\s+(?:einer|der)\s+kirche|weltanschauung|"
+        r"geschlecht(?:sidentitaet|szugehoerigkeit)?|geschlechtsidentitaet|geschlechtsidentität|sexuelle\s+orientierung|"
+        r"weiblich|maennlich|männlich|intergeschlechtlich|trans(?:sexuell|identitaet|identität)|"
+        r"geschlechtliche\s+identit[aä]t|"
+        r"alleinerziehend|alleinerziehende|betreuungspflicht(?:en)?|pflegeverantwortung|"
+        r"pflege von\s+(?:kindern|angeh[oö]rigen)|minderj[aä]hrige\s+kinder|"
+        r"sexual\s+orientation|gender\s+identity|"
+        r"gender|women|woman|female|men|man|male|transgender|non[- ]?binary|single\s+parent|"
         r"minor\s+child(?:ren)?|caregiv(?:er|ing)|care\s+responsibilit(?:y|ies)|"
-        r"family\s+responsibilit(?:y|ies)|social\s+democra(?:cy|tic)|political\s+(?:beliefs?|ideolog(?:y|ies)|alignment)|gesellschaftspolitisch|werte[n]?\s+der\s+sozialen\s+demokratie)\b",
+        r"family\s+responsibilit(?:y|ies)|social\s+democra(?:cy|tic)|"
+        r"political\s+(?:beliefs?|ideolog(?:y|ies)|alignment)|gesellschaftspolitisch|werte[n]?\s+der\s+sozialen\s+demokratie)\b",
         lower,
     ):
         return _result(
             "unknown",
             "The provider lists a personal, political, or sensitive circumstance for this opportunity. This matcher does not ask you to disclose it; review the official condition privately with the provider.",
+        )
+
+    if kind == "target_audience":
+        restricted_levels = _restricted_audience_study_levels(text)
+        if restricted_levels:
+            target_level = _target_study_level_key(profile.get("target_study_level"))
+            if target_level is None:
+                return _result(
+                    "unknown",
+                    "Choose your intended study level to check this scholarship's restricted applicant group.",
+                )
+            if target_level in restricted_levels:
+                return _result(
+                    "pass",
+                    "Your intended study level matches the provider's restricted applicant group.",
+                )
+            names = {
+                "matric": "Matric / secondary",
+                "intermediate": "Intermediate",
+                "bachelors": "Bachelor's / undergraduate",
+                "master": "Master's / postgraduate",
+                "phd": "PhD / doctoral",
+                "vocational_training": "vocational training",
+            }
+            allowed = ", ".join(names[level] for level in sorted(restricted_levels))
+            return _result(
+                "fail",
+                f"This opportunity is restricted to {allowed} applicants, not your selected study level.",
+            )
+        return _result(
+            "unknown",
+            "The provider restricts the target audience, but the audience is not a study level this matcher can safely compare. Review the official condition.",
         )
 
     # Named-university enrolment is distinct from enrolment in a country.
@@ -117,13 +330,30 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             required_institution,
         ):
             def canonical_institution(value: str) -> str:
-                normalized = re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
+                # Normalize accents before comparing official English/German
+                # institution names (e.g. Würzburg / Wuerzburg).
+                # German transliterations must normalize consistently: ü/ue,
+                # ö/oe, ä/ae, and ß/ss are common in applicant-entered names.
+                transliterated = (
+                    value.casefold()
+                    .replace("ä", "ae")
+                    .replace("ö", "oe")
+                    .replace("ü", "ue")
+                    .replace("ß", "ss")
+                )
+                folded = unicodedata.normalize("NFKD", transliterated)
+                ascii_folded = "".join(
+                    character for character in folded
+                    if not unicodedata.combining(character)
+                )
+                normalized = re.sub(r"[^a-z0-9]+", " ", ascii_folded).strip()
                 aliases = {
                     "tu berlin": "technical university of berlin",
                     "technical university berlin": "technical university of berlin",
-                    "university of wurzburg": "julius maximilians university of wurzburg",
-                    "julius maximilians universitat wurzburg": "julius maximilians university of wurzburg",
-                    "julius maximilians university wurzburg": "julius maximilians university of wurzburg",
+                    "university of wurzburg": "julius maximilians university of wuerzburg",
+                    "university of wuerzburg": "julius maximilians university of wuerzburg",
+                    "julius maximilians universitaet wuerzburg": "julius maximilians university of wuerzburg",
+                    "julius maximilians university wurzburg": "julius maximilians university of wuerzburg",
                 }
                 return aliases.get(normalized, normalized)
 
@@ -138,7 +368,9 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("unknown", "Confirm whether you are currently enrolled at the university you entered.")
             if not enrolled_here:
                 return _result("fail", "This opportunity requires current enrolment at the named university.")
-            if required_normalized not in applicant_institution and applicant_institution not in required_normalized:
+            # Require canonical equality. Substring matching can incorrectly
+            # accept a similarly named but different university.
+            if required_normalized != applicant_institution:
                 return _result("fail", f"The published condition requires enrolment at {required_institution}.")
             # If the same source criterion also specifies remaining semesters,
             # continue so both the institution and duration conditions are checked.
@@ -161,7 +393,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         )
 
     if re.search(r"(?:not have been in germany for more than|have not been in germany for more than|not been in germany for more than|no more than)\s*15\s*months?|(?:nicht länger als|nicht mehr als|höchstens)\s*15\s*monate?", lower):
-        months = _number(profile.get("months_in_germany"))
+        months = _profile_number(profile, "months_in_germany", 0, 1200)
         if months is None:
             return _result("unknown", "Add how many months you have been in Germany to check this residence-duration rule.")
         if months <= 15:
@@ -209,7 +441,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             "ein": 1, "eine": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6,
         }
         minimum_semesters = int(raw_minimum) if raw_minimum.isdigit() else semester_words[raw_minimum]
-        remaining = _number(profile.get("remaining_semesters_in_program"))
+        remaining = _profile_number(profile, "remaining_semesters_in_program", 0, 30)
         if remaining is None:
             return _result("unknown", "Add how many semesters remain in your current study programme to check this requirement.")
         if remaining < minimum_semesters:
@@ -221,8 +453,8 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"mindestens\s+die\s+h[aä]lfte\s+der\s+regelstudienzeit\s+(?:muss\s+)?verbleib",
         lower,
     ):
-        remaining = _number(profile.get("remaining_semesters_in_program"))
-        standard = _number(profile.get("standard_programme_semesters"))
+        remaining = _profile_number(profile, "remaining_semesters_in_program", 0, 30)
+        standard = _profile_number(profile, "standard_programme_semesters", 1, 30)
         if remaining is None or standard is None or standard <= 0:
             return _result("unknown", "Add the standard total and remaining semesters of your programme to check the half-duration rule.")
         minimum = standard / 2
@@ -236,14 +468,14 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"\bbis\s+drei\s+semester\s+vor\s+ende\s+der\s+regelstudienzeit\b",
         lower,
     ):
-        remaining = _number(profile.get("remaining_semesters_in_program"))
+        remaining = _profile_number(profile, "remaining_semesters_in_program", 0, 30)
         if remaining is None:
             return _result("unknown", "Add how many semesters remain in your standard study period to check this application window.")
         if remaining < 3:
             return _result("fail", f"You reported {remaining:g} semesters remaining; this application window requires at least 3 semesters before the standard end.")
         timing_matched = True
 
-    semester = _number(profile.get("current_semester_in_program"))
+    semester = _profile_number(profile, "current_semester_in_program", 1, 30)
     if re.search(r"from the second semester onwards|from the second semester onward", lower):
         target_level = _text(profile.get("target_study_level")).lower()
         if re.search(r"does not apply to master's students|does not apply to master'?s students", lower):
@@ -289,7 +521,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         return _result("pass", "Your reported study timing meets the published application window.")
 
     if re.search(r"(?:at least|minimum of|mindestens)\s*(?:6|six|sechs)\s*months?.{0,80}(?:remaining|left|rest|verbleib)", lower):
-        remaining = _number(profile.get("months_remaining_in_program"))
+        remaining = _profile_number(profile, "months_remaining_in_program", 0, 120)
         if remaining is None:
             return _result("unknown", "Add how many months remain in your current study programme.")
         return _result("pass" if remaining >= 6 else "fail",
@@ -301,7 +533,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         r"am anfang des ersten.*ausbildungsjahr)",
         lower,
     ):
-        year = _number(profile.get("apprenticeship_year"))
+        year = _profile_number(profile, "apprenticeship_year", 1, 5)
         if year is None:
             return _result("unknown", "Add your current apprenticeship year to check this application window.")
         if year < 1 or year > 2:
@@ -368,7 +600,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                     "Gilgit-Baltistan": ("gilgit-baltistan", "gilgit baltistan", "gb"),
                 }
                 required_regions = [name for name, aliases in region_aliases.items()
-                                    if any(alias in lower for alias in aliases)]
+                                    if _contains_region_alias(lower, aliases)]
                 domicile = _text(profile.get("domicile_region")).lower()
                 if len(required_regions) != 1:
                     return _result("unknown", "The official domicile rule lists multiple or unclear regions; it needs a closer check.")
@@ -388,7 +620,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 "Gilgit-Baltistan": ("gilgit-baltistan", "gilgit baltistan", "gb"),
             }
             required_regions = [name for name, aliases in region_aliases.items()
-                                if any(alias in lower for alias in aliases)]
+                                if _contains_region_alias(lower, aliases)]
             domicile = _text(profile.get("domicile_region")).lower()
             if len(required_regions) != 1:
                 return _result("unknown", "The official domicile rule lists multiple or unclear regions; it needs a closer check.")
@@ -433,27 +665,46 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 "informational",
                 "The provider explicitly allows applicants above the stated age to apply in the described circumstances. Review the provider's explanation requirements; do not treat this wording as an automatic age-based rejection.",
             )
-        age = _number(profile.get("age"))
+        age = _profile_number(profile, "age", 13, 100)
         if age is None:
             return _result("unknown", "Add your age to check the published age limit.")
+        limits = [
+            int(value)
+            for value in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)
+        ]
         if re.search(r"(?i)\b(?:exceptions?|ausnahmen?)\b", lower):
-            limits = [int(x) for x in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)]
             if limits and age >= min(limits):
                 return _result(
                     "unknown",
                     "You are at or above the stated age guideline, but the provider describes exceptions. Review those exceptions privately with the provider; no family or personal-circumstance details are requested here.",
                 )
-        range_match = re.search(r"\b(\d{2})\s*(?:-|–|to)\s*(\d{2})\s*(?:years?|yrs?)?\b", lower)
+        range_match = (
+            re.search(r"\bbetween\s+(\d{2})\s+and\s+(\d{2})\s*(?:years?|yrs?)?\b", lower)
+            or re.search(r"\b(\d{2})\s*(?:-|–|to)\s*(\d{2})\s*(?:years?|yrs?)?\b", lower)
+        )
         if range_match:
             minimum, maximum = (int(range_match.group(1)), int(range_match.group(2)))
+            if minimum > maximum:
+                return _result("unknown", "The published age range is inconsistent and needs provider review.")
             if minimum <= age <= maximum:
                 return _result("pass", f"Your age ({int(age)}) is within the published range of {minimum}–{maximum}.")
             return _result("fail", f"Your age ({int(age)}) is outside the published range of {minimum}–{maximum}.")
 
-        limits = [int(x) for x in re.findall(r"\b(\d{2})\s*(?:years?|yrs?|jahre?)\b", lower)]
         if not limits:
             return _result("unknown", "The age wording needs manual review; no numeric limit was safely identified.")
-        limit = min(limits) if len(limits) == 1 else min(limits)
+
+        # If the source publishes multiple distinct age thresholds, do not
+        # choose the smallest one by default. Those values may belong to
+        # different applicant categories (for example, degree level or
+        # employment group); without a supported category-specific parser,
+        # the result must remain unknown rather than produce a false pass/fail.
+        if len(set(limits)) > 1:
+            return _result(
+                "unknown",
+                "The source lists more than one age threshold or applicant category; confirm the applicable limit with the provider.",
+            )
+
+        limit = limits[0]
         if any(word in lower for word in ("minimum age", "at least", "not younger than", "minimum of")):
             ok = age >= limit
             return _result("pass" if ok else "fail",
@@ -538,20 +789,39 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
     if kind in {"academic_requirements", "study_level", "category_i_eligibility", "category_ii_eligibility"}:
         target = _text(profile.get("target_study_level")).lower()
-        if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?master(?:'s)?\b", lower) or "master scholarship" in lower:
-            if not target:
-                return _result("unknown", "Choose your intended study level to check this Master's-specific requirement.")
-            if target in {"bachelors", "bachelor", "undergraduate"}:
-                return _result("fail", "This scholarship criterion is for Master's applicants, not undergraduate study.")
-            if target not in {"master", "masters", "master's"}:
-                return _result("informational", "This rule applies to Master's applicants, not your selected study level.")
-        if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?(?:phd|doctoral)\b", lower) or "phd scholarship" in lower:
-            if not target:
-                return _result("unknown", "Choose your intended study level to check this PhD-specific requirement.")
-            if target in {"bachelors", "bachelor", "undergraduate"}:
-                return _result("fail", "This scholarship criterion is for PhD applicants, not undergraduate study.")
-            if target not in {"phd", "doctoral"}:
-                return _result("informational", "This rule applies to PhD applicants, not your selected study level.")
+        target_key = _target_study_level_key(target)
+        explicit_applicant_levels = _explicit_applicant_study_levels(lower)
+        study_level_matched = False
+        if len(explicit_applicant_levels) > 1:
+            if target_key is None:
+                return _result("unknown", "Choose your intended study level to check the applicant group named by the provider.")
+            if target_key not in explicit_applicant_levels:
+                names = {
+                    "matric": "Matric / secondary",
+                    "intermediate": "Intermediate",
+                    "bachelors": "Bachelor's / undergraduate",
+                    "master": "Master's / postgraduate",
+                    "phd": "PhD / doctoral",
+                    "vocational_training": "vocational training",
+                }
+                allowed = ", ".join(names[level] for level in sorted(explicit_applicant_levels))
+                return _result("fail", f"This opportunity is for {allowed} applicants, not your selected study level.")
+            study_level_matched = True
+        else:
+            if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?master(?:'s)?\b", lower) or "master scholarship" in lower:
+                if not target:
+                    return _result("unknown", "Choose your intended study level to check this Master's-specific requirement.")
+                if target in {"bachelors", "bachelor", "undergraduate"}:
+                    return _result("fail", "This scholarship criterion is for Master's applicants, not undergraduate study.")
+                if target not in {"master", "masters", "master's"}:
+                    return _result("informational", "This rule applies to Master's applicants, not your selected study level.")
+            if re.search(r"\b(?:for|starting|admission to|completed their)\s+(?:a\s+)?(?:phd|doctoral)\b", lower) or "phd scholarship" in lower:
+                if not target:
+                    return _result("unknown", "Choose your intended study level to check this PhD-specific requirement.")
+                if target in {"bachelors", "bachelor", "undergraduate"}:
+                    return _result("fail", "This scholarship criterion is for PhD applicants, not undergraduate study.")
+                if target not in {"phd", "doctoral"}:
+                    return _result("informational", "This rule applies to PhD applicants, not your selected study level.")
 
         if re.search(r"\b(?:not eligible|not funded|cannot be funded|excluded|not supported)\b", lower):
             excluded_level = None
@@ -602,7 +872,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             if rank < level_ranks["bachelors"]:
                 return _result("fail", "This requirement needs a completed university degree.")
             if "professional experience" in lower or "work experience" in lower:
-                years = _number(profile.get("professional_experience_years"))
+                years = _profile_number(profile, "professional_experience_years", 0, 60)
                 if years is None:
                     return _result("unknown", "Add your relevant professional experience in years to check this requirement.")
                 if years <= 0:
@@ -610,7 +880,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             return _result("pass", "Your completed university degree meets this qualification requirement.")
 
         if "professional experience" in lower or "work experience" in lower:
-            years = _number(profile.get("professional_experience_years"))
+            years = _profile_number(profile, "professional_experience_years", 0, 60)
             if years is None:
                 return _result("unknown", "Add your relevant professional experience in years to check this requirement.")
             minimum_match = re.search(r"(?:at least|minimum of|minimum)\s*(\d+(?:\.\d+)?)\s*years?", lower)
@@ -664,13 +934,31 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         # division, entry-test scores, or unrelated percentages as equivalent.
         if (not re.search(r"\b(?:hat|gre)\b", lower)
                 and any(term in lower for term in ("marks", "aggregate", "percentage", "percent"))):
-            percentage_match = re.search(
+            if re.search(
+                r"\b(?:maximum|max\.?|at most|not more than|no more than|below|less than|under|"
+                r"not exceed(?:s|ed)?|does not exceed|must not exceed)\s*(?:of\s*)?"
+                r"\d{1,3}(?:\.\d+)?\s*(?:%|percent|marks?)",
+                lower,
+            ):
+                return _result(
+                    "unknown",
+                    "The provider includes an upper percentage or marks limit. This combined range needs manual review before it can be compared safely.",
+                )
+            percentage_matches = list(re.finditer(
                 r"(?:minimum|at least|not less than|above|aggregate of|score of)\s*(\d{1,3}(?:\.\d+)?)\s*%?",
-                lower
-            )
-            if percentage_match and ("%" in lower or "percent" in lower or "marks" in lower):
+                lower,
+            ))
+            distinct_thresholds = {
+                float(match.group(1)) for match in percentage_matches
+            }
+            if len(distinct_thresholds) > 1:
+                return _result(
+                    "unknown",
+                    "The provider lists more than one percentage threshold, possibly for different applicant groups. Review which threshold applies to your qualification with the provider.",
+                )
+            if percentage_matches and ("%" in lower or "percent" in lower or "marks" in lower):
                 percentage = _number(profile.get("academic_percentage"))
-                minimum_percentage = float(percentage_match.group(1))
+                minimum_percentage = float(percentage_matches[0].group(1))
                 if not 0 <= minimum_percentage <= 100:
                     return _result("unknown", "The published percentage threshold is outside the valid 0–100 range and needs manual review.")
                 if percentage is None:
@@ -682,11 +970,41 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("pass", f"Your reported marks ({percentage:g}%) meet the published minimum of {minimum_percentage:g}%.")
 
         if "cgpa" in lower:
-            threshold_match = re.search(
+            if re.search(
+                r"\b(?:maximum|max\.?|at most|not more than|no more than|below|less than|under|"
+                r"not exceed(?:s|ed)?|does not exceed|must not exceed)\b.{0,40}\b(?:cgpa|cumulative grade point average)\b|"
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,40}\b(?:maximum|max\.?|at most|"
+                r"not more than|no more than|below|less than|under|not exceed(?:s|ed)?|does not exceed)\b",
+                lower,
+            ) or re.search(
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,40}\b(?:between|from|range(?: of)?)\b|"
+                r"\b(?:cgpa|cumulative grade point average)\b.{0,25}\d+(?:\.\d+)?\s*(?:to|[-–])\s*\d+(?:\.\d+)?|"
+                r"\b(?:between|from)\s+\d+(?:\.\d+)?\s*(?:and|to|[-–])\s*\d+(?:\.\d+)?"
+                r".{0,20}\b(?:cgpa|cumulative grade point average)\b",
+                lower,
+            ):
+                return _result(
+                    "unknown",
+                    "The provider includes an upper CGPA limit or range. Review the complete grading rule with the provider.",
+                )
+            threshold_matches = list(re.finditer(
                 r"(?:minimum|min\.?|at least|required|of)?\s*(?:a\s+)?(?:cgpa|cumulative grade point average)\s*(?:of|:)?\s*(\d+(?:\.\d+)?)\s*(?:/\s*(\d+(?:\.\d+)?))?",
                 lower,
-            )
-            if threshold_match:
+            ))
+            distinct_thresholds = {
+                (
+                    float(match.group(1)),
+                    float(match.group(2)) if match.group(2) else 4.0,
+                )
+                for match in threshold_matches
+            }
+            if len(distinct_thresholds) > 1:
+                return _result(
+                    "unknown",
+                    "The provider lists more than one CGPA threshold or grading scale, possibly for different applicant groups. Review the applicable threshold with the provider.",
+                )
+            if threshold_matches:
+                threshold_match = threshold_matches[0]
                 reported_cgpa = _number(profile.get("cgpa"))
                 minimum_cgpa = float(threshold_match.group(1))
                 scale = float(threshold_match.group(2)) if threshold_match.group(2) else 4.0
@@ -714,19 +1032,77 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("fail", "The source accepts only HAT-I, HAT-II, HAT-III or HAT-IV.")
             return _result("pass", "Your HAT category is one of the categories accepted by the source.")
 
-        if re.search(r"\bhat\b", lower) and re.search(r"\bgre\b", lower) and (" or " in lower or "/" in lower):
-            hat = _number(profile.get("hat_score"))
-            gre = _number(profile.get("gre_score"))
-            hat_ok = hat is not None and hat >= 60
-            gre_ok = gre is not None and gre >= 300
-            if hat_ok or gre_ok:
-                return _result("pass", "At least one accepted test score meets the published GRE 300 / HEC-HAT 60% alternative.")
-            if hat is None and gre is None:
-                return _result("unknown", "Add your GRE or HEC-HAT score to check this alternative requirement.")
-            return _result("fail", "Neither supplied test score meets the published GRE 300 / HEC-HAT 60% alternative.")
+        requirement_lower = text.casefold()
+        if (
+            re.search(r"\bhat\b", requirement_lower)
+            and re.search(r"\bgre\b", requirement_lower)
+            and (" or " in requirement_lower or "/" in requirement_lower)
+        ):
+            gre_threshold_match = re.search(
+                r"\bgre\b.{0,50}?\b(\d{3})\b",
+                requirement_lower,
+            )
+            hat_threshold_match = re.search(
+                r"\bhec[-\s]?hat\b.{0,50}?\b(\d{1,3})(?:\s*%)?(?!\w)",
+                requirement_lower,
+            )
+            if not gre_threshold_match or not hat_threshold_match:
+                return _result(
+                    "unknown",
+                    "The source does not state clear GRE and HEC-HAT score thresholds; confirm the accepted alternative with the provider.",
+                )
+            minimum_gre = int(gre_threshold_match.group(1))
+            minimum_hat = int(hat_threshold_match.group(1))
+            if not 260 <= minimum_gre <= 340 or not 1 <= minimum_hat <= 100:
+                return _result(
+                    "unknown",
+                    "The published GRE or HEC-HAT threshold is outside the valid score range and needs manual review.",
+                )
+            selected_test = _text(profile.get("test_score_type")).lower()
+            hat = _profile_number(profile, "hat_score", 0, 100)
+            gre = _profile_number(profile, "gre_score", 0, 340)
+
+            # The adaptive form asks the applicant to choose one accepted test.
+            # When a choice is present, never let an unrelated/stale score field
+            # satisfy the alternative on the applicant's behalf. Keep the
+            # legacy either-score behavior only for callers that omit the choice.
+            if selected_test == "hat":
+                if hat is None:
+                    return _result("unknown", "Add your HEC-HAT score to check this alternative requirement.")
+                meets_requirement = hat >= minimum_hat
+                selected_label = "HEC-HAT"
+                reported_score = hat
+                minimum_score = minimum_hat
+            elif selected_test == "gre":
+                if gre is None:
+                    return _result("unknown", "Add your GRE score to check this alternative requirement.")
+                meets_requirement = gre >= minimum_gre
+                selected_label = "GRE"
+                reported_score = gre
+                minimum_score = minimum_gre
+            else:
+                hat_ok = hat is not None and hat >= minimum_hat
+                gre_ok = gre is not None and gre >= minimum_gre
+                if hat_ok or gre_ok:
+                    return _result(
+                        "pass",
+                        f"At least one accepted test score meets the published GRE {minimum_gre} / HEC-HAT {minimum_hat}% alternative.",
+                    )
+                if hat is None and gre is None:
+                    return _result("unknown", "Add your GRE or HEC-HAT score to check this alternative requirement.")
+                return _result(
+                    "fail",
+                    f"Neither supplied test score meets the published GRE {minimum_gre} / HEC-HAT {minimum_hat}% alternative.",
+                )
+
+            return _result(
+                "pass" if meets_requirement else "fail",
+                f"Your selected {selected_label} score ({reported_score:g}) "
+                f"{'meets' if meets_requirement else 'is below'} the published minimum of {minimum_score:g}.",
+            )
 
         if "hat" in lower and re.search(r"\b(?:minimum|min(?:imum)? score|score of)\s*(?:of\s*)?\d{1,3}", lower):
-            score = _number(profile.get("hat_score"))
+            score = _profile_number(profile, "hat_score", 0, 100)
             if score is None:
                 return _result("unknown", "Add your HAT score to check this requirement.")
             match = re.search(r"\b(?:minimum|min(?:imum)? score|score of)\s*(?:of\s*)?(\d{1,3})", lower)
@@ -735,7 +1111,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                            f"Your HAT score is {score:g}; the stated minimum is {minimum:g}.")
 
         if re.search(r"\bgre\b", lower) and re.search(r"\b300\b", lower):
-            score = _number(profile.get("gre_score"))
+            score = _profile_number(profile, "gre_score", 0, 340)
             if score is None:
                 return _result("unknown", "Add your GRE score to check this requirement.")
             return _result("pass" if score >= 300 else "fail",
@@ -743,7 +1119,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
         years_match = re.search(r"\b(16|17|18)\s*(?:/\s*(17|18)\s*)?years?\b", lower)
         if years_match and ("degree" in lower or "education" in lower or "bachelor" in lower or "master" in lower):
-            years = _number(profile.get("years_of_education"))
+            years = _profile_number(profile, "years_of_education", 0, 30)
             if years is None:
                 return _result("unknown", "Add the total years of completed higher education.")
             required = [int(x) for x in years_match.groups() if x]
@@ -770,7 +1146,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                            else "Your reported degree division does not meet this rule.")
 
         if "top 50" in lower or "qs 1–50" in lower or "qs 1-50" in lower:
-            rank = _number(profile.get("university_qs_rank"))
+            rank = _profile_number(profile, "university_qs_rank", 1, 2000)
             admitted = _boolean(profile.get("admission_confirmed"))
             if rank is None or admitted is None:
                 return _result("unknown", "Add your university's QS rank and confirm whether you have admission.")
@@ -779,7 +1155,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                            "Your admission and university rank meet the top-50 rule." if ok
                            else "This category requires confirmed admission to a QS top-50 university.")
         if "top 51-100" in lower or "top 51–100" in lower or "51-100" in lower or "51–100" in lower:
-            rank = _number(profile.get("university_qs_rank"))
+            rank = _profile_number(profile, "university_qs_rank", 1, 2000)
             admitted = _boolean(profile.get("admission_confirmed"))
             if rank is None or admitted is None:
                 return _result("unknown", "Add your university's QS rank and confirm whether you have admission.")
@@ -795,6 +1171,18 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             return _result("fail" if value else "pass",
                            "You already hold a PhD." if value else "You do not already hold a PhD.")
 
+        if study_level_matched and not re.search(
+            r"\d|\b(?:must|shall|required|need to|have to|should|minimum|maximum|"
+            r"at least|at most|more than|less than|between|marks?|percent(?:age)?|"
+            r"cgpa|gpa|grade|score|degree|qualification|experience|enrolled|"
+            r"admission|language|field of study|residen(?:ce|t)|nationality|"
+            r"domicile|age|eligible|income)\b",
+            lower,
+        ):
+            return _result(
+                "pass",
+                "Your intended study level is included in the provider-listed applicant group.",
+            )
         return _result("unknown", "This academic requirement is shown for transparency but needs a specific check.")
 
     if kind in {"required_documents", "application_requirements"}:
@@ -805,6 +1193,49 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
 def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]],
                       profile: dict[str, Any]) -> dict[str, Any]:
+    # Keep source provenance visible all the way through the matching response.
+    # A usable HTTPS evidence link is counted separately from extracted text:
+    # text without a verifiable public source URL must never look fully sourced.
+    criteria_records = [
+        item for item in criteria
+        if isinstance(item, dict) and _text(item.get("requirement_text"))
+    ]
+    criteria_evidence_linked_count = sum(
+        _safe_public_https_url(item.get("evidence_url")) is not None
+        for item in criteria_records
+    )
+    criteria_evidence_total_count = len(criteria_records)
+    if not criteria_records:
+        criteria_evidence_status = "unavailable"
+    elif criteria_evidence_linked_count == criteria_evidence_total_count:
+        criteria_evidence_status = "linked"
+    elif criteria_evidence_linked_count:
+        criteria_evidence_status = "partial"
+    else:
+        criteria_evidence_status = "missing"
+
+    source_evidence = []
+    raw_evidence = scholarship.get("evidence")
+    if isinstance(raw_evidence, list):
+        for item in raw_evidence[:20]:
+            if not isinstance(item, dict):
+                continue
+            evidence_text = item.get("evidence_text")
+            evidence_text = evidence_text.strip()[:1200] if isinstance(evidence_text, str) else ""
+            evidence_url = _safe_public_https_url(item.get("evidence_url"))
+            field_name = item.get("field_name")
+            field_name = field_name.strip()[:80] if isinstance(field_name, str) else ""
+            if evidence_text or evidence_url:
+                source_evidence.append({
+                    "field_name": field_name or "Source detail",
+                    "evidence_text": evidence_text,
+                    "evidence_url": evidence_url,
+                })
+
+    last_checked_at = scholarship.get("last_checked_at")
+    if not isinstance(last_checked_at, str) or len(last_checked_at) > 64:
+        last_checked_at = None
+
     checks = []
     for criterion in criteria:
         outcome = evaluate_criterion(criterion, profile)
@@ -813,7 +1244,7 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
             "criterion_type": criterion.get("criterion_type"),
             "criterion_label": criterion.get("criterion_label"),
             "requirement_text": criterion.get("requirement_text"),
-            "evidence_url": criterion.get("evidence_url"),
+            "evidence_url": _safe_public_https_url(criterion.get("evidence_url")),
             **outcome,
         })
 
@@ -837,7 +1268,7 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
             "criterion_type": "review",
             "criterion_label": "Eligibility criteria unavailable",
             "requirement_text": "No mandatory structured criteria are recorded for this scholarship.",
-            "evidence_url": scholarship.get("source_url"),
+            "evidence_url": _safe_public_https_url(scholarship.get("source_url")),
             "status": "unknown",
             "explanation": "We cannot safely mark this scholarship as eligible without structured mandatory criteria.",
         })
@@ -861,9 +1292,16 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
         "deadline_date": scholarship.get("deadline_date"),
         "application_status": scholarship.get("application_status", "unknown"),
         "verification_status": scholarship.get("status", "unverified"),
+        "source_scan_stale": bool(scholarship.get("is_stale", False)),
+        "source_scan_age_seconds": scholarship.get("stale_age_seconds"),
         "source_name": scholarship.get("source_name"),
-        "source_url": scholarship.get("source_url"),
-        "application_url": scholarship.get("application_url"),
+        "source_url": _safe_public_https_url(scholarship.get("source_url")),
+        "application_url": _safe_public_https_url(scholarship.get("application_url")),
+        "last_checked_at": last_checked_at,
+        "criteria_evidence_status": criteria_evidence_status,
+        "criteria_evidence_linked_count": criteria_evidence_linked_count,
+        "criteria_evidence_total_count": criteria_evidence_total_count,
+        "source_evidence": source_evidence,
         "match_status": status,
         "checks_passed": sum(c["status"] == "pass" for c in checks),
         "checks_failed": len(failed),
@@ -878,6 +1316,18 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
     This deliberately filters only explicit level-specific opportunities. Generic
     awards and unclear criteria remain visible as 'needs more information'.
     """
+    # Malformed mandatory metadata is not safe evidence for filtering a result.
+    # Keep the opportunity visible and let criterion evaluation return unknown.
+    for criterion in criteria:
+        if (
+            criterion.get("criterion_type") in {
+                "target_audience", "study_level", "academic_requirements",
+                "category_i_eligibility", "category_ii_eligibility",
+            }
+            and _mandatory_state(criterion) is None
+        ):
+            return None
+
     target_raw = _text(profile.get("target_study_level")).lower()
     target = re.sub(r"[^a-z0-9]+", " ", target_raw).strip()
     target_aliases = {
@@ -905,7 +1355,7 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
     criteria_text = " ".join(
         f"{item.get('criterion_label') or ''} {item.get('requirement_text') or ''}"
         for item in criteria
-        if item.get("is_mandatory", True)
+        if _mandatory_state(item) is True
     ).lower()
     text = re.sub(r"[^a-z0-9]+", " ", f"{title} {criteria_text}").strip()
     if target_key in {"matric", "intermediate", "bachelors"} and re.search(
@@ -943,6 +1393,20 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
         return None
 
     explicit_levels = {level for level, pattern in level_patterns.items() if re.search(pattern, text)}
+    # Audience-only wording often says "restricted to doctoral candidates"
+    # rather than "doctoral scholarship". Use that explicit restriction as a
+    # study-level boundary, but do not infer a boundary from neutral audiences
+    # or optional selection preferences.
+    for criterion in criteria:
+        if (
+            criterion.get("criterion_type") == "target_audience"
+            and _mandatory_state(criterion) is True
+        ):
+            explicit_levels.update(
+                _restricted_audience_study_levels(
+                    _text(criterion.get("requirement_text"))
+                )
+            )
     if (re.search(r"\b(?:promotionsstipendium|promotionsförderung|promovierende|doktorand(?:innen|en)?|doctoral|phd)\b", text)
             or re.search(r"promotions[-\s]*f[oö]rderung", title)):
         explicit_levels.add("phd")
@@ -973,11 +1437,29 @@ def match_profile_to_scholarships(rows: list[dict[str, Any]], criteria_by_id: di
         if mismatch:
             continue
         results.append(match_scholarship(row, criteria, profile))
-    priority = {"likely_eligible": 0, "needs_more_information": 1, "not_eligible": 2}
+    # Application availability is independent from eligibility. Keep closed and
+    # uncertain opportunities visible, but rank actionable rounds first so a
+    # good academic match never makes an expired award look like a current option.
+    application_priority = {
+        "open": 0,
+        "upcoming": 1,
+        "unknown": 2,
+        "closed": 3,
+        "shortlisted_only": 4,
+        "discontinued": 5,
+    }
+    verification_priority = {
+        "verified": 0,
+        "unverified": 1,
+        "candidate": 2,
+        "rejected": 3,
+    }
+    match_priority = {"likely_eligible": 0, "needs_more_information": 1, "not_eligible": 2}
     return sorted(results, key=lambda x: (
-        x["application_status"] == "closed",
-        priority[x["match_status"]],
-        x["deadline_date"] is None,
-        x["deadline_date"] or "9999-12-31",
-        x["title"].lower(),
+        application_priority.get(str(x.get("application_status") or "unknown").casefold(), 2),
+        match_priority.get(x.get("match_status"), 3),
+        verification_priority.get(str(x.get("verification_status") or "unverified").casefold(), 4),
+        x.get("deadline_date") is None,
+        x.get("deadline_date") or "9999-12-31",
+        str(x.get("title") or "").casefold(),
     ))
