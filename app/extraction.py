@@ -413,11 +413,19 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         # not a personal exclusion that should make doctoral applicants fail.
         return False
     if criterion_type == "target_audience":
-        # A descriptive target group is not automatically exclusive. Only
-        # explicit restriction language may become an eligibility boundary.
+        # Neutral audience descriptions stay informational. Only wording that
+        # explicitly limits who may apply becomes a mandatory boundary; words
+        # such as "only" elsewhere in a selection explanation do not count.
         return bool(re.search(
-            r"(?i)\b(?:only|exclusively|restricted to|limited to|solely|"
-            r"must be|may only|can only|ausschließlich|nur|vorbehalten)\b",
+            r"(?i)\b(?:only\s+(?:for|to|applicants?|candidates?|students?)|"
+            r"exclusively\s+(?:for|to)|"
+            r"(?:available|open)\s+(?:only|exclusively)\s+(?:to|for)|"
+            r"(?:restricted|limited)\s+to|solely\s+(?:for|to)|"
+            r"for\b.{1,100}\bonly\b|"
+            r"may\s+only\s+(?:apply|be considered|participate)|"
+            r"can\s+only\s+(?:apply|be considered|participate)|"
+            r"must be|richtet sich (?:ausschließlich|nur) an|"
+            r"ausschließlich\s+für|nur\s+für|vorbehalten)\b",
             requirement_text,
         ))
     if criterion_type in {"selection_process", "selection_criteria"}:
