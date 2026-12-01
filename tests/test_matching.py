@@ -1,6 +1,6 @@
 import unittest
 
-from app.matching import evaluate_criterion, match_scholarship
+from app.matching import evaluate_criterion, match_profile_to_scholarships, match_scholarship
 from scripts.live_source_verification import _safe_redirect_target
 
 
