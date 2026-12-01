@@ -130,7 +130,7 @@ GERMANY_GUIDE = [
             "title": "Check before you trust or pay",
             "bullets": [
                 "No agent can guarantee admission, a scholarship, a visa or a special embassy appointment. The German Missions say applications and bookings do not require agents.",
-                "Never share your passwords or one-time codes, sign blank forms or pay someone who pressures you to act secretly.",
+                "If you choose a consultant, check the business and references independently, get a written list of services and fees, and keep your own account. Never share passwords or one-time codes, sign blank forms or pay under pressure.",
                 "Verify offers and payment details with the university or scholarship provider using contact information from its official website."
             ],
             "links": [
