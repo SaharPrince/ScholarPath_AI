@@ -590,8 +590,9 @@ async def discover_live_scholarships() -> list[dict]:
             run_source_group(priority_sources, DISCOVERY_BUDGET_SECONDS),
             run_source_group(secondary_sources, DISCOVERY_BUDGET_SECONDS),
         )
-        if successful_pages == 0:
-            raise RuntimeError("No official scholarship source pages responded")
+        # An empty result set is still a valid discovery outcome when source
+        # requests completed or timed out. Preserve the coverage report so the
+        # API can distinguish "no awards found" from "partial/unavailable scan".
 
     ordered = sorted(
         results.values(),
