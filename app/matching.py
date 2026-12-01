@@ -1154,7 +1154,19 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             return _result("fail" if value else "pass",
                            "You already hold a PhD." if value else "You do not already hold a PhD.")
 
-        return _result("pass", "Your intended study level is included in the provider-listed applicant group.") if study_level_matched else _result("unknown", "This academic requirement is shown for transparency but needs a specific check.")
+        if study_level_matched and not re.search(
+            r"\\d|\\b(?:must|shall|required|need to|have to|should|minimum|maximum|"
+            r"at least|at most|more than|less than|between|marks?|percent(?:age)?|"
+            r"cgpa|gpa|grade|score|degree|qualification|experience|enrolled|"
+            r"admission|language|field of study|residen(?:ce|t)|nationality|"
+            r"domicile|age|eligible|income)\\b",
+            lower,
+        ):
+            return _result(
+                "pass",
+                "Your intended study level is included in the provider-listed applicant group.",
+            )
+        return _result("unknown", "This academic requirement is shown for transparency but needs a specific check.")
 
     if kind in {"required_documents", "application_requirements"}:
         return _result("informational", "Application preparation item: review this requirement before applying. It is not treated as an applicant-eligibility failure.")
