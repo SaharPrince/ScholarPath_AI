@@ -1227,7 +1227,7 @@ function renderGermanyGuide(payload){
   const item=(section.items||[])[0]||{};
   const taskId=section.id+":step";
   const checked=Boolean(germanyGuideCompleted[taskId]);
-  return '<details class="guide-section" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
+  return '<details class="guide-section" name="germany-guide-step" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
  }).join("");
  $("guideSections").addEventListener("change",event=>{
   const box=event.target.closest("[data-guide-task]");
