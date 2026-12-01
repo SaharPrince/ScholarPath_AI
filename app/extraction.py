@@ -422,10 +422,14 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         # explicitly limits who may apply becomes a mandatory boundary; words
         # such as "only" elsewhere in a selection explanation do not count.
         return bool(re.search(
-            r"(?i)\b(?:only\s+(?:for|to|applicants?|candidates?|students?)|"
-            r"exclusively\s+(?:for|to)|"
+            r"(?i)\b(?:only\s+(?:for|to|at|applicants?|candidates?|students?)|"
+            r"exclusively\s+(?:for|to|at)|"
+            r"(?:aimed|targeted)\s+(?:only|exclusively)\s+(?:at|for)|"
+            r"(?:intended|designed)\s+(?:only|exclusively)\s+for|"
+            r"(?:only|exclusively)\s+(?:aimed|targeted)\s+(?:at|for)|"
+            r"(?:only|exclusively)\s+(?:intended|designed)\s+for|"
             r"(?:available|open)\s+(?:only|exclusively)\s+(?:to|for)|"
-            r"(?:restricted|limited)\s+to|solely\s+(?:for|to)|"
+            r"(?:restricted|limited)\s+to|solely\s+(?:for|to)|reserved\s+for|"
             r"for\s+(?:[\w'’ -]+\s+){0,6}(?:students?|applicants?|candidates?|researchers?|scholars?|fellows?)\s+only|"
             r"(?:students?|applicants?|candidates?|researchers?)\s+(?:only|exclusively)|"
             r"may\s+only\s+(?:apply|be considered|participate)|"
