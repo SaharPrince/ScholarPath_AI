@@ -114,7 +114,7 @@ def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
     restrictive = re.search(
         r"\b(?:only|exclusively|restricted to|limited to|solely|"
         r"available only|available exclusively|open only|open exclusively|reserved for|"
-        r"ausschließlich|nur|vorbehalten)\b",
+        r"ausschließlich|ausschliesslich|nur|vorbehalten)\b",
         value,
     )
     if not restrictive:
@@ -152,10 +152,10 @@ def _explicit_applicant_study_levels(value: str) -> set[str]:
         rf"\s+(?:students?|applicants?|candidates?|scholars?)\b",
         re.IGNORECASE,
     )
-    match = pattern.search(value)
-    if not match:
+    matches = list(pattern.finditer(value))
+    if not matches:
         return set()
-    group = match.group("levels")
+    groups = [match.group("levels") for match in matches]
     patterns = {
         "matric": r"\b(?:matric|ssc)\b",
         "intermediate": r"\b(?:intermediate|hssc)\b",
@@ -166,7 +166,7 @@ def _explicit_applicant_study_levels(value: str) -> set[str]:
     }
     return {
         key for key, expression in patterns.items()
-        if re.search(expression, group, re.IGNORECASE)
+        if any(re.search(expression, group, re.IGNORECASE) for group in groups)
     }
 
 
@@ -1034,7 +1034,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
         if re.search(r"\bhat\b", lower) and re.search(r"\bgre\b", lower) and (" or " in lower or "/" in lower):
             gre_threshold_match = re.search(r"\bgre\b.{0,50}?\b(\d{3})\b", lower)
-            hat_threshold_match = re.search(r"\bhat\b.{0,50}?\b(\d{1,3})\s*%?\b", lower)
+            hat_threshold_match = re.search(r"\bhat\b.{0,50}?\b(\d{1,3})(?:\s*%)?(?!\w)", lower)
             if not gre_threshold_match or not hat_threshold_match:
                 return _result(
                     "unknown",
@@ -1305,6 +1305,18 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
     This deliberately filters only explicit level-specific opportunities. Generic
     awards and unclear criteria remain visible as 'needs more information'.
     """
+    # Malformed mandatory metadata is not safe evidence for filtering a result.
+    # Keep the opportunity visible and let criterion evaluation return unknown.
+    for criterion in criteria:
+        if (
+            criterion.get("criterion_type") in {
+                "target_audience", "study_level", "academic_requirements",
+                "category_i_eligibility", "category_ii_eligibility",
+            }
+            and _mandatory_state(criterion) is None
+        ):
+            return None
+
     target_raw = _text(profile.get("target_study_level")).lower()
     target = re.sub(r"[^a-z0-9]+", " ", target_raw).strip()
     target_aliases = {
