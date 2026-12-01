@@ -1155,11 +1155,11 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                            "You already hold a PhD." if value else "You do not already hold a PhD.")
 
         if study_level_matched and not re.search(
-            r"\\d|\\b(?:must|shall|required|need to|have to|should|minimum|maximum|"
+            r"\d|\b(?:must|shall|required|need to|have to|should|minimum|maximum|"
             r"at least|at most|more than|less than|between|marks?|percent(?:age)?|"
             r"cgpa|gpa|grade|score|degree|qualification|experience|enrolled|"
             r"admission|language|field of study|residen(?:ce|t)|nationality|"
-            r"domicile|age|eligible|income)\\b",
+            r"domicile|age|eligible|income)\b",
             lower,
         ):
             return _result(
