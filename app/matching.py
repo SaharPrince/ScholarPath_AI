@@ -140,9 +140,9 @@ def _target_study_level_key(value: Any) -> str | None:
     aliases = {
         "matric": {"matric", "ssc", "secondary", "secondary school"},
         "intermediate": {"intermediate", "hssc", "college", "fa", "f a", "fsc", "f sc", "ics", "i com"},
-        "bachelors": {"bachelor", "bachelors", "undergraduate", "undergraduate degree", "bs", "b s"},
-        "master": {"master", "masters", "postgraduate", "ms", "mphil", "m phil"},
-        "phd": {"phd", "doctoral", "doctorate"},
+        "bachelors": {"bachelor", "bachelors", "bachelor s", "undergraduate", "undergraduate degree", "bs", "b s"},
+        "master": {"master", "masters", "master s", "postgraduate", "ms", "mphil", "m phil"},
+        "phd": {"phd", "ph d", "doctoral", "doctorate"},
         "vocational_training": {"vocational training", "ausbildung", "apprenticeship", "vocational"},
     }
     for key, options in aliases.items():
