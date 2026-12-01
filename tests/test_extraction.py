@@ -1,3 +1,4 @@
+from datetime import date
 from app.extraction import (
     ExtractedPage,
     VILLIGST_DOCTORAL_FAQ_URL,
