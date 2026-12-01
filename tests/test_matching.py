@@ -64,6 +64,95 @@ class ProfileMatchingTests(unittest.TestCase):
             )
         )
 
+    def test_explicit_restricted_target_audience_matches_intended_study_level(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 96, "title": "International Research Opportunity"}
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The scholarship is available exclusively to doctoral candidates.",
+        )
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            "fail",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                scholarship, [criterion], {"target_study_level": "phd"}
+            )
+        )
+        self.assertIsNotNone(
+            _target_level_mismatch(
+                scholarship, [criterion], {"target_study_level": "master"}
+            )
+        )
+
+    def test_multi_level_restricted_audience_keeps_both_named_routes(self):
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is restricted to Master's and doctoral students.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "bachelors"})["status"],
+            "fail",
+        )
+
+    def test_non_academic_exclusive_audience_stays_for_manual_review(self):
+        from app.matching import _target_level_mismatch
+
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is open only to international students.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "unknown",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                {"id": 97, "title": "International Opportunity"},
+                [criterion],
+                {"target_study_level": "phd"},
+            )
+        )
+
+    def test_descriptive_audience_and_optional_audience_do_not_filter(self):
+        from app.matching import _target_level_mismatch
+
+        neutral = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is aimed at doctoral candidates.",
+            mandatory=False,
+        )
+        self.assertEqual(
+            evaluate_criterion(neutral, {"target_study_level": "master"})["status"],
+            "informational",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                {"id": 98, "title": "Open Opportunity"},
+                [neutral],
+                {"target_study_level": "master"},
+            )
+        )
+
     def test_stale_source_freshness_is_carried_into_match_result(self):
         scholarship = {
             "id": 81,
