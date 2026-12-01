@@ -307,13 +307,16 @@ try {
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
     const original = page.locator(".original-wording");
-    assert.equal(await original.count(), 2, "both untranslated German criteria must preserve their provider wording");
+    assert.equal(await original.count(), 2, "both summarized criteria must preserve their source wording");
     await original.nth(0).locator("summary").click();
     assert.notEqual(await original.nth(0).getAttribute("open"), null, viewport.name + ": language wording did not expand");
     assert.match(await original.nth(0).locator("p").innerText(), /Sehr gute Deutschkenntnisse/);
     await original.nth(1).locator("summary").click();
-    assert.notEqual(await original.nth(1).getAttribute("open"), null, viewport.name + ": selection wording did not expand");
-    assert.match(await original.nth(1).locator("p").innerText(), /gesellschaftliches Engagement/);
+    assert.notEqual(await original.nth(1).getAttribute("open"), null, viewport.name + ": portal wording did not expand");
+    assert.match(await original.nth(1).locator("p").innerText(), /A third-party application portal/);
+    const displayedCriteria = (await page.locator(".criterion-copy").allInnerTexts()).join(" ");
+    assert.match(displayedCriteria, /gesellschaftliches Engagement|social and political issues/,
+      "the German social-engagement criterion must remain visible in the requirements list");
 
     const evidenceHref = await page.locator(".criterion a").first().getAttribute("href");
     const sourceHref = await page.locator(".links a").first().getAttribute("href");
