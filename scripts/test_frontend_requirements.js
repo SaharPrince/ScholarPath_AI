@@ -90,4 +90,54 @@ assert.equal(
   untranslatedGerman
 );
 
+const adaptiveMatcherStart = inlineScript.indexOf("const adaptiveMatchers = [");
+const adaptiveMatcherEnd = inlineScript.indexOf("\\n];", adaptiveMatcherStart) + 3;
+const adaptiveFunctionStart = inlineScript.indexOf("function adaptiveNextQuestion(", adaptiveMatcherEnd);
+const adaptiveFunctionEnd = inlineScript.indexOf("\\nfunction adaptiveNormalize(", adaptiveFunctionStart);
+assert.ok(
+  adaptiveMatcherStart >= 0 &&
+    adaptiveMatcherEnd > adaptiveMatcherStart &&
+    adaptiveFunctionStart > adaptiveMatcherEnd &&
+    adaptiveFunctionEnd > adaptiveFunctionStart,
+  "adaptive follow-up matcher must remain testable"
+);
+const adaptiveMatchSandbox = {
+  adaptiveProfile: {},
+  adaptiveHas: () => false,
+  adaptiveQuestions: {
+    test_score_type: ["Which test score would you like to use?", "options", [["gre", "GRE"], ["hat", "HEC-HAT"]]],
+    hat_score: ["What was your HEC-HAT score?", "number", 0, 100],
+    gre_score: ["What was your GRE score?", "number", 0, 340],
+  },
+};
+vm.runInNewContext(
+  inlineScript.slice(adaptiveMatcherStart, adaptiveMatcherEnd) +
+    "\\n" +
+    inlineScript.slice(adaptiveFunctionStart, adaptiveFunctionEnd) +
+    "\\nglobalThis.chooseAdaptiveFollowUp = adaptiveNextQuestion;",
+  adaptiveMatchSandbox
+);
+assert.equal(
+  adaptiveMatchSandbox.chooseAdaptiveFollowUp([{
+    title: "Unclear test-score threshold",
+    checks: [{
+      status: "unknown",
+      explanation: "The source does not state clear GRE and HEC-HAT score thresholds; confirm the accepted alternative with the provider.",
+    }],
+  }]),
+  null,
+  "unclear GRE/HEC-HAT thresholds must not trigger a score question"
+);
+assert.equal(
+  adaptiveMatchSandbox.chooseAdaptiveFollowUp([{
+    title: "Published test-score threshold",
+    checks: [{
+      status: "unknown",
+      explanation: "Add your GRE or HEC-HAT score to check this alternative requirement.",
+    }],
+  }]).key,
+  "test_score_type",
+  "a clear alternative threshold may still request the applicant's selected test"
+);
+
 process.stdout.write("Frontend requirement-summary tests passed.\n");
