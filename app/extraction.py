@@ -373,7 +373,7 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         r"zielgruppe sind)\b",
         statement,
     ):
-        return "target_audience", "Target audience"        return "target_audience", "Target audience"
+        return "target_audience", "Target audience"
     if re.search(r"\b(?:under|less than|below)\s+\d{1,2}\s+years?\s+old\b|\b\d{1,2}\s+years?\s+old\b", text):
         return "age_limit", "Age limit"
     if re.search(r"\b(?:unter\s+\d{1,2}\s+jahre|jünger\s+als\s+\d{1,2}\s+jahre)\b", text):
