@@ -104,6 +104,53 @@ def _mandatory_state(criterion: dict[str, Any]) -> bool | None:
     return None
 
 
+def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
+    """Extract study levels from an explicitly exclusive target-audience statement."""
+    value = re.sub(r"\\s+", " ", _text(requirement_text)).casefold()
+    restrictive = re.search(
+        r"\\b(?:only|exclusively|restricted to|limited to|solely|"
+        r"available only|available exclusively|open only|open exclusively|"
+        r"ausschließlich|nur|vorbehalten)\\b",
+        value,
+    )
+    if not restrictive:
+        return set()
+
+    # Require the level to describe applicants/students/candidates or a study
+    # programme. A prerequisite degree mentioned in the same sentence alone
+    # must not be mistaken for the audience being restricted.
+    audience_suffix = r"(?:students?|applicants?|candidates?|researchers?|scholars?|fellows?|programme|program|degree programme|degree program)"
+    patterns = {
+        "phd": rf"\\b(?:ph\\.?d\\.?|doctoral|doctorate|promovierende|doktorand(?:innen|en)?)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:ph\\.?d\\.?|doctoral|doctorate)\\b",
+        "master": rf"\\b(?:master(?:'s)?|postgraduate)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:master(?:'s)?|postgraduate)\\b",
+        "bachelors": rf"\\b(?:bachelor(?:'s)?|undergraduate)\\s+{audience_suffix}\\b|\\b{audience_suffix}\\s+(?:for|in)\\s+(?:a\\s+)?(?:bachelor(?:'s)?|undergraduate)\\b",
+        "intermediate": rf"\\b(?:intermediate|hssc|higher secondary)\\s+{audience_suffix}\\b",
+        "matric": rf"\\b(?:matric|ssc|secondary school)\\s+{audience_suffix}\\b",
+        "vocational_training": r"\\b(?:apprentices?|vocational trainees?|auszubildende)\\b",
+    }
+    return {
+        level for level, pattern in patterns.items()
+        if re.search(pattern, value, re.IGNORECASE)
+    }
+
+
+def _target_study_level_key(value: Any) -> str | None:
+    """Normalize the applicant's next intended study level for matching."""
+    normalized = re.sub(r"[^a-z0-9]+", " ", _text(value).casefold()).strip()
+    aliases = {
+        "matric": {"matric", "ssc", "secondary", "secondary school"},
+        "intermediate": {"intermediate", "hssc", "college", "fa", "f a", "fsc", "f sc", "ics", "i com"},
+        "bachelors": {"bachelor", "bachelors", "undergraduate", "undergraduate degree", "bs", "b s"},
+        "master": {"master", "masters", "postgraduate", "ms", "mphil", "m phil"},
+        "phd": {"phd", "doctoral", "doctorate"},
+        "vocational_training": {"vocational training", "ausbildung", "apprenticeship", "vocational"},
+    }
+    for key, options in aliases.items():
+        if normalized in options:
+            return key
+    return None
+
+
 def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> dict[str, str]:
     """Return pass/fail/unknown for one mandatory criterion."""
     kind = _text(criterion.get("criterion_type")).lower()
@@ -169,6 +216,38 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         return _result(
             "unknown",
             "The provider lists a personal, political, or sensitive circumstance for this opportunity. This matcher does not ask you to disclose it; review the official condition privately with the provider.",
+        )
+
+    if kind == "target_audience":
+        restricted_levels = _restricted_audience_study_levels(text)
+        if restricted_levels:
+            target_level = _target_study_level_key(profile.get("target_study_level"))
+            if target_level is None:
+                return _result(
+                    "unknown",
+                    "Choose your intended study level to check this scholarship's restricted applicant group.",
+                )
+            if target_level in restricted_levels:
+                return _result(
+                    "pass",
+                    "Your intended study level matches the provider's restricted applicant group.",
+                )
+            names = {
+                "matric": "Matric / secondary",
+                "intermediate": "Intermediate",
+                "bachelors": "Bachelor's / undergraduate",
+                "master": "Master's / postgraduate",
+                "phd": "PhD / doctoral",
+                "vocational_training": "vocational training",
+            }
+            allowed = ", ".join(names[level] for level in sorted(restricted_levels))
+            return _result(
+                "fail",
+                f"This opportunity is restricted to {allowed} applicants, not your selected study level.",
+            )
+        return _result(
+            "unknown",
+            "The provider restricts the target audience, but the audience is not a study level this matcher can safely compare. Review the official condition.",
         )
 
     # Named-university enrolment is distinct from enrolment in a country.
@@ -1128,6 +1207,20 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
         return None
 
     explicit_levels = {level for level, pattern in level_patterns.items() if re.search(pattern, text)}
+    # Audience-only wording often says "restricted to doctoral candidates"
+    # rather than "doctoral scholarship". Use that explicit restriction as a
+    # study-level boundary, but do not infer a boundary from neutral audiences
+    # or optional selection preferences.
+    for criterion in criteria:
+        if (
+            criterion.get("criterion_type") == "target_audience"
+            and _mandatory_state(criterion) is True
+        ):
+            explicit_levels.update(
+                _restricted_audience_study_levels(
+                    _text(criterion.get("requirement_text"))
+                )
+            )
     if (re.search(r"\b(?:promotionsstipendium|promotionsförderung|promovierende|doktorand(?:innen|en)?|doctoral|phd)\b", text)
             or re.search(r"promotions[-\s]*f[oö]rderung", title)):
         explicit_levels.add("phd")
