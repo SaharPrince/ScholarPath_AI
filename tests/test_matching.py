@@ -1793,6 +1793,25 @@ class AmbiguousAcademicThresholdTests(unittest.TestCase):
         self.assertEqual(result["status"], "unknown")
         self.assertIn("more than one CGPA threshold", result["explanation"])
 
+    def test_percentage_upper_bound_is_not_misread_as_a_minimum_only(self):
+        result = evaluate_criterion(
+            self.criterion("At least 60% marks are required, but not more than 80%."),
+            {"academic_percentage": 90},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("upper percentage", result["explanation"])
+
+    def test_maximum_cgpa_is_not_misread_as_a_minimum_requirement(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Maximum CGPA of 3.5/4.0 is accepted.",
+                label="CGPA requirement",
+            ),
+            {"cgpa": 3.0},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("upper CGPA", result["explanation"])
+
     def test_repeated_identical_academic_thresholds_remain_comparable(self):
         marks = self.criterion(
             "Minimum 60% marks are required. A minimum of 60% is also required in the final certificate."
