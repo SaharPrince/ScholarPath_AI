@@ -100,15 +100,15 @@ class ProfileMatchingTests(unittest.TestCase):
             "The programme is restricted to Master's and doctoral students.",
         )
         self.assertEqual(
-            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            evaluate_criterion(criterion, {"target_study_level": "Master's"})["status"],
             "pass",
         )
         self.assertEqual(
-            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            evaluate_criterion(criterion, {"target_study_level": "PhD"})["status"],
             "pass",
         )
         self.assertEqual(
-            evaluate_criterion(criterion, {"target_study_level": "bachelors"})["status"],
+            evaluate_criterion(criterion, {"target_study_level": "Bachelor's"})["status"],
             "fail",
         )
 
