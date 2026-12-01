@@ -934,13 +934,21 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         # division, entry-test scores, or unrelated percentages as equivalent.
         if (not re.search(r"\b(?:hat|gre)\b", lower)
                 and any(term in lower for term in ("marks", "aggregate", "percentage", "percent"))):
-            percentage_match = re.search(
+            percentage_matches = list(re.finditer(
                 r"(?:minimum|at least|not less than|above|aggregate of|score of)\s*(\d{1,3}(?:\.\d+)?)\s*%?",
-                lower
-            )
-            if percentage_match and ("%" in lower or "percent" in lower or "marks" in lower):
+                lower,
+            ))
+            distinct_thresholds = {
+                float(match.group(1)) for match in percentage_matches
+            }
+            if len(distinct_thresholds) > 1:
+                return _result(
+                    "unknown",
+                    "The provider lists more than one percentage threshold, possibly for different applicant groups. Review which threshold applies to your qualification with the provider.",
+                )
+            if percentage_matches and ("%" in lower or "percent" in lower or "marks" in lower):
                 percentage = _number(profile.get("academic_percentage"))
-                minimum_percentage = float(percentage_match.group(1))
+                minimum_percentage = float(percentage_matches[0].group(1))
                 if not 0 <= minimum_percentage <= 100:
                     return _result("unknown", "The published percentage threshold is outside the valid 0–100 range and needs manual review.")
                 if percentage is None:
@@ -952,11 +960,24 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
                 return _result("pass", f"Your reported marks ({percentage:g}%) meet the published minimum of {minimum_percentage:g}%.")
 
         if "cgpa" in lower:
-            threshold_match = re.search(
+            threshold_matches = list(re.finditer(
                 r"(?:minimum|min\.?|at least|required|of)?\s*(?:a\s+)?(?:cgpa|cumulative grade point average)\s*(?:of|:)?\s*(\d+(?:\.\d+)?)\s*(?:/\s*(\d+(?:\.\d+)?))?",
                 lower,
-            )
-            if threshold_match:
+            ))
+            distinct_thresholds = {
+                (
+                    float(match.group(1)),
+                    float(match.group(2)) if match.group(2) else 4.0,
+                )
+                for match in threshold_matches
+            }
+            if len(distinct_thresholds) > 1:
+                return _result(
+                    "unknown",
+                    "The provider lists more than one CGPA threshold or grading scale, possibly for different applicant groups. Review the applicable threshold with the provider.",
+                )
+            if threshold_matches:
+                threshold_match = threshold_matches[0]
                 reported_cgpa = _number(profile.get("cgpa"))
                 minimum_cgpa = float(threshold_match.group(1))
                 scale = float(threshold_match.group(2)) if threshold_match.group(2) else 4.0
