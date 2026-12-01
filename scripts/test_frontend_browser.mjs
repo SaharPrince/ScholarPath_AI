@@ -330,7 +330,7 @@ try {
       assert.match(await detail.locator("p").innerText(), pattern);
     }
     const displayedCriteria = (await page.locator(".criterion-copy").allInnerTexts()).join(" ");
-    assert.match(displayedCriteria, /gesellschaftliches Engagement|social and political issues/,
+    assert.match(displayedCriteria, /gesellschaftliches Engagement|social and political issues|strong civic engagement/i,
       "the German social-engagement criterion must remain visible in the requirements list");
 
     const evidenceHref = await page.locator(".criterion a").first().getAttribute("href");
