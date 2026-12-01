@@ -289,11 +289,11 @@ try {
     assert.match(await page.locator(".guide-links a").first().getAttribute("href"), /^https:\/\//);
     const guideTask = page.locator("[data-guide-task]");
     await guideTask.check();
-    assert.equal(await page.locator("#guideProgressText").innerText(), "Preparation checklist complete");
+    assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
     await guideTask.uncheck();
-    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 tasks completed/);
+    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 8 steps completed/);
     await guideTask.check();
-    assert.equal(await page.locator("#guideProgressText").innerText(), "Preparation checklist complete");
+    assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
 
