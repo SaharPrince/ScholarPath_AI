@@ -78,13 +78,14 @@ GERMANY_GUIDE = [
         "items": [{
             "title": "Make a simple budget and find a room",
             "bullets": [
-                "Plan for rent, food, transport, health insurance, university fees and your first few weeks.",
+                "Budget for rent, food, transport, insurance and university fees. Do not rely on finding a job immediately; check current student work rules before accepting work.",
                 "Contact your university's international office and student housing service early.",
-                "Check the room, landlord and written contract before paying a deposit. Ask a parent or trusted adult to review major payments if you are under 18."
+                "Check the room, landlord and written contract before paying a deposit. If you are under 18, ask your parent or legal guardian to review housing and major payments."
             ],
             "links": [
                 {"label": "DAAD — renting and accommodation", "url": "https://www.daad.de/en/studying-in-germany/living-in-germany/renting/"},
-                {"label": "German Student Services — student residences", "url": "https://www.studierendenwerke.de/themen/wohnen/studierendenwohnheime"}
+                {"label": "German Student Services — student residences", "url": "https://www.studierendenwerke.de/themen/wohnen/studierendenwohnheime"},
+                {"label": "Federal government — current student work rules", "url": "https://www.make-it-in-germany.com/en/study-vocational-training/studying-in-germany/work"}
             ]
         }]
     },
