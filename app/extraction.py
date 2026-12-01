@@ -353,7 +353,9 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         r"\b(?:bewerbungen?|antr[aä]ge?)\s+(?:m[uü]ssen|muss|k[oö]nnen nur)\s+"
         r"(?:online\s+)?(?:eingereicht|gestellt|abgegeben|ausgefüllt)\s+werden\b|"
         r"\b(?:die )?bewerbung\s+erfolgt\s+(?:ausschließlich|nur)\s+"
-        r"(?:online|über)\b",
+        r"(?:online|über)\b|"
+        r"\b(?:bewerber(?:innen)?|antragstellende?)\s+m[uü]ssen\b.{0,120}"
+        r"\b(?:einreichen|hochladen|vorlegen|ausfüllen|abgeben|stellen)\b",
         statement,
         re.IGNORECASE,
     ):
