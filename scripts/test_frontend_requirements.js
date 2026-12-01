@@ -99,4 +99,44 @@ for (const unsafeUrl of [
   assert.equal(linkSandbox.safeExternalUrl(unsafeUrl), "", "unsafe URL must be rejected: " + unsafeUrl);
 }
 
+const adaptiveStart = inlineScript.indexOf("const adaptiveQuestions = {");
+const adaptiveEnd = inlineScript.indexOf("\\n};", adaptiveStart);
+assert.ok(adaptiveStart >= 0 && adaptiveEnd > adaptiveStart, "adaptive question catalogue must remain available");
+const adaptiveSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(adaptiveStart, adaptiveEnd + 3) +
+    "\\nglobalThis.adaptiveQuestions = adaptiveQuestions;",
+  adaptiveSandbox
+);
+const questions = adaptiveSandbox.adaptiveQuestions;
+assert.equal(questions.apprenticeship_year[3], 4, "adaptive apprenticeship year must match the API maximum");
+assert.deepEqual(
+  Array.from(questions.domicile_region[2], item => item[0]),
+  [
+    "Punjab",
+    "Sindh",
+    "Khyber Pakhtunkhwa",
+    "Balochistan",
+    "Islamabad Capital Territory",
+    "Azad Jammu and Kashmir",
+    "Gilgit-Baltistan",
+  ],
+  "adaptive domicile choices must match the API's accepted region values"
+);
+const adaptiveHelpersStart = inlineScript.indexOf("const adaptiveIntegerFields=");
+const adaptiveHelpersEnd = inlineScript.indexOf("\\nfunction adaptiveRenderQuestion(", adaptiveHelpersStart);
+assert.ok(adaptiveHelpersStart >= 0 && adaptiveHelpersEnd > adaptiveHelpersStart, "adaptive input rules must remain testable");
+const adaptiveHelpersSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(adaptiveHelpersStart, adaptiveHelpersEnd) +
+    "\\nglobalThis.adaptiveRules = { adaptiveInputStep, adaptiveInputTextLimit };",
+  adaptiveHelpersSandbox
+);
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("age"), "1");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("university_qs_rank"), "1");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("cgpa"), "any");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("professional_experience_years"), "0.5");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("residence_country"), 80);
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("education_field"), 120);
+
 process.stdout.write("Frontend requirement-summary tests passed.\n");
