@@ -109,7 +109,7 @@ def _restricted_audience_study_levels(requirement_text: str) -> set[str]:
     value = re.sub(r"\s+", " ", _text(requirement_text)).casefold()
     restrictive = re.search(
         r"\b(?:only|exclusively|restricted to|limited to|solely|"
-        r"available only|available exclusively|open only|open exclusively|"
+        r"available only|available exclusively|open only|open exclusively|reserved for|"
         r"ausschließlich|nur|vorbehalten)\b",
         value,
     )
