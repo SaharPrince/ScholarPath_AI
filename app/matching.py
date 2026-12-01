@@ -1067,6 +1067,49 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
 
 def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]],
                       profile: dict[str, Any]) -> dict[str, Any]:
+    # Keep source provenance visible all the way through the matching response.
+    # A usable HTTPS evidence link is counted separately from extracted text:
+    # text without a verifiable public source URL must never look fully sourced.
+    criteria_records = [
+        item for item in criteria
+        if isinstance(item, dict) and _text(item.get("requirement_text"))
+    ]
+    criteria_evidence_linked_count = sum(
+        _safe_public_https_url(item.get("evidence_url")) is not None
+        for item in criteria_records
+    )
+    criteria_evidence_total_count = len(criteria_records)
+    if not criteria_records:
+        criteria_evidence_status = "unavailable"
+    elif criteria_evidence_linked_count == criteria_evidence_total_count:
+        criteria_evidence_status = "linked"
+    elif criteria_evidence_linked_count:
+        criteria_evidence_status = "partial"
+    else:
+        criteria_evidence_status = "missing"
+
+    source_evidence = []
+    raw_evidence = scholarship.get("evidence")
+    if isinstance(raw_evidence, list):
+        for item in raw_evidence[:20]:
+            if not isinstance(item, dict):
+                continue
+            evidence_text = item.get("evidence_text")
+            evidence_text = evidence_text.strip()[:1200] if isinstance(evidence_text, str) else ""
+            evidence_url = _safe_public_https_url(item.get("evidence_url"))
+            field_name = item.get("field_name")
+            field_name = field_name.strip()[:80] if isinstance(field_name, str) else ""
+            if evidence_text or evidence_url:
+                source_evidence.append({
+                    "field_name": field_name or "Source detail",
+                    "evidence_text": evidence_text,
+                    "evidence_url": evidence_url,
+                })
+
+    last_checked_at = scholarship.get("last_checked_at")
+    if not isinstance(last_checked_at, str) or len(last_checked_at) > 64:
+        last_checked_at = None
+
     checks = []
     for criterion in criteria:
         outcome = evaluate_criterion(criterion, profile)
@@ -1128,6 +1171,11 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
         "source_name": scholarship.get("source_name"),
         "source_url": _safe_public_https_url(scholarship.get("source_url")),
         "application_url": _safe_public_https_url(scholarship.get("application_url")),
+        "last_checked_at": last_checked_at,
+        "criteria_evidence_status": criteria_evidence_status,
+        "criteria_evidence_linked_count": criteria_evidence_linked_count,
+        "criteria_evidence_total_count": criteria_evidence_total_count,
+        "source_evidence": source_evidence,
         "match_status": status,
         "checks_passed": sum(c["status"] == "pass" for c in checks),
         "checks_failed": len(failed),
