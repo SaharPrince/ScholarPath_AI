@@ -291,7 +291,7 @@ try {
     await guideTask.check();
     assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
     await guideTask.uncheck();
-    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 8 steps completed/);
+    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 steps completed/);
     await guideTask.check();
     assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
     await page.locator("button.detailbtn").click();
