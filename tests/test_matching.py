@@ -127,6 +127,28 @@ class ProfileMatchingTests(unittest.TestCase):
             "fail",
         )
 
+    def test_reserved_for_and_exclusive_intent_phrases_match_the_study_level(self):
+        criteria = [
+            self.criterion(
+                "target_audience", "Target audience",
+                "The programme is intended exclusively for doctoral candidates."
+            ),
+            self.criterion(
+                "target_audience", "Target audience",
+                "The award is reserved for PhD students."
+            ),
+            self.criterion(
+                "target_audience", "Target audience",
+                "The scholarship is designed only for Master's students."
+            ),
+        ]
+        for criterion in criteria:
+            with self.subTest(text=criterion["requirement_text"]):
+                self.assertEqual(
+                    evaluate_criterion(criterion, {"target_study_level": "phd" if "doctoral" in criterion["requirement_text"].lower() or "phd" in criterion["requirement_text"].lower() else "master"})["status"],
+                    "pass",
+                )
+
     def test_non_academic_exclusive_audience_stays_for_manual_review(self):
         from app.matching import _target_level_mismatch
 
