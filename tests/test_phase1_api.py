@@ -183,6 +183,53 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
                     await api.match_profile(self.profile(apprenticeship_year=value))
                 self.assertEqual(raised.exception.status_code, 422)
 
+    async def test_numeric_profile_values_must_match_the_form_ranges(self):
+        invalid_values = (
+            ("age", 12),
+            ("age", 101),
+            ("academic_percentage", -0.01),
+            ("academic_percentage", 100.01),
+            ("cgpa", -0.01),
+            ("cgpa", 4.01),
+            ("hat_score", 100.1),
+            ("gre_score", 341),
+            ("university_qs_rank", 0),
+            ("university_qs_rank", 2001),
+            ("professional_experience_years", -0.1),
+            ("professional_experience_years", 60.1),
+            ("months_in_germany", -1),
+            ("months_in_germany", 1201),
+            ("months_remaining_in_program", 121),
+            ("remaining_semesters_in_program", 31),
+            ("current_semester_in_program", 0),
+            ("standard_programme_semesters", 31),
+        )
+        for field, value in invalid_values:
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(api.HTTPException) as raised:
+                    await api.match_profile(self.profile(**{field: value}))
+                self.assertEqual(raised.exception.status_code, 422)
+
+    async def test_numeric_profile_values_accept_documented_boundaries(self):
+        profile = self.profile(
+            age=13,
+            academic_percentage=0,
+            cgpa=4,
+            hat_score=0,
+            gre_score=340,
+            university_qs_rank=2000,
+            professional_experience_years=60,
+            months_in_germany=1200,
+            months_remaining_in_program=120,
+            remaining_semesters_in_program=30,
+            current_semester_in_program=1,
+            standard_programme_semesters=30,
+            years_of_education=30,
+        )
+        with patch("app.main._live_results", new=AsyncMock(return_value=[])):
+            result = await api.match_profile(profile)
+        self.assertEqual(result["total"], 0)
+
     async def test_fractional_cgpa_and_professional_experience_remain_supported(self):
         with patch("app.main._live_results", new=AsyncMock(return_value=[])):
             result = await api.match_profile(
