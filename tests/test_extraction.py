@@ -333,8 +333,9 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         """
         result = _augment_tuebingen_deutschlandstipendium(parsed, html)
         self.assertEqual(result.fields["deadline_date"], "2026-11-30")
-        self.assertEqual(result.fields["application_status"], "open")
-        self.assertEqual(result.application_status, "open")
+        # The final application date was 30 November 2026; this round is closed on 1 December.
+        self.assertEqual(result.fields["application_status"], "closed")
+        self.assertEqual(result.application_status, "closed")
         self.assertIn("€300 per month", result.fields["funding_summary"])
         self.assertTrue(any(item[1] == "First-semester applicants" for item in result.criteria))
         self.assertTrue(any(item[1] == "Continuing students" for item in result.criteria))
