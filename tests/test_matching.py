@@ -386,6 +386,63 @@ class ProfileMatchingTests(unittest.TestCase):
         results = match_profile_to_scholarships(rows, criteria, {"target_study_level": "phd"})
         self.assertEqual(len(results), 1)
 
+    def test_multi_level_masters_and_phd_group_is_a_positive_match_for_both_levels(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Study level",
+            "For Master's and PhD applicants.",
+        )
+        for target_level in ("master", "phd"):
+            with self.subTest(target_level=target_level):
+                result = match_scholarship(
+                    {"id": 9103, "title": "Combined postgraduate award"},
+                    [criterion],
+                    {"target_study_level": target_level},
+                )
+                self.assertEqual(result["checks"][0]["status"], "pass")
+                self.assertEqual(result["match_status"], "likely_eligible")
+
+    def test_multi_level_study_group_does_not_match_an_unlisted_degree_level(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Study level",
+                "For Master's and PhD applicants.",
+            ),
+            {"target_study_level": "bachelors"},
+        )
+        self.assertEqual(result["status"], "fail")
+        self.assertIn("Master's", result["explanation"])
+        self.assertIn("PhD", result["explanation"])
+
+    def test_multi_level_study_group_requires_a_known_target_level(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Study level",
+                "For Master's and PhD applicants.",
+            ),
+            {},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_multi_level_study_scope_still_checks_other_requirements_in_same_text(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Study level and academic result",
+            "For Master's and PhD applicants. A minimum CGPA of 3.5 is required.",
+        )
+        below_threshold = evaluate_criterion(
+            criterion,
+            {"target_study_level": "phd", "cgpa": 3.4},
+        )
+        above_threshold = evaluate_criterion(
+            criterion,
+            {"target_study_level": "master", "cgpa": 3.6},
+        )
+        self.assertEqual(below_threshold["status"], "fail")
+        self.assertEqual(above_threshold["status"], "pass")
+
     def test_pakistani_nationality_passes(self):
         result = evaluate_criterion(
             self.criterion("nationality", "Nationality", "Pakistani/AJK nationals"),
