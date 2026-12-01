@@ -1812,6 +1812,16 @@ class AmbiguousAcademicThresholdTests(unittest.TestCase):
         self.assertEqual(result["status"], "unknown")
         self.assertIn("upper CGPA", result["explanation"])
 
+    def test_cgpa_range_is_not_reduced_to_its_first_number(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "CGPA must be between 3.0 and 3.7 on a 4.0 scale.",
+                label="CGPA requirement",
+            ),
+            {"cgpa": 3.5},
+        )
+        self.assertEqual(result["status"], "unknown")
+
     def test_repeated_identical_academic_thresholds_remain_comparable(self):
         marks = self.criterion(
             "Minimum 60% marks are required. A minimum of 60% is also required in the final certificate."
