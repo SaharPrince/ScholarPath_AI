@@ -85,11 +85,32 @@ async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
 
 
 def _is_transient_failure(error: Exception) -> bool:
-    """Distinguish temporary network/5xx failures from permanent bad URLs."""
+    """Distinguish temporary network/HTTP failures from permanent bad URLs."""
     if isinstance(error, httpx.TransportError):
         return True
     status_code = getattr(getattr(error, "response", None), "status_code", None)
-    return status_code is not None and 500 <= status_code < 600
+    return status_code in {408, 425} or (
+        status_code is not None and 500 <= status_code < 600
+    )
+
+
+def _classify_source_failure(error: Exception) -> str:
+    """Return a stable class for source errors used by both verifier phases."""
+    status_code = getattr(getattr(error, "response", None), "status_code", None)
+    if status_code in {403, 429}:
+        return "access_restricted"
+    if _is_transient_failure(error):
+        return "transient"
+    return "permanent"
+
+
+def _unaccounted_core_sources(
+    missing: set[str],
+    access_restricted: set[str],
+    transient: set[str],
+) -> set[str]:
+    """Only permanent, unexplained core-source failures should block the audit."""
+    return missing - access_restricted - transient
 
 
 def _programme_candidate_title(source: dict | None, url: str) -> str | None:
@@ -130,7 +151,9 @@ async def main() -> None:
     failures: list[str] = []
     blocking_failures: list[str] = []
     access_restricted: list[str] = []
+    access_restricted_sources: set[str] = set()
     transient_failures: list[str] = []
+    transient_sources: set[str] = set()
     reachable = 0
     core_reachable = set()
 
@@ -166,24 +189,32 @@ async def main() -> None:
 
             message = f"{source['name']}: {type(error).__name__}: {error}"
             failures.append(message)
+            failure_kind = _classify_source_failure(error)
             status_code = getattr(getattr(error, "response", None), "status_code", None)
-            if status_code in {403, 429}:
+            if failure_kind == "access_restricted":
                 # Some official providers block cloud CI traffic. This is
                 # not evidence that the source URL is invalid; report it
                 # distinctly rather than failing the whole PR.
                 access_restricted.append(message)
+                access_restricted_sources.add(source["name"])
                 print(f"ACCESS RESTRICTED | {source['name']} | HTTP {status_code}")
+            elif failure_kind == "transient":
+                # A one-run timeout or provider 5xx is a coverage warning, not
+                # proof that a curated official URL is permanently broken.
+                transient_failures.append(message)
+                transient_sources.add(source["name"])
+                print(f"TEMPORARILY UNAVAILABLE | {source['name']} | {type(error).__name__}: {error}")
             else:
                 if source["name"] in CORE_SOURCE_NAMES:
                     blocking_failures.append(message)
                 print(f"UNAVAILABLE | {source['name']} | {type(error).__name__}: {error}")
 
     missing_core = CORE_SOURCE_NAMES - core_reachable
-    restricted_core = {
-        name for name in CORE_SOURCE_NAMES
-        if any(name in item for item in access_restricted)
-    }
-    unaccounted_core = missing_core - restricted_core
+    restricted_core = CORE_SOURCE_NAMES & access_restricted_sources
+    transient_core = CORE_SOURCE_NAMES & transient_sources
+    unaccounted_core = _unaccounted_core_sources(
+        missing_core, restricted_core, transient_core
+    )
     if unaccounted_core:
         blocking_failures.append(
             "Core DAAD source pages failed for reasons other than access restrictions: "
@@ -277,11 +308,14 @@ async def main() -> None:
         if error is not None:
             status_code = getattr(getattr(error, "response", None), "status_code", None)
             message = f"{label}: {type(error).__name__}: {error}"
-            if status_code in {403, 429}:
+            failure_kind = _classify_source_failure(error)
+            if failure_kind == "access_restricted":
                 access_restricted.append(message)
+                access_restricted_sources.add(source.get("name", label))
                 print(f"CURATED PAGE ACCESS RESTRICTED | {label} | HTTP {status_code}")
-            elif _is_transient_failure(error):
+            elif failure_kind == "transient":
                 transient_failures.append(message)
+                transient_sources.add(source.get("name", label))
                 print(f"CURATED PAGE TEMPORARILY UNAVAILABLE | {label} | {type(error).__name__}: {error}")
             else:
                 blocking_failures.append(message)
