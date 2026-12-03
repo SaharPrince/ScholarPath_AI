@@ -199,8 +199,8 @@ _EXPERIENCE_NUMBER_WORDS = {
 def _minimum_experience_years(text: str) -> float | None:
     """Read explicit numeric or common written-English year thresholds."""
     match = re.search(
-        r"\\b(?:at least|minimum(?: of)?|a minimum of|no less than)?\\s*"
-        r"(\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|"
+        r"\b(?:at least|minimum(?: of)?|a minimum of|no less than)?\\s*"
+        r"(\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|"
         r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|"
         r"nineteen|twenty)\\s+years?\\b",
         text,
@@ -221,7 +221,7 @@ def _minimum_experience_years(text: str) -> float | None:
 def _requires_post_degree_experience(text: str) -> bool:
     """Detect explicit wording that counts experience only after a first degree."""
     return bool(re.search(
-        r"\\bafter\\s+(?:(?:completing|obtaining|earning)\\s+)?"
+        r"\bafter\\s+(?:(?:completing|obtaining|earning)\\s+)?"
         r"(?:the\\s+)?(?:first|initial|bachelor'?s?|undergraduate)\\s+"
         r"(?:academic\\s+)?(?:university\\s+)?(?:degree|qualification)\\b",
         text,
