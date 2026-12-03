@@ -187,6 +187,48 @@ def _target_study_level_key(value: Any) -> str | None:
     return None
 
 
+_EXPERIENCE_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
+    "nineteen": 19, "twenty": 20,
+}
+
+
+def _minimum_experience_years(text: str) -> float | None:
+    """Read explicit numeric or common written-English year thresholds."""
+    match = re.search(
+        r"\\b(?:at least|minimum(?: of)?|a minimum of|no less than)?\\s*"
+        r"(\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|"
+        r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|"
+        r"nineteen|twenty)\\s+years?\\b",
+        text,
+        re.I,
+    )
+    if not match:
+        return None
+    token = match.group(1).casefold()
+    if token in _EXPERIENCE_NUMBER_WORDS:
+        return float(_EXPERIENCE_NUMBER_WORDS[token])
+    try:
+        value = float(token)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return value if math.isfinite(value) and value > 0 else None
+
+
+def _requires_post_degree_experience(text: str) -> bool:
+    """Detect explicit wording that counts experience only after a first degree."""
+    return bool(re.search(
+        r"\\bafter\\s+(?:(?:completing|obtaining|earning)\\s+)?"
+        r"(?:the\\s+)?(?:first|initial|bachelor'?s?|undergraduate)\\s+"
+        r"(?:academic\\s+)?(?:university\\s+)?(?:degree|qualification)\\b",
+        text,
+        re.I,
+    ))
+
+
 def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> dict[str, str]:
     """Return pass/fail/unknown for one mandatory criterion."""
     kind = _text(criterion.get("criterion_type")).lower()
@@ -872,22 +914,42 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
             if rank < level_ranks["bachelors"]:
                 return _result("fail", "This requirement needs a completed university degree.")
             if "professional experience" in lower or "work experience" in lower:
-                years = _profile_number(profile, "professional_experience_years", 0, 60)
+                post_degree = _requires_post_degree_experience(lower)
+                field = (
+                    "professional_experience_after_degree_years"
+                    if post_degree else "professional_experience_years"
+                )
+                years = _profile_number(profile, field, 0, 60)
                 if years is None:
+                    if post_degree:
+                        return _result(
+                            "unknown",
+                            "Add your relevant professional experience completed after your first university degree in years to check this requirement.",
+                        )
                     return _result("unknown", "Add your relevant professional experience in years to check this requirement.")
-                if years <= 0:
-                    return _result("fail", "The source requires professional experience after your university degree.")
+                minimum = _minimum_experience_years(lower) or 0.01
+                if years < minimum:
+                    return _result("fail", f"You reported {years:g} years of experience; the published minimum is {minimum:g}.")
             return _result("pass", "Your completed university degree meets this qualification requirement.")
 
         if "professional experience" in lower or "work experience" in lower:
-            years = _profile_number(profile, "professional_experience_years", 0, 60)
+            post_degree = _requires_post_degree_experience(lower)
+            field = (
+                "professional_experience_after_degree_years"
+                if post_degree else "professional_experience_years"
+            )
+            years = _profile_number(profile, field, 0, 60)
             if years is None:
+                if post_degree:
+                    return _result(
+                        "unknown",
+                        "Add your relevant professional experience completed after your first university degree in years to check this requirement.",
+                    )
                 return _result("unknown", "Add your relevant professional experience in years to check this requirement.")
-            minimum_match = re.search(r"(?:at least|minimum of|minimum)\s*(\d+(?:\.\d+)?)\s*years?", lower)
-            minimum = float(minimum_match.group(1)) if minimum_match else 0.01
+            minimum = _minimum_experience_years(lower) or 0.01
             return _result("pass" if years >= minimum else "fail",
                            f"You reported {years:g} years of experience; the published minimum is {minimum:g}."
-                           if minimum_match else
+                           if minimum > 0.01 else
                            ("Your reported professional experience meets the source's experience condition."
                             if years > 0 else "The source requires professional experience."))
 
