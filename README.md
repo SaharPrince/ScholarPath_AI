@@ -147,3 +147,9 @@ Changes are prepared on an isolated hardening branch and consolidated into `feat
 
 - Added the Technical University of Applied Sciences Würzburg-Schweinfurt's DAAD STIBET I scholarship as a separate official programme, with a curated display title and provider identity.
 - The university states that applicants must have completed at least their third semester at THWS. Its selection criteria also mention academic performance, social engagement, financial need and expected completion within one year. Financial-need and personal-circumstance details remain outside ScholarPath's applicant profile; they are not collected or inferred.
+
+## University of Würzburg STIBET I source split — 3 December 2026
+
+- The international-student funding page contains two distinct DAAD STIBET I schemes: a Study Completion Grant and an Equal Opportunities Scholarship. ScholarPath addresses their separate official section anchors as separate programme URLs so their criteria are not mixed.
+- The Study Completion Grant has Master/state-examination study-stage and completion-window conditions; the Equal Opportunities Scholarship has a separate 2026/2027 cycle and applicant circumstances.
+- Financial need, disability, chronic illness, refugee status and family-care circumstances are not collected or inferred by the matcher. They remain private provider-review matters; unknown is never treated as eligible.

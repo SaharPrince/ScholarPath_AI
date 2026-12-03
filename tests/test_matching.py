@@ -1196,6 +1196,7 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
             ("Financial need", "Applicants must demonstrate financial need."),
             ("Low income", "The award is reserved for low-income applicants."),
             ("Income assessment", "Applicants are selected through a means-tested assessment."),
+            ("Proof of indigence", "Eligibility also depends on sufficient proof of indigence."),
         ]
         for label, requirement in examples:
             with self.subTest(label=label):

@@ -33,6 +33,21 @@ GERMANY_SOURCES = (
     {"name": "TU Berlin – Deutschlandstipendium (Application Requirements)", "official_url": "https://www.tu.berlin/en/careerservice/d-stipendium/application/basic-principles", "source_type": "official_programme", "country": "Germany"},
     {"name": "TU Berlin – STIBET I Equal Opportunities Scholarship", "official_url": "https://www.tu.berlin/en/international/students-1/international-students/international-degree-seeking-students/scholarships-and-other-funding-for-international-students/scholarships-for-promoting-equal-opportunities-stibet-i", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Würzburg – Scholarships by Target Group", "official_url": "https://www.uni-wuerzburg.de/en/scholarships/by-target-group/", "source_type": "official_index", "country": "Germany"},
+    {
+        "name": "University of Würzburg – International Student Scholarships (STIBET I)",
+        "provider_name": "University of Würzburg",
+        "official_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/",
+        "source_type": "official_index",
+        "country": "Germany",
+        "programme_urls": (
+            "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762",
+            "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789",
+        ),
+        "programme_titles": {
+            "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762": "University of Würzburg – DAAD STIBET I Study Completion Grant",
+            "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789": "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        },
+    },
     {"name": "University of Würzburg – Oskar Karl Forster Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Würzburg – Romana Schott Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Würzburg – Amend Medical Scholarship", "official_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/", "source_type": "official_programme", "country": "Germany"},

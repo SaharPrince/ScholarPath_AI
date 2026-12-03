@@ -209,7 +209,7 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
     if re.search(
         r"(?i)financial(?:ly)?\s+(?:need|needy|disadvantaged|hardship)|"
         r"financial\s+(?:circumstances|situation|hardship|challenges?)|"
-        r"low[- ]income|means[- ]tested|means\s+test|poverty|economically\s+disadvantaged|"
+        r"low[- ]income|means[- ]tested|means\s+test|indigence|poverty|economically\s+disadvantaged|"
         r"household\s+income|"
         r"parent(?:s|al)?\s+income|baf[oö]g|income\s+assessment|"
         r"finanzielle\s+(?:bed[uü]rftigkeit|notlage|lage|schwierigkeiten)|"

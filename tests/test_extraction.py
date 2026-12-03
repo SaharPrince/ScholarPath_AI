@@ -3367,5 +3367,115 @@ class ThwsStibetExtractionTests(unittest.TestCase):
                 )
 
 
+class WuerzburgStibetSectionExtractionTests(unittest.TestCase):
+    BASE_URL = "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/"
+
+    HTML = """
+    <html><head><title>Scholarships and financial support - Student Affairs</title></head><body>
+      <main>
+        <div id="c765762" class="frame accordion">
+          <div class="accordion__content">
+            <p>International students studying in a higher semester of a Master course (at least 3rd semester) or State exam, finishing their studies in the winter term can apply for a study completion grant funded by the German Academic Exchange Service (DAAD) in order to prepare for their final exam if they meet certain requirements.</p>
+            <p>Deadline: 30 June for students completing their studies until 31 March (winter semester).</p>
+            <p>Deadline: 15 January for students completing their studies until 30 September (summer semester).</p>
+            <p>Students who are eligible to apply for BAföG (notwithstanding that they receive any) or doing their master thesis abroad cannot apply for a study completion grant within this funding programme.</p>
+            <p>There is no legal claim to receive a scholarship when applying.</p>
+          </div>
+        </div>
+        <div id="c1264789" class="frame accordion">
+          <div class="accordion__content">
+            <p>After additional funds have been allocated by the German Academic Exchange Service (DAAD) in the STIBET I programme, the University of Würzburg can grant scholarships for more equal opportunities in the winter semester 2026/2027 to international students who have not obtained their Abitur in Germany.</p>
+            <p>The scholarships are intended to help students overcome special challenges and living circumstances, e.g. students who are refugees, students with a disability (with a degree of at least 50%) and/or a chronic illness, students who care for minors in their own household or care for first and second degree relatives.</p>
+            <p>Suitable evidence in German or English of the special challenges and living circumstances must be submitted with the application.</p>
+            <p>The scholarships are intended for international students in a higher semester of a Master or state exam course (at least 3rd semester) or doctoral programme.</p>
+            <p><strong>Eligibility</strong></p>
+            <ul>
+              <li>Students must be in good academic standing and show their personal qualification.</li>
+              <li>Eligibility also depends on sufficient proof of indigence.</li>
+              <li>Students who are entitled to apply for BAföG are not eligible.</li>
+              <li>Applications proving the special need of students in a higher semester (3rd semester Master, state exam or doctoral degree) may be handed in until 04 September.</li>
+              <li>There is no legal claim to receive a scholarship.</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+    </body></html>
+    """
+
+    def test_study_completion_fragment_does_not_inherit_equal_opportunities_rules(self):
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#c765762",
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertIsNotNone(parsed)
+        content = " ".join([parsed.description or ""] + [str(value) for value in parsed.fields.values()] + [item[2] for item in parsed.criteria]).casefold()
+        self.assertIn("third semester", content)
+        self.assertIn("30 june", content)
+        self.assertIn("15 january", content)
+        self.assertNotIn("indigence", content)
+        self.assertNotIn("equal opportunities", content)
+        self.assertNotIn("chronic illness", content)
+
+    def test_equal_opportunities_fragment_does_not_inherit_study_completion_rules(self):
+        from app.matching import evaluate_criterion
+
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#c1264789",
+            "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        )
+        self.assertIsNotNone(parsed)
+        content = " ".join([parsed.description or ""] + [str(value) for value in parsed.fields.values()] + [item[2] for item in parsed.criteria]).casefold()
+        self.assertIn("more equal opportunities", content)
+        self.assertIn("chronic illness", content)
+        self.assertIn("indigence", content)
+        sensitive_rules = [
+            item for item in parsed.criteria
+            if any(term in item[2].casefold() for term in ("refugee", "disability", "chronic illness", "care for minors"))
+        ]
+        self.assertTrue(sensitive_rules, "provider-published personal circumstances should remain visible")
+        for kind, label, requirement in sensitive_rules:
+            result = evaluate_criterion(
+                {
+                    "criterion_type": kind,
+                    "criterion_label": label,
+                    "requirement_text": requirement,
+                    "is_mandatory": True,
+                },
+                {},
+            )
+            self.assertEqual(result["status"], "unknown")
+            self.assertIn("does not ask you to disclose", result["explanation"])
+        self.assertNotIn("30 june", content)
+        self.assertNotIn("15 january", content)
+
+        financial_rule = next(
+            (item for item in parsed.criteria if "indigence" in item[2].casefold()),
+            None,
+        )
+        self.assertIsNotNone(financial_rule, "financial indigence must remain visible as an extracted rule")
+        if financial_rule is not None:
+            result = evaluate_criterion(
+                {
+                    "criterion_type": financial_rule[0],
+                    "criterion_label": financial_rule[1],
+                    "requirement_text": financial_rule[2],
+                    "is_mandatory": True,
+                },
+                {},
+            )
+            self.assertEqual(result["status"], "unknown")
+            self.assertIn("does not ask for income", result["explanation"])
+
+    def test_missing_curated_fragment_fails_closed_instead_of_parsing_full_index(self):
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#missing-section-anchor",
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertIsNone(parsed)
+
+
 if __name__ == "__main__":
     unittest.main()

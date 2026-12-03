@@ -682,6 +682,16 @@ def _remove_site_chrome(soup: BeautifulSoup, page_url: str | None = None) -> Bea
         if node.parent is not None:
             node.decompose()
 
+    # Some universities publish distinct awards as separate sections on one
+    # official overview page. A curated URL fragment identifies the exact
+    # section; never fall back to the full index if that anchor disappears.
+    fragment = urlparse(page_url).fragment if page_url else ""
+    if fragment:
+        selected_section = soup.find(id=fragment)
+        if selected_section is not None:
+            return selected_section
+        return BeautifulSoup("", "html.parser")
+
     rich_content = soup.select_one(".ms-rtestate-field")
     if rich_content is not None:
         return rich_content
@@ -1095,7 +1105,7 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"cannot apply|preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
         r"particularly welcome|priority (?:will be|is) given|at least|minimum of|maximum age|no older than|"
         r"no more than|between \d|professional experience|from the following countries|"
-        r"aimed at|intended for|designed for|target(?:ed)? at|"
+        r"aimed at|intended for|intended to help|designed for|target(?:ed)? at|"
         r"(?:aimed|intended|designed|targeted) (?:only|exclusively) (?:at|for)|"
         r"only for|only applicants?|only candidates?|only students?|"
         r"exclusively for|exclusively to|available only to|available exclusively to|open only to|open exclusively to|"
@@ -1124,7 +1134,7 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"(?i)^(?:come from\b|have not been\b|hold (?:a|an)\b|"
         r"are already studying\b|wish to pursue\b|would like to pursue\b|"
         r"belong to\b|have sufficient knowledge\b|have a university degree\b|"
-        r"are of\b|currently reside\b)"
+        r"are of\b|currently reside\b|eligibility (?:also )?depends on\b)"
     )
     for node in content_root.find_all(["p", "li", "dd", "dt"]):
         raw = _clean(node.get_text(" ", strip=True))

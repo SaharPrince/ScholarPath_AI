@@ -53,6 +53,27 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
+    def test_wuerzburg_stibet_sections_keep_distinct_titles_and_live_ids(self):
+        from app.live_discovery import _opportunity_id, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – International Student Scholarships (STIBET I)"
+        )
+        study_url, equal_url = source["programme_urls"]
+        self.assertEqual(
+            _source_candidate_title(source, study_url),
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertEqual(
+            _source_candidate_title(source, equal_url),
+            "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        )
+        self.assertIn(study_url, _source_page_urls(source))
+        self.assertIn(equal_url, _source_page_urls(source))
+        self.assertNotEqual(_opportunity_id(study_url), _opportunity_id(equal_url))
+
     def test_live_ids_are_stable_and_do_not_require_database_ids(self):
         url = "https://provider.example/scholarship"
         self.assertEqual(_opportunity_id(url), _opportunity_id(url))

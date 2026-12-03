@@ -138,6 +138,27 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
 
 
 
+    def test_wuerzburg_stibet_i_awards_are_separate_section_targets(self) -> None:
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – International Student Scholarships (STIBET I)"
+        )
+        base = "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/"
+        study_url = base + "#c765762"
+        equal_url = base + "#c1264789"
+        self.assertEqual(source["source_type"], "official_index")
+        self.assertEqual(source["official_url"], base)
+        self.assertEqual(source["provider_name"], "University of Würzburg")
+        self.assertEqual(source["programme_urls"], (study_url, equal_url))
+        self.assertEqual(
+            source["programme_titles"],
+            {
+                study_url: "University of Würzburg – DAAD STIBET I Study Completion Grant",
+                equal_url: "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+            },
+        )
+        self.assertNotEqual(study_url, equal_url)
+
     def test_wuerzburg_amend_scholarship_is_a_separate_official_programme(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         amend = sources["University of Würzburg – Amend Medical Scholarship"]
