@@ -51,12 +51,12 @@ def clear_last_discovery_report() -> None:
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
-    "Technical University of Applied Sciences Würzburg-Schweinfurt",
 })
 
 
 PRIORITY_SOURCE_NAMES = frozenset({
     "Heinrich Böll Foundation – Scholarships",
+    "Technical University of Applied Sciences Würzburg-Schweinfurt",
     "Konrad Adenauer Foundation – International Scholarships",
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",

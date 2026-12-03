@@ -634,7 +634,7 @@ def _is_opportunity(candidate_title: str, page_title: str, page_url: str, body_t
     has_opportunity_identity = any(term in searchable for term in OPPORTUNITY_TERMS) or "/scholarships/" in path
     has_specific_fact = any(term in body_text.lower() for term in (
         "eligibility", "who can apply", "application deadline", "apply by",
-        "funding", "financial assistance", "financial difficulty", "short-term support",
+        "funding", "funded by", "at least their third semester", "financial assistance", "financial difficulty", "short-term support",
         "registered the written thesis", "stipend", "tuition", "minimum gpa", "academic requirement",
         "application period", "applications open", "voraussetzungen",
         "bewerbungsfrist", "bewerbungsportal", "stipendium",
