@@ -3430,6 +3430,7 @@ class WuerzburgStibetSectionExtractionTests(unittest.TestCase):
         self.assertIn("more equal opportunities", content)
         self.assertIn("chronic illness", content)
         self.assertIn("indigence", content)
+        self.assertIn("04 september", content, "the no-year application window should be retained verbatim")
         sensitive_rules = [
             item for item in parsed.criteria
             if any(term in item[2].casefold() for term in ("refugee", "disability", "chronic illness", "care for minors"))

@@ -44,6 +44,11 @@ OPPORTUNITY_TERMS = ("scholarship", "fellowship", "grant", "bursary", "bursaries
 DATE_PATTERN = re.compile(
     r"(?i)\b(?:\d{1,2}[./ -](?:\d{1,2}|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[./, -]+\d{2,4}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b"
 )
+MONTH_NAME_PATTERN = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+UNYEARRED_DATE_PATTERN = re.compile(
+    rf"(?i)\b(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTH_NAME_PATTERN}|"
+    rf"{MONTH_NAME_PATTERN}\s+\d{{1,2}}(?:st|nd|rd|th)?)\b"
+)
 GERMAN_DATE_PATTERN = re.compile(
     r"(?i)\b(?P<day>\d{1,2})\.?\s+"
     r"(?P<month>januar|februar|märz|maerz|april|mai|juni|juli|august|"
@@ -725,7 +730,7 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
                 )
                 if len(value.split()) < 3 and not any(term in value.lower() for term in meaningful_terms):
                     continue
-            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
+            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
                 continue
             return value
     return None
@@ -1509,6 +1514,24 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     # Preserve a date stated in natural language, e.g. "The application deadline is
     # November 30th, 2026." This wording is common on university pages and is
     # not always exposed as a colon-delimited field.
+    # Preserve all separately published, labelled application windows. Many
+    # university pages omit the year from recurring semester dates; retain the
+    # provider wording instead of inventing a year or inferring open/closed status.
+    labelled_deadlines = []
+    for node in content_root.find_all(["p", "li", "td", "dd"]):
+        value = _clean(node.get_text(" ", strip=True))
+        match = re.match(r"(?i)^(?:application )?deadline\s*[:–—-]\s*(.+)$", value)
+        if match and (
+            UNYEARRED_DATE_PATTERN.search(match.group(1))
+            or DATE_PATTERN.search(match.group(1))
+            or GERMAN_DATE_PATTERN.search(match.group(1))
+            or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(match.group(1))
+        ):
+            labelled_deadlines.append(value)
+    if labelled_deadlines:
+        fields["deadline_text"] = " / ".join(dict.fromkeys(labelled_deadlines))[:1200]
+        evidence.append(("deadline_text", fields["deadline_text"]))
+
     if "deadline_text" not in fields:
         deadline_marker = re.search(r"(?i)\bapplication deadline\b", body_text)
         date_match = DATE_PATTERN.search(body_text, deadline_marker.end()) if deadline_marker else None
@@ -1533,9 +1556,9 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         application_windows = []
         for node in content_root.find_all(["p", "li", "td", "dd"]):
             value = _clean(node.get_text(" ", strip=True))
-            has_date = DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
+            has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
             has_window_marker = re.search(
-                r"(?i)\b(?:bis(?: einschließlich)?|application (?:period|window|deadline)|"
+                r"(?i)\b(?:bis(?: einschließlich)?|until|application (?:period|window|deadline)|"
                 r"bewerbungs(?:frist|schluss|zeitraum|portal)|closing date|applications? close|zwischen dem)\b",
                 value,
             )
