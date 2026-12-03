@@ -53,6 +53,25 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
+    def test_daad_epos_detail_url_is_not_expanded_into_index_pages(self):
+        from app.live_discovery import _priority_sources, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "DAAD – Development-Related Postgraduate Courses (EPOS)"
+        )
+        url = source["official_url"]
+        self.assertEqual(_source_page_urls(source), [url])
+        self.assertEqual(
+            _source_candidate_title(source, url),
+            "Development-Related Postgraduate Courses (EPOS)",
+        )
+        self.assertIn(
+            source["name"],
+            [item["name"] for item in _priority_sources(GERMANY_SOURCES)],
+        )
+
     def test_wuerzburg_stibet_sections_keep_distinct_titles_and_live_ids(self):
         from app.live_discovery import _opportunity_id, _source_candidate_title, _source_page_urls
         from app.source_catalog import GERMANY_SOURCES
