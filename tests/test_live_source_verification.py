@@ -2,7 +2,13 @@ import httpx
 import unittest
 from unittest.mock import patch
 
-from scripts.live_source_verification import _is_transient_failure, _programme_candidate_title, _parse_curated_page
+from scripts.live_source_verification import (
+    _classify_source_failure,
+    _is_transient_failure,
+    _programme_candidate_title,
+    _parse_curated_page,
+    _unaccounted_core_sources,
+)
 
 
 class LiveSourceVerificationTests(unittest.TestCase):
@@ -73,6 +79,62 @@ class LiveSourceVerificationTests(unittest.TestCase):
             "source_type": "official_index",
         }
         self.assertEqual(_programme_candidate_title(source, url), "Named Individual Scholarship")
+
+    def test_failure_classification_separates_access_controls(self):
+        for status_code in (403, 429):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "access_restricted",
+                )
+
+    def test_temporary_http_failures_are_transient(self):
+        for status_code in (408, 425, 500, 502, 503, 504):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "transient",
+                )
+
+    def test_network_timeout_is_classified_as_transient(self):
+        self.assertEqual(
+            _classify_source_failure(httpx.ConnectTimeout("connection timed out")),
+            "transient",
+        )
+
+    def test_permanent_http_failures_remain_permanent(self):
+        for status_code in (400, 401, 404, 410):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "permanent",
+                )
+
+    def test_transient_or_restricted_core_sources_do_not_count_as_broken_urls(self):
+        missing = {
+            "DAAD Pakistan – Scholarship Programmes for Pakistan",
+            "DAAD Pakistan – Scholarship Database",
+        }
+        restricted = {"DAAD Pakistan – Scholarship Programmes for Pakistan"}
+        transient = {"DAAD Pakistan – Scholarship Database"}
+        self.assertEqual(
+            _unaccounted_core_sources(missing, restricted, transient),
+            set(),
+        )
+        self.assertEqual(
+            _unaccounted_core_sources(missing, restricted, set()),
+            {"DAAD Pakistan – Scholarship Database"},
+        )
+
+    @staticmethod
+    def _http_error(status_code):
+        request = httpx.Request("GET", "https://provider.example/scholarships")
+        response = httpx.Response(status_code, request=request)
+        return httpx.HTTPStatusError(
+            f"HTTP {status_code}",
+            request=request,
+            response=response,
+        )
 
 
 if __name__ == "__main__":
