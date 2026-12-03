@@ -7,7 +7,7 @@ import asyncio
 import hashlib
 import logging
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
