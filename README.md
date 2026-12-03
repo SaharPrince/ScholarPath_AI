@@ -148,6 +148,14 @@ Changes are prepared on an isolated hardening branch and consolidated into `feat
 - Added the Technical University of Applied Sciences Würzburg-Schweinfurt's DAAD STIBET I scholarship as a separate official programme, with a curated display title and provider identity.
 - The university states that applicants must have completed at least their third semester at THWS. Its selection criteria also mention academic performance, social engagement, financial need and expected completion within one year. Financial-need and personal-circumstance details remain outside ScholarPath's applicant profile; they are not collected or inferred.
 
+## DAAD EPOS programme addition — 3 December 2026
+
+- Added DAAD's Development-Related Postgraduate Courses (EPOS) database detail as a separate official programme source, rather than treating the broader DAAD scholarship database as an award.
+- DAAD's current detail page links the 2027/2028 postgraduate course list and states that application deadlines and submission procedures are course-specific; applicants apply directly to the selected course provider, not to DAAD as a central application destination.
+- The published baseline includes a related Bachelor's degree, strong academic results, and at least two years of relevant professional experience after the first degree. Language requirements depend on the selected course.
+- The matcher now parses written-number thresholds such as “two years” and asks separately for experience completed after the first university degree. Total career experience is not used as a substitute for post-degree experience.
+- The current DAAD database country selector includes Pakistan as a country of residence/application. The linked eligible-country PDF currently surfaced by the overview is labelled for 2024–2025, so ScholarPath does not treat that older list as proof of nationality eligibility for the 2027/2028 course cycle. Course-specific and country eligibility must be checked on the current official programme details.
+
 ## University of Würzburg STIBET I source split — 3 December 2026
 
 - The international-student funding page contains two distinct DAAD STIBET I schemes: a Study Completion Grant and an Equal Opportunities Scholarship. ScholarPath addresses their separate official section anchors as separate programme URLs so their criteria are not mixed.
