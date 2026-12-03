@@ -347,6 +347,18 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertEqual(source["country"], "Germany")
 
+    def test_daad_epos_is_a_separate_official_postgraduate_programme(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        epos = sources["DAAD – Development-Related Postgraduate Courses (EPOS)"]
+        self.assertEqual(epos["source_type"], "official_programme")
+        self.assertEqual(
+            epos["official_url"],
+            "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=50076777",
+        )
+        self.assertEqual(epos["title"], "Development-Related Postgraduate Courses (EPOS)")
+        self.assertEqual(epos["provider_name"], "German Academic Exchange Service (DAAD)")
+        self.assertEqual(epos["country"], "Germany")
+
     def test_daad_database_source_is_included(self) -> None:
         urls = [source["official_url"] for source in GERMANY_SOURCES]
         self.assertTrue(any("daad.pk" in url and "scholarship-database" in url for url in urls))
