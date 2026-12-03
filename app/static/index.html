@@ -1049,6 +1049,7 @@ const adaptiveQuestions = {
  recognized_apprenticeship:["Is your apprenticeship recognised under the training framework named by the provider?","yesno"],
  has_training_contract:["Do you have an apprenticeship contract or written training-place offer?","yesno"],
  professional_experience_years:["How many years of relevant professional experience do you have?","number",0,60],
+ professional_experience_after_degree_years:["How many years of relevant professional experience have you completed after your first university degree?","number",0,60],
  receiving_other_scholarship:["Are you currently receiving another scholarship?","yesno"],
  has_phd:["Do you already hold a PhD?","yesno"],
  doctoral_admission_confirmed:["Have you received formal admission to the doctoral programme?","yesno"],
@@ -1090,6 +1091,7 @@ const adaptiveMatchers = [
  [/beginning of your second apprenticeship year|still at its beginning/i,"apprenticeship_second_year_stage"],
  [/apprenticeship is recognised|apprenticeship is recognized/i,"recognized_apprenticeship"],
  [/apprenticeship contract or written training.place offer/i,"has_training_contract"],
+ [/experience after (?:your )?first university degree|professional experience completed after your first university degree/i,"professional_experience_after_degree_years"],
  [/professional experience in years|relevant professional experience/i,"professional_experience_years"],
  [/receiving another scholarship/i,"receiving_other_scholarship"],
  [/already hold a PhD/i,"has_phd"],
@@ -1133,7 +1135,7 @@ function adaptiveNextQuestion(results){
 }
 function adaptiveNormalize(){
  const data={...adaptiveProfile};
- ["age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters","current_semester_in_program","months_remaining_in_program","apprenticeship_year","professional_experience_years","academic_percentage","cgpa","hat_score","gre_score","years_of_education","university_qs_rank"].forEach(k=>{if(data[k]!==undefined&&data[k]!=="")data[k]=Number(data[k]);});
+ ["age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters","current_semester_in_program","months_remaining_in_program","apprenticeship_year","professional_experience_years","professional_experience_after_degree_years","academic_percentage","cgpa","hat_score","gre_score","years_of_education","university_qs_rank"].forEach(k=>{if(data[k]!==undefined&&data[k]!=="")data[k]=Number(data[k]);});
  ["dual_national","currently_enrolled_in_germany","currently_enrolled_at_current_university","applied_to_current_university","recognized_apprenticeship","has_training_contract","receiving_other_scholarship","has_phd","doctoral_admission_confirmed","doctoral_project_final_phase","admission_confirmed","regular_government_employee","public_university_faculty","approved_rd_researcher"].forEach(k=>{if(data[k]==="true")data[k]=true;else if(data[k]==="false")data[k]=false;});
  return data;
 }
@@ -1149,7 +1151,7 @@ const adaptiveTextLimits={
 };
 function adaptiveInputStep(key){
  if(adaptiveIntegerFields.has(key))return "1";
- if(key==="professional_experience_years")return "0.5";
+ if(key==="professional_experience_years"||key==="professional_experience_after_degree_years")return "0.5";
  return "any";
 }
 function adaptiveInputTextLimit(key){
