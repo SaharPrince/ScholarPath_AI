@@ -3410,7 +3410,7 @@ class WuerzburgStibetSectionExtractionTests(unittest.TestCase):
         )
         self.assertIsNotNone(parsed)
         content = " ".join([parsed.description or ""] + [str(value) for value in parsed.fields.values()] + [item[2] for item in parsed.criteria]).casefold()
-        self.assertIn("third semester", content)
+        self.assertIn("at least 3rd semester", content)
         self.assertIn("30 june", content)
         self.assertIn("15 january", content)
         self.assertNotIn("indigence", content)
