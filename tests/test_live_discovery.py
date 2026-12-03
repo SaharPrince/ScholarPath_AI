@@ -53,6 +53,46 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
+    def test_daad_epos_detail_url_is_not_expanded_into_index_pages(self):
+        from app.live_discovery import _priority_sources, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "DAAD – Development-Related Postgraduate Courses (EPOS)"
+        )
+        url = source["official_url"]
+        self.assertEqual(_source_page_urls(source), [url])
+        self.assertEqual(
+            _source_candidate_title(source, url),
+            "Development-Related Postgraduate Courses (EPOS)",
+        )
+        self.assertIn(
+            source["name"],
+            [item["name"] for item in _priority_sources(GERMANY_SOURCES)],
+        )
+
+    def test_wuerzburg_stibet_sections_keep_distinct_titles_and_live_ids(self):
+        from app.live_discovery import _opportunity_id, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – International Student Scholarships (STIBET I)"
+        )
+        study_url, equal_url = source["programme_urls"]
+        self.assertEqual(
+            _source_candidate_title(source, study_url),
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertEqual(
+            _source_candidate_title(source, equal_url),
+            "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        )
+        self.assertIn(study_url, _source_page_urls(source))
+        self.assertIn(equal_url, _source_page_urls(source))
+        self.assertNotEqual(_opportunity_id(study_url), _opportunity_id(equal_url))
+
     def test_live_ids_are_stable_and_do_not_require_database_ids(self):
         url = "https://provider.example/scholarship"
         self.assertEqual(_opportunity_id(url), _opportunity_id(url))
@@ -70,6 +110,13 @@ class SourcePagePromotionTests(unittest.TestCase):
             "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
         }
         self.assertEqual(set(names[:2]), expected)
+    def test_thws_stibet_i_is_in_the_curated_priority_source_scan(self):
+        from app.live_discovery import _priority_sources
+        from app.source_catalog import GERMANY_SOURCES
+
+        names = [source["name"] for source in _priority_sources(GERMANY_SOURCES)]
+        self.assertIn("Technical University of Applied Sciences Würzburg-Schweinfurt", names)
+
     def test_directory_sources_are_never_promoted_as_individual_scholarships(self):
         from app.live_discovery import _is_promotable_source_page
 
@@ -294,9 +341,11 @@ class SourcePagePromotionTests(unittest.TestCase):
             },
         )
 
-        async def fake_fetch(_client, url):
+        slow_source_gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
             if "slow.example" in url:
-                await asyncio.sleep(0.1)
+                await slow_source_gate.wait()
             return "<html><body><main>No individual awards listed.</main></body></html>", None
 
         async def run():
@@ -318,6 +367,32 @@ class SourcePagePromotionTests(unittest.TestCase):
         self.assertGreaterEqual(report["pages_attempted"], 1)
         self.assertGreaterEqual(report["pages_succeeded"], 1)
 
+
+class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
+    def test_linked_eligibility_pages_must_use_the_same_safe_https_origin(self):
+        from app.live_discovery import _eligibility_links
+
+        html = """
+        <html><body>
+          <a href="/requirements/">Eligibility requirements</a>
+          <a href="https://provider.example:8443/requirements/">Alternate port</a>
+          <a href="https://user:pass@provider.example/requirements/">Credential URL</a>
+          <a href="http://provider.example/requirements/">Insecure scheme</a>
+          <a href="https://attacker.example/requirements/">External host</a>
+          <a href="//attacker.example/requirements/">Protocol-relative external host</a>
+        </body></html>
+        """
+        self.assertEqual(
+            _eligibility_links(html, "https://provider.example/scholarship/"),
+            ["https://provider.example/requirements/"],
+        )
+
+    def test_same_hostname_with_nonstandard_port_is_not_a_trusted_origin(self):
+        from app.discovery import _normalized_host
+
+        self.assertEqual(_normalized_host("https://provider.example/path"), "provider.example")
+        self.assertIsNone(_normalized_host("https://provider.example:8443/path"))
+        self.assertIsNone(_normalized_host("https://user:pass@provider.example/path"))
 
 if __name__ == "__main__":
     unittest.main()

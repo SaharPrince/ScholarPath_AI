@@ -1,10 +1,11 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 
 from fastapi import HTTPException
 
 from app import main as api
+import app.currency as currency_service
 from app.currency import (
     CurrencyRateUnavailable,
     build_conversion,
@@ -102,6 +103,126 @@ class CurrencyParsingTests(unittest.TestCase):
         }
         with self.assertRaises(CurrencyRateUnavailable):
             build_conversion(snapshot, 1, "USD", "EUR")
+
+    def test_rejects_invalid_provider_rates_in_conversion_snapshot(self):
+        snapshot = {
+            "rates": {"PKR": 1.0, "USD": 0.0, "EUR": 0.003},
+            "rate_date": "2026-11-22",
+            "updated_at": "2026-11-22T00:00:00+00:00",
+            "next_update_at": "2026-11-23T00:00:00+00:00",
+            "source": {"name": "Provider", "url": "https://example.com"},
+        }
+        with self.assertRaises(CurrencyRateUnavailable):
+            build_conversion(snapshot, 1, "USD", "EUR")
+
+    def test_rejects_non_finite_converted_amount(self):
+        snapshot = {
+            "rates": {"PKR": 1.0, "USD": 0.001, "EUR": 0.003},
+            "rate_date": "2026-11-22",
+            "updated_at": "2026-11-22T00:00:00+00:00",
+            "next_update_at": "2026-11-23T00:00:00+00:00",
+            "source": {"name": "Provider", "url": "https://example.com"},
+        }
+        with self.assertRaises(CurrencyRateUnavailable):
+            build_conversion(snapshot, 1e308, "USD", "EUR")
+
+    def test_rejects_non_numeric_provider_rates_and_oversized_amounts(self):
+        for invalid_rate in ("0.003", True):
+            snapshot = {
+                "rates": {"PKR": 1.0, "USD": 0.004, "EUR": invalid_rate},
+                "rate_date": "2026-11-22",
+                "updated_at": "2026-11-22T00:00:00+00:00",
+                "next_update_at": "2026-11-23T00:00:00+00:00",
+                "source": {"name": "Provider", "url": "https://example.com"},
+            }
+            with self.subTest(invalid_rate=invalid_rate):
+                with self.assertRaises(CurrencyRateUnavailable):
+                    build_conversion(snapshot, 1, "USD", "EUR")
+
+        snapshot = {
+            "rates": {"PKR": 1.0, "USD": 0.004, "EUR": 0.003},
+            "rate_date": "2026-11-22",
+            "updated_at": "2026-11-22T00:00:00+00:00",
+            "next_update_at": "2026-11-23T00:00:00+00:00",
+            "source": {"name": "Provider", "url": "https://example.com"},
+        }
+        with self.assertRaises(CurrencyRateUnavailable):
+            build_conversion(snapshot, 10**1000, "USD", "EUR")
+
+
+class CurrencyCacheFallbackTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        currency_service._cache = None
+        currency_service._cache_expires_at = 0.0
+
+    def tearDown(self):
+        currency_service._cache = None
+        currency_service._cache_expires_at = 0.0
+
+    def snapshot(self, age):
+        updated = datetime.now(timezone.utc) - age
+        return {
+            "base": "PKR",
+            "rates": {"PKR": 1.0, "USD": 0.004, "EUR": 0.003},
+            "rate_date": updated.date().isoformat(),
+            "updated_at": updated.isoformat(),
+            "next_update_at": (updated + timedelta(days=1)).isoformat(),
+            "source": {"name": "Provider", "url": "https://example.com"},
+            "is_stale": False,
+        }
+
+    async def test_recent_cached_snapshot_is_used_when_refresh_fails(self):
+        currency_service._cache = self.snapshot(timedelta(hours=1))
+        with patch(
+            "app.currency._fetch_snapshot",
+            new=AsyncMock(side_effect=CurrencyRateUnavailable("offline")),
+        ):
+            result = await currency_service.get_currency_snapshot()
+        self.assertTrue(result["is_stale"])
+        self.assertIn("last successful rate snapshot", result["notice"])
+
+    async def test_stale_fallback_remains_marked_stale_during_retry_window(self):
+        currency_service._cache = self.snapshot(timedelta(hours=1))
+        fetch = AsyncMock(side_effect=CurrencyRateUnavailable("offline"))
+        with patch("app.currency._fetch_snapshot", new=fetch):
+            first = await currency_service.get_currency_snapshot()
+            second = await currency_service.get_currency_snapshot()
+
+        self.assertTrue(first["is_stale"])
+        self.assertTrue(second["is_stale"])
+        self.assertIn("last successful rate snapshot", second["notice"])
+        self.assertEqual(fetch.await_count, 1)
+
+    async def test_expired_cached_snapshot_is_not_used_indefinitely(self):
+        currency_service._cache = self.snapshot(timedelta(days=4))
+        with patch(
+            "app.currency._fetch_snapshot",
+            new=AsyncMock(side_effect=CurrencyRateUnavailable("offline")),
+        ):
+            with self.assertRaises(CurrencyRateUnavailable):
+                await currency_service.get_currency_snapshot()
+
+    async def test_cached_snapshot_is_rejected_after_age_limit_even_before_ttl_expires(self):
+        currency_service._cache = self.snapshot(
+            timedelta(seconds=currency_service.MAX_RATE_AGE_SECONDS + 1)
+        )
+        currency_service._cache_expires_at = currency_service.monotonic() + 3600
+        with patch(
+            "app.currency._fetch_snapshot",
+            new=AsyncMock(side_effect=CurrencyRateUnavailable("offline")),
+        ):
+            with self.assertRaises(CurrencyRateUnavailable):
+                await currency_service.get_currency_snapshot()
+
+    async def test_provider_snapshot_older_than_maximum_age_is_rejected(self):
+        old_snapshot = self.snapshot(timedelta(days=4))
+        old_snapshot["is_stale"] = True
+        with patch(
+            "app.currency._fetch_snapshot",
+            new=AsyncMock(return_value=old_snapshot),
+        ):
+            with self.assertRaises(CurrencyRateUnavailable):
+                await currency_service.get_currency_snapshot()
 
 
 class CurrencyApiTests(unittest.IsolatedAsyncioTestCase):

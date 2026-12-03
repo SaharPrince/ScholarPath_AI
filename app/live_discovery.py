@@ -7,7 +7,7 @@ import asyncio
 import hashlib
 import logging
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -56,9 +56,11 @@ GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
 
 PRIORITY_SOURCE_NAMES = frozenset({
     "Heinrich Böll Foundation – Scholarships",
+    "Technical University of Applied Sciences Würzburg-Schweinfurt",
     "Konrad Adenauer Foundation – International Scholarships",
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+    "DAAD – Development-Related Postgraduate Courses (EPOS)",
 })
 
 
@@ -180,6 +182,8 @@ def _is_excluded_candidate_url(source: dict, url: str) -> bool:
 def _source_candidate_title(source: dict, url: str) -> str:
     """Use a specific, source-authored title for a curated programme URL."""
     title = source.get("programme_titles", {}).get(url)
+    if not title and url == source.get("official_url"):
+        title = source.get("title")
     return str(title or source["name"])
 
 
@@ -187,9 +191,15 @@ def _source_page_urls(source: dict) -> list[str]:
     """Return root/index pages plus explicitly curated same-host programmes."""
     source_url = source["official_url"]
     source_host = _normalized_host(source_url)
-    base_urls = _daad_database_page_urls(source_url)
-    if "scholarship-database" in source_url:
-        base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
+    source_query = parse_qs(urlparse(source_url).query, keep_blank_values=True)
+    if "detail" in source_query:
+        # A DAAD database detail URL is already the curated programme page;
+        # do not expand its detail identifier into multiple result-index pages.
+        base_urls = [source_url]
+    else:
+        base_urls = _daad_database_page_urls(source_url)
+        if "scholarship-database" in source_url:
+            base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
     programme_urls = [
         url for url in source.get("programme_urls", ())
         if source_host and _normalized_host(url) == source_host
@@ -220,7 +230,7 @@ def _eligibility_links(html: str, page_url: str, limit: int = 3) -> list[str]:
         if not any(word in searchable_link for word in keywords):
             continue
         parsed = urlparse(target)
-        if parsed.scheme != "https" or parsed.hostname != base.hostname:
+        if _normalized_host(target) != _normalized_host(page_url):
             continue
         normalized = parsed._replace(fragment="").geturl()
         if normalized == page_url or normalized in seen:
@@ -280,7 +290,7 @@ def _as_record(parsed, source: dict, url: str) -> dict:
     ]
     return {
         "id": _opportunity_id(url),
-        "title": source.get("programme_titles", {}).get(url) or parsed.title,
+        "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
         "provider_name": (source.get("provider_name") or source["name"]) if source.get("source_type") in {"official_programme", "government", "university"} else (parsed.provider_name or source.get("provider_name") or source["name"]),
         "country": "Germany",
         "study_destination": fields.get("study_destination") or "Germany",
@@ -320,12 +330,20 @@ async def discover_live_scholarships() -> list[dict]:
         follow_redirects=False,
     ) as client:
 
-        async def fetch(url: str, source_name: str):
+        async def fetch(
+            url: str,
+            source_name: str,
+            allowed_source_url: str | None = None,
+        ):
             nonlocal pages_attempted, successful_pages, pages_unavailable, pages_cancelled
             async with semaphore:
                 pages_attempted += 1
                 try:
-                    html, error = await _fetch_page(client, url)
+                    html, error = await _fetch_page(
+                        client,
+                        url,
+                        allowed_source_url=allowed_source_url or url,
+                    )
                 except asyncio.CancelledError:
                     pages_cancelled += 1
                     sources_with_unavailable_pages.add(source_name)
@@ -338,7 +356,7 @@ async def discover_live_scholarships() -> list[dict]:
                 return html, error
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
-            html, error = await fetch(url, source["name"])
+            html, error = await fetch(url, source["name"], source["official_url"])
             if not html:
                 logger.warning(
                     "Official source page unavailable: source=%s url=%s error=%s",
@@ -366,7 +384,7 @@ async def discover_live_scholarships() -> list[dict]:
 
             async def fetch_eligibility_pages():
                 return await asyncio.gather(
-                    *(fetch(url, source["name"]) for url in eligibility_urls),
+                    *(fetch(url, source["name"], url) for url in eligibility_urls),
                     return_exceptions=True,
                 )
 
@@ -384,7 +402,7 @@ async def discover_live_scholarships() -> list[dict]:
                 if not requests:
                     return
                 pages = await asyncio.gather(
-                    *(fetch(url, record["source_name"]) for record, url in requests),
+                    *(fetch(url, record["source_name"], record["source_url"]) for record, url in requests),
                     return_exceptions=True,
                 )
                 for (record, requirements_url), page_result in zip(requests, pages):
@@ -582,8 +600,9 @@ async def discover_live_scholarships() -> list[dict]:
             run_source_group(priority_sources, DISCOVERY_BUDGET_SECONDS),
             run_source_group(secondary_sources, DISCOVERY_BUDGET_SECONDS),
         )
-        if successful_pages == 0:
-            raise RuntimeError("No official scholarship source pages responded")
+        # An empty result set is still a valid discovery outcome when source
+        # requests completed or timed out. Preserve the coverage report so the
+        # API can distinguish "no awards found" from "partial/unavailable scan".
 
     ordered = sorted(
         results.values(),

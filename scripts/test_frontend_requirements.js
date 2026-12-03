@@ -51,6 +51,7 @@ const compoundPairs = requirementPairs("study_level", "Study requirements", comp
 assert.equal(compoundPairs.length, 1, "compound requirements must not be split into partial summaries");
 assert.match(compoundPairs[0][1], /all disciplines.*full-time.*state-recognized university/i);
 
+
 assert.equal(
   summarizeRequirement("Voraussetzung für eine Bewerbung sind erste benotete Leistungsnachweise und gute deutsche Sprachkenntnisse."),
   "Have your first graded academic results and good German-language skills."
@@ -89,6 +90,94 @@ assert.equal(
   requirementPairs("eligibility", "Application timing", "Anträge müssen bis zum 15. Oktober eingereicht werden.")[0][1],
   untranslatedGerman
 );
+
+const freshnessStart = inlineScript.indexOf("function elapsedAgeLabel(");
+const freshnessEnd = inlineScript.indexOf("\nfunction criteriaEvidenceLabel(", freshnessStart);
+assert.ok(freshnessStart >= 0 && freshnessEnd > freshnessStart, "source freshness helper must remain available");
+const fixedNow = Date.parse("2026-12-01T10:00:00Z");
+class FixedDate extends Date {
+  static now() { return fixedNow; }
+}
+const freshnessSandbox = { Date: FixedDate };
+vm.runInNewContext(
+  inlineScript.slice(freshnessStart, freshnessEnd) +
+    "\nglobalThis.freshnessHelpers = { sourceCheckedLabel, elapsedAgeLabel };",
+  freshnessSandbox
+);
+assert.equal(
+  freshnessSandbox.freshnessHelpers.sourceCheckedLabel({ last_checked_at: "2026-12-01T09:55:00Z" }),
+  "Checked 5 mins ago"
+);
+assert.equal(
+  freshnessSandbox.freshnessHelpers.sourceCheckedLabel({ source_scan_stale: true, source_scan_age_seconds: 3600 }),
+  "Last successful scan · 1 hr ago"
+);
+assert.match(inlineScript, /Extracted source notes/);
+assert.ok(inlineScript.includes("criteriaEvidenceLabel(x)"));
+
+const linkStart = inlineScript.indexOf("const safeExternalUrl=");
+const linkEnd = inlineScript.indexOf("\nconst externalLink=", linkStart);
+assert.ok(linkStart >= 0 && linkEnd > linkStart, "the browser external-link guard must remain available");
+const linkSandbox = { URL };
+vm.runInNewContext(
+  inlineScript.slice(linkStart, linkEnd) + "\nglobalThis.safeExternalUrl = safeExternalUrl;",
+  linkSandbox
+);
+assert.equal(linkSandbox.safeExternalUrl("https://www.example.edu/scholarship"), "https://www.example.edu/scholarship");
+assert.equal(linkSandbox.safeExternalUrl("https://www.example.edu:443/apply"), "https://www.example.edu/apply");
+for (const unsafeUrl of [
+  "http://www.example.edu/apply",
+  "https://localhost/admin",
+  "https://service.local/admin",
+  "https://127.0.0.1/admin",
+  "https://[::1]/admin",
+  "https://www.example.edu:8443/apply",
+  "https://user:password@www.example.edu/apply",
+  "//www.example.edu/apply",
+  "https://www.example.edu/line" + String.fromCharCode(10) + "break",
+]) {
+  assert.equal(linkSandbox.safeExternalUrl(unsafeUrl), "", "unsafe URL must be rejected: " + unsafeUrl);
+}
+
+const adaptiveStart = inlineScript.indexOf("const adaptiveQuestions = {");
+const adaptiveEnd = inlineScript.indexOf("\n};", adaptiveStart);
+assert.ok(adaptiveStart >= 0 && adaptiveEnd > adaptiveStart, "adaptive question catalogue must remain available");
+const adaptiveSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(adaptiveStart, adaptiveEnd + 3) +
+    "\nglobalThis.adaptiveQuestions = adaptiveQuestions;",
+  adaptiveSandbox
+);
+const questions = adaptiveSandbox.adaptiveQuestions;
+assert.equal(questions.apprenticeship_year[3], 4, "adaptive apprenticeship year must match the API maximum");
+assert.deepEqual(
+  Array.from(questions.domicile_region[2], item => item[0]),
+  [
+    "Punjab",
+    "Sindh",
+    "Khyber Pakhtunkhwa",
+    "Balochistan",
+    "Islamabad Capital Territory",
+    "Azad Jammu and Kashmir",
+    "Gilgit-Baltistan",
+  ],
+  "adaptive domicile choices must match the API's accepted region values"
+);
+const adaptiveHelpersStart = inlineScript.indexOf("const adaptiveIntegerFields=");
+const adaptiveHelpersEnd = inlineScript.indexOf("\nfunction adaptiveRenderQuestion(", adaptiveHelpersStart);
+assert.ok(adaptiveHelpersStart >= 0 && adaptiveHelpersEnd > adaptiveHelpersStart, "adaptive input rules must remain testable");
+const adaptiveHelpersSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(adaptiveHelpersStart, adaptiveHelpersEnd) +
+    "\nglobalThis.adaptiveRules = { adaptiveInputStep, adaptiveInputTextLimit };",
+  adaptiveHelpersSandbox
+);
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("age"), "1");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("university_qs_rank"), "1");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("cgpa"), "any");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputStep("professional_experience_years"), "0.5");
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("residence_country"), 80);
+assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("education_field"), 120);
 
 const adaptiveMatcherStart = inlineScript.indexOf("const adaptiveMatchers = [");
 const adaptiveMatcherEnd = inlineScript.indexOf("\n];", adaptiveMatcherStart) + 3;

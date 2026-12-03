@@ -99,26 +99,57 @@ async def _fetch_snapshot() -> dict:
     return snapshot
 
 
+def _cached_snapshot_is_usable(snapshot: dict) -> bool:
+    """Do not serve a cached rate snapshot after its absolute freshness limit."""
+    try:
+        updated = datetime.fromisoformat(snapshot["updated_at"])
+        if updated.tzinfo is None:
+            return False
+        age = (datetime.now(timezone.utc) - updated).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        return False
+    return 0 <= age <= MAX_RATE_AGE_SECONDS and not snapshot.get("is_stale", False)
+
+
 async def get_currency_snapshot() -> dict:
     """Return an in-process cached provider snapshot; never expose it from the API."""
     global _cache, _cache_expires_at
     now = monotonic()
     if _cache is not None and now < _cache_expires_at:
-        return copy.deepcopy(_cache)
+        # A failed refresh deliberately downgrades the cached snapshot. Honour
+        # its short retry window instead of returning the original fresh copy.
+        if _cache.get("is_stale") or _cached_snapshot_is_usable(_cache):
+            return copy.deepcopy(_cache)
 
     async with _cache_lock:
         now = monotonic()
         if _cache is not None and now < _cache_expires_at:
-            return copy.deepcopy(_cache)
+            if _cache.get("is_stale") or _cached_snapshot_is_usable(_cache):
+                return copy.deepcopy(_cache)
         try:
             snapshot = await _fetch_snapshot()
+            if snapshot.get("is_stale"):
+                raise CurrencyRateUnavailable("The provider's latest rate snapshot is too old to use safely.")
         except Exception as exc:
             if _cache is not None:
-                stale = copy.deepcopy(_cache)
-                stale["is_stale"] = True
-                stale["notice"] = "Showing the last successful rate snapshot because the source could not be refreshed."
-                _cache_expires_at = monotonic() + 300
-                return stale
+                try:
+                    cached_updated = datetime.fromisoformat(_cache["updated_at"])
+                    cached_age = (datetime.now(timezone.utc) - cached_updated).total_seconds()
+                except (KeyError, TypeError, ValueError):
+                    cached_age = float("inf")
+                if 0 <= cached_age <= MAX_RATE_AGE_SECONDS:
+                    stale = copy.deepcopy(_cache)
+                    stale["is_stale"] = True
+                    stale["notice"] = "Showing the last successful rate snapshot because the source could not be refreshed."
+                    # Persist the downgrade in memory for the retry window. If
+                    # only the returned copy is downgraded, the next visitor can
+                    # incorrectly receive the same old snapshot as fresh.
+                    _cache = copy.deepcopy(stale)
+                    _cache_expires_at = monotonic() + 300
+                    return copy.deepcopy(_cache)
+                raise CurrencyRateUnavailable(
+                    "The exchange-rate source is unavailable and the last saved rate snapshot is too old to display."
+                ) from exc
             if isinstance(exc, CurrencyRateUnavailable):
                 raise
             raise CurrencyRateUnavailable("The exchange-rate provider is temporarily unavailable.") from exc
@@ -136,17 +167,44 @@ def build_conversion(snapshot: dict, amount: float, from_currency: str, to_curre
     source = from_currency.upper()
     target = to_currency.upper()
     rates = snapshot.get("rates", {})
-    if source not in rates or target not in rates:
+    if not isinstance(rates, dict) or source not in rates or target not in rates:
         raise CurrencyRateUnavailable("That currency pair is not available.")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount < 0:
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
         raise CurrencyRateUnavailable("Enter a valid amount.")
-    rate = rates[target] / rates[source]
+    raw_source_rate = rates[source]
+    raw_target_rate = rates[target]
+    if (
+        isinstance(raw_source_rate, bool)
+        or isinstance(raw_target_rate, bool)
+        or not isinstance(raw_source_rate, (int, float))
+        or not isinstance(raw_target_rate, (int, float))
+    ):
+        raise CurrencyRateUnavailable("The selected currency pair has invalid provider rates.")
+    try:
+        numeric_amount = float(amount)
+        source_rate = float(raw_source_rate)
+        target_rate = float(raw_target_rate)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise CurrencyRateUnavailable("The selected amount or provider rates are invalid.") from exc
+    if not math.isfinite(numeric_amount) or numeric_amount < 0:
+        raise CurrencyRateUnavailable("Enter a valid amount.")
+    if (
+        not math.isfinite(source_rate)
+        or not math.isfinite(target_rate)
+        or source_rate <= 0
+        or target_rate <= 0
+    ):
+        raise CurrencyRateUnavailable("The selected currency pair has invalid provider rates.")
+    rate = target_rate / source_rate
+    converted_amount = numeric_amount * rate
+    if not math.isfinite(rate) or rate <= 0 or not math.isfinite(converted_amount):
+        raise CurrencyRateUnavailable("The selected conversion is outside the supported numeric range.")
     return {
-        "amount": float(amount),
+        "amount": numeric_amount,
         "from_currency": source,
         "to_currency": target,
         "rate": rate,
-        "converted_amount": float(amount) * rate,
+        "converted_amount": converted_amount,
         "rate_date": snapshot["rate_date"],
         "updated_at": snapshot["updated_at"],
         "next_update_at": snapshot["next_update_at"],

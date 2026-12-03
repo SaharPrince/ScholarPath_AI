@@ -19,7 +19,7 @@ main{padding:0 0 70px}.stats{display:grid;grid-template-columns:repeat(3,1fr);ga
 @media(max-width:720px){.criteriontop{align-items:flex-start;flex-direction:column;gap:6px}.criteriontop strong{max-width:100%;text-align:left}.shell{padding:0 17px}.hero{padding:48px 0 65px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.filters{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.section-head{margin-top:35px}.navnote{display:none}.drawer{padding:22px}.detailfacts{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center}.detailfacts{grid-template-columns:1fr}}
 
-.profile-panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:24px;margin:34px 0 10px;box-shadow:var(--shadow)}.profile-panel h2{font-size:24px;margin:5px 0}.profile-panel p{color:var(--muted);font-size:13px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.profile-field label{display:block;font-size:12px;font-weight:700;color:#53665e;margin-bottom:5px}.profile-field input,.profile-field select{width:100%;height:43px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fbfdfb}.match-button{background:#176b55;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:750}.match-results{display:none;margin-top:20px}.match-results.show{display:block}.match-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.match-stat{background:#f0f5f1;padding:13px;border-radius:12px}.match-stat strong{display:block;font-size:22px}.match-stat span{font-size:11px;color:var(--muted)}.match-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.match-result h4{margin:0 0 4px;font-size:14px}.match-state{font-size:11px;font-weight:750;padding:6px 10px;border-radius:30px;white-space:nowrap}.likely_eligible{background:#e0f4e8;color:#176b45}.needs_more_information{background:#fff4dc;color:#94651a}.not_eligible{background:#fcebe8;color:#a34a3c}.privacy-note{font-size:11px;color:#74827d}@media(max-width:720px){.profile-grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.profile-grid{grid-template-columns:1fr}.match-summary{grid-template-columns:1fr}.match-result{align-items:flex-start;flex-direction:column}}
+.profile-panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:24px;margin:34px 0 10px;box-shadow:var(--shadow)}.profile-panel h2{font-size:24px;margin:5px 0}.profile-panel p{color:var(--muted);font-size:13px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.profile-field label{display:block;font-size:12px;font-weight:700;color:#53665e;margin-bottom:5px}.profile-field input,.profile-field select{width:100%;height:43px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fbfdfb}.match-button{background:#176b55;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:750}.match-results{display:none;margin-top:20px}.match-results.show{display:block}.match-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}.match-stat{background:#f0f5f1;padding:13px;border-radius:12px}.match-stat strong{display:block;font-size:clamp(16px,2vw,22px);overflow-wrap:anywhere}.match-stat span{font-size:11px;color:var(--muted)}.match-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.match-result h4{margin:0 0 4px;font-size:14px}.match-state{font-size:11px;font-weight:750;padding:6px 10px;border-radius:30px;white-space:nowrap}.likely_eligible{background:#e0f4e8;color:#176b45}.needs_more_information{background:#fff4dc;color:#94651a}.not_eligible{background:#fcebe8;color:#a34a3c}.privacy-note{font-size:11px;color:#74827d}@media(max-width:720px){.profile-grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.profile-grid{grid-template-columns:1fr}.match-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.match-result{align-items:flex-start;flex-direction:column}}
 /* Mobile-first layout refinements */
 html{width:100%;max-width:100%;overflow-x:hidden}
 body{width:100%;max-width:100%;overflow-x:hidden}
@@ -502,7 +502,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .guide-progress-track{height:7px;margin-top:11px;border-radius:20px;background:#e2eae4;overflow:hidden}
 .guide-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:#287653;transition:width .2s}
 .guide-notice{padding:12px 14px;margin:12px 0;border-radius:10px;background:#f2f6f2;color:#61736a;font-size:12px}
-.guide-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide-sections{display:grid;grid-template-columns:1fr;gap:9px;max-width:900px;margin:0 auto}
 .guide-section{min-width:0;border:1px solid #e4ebe5;border-radius:13px;background:#fff;overflow:hidden}
 .guide-section summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;list-style:none}
 .guide-section summary::-webkit-details-marker{display:none}
@@ -524,6 +524,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .guide-footnote{font-size:11px;color:#78867f;line-height:1.6;margin:17px 0 0}
 @media(max-width:720px){.germany-guide{padding:19px 16px;margin:24px 0}.guide-heading{display:block}.guide-heading h2{font-size:23px}.guide-source-badge{display:inline-flex;margin-top:12px}.guide-sections{grid-template-columns:1fr}.guide-progress{padding:13px}.guide-section summary{padding:14px}.guide-section-body{padding:0 13px 13px}}
 
+.match-state.application-not-open{background:#edf1ee;color:#5b6b63}
 </style>
 </head>
 <body>
@@ -544,7 +545,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
    <button class="currency-swap" id="currencySwap" type="button" aria-label="Swap currencies">↕ Swap</button>
    <div class="currency-result" id="currencyResult" aria-live="polite">Loading exchange rates…</div>
   </div>
-  <div class="currency-source"><strong id="currencyAsOf">Fetching latest rates…</strong><span id="currencySourceText">Rates update daily.</span><span id="currencySourceLinks"><a href="https://www.exchangerate-api.com/docs/free" target="_blank" rel="noopener">Rates by ExchangeRate-API ↗</a></span></div>
+  <div class="currency-source"><strong id="currencyAsOf">Fetching latest rates…</strong><span id="currencySourceText">Rates update daily.</span><span id="currencySourceLinks"><a href="https://www.exchangerate-api.com/docs/free" target="_blank" rel="noopener noreferrer">Rates by ExchangeRate-API ↗</a></span></div>
  </div>
  <p class="currency-note" id="currencyNote">Indicative daily rates only. Your bank, card or transfer service may use a different rate or add fees.</p>
 </section>
@@ -552,15 +553,15 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  <div class="guide-heading">
   <div><div class="eyebrow" style="color:#397d60">Pakistan to Germany · practical roadmap</div>
    <h2 id="germanyGuideTitle">Your Germany preparation guide</h2>
-   <p>Short, practical checklists for the journey, accommodation, money and settling in. Open only the topics you need.</p>
+   <p>A simple checklist for students coming from Pakistan. Start with Step 1 and complete one step at a time.</p>
   </div>
   <span class="guide-source-badge">Official-source linked</span>
  </div>
  <div class="guide-progress" aria-live="polite">
-  <div><strong id="guideProgressText">Loading your checklist…</strong><span id="guideProgressCount">—</span></div>
+  <div><strong id="guideProgressText">Loading your steps…</strong><span id="guideProgressCount">—</span></div>
   <div class="guide-progress-track"><span id="guideProgressBar"></span></div>
  </div>
- <div class="guide-notice" id="guideNotice">Loading the latest guide content…</div>
+ <div class="guide-notice" id="guideNotice" role="status" aria-live="polite">Loading the latest guide content…</div>
  <div class="guide-sections" id="guideSections"></div>
  <p class="guide-footnote">Visa rules, financial amounts and local housing availability can change. Always confirm details with the German Missions in Pakistan, your university or the relevant German authority.</p>
 </section>
@@ -599,19 +600,26 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
   <div class="profile-field"><label>If you are in the second apprenticeship year, are you at its beginning? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="apprenticeship_second_year_stage"><option value="">Not applicable / unsure</option><option value="beginning">Yes, at the beginning</option><option value="later">No, later in the second year</option></select></div>
   <div class="profile-field"><label>Is your apprenticeship state-recognized? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="recognized_apprenticeship"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Do you have an apprenticeship contract or written offer? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="has_training_contract"><option value="">Not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
-  </div><div class="profile-field"><label>Province / domicile <span style="font-weight:400;color:#7b8983">optional</span></label><select name="domicile_region"><option value="">Choose if applicable</option><option value="Punjab">Punjab</option><option value="Sindh">Sindh</option><option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option><option value="Balochistan">Balochistan</option><option value="Islamabad Capital Territory">Islamabad Capital Territory</option><option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option><option value="Gilgit-Baltistan">Gilgit-Baltistan</option></select></div><button class="match-button" id="matchButton">Find my scholarships →</button> <span class="privacy-note">🔒 Answers are used for this matching request only and are not saved. We do not ask for sensitive details such as income, religion, disability or refugee status.</span>
+  </div><div class="profile-field"><label>Province / domicile <span style="font-weight:400;color:#7b8983">optional</span></label><select name="domicile_region"><option value="">Choose if applicable</option><option value="Punjab">Punjab</option><option value="Sindh">Sindh</option><option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option><option value="Balochistan">Balochistan</option><option value="Islamabad Capital Territory">Islamabad Capital Territory</option><option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option><option value="Gilgit-Baltistan">Gilgit-Baltistan</option></select></div><button class="match-button" id="matchButton">Find my scholarships →</button> <span class="privacy-note">🔒 Your answers are used for this matching request only and are not saved. We do not ask you to disclose sensitive personal, health, family, political, religious or financial circumstances; review any such provider requirements privately.</span>
   </form>
  <div class="match-results" id="matchResults" aria-live="polite"></div>
 </section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
 <div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></div></div>
-<div class="resultsline"><span id="resultCount">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
+<div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 </main>
 <footer class="footer"><div class="shell"><span>© 2026 ScholarPath AI · Scholarship discovery and eligibility</span><span>Always confirm details on the official provider page before applying.</span></div></footer>
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Scholarship details"><section class="drawer"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
+<div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 <script>
 const $=id=>document.getElementById(id);
+let detailReturnFocus=null;
+function openDetail(){
+ detailReturnFocus=document.activeElement;
+ $("overlay").classList.add("show");
+ document.body.style.overflow="hidden";
+ $("close").focus();
+}
 let allScholarships=[];
 let activeSourceCount=0;
 function renderDiscoveryCoverage(report){
@@ -621,6 +629,12 @@ function renderDiscoveryCoverage(report){
  if(!report||report.status==="unknown"){
   box.classList.add("unknown");
   box.textContent="We could not check all official sources. This list may be incomplete.";
+  return;
+ }
+ if(report.status==="stale"){
+  box.classList.add("partial");
+  const age=elapsedAgeLabel(report.stale_age_seconds);
+  box.textContent="Official sources could not be refreshed. Showing a last successful scan from about "+age+" ago. Open and upcoming rounds have been changed to unknown until sources can be checked again.";
   return;
  }
  const succeeded=Number(report.pages_succeeded||0),attempted=Number(report.pages_attempted||0);
@@ -640,6 +654,17 @@ function renderDiscoveryCoverage(report){
  }
 }
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeExternalUrl=value=>{
+ if(typeof value!=="string"||!value||value.length>2048||/[\u0000-\u0020\u007f\\]/.test(value))return "";
+ try{
+  const url=new URL(value),host=url.hostname.toLowerCase().replace(/\.$/,"");
+  const ipLiteral=/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)||host.startsWith("[");
+  const localHost=host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal");
+  if(url.protocol!=="https:"||url.username||url.password||(url.port&&url.port!=="443")||!host.includes(".")||ipLiteral||localHost)return "";
+  return url.href;
+ }catch{return "";}
+};
+const externalLink=(value,label,style="")=>{const url=safeExternalUrl(value);return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${style?` style="${style}"`:""}>${esc(label)}</a>`:"";};
 const currencyNames={PKR:"Pakistani Rupee",EUR:"Euro",USD:"US Dollar",GBP:"British Pound",CAD:"Canadian Dollar",AUD:"Australian Dollar",AED:"UAE Dirham",SAR:"Saudi Riyal",CHF:"Swiss Franc",CNY:"Chinese Yuan",JPY:"Japanese Yen",INR:"Indian Rupee",TRY:"Turkish Lira",NZD:"New Zealand Dollar",SGD:"Singapore Dollar",SEK:"Swedish Krona",NOK:"Norwegian Krone",DKK:"Danish Krone",PLN:"Polish Zloty",CZK:"Czech Koruna",HUF:"Hungarian Forint",RON:"Romanian Leu",ZAR:"South African Rand",BRL:"Brazilian Real",MXN:"Mexican Peso",KRW:"South Korean Won",IDR:"Indonesian Rupiah",THB:"Thai Baht",PHP:"Philippine Peso",HKD:"Hong Kong Dollar",ILS:"Israeli Shekel",ISK:"Icelandic Krona"};
 const currencyCodes=Object.keys(currencyNames);
 let currencyRequestId=0;
@@ -698,6 +723,7 @@ initCurrencyConverter();
 
 const nice=v=>String(v||"unknown").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const statusClass=v=>["open","closed","upcoming"].includes(v)?v:"unknown";
+const sourceVerificationLabel=v=>v==="verified"?"Verified":"Not independently verified ("+nice(v)+")";
 const shortText=v=>v?String(v):"Not stated by the source";
 function hasMultipleClauses(value){
  return /[;,]|\b(?:and|or|but|unless|except|as well as|whereas|while|und|oder|aber|außer|ausgenommen|sowie|während|auch wenn)\b/i.test(String(value||""));
@@ -867,7 +893,7 @@ function renderRequirements(criteria){
     key,value,raw:c.requirement_text||"",evidence:c.evidence_url||""
    });
   }));
- const section=(title,rows)=>!rows.length?"":'<section class="requirement-group"><h4>'+title+'</h4>'+rows.map(r=>'<article class="criterion"><div class="criteriontop"><span class="criterion-label">'+esc(r.key)+':</span><span class="criterion-copy">'+esc(r.value)+'</span></div>'+(r.raw&&r.raw.trim()!==r.value.trim()?'<details class="original-wording"><summary>See original provider wording</summary><p>'+esc(r.raw)+'</p></details>':'')+(r.evidence?'<a href="'+esc(r.evidence)+'" target="_blank" rel="noopener">Check this rule on the official source ↗</a>':'<span class="trust">Source page</span>')+'</article>').join("")+'</section>';
+ const section=(title,rows)=>!rows.length?"":'<section class="requirement-group"><h4>'+title+'</h4>'+rows.map(r=>'<article class="criterion"><div class="criteriontop"><span class="criterion-label">'+esc(r.key)+':</span><span class="criterion-copy">'+esc(r.value)+'</span></div>'+(r.raw&&r.raw.trim()!==r.value.trim()?'<details class="original-wording"><summary>See original provider wording</summary><p>'+esc(r.raw)+'</p></details>':'')+(externalLink(r.evidence,"Check this rule on the official source ↗")||'<span class="trust">Source page</span>')+'</article>').join("")+'</section>';
  const total=groups["Must meet"].length+groups["Other information"].length;
  if(!total)return '<p>No clear requirements were found on the live source page. Check the official source before applying.</p>';
  return '<p class="requirements-intro">Each condition is explained in plain language. Open the original wording to compare the provider’s exact rule.</p>'+section("Mandatory requirements",groups["Must meet"])+section("Other information",groups["Other information"]);
@@ -883,11 +909,11 @@ function render(){
  $("openCount").textContent=rows.filter(x=>x.application_status==="open").length;
  $("sourceCount").textContent=activeSourceCount;
  $("cards").innerHTML=rows.length?rows.map(x=>`<article class="card">
- <div class="cardtop"><span class="pill ${statusClass(x.application_status==="open"&&x.status!=="verified"?"unknown":x.application_status)}">${esc(x.application_status==="open"&&x.status!=="verified"?"Open · unverified":nice(x.application_status))}</span><span class="trust">Fetched live · ${esc(nice(x.status))}</span></div>
+ <div class="cardtop"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="trust">Source: ${esc(sourceVerificationLabel(x.status))}</span></div>
  <h3>${esc(x.title)}</h3><div class="provider">${esc(x.provider_name||"Provider not stated")}</div>
  <div class="meta"><span>⌖ ${esc(x.study_destination||x.country||"Destination not stated")}</span><span>◷ ${esc(x.deadline_text||"Deadline not stated")}</span></div>
  <div class="funding">${esc(x.funding_summary||"Funding details are not stated on the source page.")}</div>
- <div class="cardfoot"><span class="source" title="${esc(x.source_name)}">Source: ${esc(x.source_name)}</span><button type="button" class="detailbtn" data-id="${x.id}">Check requirements ↗</button></div></article>`).join(""):(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>');
+ <div class="cardfoot"><span class="source" title="${esc(x.source_name)}">Source: ${esc(x.source_name)}</span><button type="button" class="detailbtn" data-id="${esc(x.id)}">Check requirements ↗</button></div></article>`).join(""):(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>');
  // Card actions use one delegated listener so they keep working after live results are re-rendered.
  
 }
@@ -929,25 +955,51 @@ async function load(){
 async function showDetail(id){
  const x=allScholarships.find(item=>Number(item.id)===Number(id));
  if(!x)return;
- $("overlay").classList.add("show");document.body.style.overflow="hidden";
+ openDetail();
  $("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
- const facts=[["Application status",nice(x.application_status)],["Source status","Fetched live · not independently verified"],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
+ const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Source checked",sourceCheckedLabel(x)],["Study destination",x.study_destination||x.country],["Deadline",x.deadline_text],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
  const criteria=x.criteria||[];
- const groups={};criteria.forEach(c=>(groups[c.criterion_type]??=[]).push(c));
-  $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div>
- <div class="links"><a href="${esc(x.source_url)}" target="_blank" rel="noopener">Official source page ↗</a>${x.application_url?`<a href="${esc(x.application_url)}" target="_blank" rel="noopener">Application portal ↗</a>`:""}</div>
+ const sourceEvidence=(x.evidence||[]).slice(0,20).map(item=>{
+  if(!item||typeof item!=="object")return "";
+  const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
+  return `<article class="criterion"><h4>${esc(fieldLabel)}</h4><p>${esc(item.evidence_text||"Evidence text was not extracted.")}</p>${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
+ }).filter(Boolean).join("");
+ $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div>
+ <div class="links">${externalLink(x.source_url,"Official source page ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>
+ ${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}
  <h3>Eligibility Requirements</h3>
  ${renderRequirements(criteria)}
- <p class="notice">These details were fetched from the official source during this search and are not stored by ScholarPath. The information is not independently verified; confirm all requirements and deadlines with the provider.</p>`;
+ <p class="notice">${x.status==="verified"?"This source record has passed ScholarPath's source review.":"These details were fetched from the official source during this search and have not been independently verified."} The information is not stored by ScholarPath; confirm all requirements and deadlines with the provider.</p>`;
  
 }
-function closeDetail(){$("overlay").classList.remove("show");document.body.style.overflow="";}
+function closeDetail(){
+ $("overlay").classList.remove("show");
+ document.body.style.overflow="";
+ if(detailReturnFocus&&typeof detailReturnFocus.focus==="function"&&detailReturnFocus.isConnected)detailReturnFocus.focus();
+ detailReturnFocus=null;
+}
 $("close").addEventListener("click",closeDetail);$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDetail();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});
+document.addEventListener("keydown",e=>{
+ if(!$("overlay").classList.contains("show"))return;
+ if(e.key==="Escape"){e.preventDefault();closeDetail();return;}
+ if(e.key!=="Tab")return;
+ const focusable=Array.from($("overlay").querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+  .filter(el=>el.getClientRects().length>0);
+ if(!focusable.length){e.preventDefault();$("close").focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&(document.activeElement===first||!$("overlay").contains(document.activeElement))){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(document.activeElement===last||!$("overlay").contains(document.activeElement))){e.preventDefault();first.focus();}
+});
 ["search","status","trust"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
 
 // Keep the profile form short: reveal only fields relevant to the selected study route.
 const profileForm=$("profileForm");
+profileForm.querySelectorAll(".profile-field").forEach((wrapper,index)=>{
+ const label=wrapper.querySelector("label"),control=wrapper.querySelector("input,select,textarea");
+ if(!label||!control)return;
+ if(!control.id)control.id=control.name?"profile-"+control.name:"profile-field-"+index;
+ label.htmlFor=control.id;
+});
 const profileField=name=>profileForm.querySelector('[name="'+name+'"]')?.closest(".profile-field");
 function setProfileField(name,visible){
  const wrapper=profileField(name);if(!wrapper)return;
@@ -956,7 +1008,6 @@ function setProfileField(name,visible){
 }
 function updateProfileFields(){
  const current=profileForm.elements.current_education_level.value;
- const target=profileForm.elements.target_study_level.value;
  const universityLevel=["bachelors","masters","phd"].includes(current);
  // Fail closed: every field starts hidden and disabled. Only the short starter
  // profile is revealed here; specialist details are requested by the adaptive
@@ -972,29 +1023,14 @@ function updateProfileFields(){
 ["current_education_level","target_study_level"].forEach(name=>profileForm.elements[name].addEventListener("change",updateProfileFields));
 updateProfileFields();
 
-$("profileForm").addEventListener("submit",async e=>{
- e.preventDefault();const button=$("matchButton"),box=$("matchResults");
- const data=Object.fromEntries(new FormData(e.currentTarget).entries());
- ["age","years_of_education","hat_score","gre_score","university_qs_rank","professional_experience_years","months_in_germany","months_remaining_in_program","remaining_semesters_in_program","current_semester_in_program","standard_programme_semesters","apprenticeship_year"].forEach(k=>{if(data[k]==="")delete data[k];else if(data[k]!==undefined)data[k]=Number(data[k]);});
- ["dual_national","receiving_other_scholarship","has_phd","admission_confirmed","doctoral_admission_confirmed","doctoral_project_final_phase","currently_enrolled_in_germany","currently_enrolled_at_current_university","applied_to_current_university","recognized_apprenticeship","has_training_contract","regular_government_employee","public_university_faculty","approved_rd_researcher"].forEach(k=>{if(data[k]==="")delete data[k];else data[k]=data[k]==="true";});
- Object.keys(data).forEach(k=>{if(data[k]==="")delete data[k];});
- button.disabled=true;button.textContent="Checking your matches…";box.classList.add("show");box.innerHTML="<p>Comparing your answers with official criteria…</p>";
- try{
-  const r=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),p=await r.json();if(!r.ok)throw new Error(p.detail||"Matching failed");
-  const exploreSection=document.getElementById("explore-section");if(exploreSection)exploreSection.style.display="none";
-  const labels={likely_eligible:"Likely eligible",needs_more_information:"More information needed",not_eligible:"Not eligible"};
-  box.innerHTML=`<h3>Your scholarship matches</h3><p>We checked ${p.total} opportunities fetched live from official sources.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Likely eligible</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Not eligible</span></div></div>${p.results.map(x=>`<article class="match-result"><div><h4>${esc(x.title)}</h4><p>${esc(x.provider_name||"Provider not stated")} · ${esc(x.deadline_text||"Deadline not stated")} · ${x.checks_passed} passed · ${x.checks_unknown} to check</p><a href="${esc(x.source_url)}" target="_blank" rel="noopener" style="font-size:11px;color:#176b55">Official source ↗</a> · <button type="button" data-match="${x.id}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status}">${labels[x.match_status]}</span></article>`).join("")||"<p>No opportunities currently match your profile. Results that failed mandatory requirements are excluded.</p>"}<p class="notice">${esc(p.notice)}</p>`;
-  box.querySelectorAll("[data-match]").forEach(b=>b.addEventListener("click",()=>showMatchDetail(Number(b.dataset.match),p.results)));
- }catch(err){box.innerHTML="<div class='empty'><strong>Matching could not be completed</strong>"+esc(err.message)+"</div>";}
- finally{button.disabled=false;button.textContent="Find my scholarships →";}
-});
+// The capture-phase adaptive handler below is the only profile submission path.
 
 /* Adaptive eligibility: ask only for a missing value explicitly needed by a live criterion. */
 const adaptiveQuestions = {
  age:["How old are you?","number",13,100],
  residence_country:["Which country is your permanent residence?","text"],
  dual_national:["Do you hold another nationality as well?","yesno"],
- domicile_region:["Which province or region is your permanent domicile?","text"],
+ domicile_region:["Which province or region is your permanent domicile?","options",[["Punjab","Punjab"],["Sindh","Sindh"],["Khyber Pakhtunkhwa","Khyber Pakhtunkhwa"],["Balochistan","Balochistan"],["Islamabad Capital Territory","Islamabad Capital Territory"],["Azad Jammu and Kashmir","Azad Jammu and Kashmir"],["Gilgit-Baltistan","Gilgit-Baltistan"]]],
  german_language_level:["What is your current German language level?","options",[["NONE","No German yet"],["A1","A1"],["A2","A2"],["B1","B1"],["B2","B2"],["C1","C1"],["C2","C2"]]],
  months_in_germany:["How many months have you lived in Germany?","number",0,1200],
  residence_duration_exception:["Does either published exception apply?","options",[["prior_study","I previously studied in Germany"],["study_preparation","I completed study preparation in Germany"],["none","Neither exception applies"]]],
@@ -1008,11 +1044,12 @@ const adaptiveQuestions = {
  current_semester_in_program:["Which semester are you currently studying in?","number",1,30],
  first_semester_timing:["What is the status of your Master's programme?","options",[["not_started","It has not started yet"],["at_beginning","At the beginning of semester 1"],["after_beginning","Semester 1 has progressed"],["later_semester","I am in a later semester"]]],
  months_remaining_in_program:["How many months remain in your current study programme?","number",0,120],
- apprenticeship_year:["Which year of your apprenticeship are you in?","number",1,5],
+ apprenticeship_year:["Which year of your apprenticeship are you in?","number",1,4],
  apprenticeship_second_year_stage:["Are you still at the beginning of your second apprenticeship year?","options",[["beginning","Yes, at the beginning"],["later","No, later in the year"]]],
  recognized_apprenticeship:["Is your apprenticeship recognised under the training framework named by the provider?","yesno"],
  has_training_contract:["Do you have an apprenticeship contract or written training-place offer?","yesno"],
  professional_experience_years:["How many years of relevant professional experience do you have?","number",0,60],
+ professional_experience_after_degree_years:["How many years of relevant professional experience have you completed after your first university degree?","number",0,60],
  receiving_other_scholarship:["Are you currently receiving another scholarship?","yesno"],
  has_phd:["Do you already hold a PhD?","yesno"],
  doctoral_admission_confirmed:["Have you received formal admission to the doctoral programme?","yesno"],
@@ -1022,6 +1059,7 @@ const adaptiveQuestions = {
  cgpa:["What is your CGPA on a 4.0 scale?","number",0,4],
  education_field:["What is your degree subject or field of study?","text"],
  hat_category:["Which HAT category applies to your test?","options",[["I","Category I"],["II","Category II"],["III","Category III"],["IV","Category IV"]]],
+ test_score_type:["Which test score would you like to use?", "options", [["gre","GRE"],["hat","HEC-HAT"]]],
  hat_score:["What was your HEC-HAT score?","number",0,100],
  gre_score:["What was your GRE score?","number",0,340],
  years_of_education:["How many years of higher education have you completed?","number",0,30],
@@ -1033,7 +1071,7 @@ const adaptiveQuestions = {
 };
 const adaptiveMatchers = [
  [/Add your age|age limit/i,"age"],
- [/country of permanent residence|country of permanent residence/i,"residence_country"],
+ [/country of permanent residence|permanent residence country/i,"residence_country"],
  [/hold another nationality/i,"dual_national"],
  [/province or region of domicile|province or region of domicile/i,"domicile_region"],
  [/German language level/i,"german_language_level"],
@@ -1053,6 +1091,7 @@ const adaptiveMatchers = [
  [/beginning of your second apprenticeship year|still at its beginning/i,"apprenticeship_second_year_stage"],
  [/apprenticeship is recognised|apprenticeship is recognized/i,"recognized_apprenticeship"],
  [/apprenticeship contract or written training.place offer/i,"has_training_contract"],
+ [/experience after (?:your )?first university degree|professional experience completed after your first university degree/i,"professional_experience_after_degree_years"],
  [/professional experience in years|relevant professional experience/i,"professional_experience_years"],
  [/receiving another scholarship/i,"receiving_other_scholarship"],
  [/already hold a PhD/i,"has_phd"],
@@ -1062,7 +1101,8 @@ const adaptiveMatchers = [
  [/CGPA/i,"cgpa"],
  [/degree subject must match|approved field of study/i,"education_field"],
  [/HAT category/i,"hat_category"],
- [/GRE or HEC.HAT score|GRE.*HEC.HAT|HAT score/i,"hat_score"],
+ [/Add your GRE or HEC.HAT score/i,"test_score_type"],
+ [/HAT score/i,"hat_score"],
  [/GRE score/i,"gre_score"],
  [/total years of completed higher education/i,"years_of_education"],
  [/division\/class of your latest completed degree/i,"latest_degree_division"],
@@ -1071,7 +1111,7 @@ const adaptiveMatchers = [
  [/public university faculty member/i,"public_university_faculty"],
  [/approved R&D researcher/i,"approved_rd_researcher"],
  [/university.degree requirement|highest education level.*university.degree/i,"current_education_level"]
-];;
+];
 let adaptiveProfile={};
 function adaptiveHas(key){return adaptiveProfile[key]!==undefined&&adaptiveProfile[key]!==null&&adaptiveProfile[key]!=="";}
 function adaptiveNextQuestion(results){
@@ -1086,6 +1126,7 @@ function adaptiveNextQuestion(results){
    for(const [pattern,field] of adaptiveMatchers){if(pattern.test(explanation)){key=field;break;}}
    if(/standard total and remaining semesters/i.test(explanation)&&adaptiveHas("remaining_semesters_in_program"))key="standard_programme_semesters";
    if(/QS rank and confirm whether you have admission/i.test(explanation)&&adaptiveHas("university_qs_rank")&&!adaptiveHas("admission_confirmed"))key="admission_confirmed";
+   if(key==="test_score_type"&&adaptiveHas("test_score_type"))key=adaptiveProfile.test_score_type==="gre"?"gre_score":"hat_score";
    if(key==="regular_government_employee")key=["regular_government_employee","public_university_faculty","approved_rd_researcher"].find(k=>!adaptiveHas(k));
    if(key&&!adaptiveHas(key)&&adaptiveQuestions[key])return {key,definition:adaptiveQuestions[key],scholarship:scholarship.title};
   }
@@ -1094,14 +1135,32 @@ function adaptiveNextQuestion(results){
 }
 function adaptiveNormalize(){
  const data={...adaptiveProfile};
- ["age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters","current_semester_in_program","months_remaining_in_program","apprenticeship_year","professional_experience_years","academic_percentage","cgpa","hat_score","gre_score","years_of_education","university_qs_rank"].forEach(k=>{if(data[k]!==undefined&&data[k]!=="")data[k]=Number(data[k]);});
+ ["age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters","current_semester_in_program","months_remaining_in_program","apprenticeship_year","professional_experience_years","professional_experience_after_degree_years","academic_percentage","cgpa","hat_score","gre_score","years_of_education","university_qs_rank"].forEach(k=>{if(data[k]!==undefined&&data[k]!=="")data[k]=Number(data[k]);});
  ["dual_national","currently_enrolled_in_germany","currently_enrolled_at_current_university","applied_to_current_university","recognized_apprenticeship","has_training_contract","receiving_other_scholarship","has_phd","doctoral_admission_confirmed","doctoral_project_final_phase","admission_confirmed","regular_government_employee","public_university_faculty","approved_rd_researcher"].forEach(k=>{if(data[k]==="true")data[k]=true;else if(data[k]==="false")data[k]=false;});
  return data;
+}
+const adaptiveIntegerFields=new Set([
+ "age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters",
+ "current_semester_in_program","months_remaining_in_program","apprenticeship_year",
+ "hat_score","gre_score","years_of_education","university_qs_rank"
+]);
+const adaptiveTextLimits={
+ residence_country:80,
+ current_university_name:140,
+ education_field:120
+};
+function adaptiveInputStep(key){
+ if(adaptiveIntegerFields.has(key))return "1";
+ if(key==="professional_experience_years"||key==="professional_experience_after_degree_years")return "0.5";
+ return "any";
+}
+function adaptiveInputTextLimit(key){
+ return adaptiveTextLimits[key]||140;
 }
 function adaptiveRenderQuestion(question){
  const box=$("matchResults"),[label,type,a,b]=question.definition;
  box.classList.add("show");
- box.innerHTML="<h3>One more thing</h3><p>One of the scholarships needs this detail to check its published eligibility requirements.</p><div class='criterion'><p class='eyebrow' id='adaptiveScholarship'></p><h4 id='adaptiveLabel'></h4><div id='adaptiveControl' style='margin-top:12px'></div><button type='button' id='adaptiveContinue' class='primary' style='margin-top:14px'>Continue →</button></div>";
+ box.innerHTML="<h3>One more thing</h3><p>One of the scholarships needs this detail to check its published eligibility requirements.</p><div class='criterion'><p class='eyebrow' id='adaptiveScholarship'></p><label id='adaptiveLabel' for='adaptiveAnswer' style='display:block;font-weight:700'></label><div id='adaptiveControl' style='margin-top:12px'></div><button type='button' id='adaptiveContinue' class='primary' style='margin-top:14px'>Continue →</button></div>";
  box.querySelector("#adaptiveScholarship").textContent=question.scholarship||"Scholarship eligibility";
  box.querySelector("#adaptiveLabel").textContent=label;
  let control;
@@ -1114,13 +1173,24 @@ function adaptiveRenderQuestion(question){
   control=document.createElement("input");control.type=type;control.placeholder=type==="number"?"Enter a number":"Type your answer";
   if(a!==undefined)control.min=a;if(b!==undefined)control.max=b;
  }
- control.required=true;control.style.cssText="width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:10px;font:inherit";
+ control.id="adaptiveAnswer";if(type==="number"){control.step=adaptiveInputStep(question.key);control.inputMode=adaptiveIntegerFields.has(question.key)?"numeric":"decimal";}else if(type==="text"){control.maxLength=adaptiveInputTextLimit(question.key);}control.required=true;control.setAttribute("aria-describedby","adaptiveScholarship");control.style.cssText="width:100%;min-height:46px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:10px;font:inherit";
  box.querySelector("#adaptiveControl").appendChild(control);
  box.querySelector("#adaptiveContinue").addEventListener("click",()=>{if(!control.reportValidity())return;adaptiveProfile[question.key]=control.value;adaptiveRun();});
 }
+function matchResultLabel(x){
+ const fit=x.match_status==="likely_eligible"?"published criteria appear to fit":"more eligibility information is needed";
+ const status=x.application_status||"unknown";
+ if(status==="closed")return "Closed — "+fit;
+ if(status==="discontinued")return "Discontinued";
+ if(status==="shortlisted_only")return "Shortlisted only";
+ if(status==="unknown")return "Application status unknown — "+fit;
+ if(status==="upcoming")return "Upcoming — "+fit;
+ if(status==="open")return "Open — "+fit;
+ return "Application status: "+nice(status)+" — "+fit;
+}
 function adaptiveRenderResults(p){
- const box=$("matchResults"),labels={likely_eligible:"Likely eligible",needs_more_information:"More information needed",not_eligible:"Not eligible"},results=p.results||[];
- box.innerHTML=`<h3>Your scholarship matches</h3><p>We checked ${p.total} opportunities fetched live from official sources.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Likely eligible</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Not eligible</span></div></div>${results.map(x=>`<article class="match-result"><div><h4>${esc(x.title)}</h4><p>${esc(x.provider_name||"Provider not stated")} · ${esc(x.deadline_text||"Deadline not stated")} · ${x.checks_passed} passed · ${x.checks_unknown} to check</p><a href="${esc(x.source_url)}" target="_blank" rel="noopener" style="font-size:11px;color:#176b55">Official source ↗</a> · <button type="button" data-match="${x.id}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status}">${labels[x.match_status]}</span></article>`).join("")||"<p>No opportunities currently match your profile. Results that failed mandatory requirements are excluded.</p>"}<p class="notice">${esc(p.notice)}</p>`;
+ const box=$("matchResults"),results=p.results||[];
+ box.innerHTML=`<h3>Your scholarship matches</h3><p>We checked ${p.total} opportunities fetched live from official sources.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Criteria appear to fit</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Mandatory criteria not met</span></div><div class="match-stat"><strong>${Number(p.open_opportunities||0)}</strong><span>Open according to source</span></div><div class="match-stat"><strong>${Number(p.closed_opportunities||0)}</strong><span>Closed rounds</span></div><div class="match-stat"><strong>${Number(p.upcoming_opportunities||0)} upcoming · ${Number(p.unknown_application_status||0)} unknown</strong><span>Upcoming and unknown</span></div><div class="match-stat"><strong>${Number(p.shortlisted_only_opportunities||0)} shortlisted · ${Number(p.discontinued_opportunities||0)} discontinued</strong><span>Restricted or ended rounds</span></div></div>${results.map(x=>`<article class="match-result"><div><h4>${esc(x.title)}</h4><p>${esc(x.provider_name||"Provider not stated")} · ${esc(x.deadline_text||"Deadline not stated")} · ${x.checks_passed} passed · ${x.checks_unknown} to check · ${esc(criteriaEvidenceLabel(x))}</p>${externalLink(x.source_url,"Official source ↗","font-size:11px;color:#176b55")} · <button type="button" data-match="${esc(x.id)}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status} ${x.application_status==="open"?"":"application-not-open"}">${esc(matchResultLabel(x))} · ${esc(x.verification_status==="verified"?"source verified":"source unverified")}</span></article>`).join("")||(Number(p.total||0)===0?"<p>No opportunities were found for this study level in the latest source scan. This is not a decision about your eligibility overall; the source list may be incomplete. Browse the full catalogue or try again later.</p>":"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review the official requirements and consider other opportunities.</p>")}<p class="notice">${esc(p.notice)} Eligibility matching is preliminary and separate from application availability. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the provider.</p>`;
  box.querySelectorAll("[data-match]").forEach(button=>button.addEventListener("click",()=>showMatchDetail(Number(button.dataset.match),results)));
 }
 async function adaptiveRun(){
@@ -1142,12 +1212,39 @@ profileForm.addEventListener("submit",event=>{
  adaptiveRun();
 },true);
 
-function showMatchDetail(id,rows){
- const x=rows.find(v=>v.id===id);if(!x)return;$("overlay").classList.add("show");document.body.style.overflow="hidden";$("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
- const labels={pass:"Meets requirement",fail:"Does not meet",unknown:"Needs checking",informational:"Information"};
- $("detailBody").innerHTML=`<div class="links"><a href="${esc(x.source_url)}" target="_blank" rel="noopener">Official source ↗</a></div><h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(c.criterion_label)}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(summarizeRequirement(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View full source wording</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${c.evidence_url?`<a href="${esc(c.evidence_url)}" target="_blank" rel="noopener">Official evidence ↗</a>`:""}</article>`).join("")}<p class="notice">Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
+function elapsedAgeLabel(value){
+ const seconds=Math.max(0,Math.floor(Number(value)||0));
+ const amount=seconds<60?Math.max(1,seconds)
+  :seconds<3600?Math.floor(seconds/60)
+  :seconds<86400?Math.floor(seconds/3600)
+  :Math.floor(seconds/86400);
+ const unit=seconds<60?"sec":seconds<3600?"min":seconds<86400?"hr":"day";
+ return amount+" "+unit+(amount===1?"":"s");
 }
-
+function sourceCheckedLabel(x){
+ const hasStaleAge=x.source_scan_stale&&x.source_scan_age_seconds!==null&&x.source_scan_age_seconds!==undefined&&Number.isFinite(Number(x.source_scan_age_seconds));
+ const stamp=Date.parse(String(x.last_checked_at||""));
+ if(hasStaleAge)return "Last successful scan · "+elapsedAgeLabel(x.source_scan_age_seconds)+" ago";
+ if(!Number.isFinite(stamp))return "Not recorded";
+ const seconds=Math.max(0,Math.floor((Date.now()-stamp)/1000));
+ return seconds<60?"Just checked":"Checked "+elapsedAgeLabel(seconds)+" ago";
+}
+function criteriaEvidenceLabel(x){
+ const total=Number(x.criteria_evidence_total_count||0);
+ const linked=Number(x.criteria_evidence_linked_count||0);
+ if(!total)return "No structured eligibility criteria were extracted";
+ return linked+" of "+total+" extracted criteria have official evidence links";
+}
+function showMatchDetail(id,rows){
+ const x=rows.find(v=>v.id===id);if(!x)return;openDetail();$("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
+ const labels={pass:"Meets requirement",fail:"Does not meet",unknown:"Needs checking",informational:"Information"};
+ const facts=[["Application status",matchResultLabel(x)],["Source verification",sourceVerificationLabel(x.verification_status)],["Source checked",sourceCheckedLabel(x)],["Eligibility evidence",criteriaEvidenceLabel(x)],["Deadline",x.deadline_text||"Not stated"],["Funding",x.funding_summary||"Not stated"],["Study destination",x.study_destination||"Germany"]];
+ const sourceEvidence=(x.source_evidence||[]).map(item=>{
+  const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
+  return `<article class="criterion"><h4>${esc(fieldLabel)}</h4><p>${esc(item.evidence_text||"Evidence text was not extracted.")}</p>${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
+ }).join("");
+ $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small><strong>${esc(shortText(v))}</strong></div>`).join("")}</div><div class="links">${externalLink(x.source_url,"Official source ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}<h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(c.criterion_label)}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(summarizeRequirement(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View full source wording</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${externalLink(c.evidence_url,"Official evidence ↗")}</article>`).join("")}<p class="notice">${x.source_scan_stale?"This result comes from a stale source scan. Previously open or upcoming rounds were downgraded to unknown; recheck the provider's current page before acting. ":""}Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
+}
 
 /* Build viewport-aware dropdowns while retaining native select values for forms and APIs. */
 (function enhanceSelectMenus(){
@@ -1201,7 +1298,7 @@ function showMatchDetail(id,rows){
 })();
 
 
-const GUIDE_PROGRESS_KEY="scholarpath:germany-guide:completed:v1";
+const GUIDE_PROGRESS_KEY="scholarpath:germany-guide:completed:v2";
 let germanyGuideData=null;
 let germanyGuideCompleted={};
 function readGuideProgress(){
@@ -1215,7 +1312,7 @@ function saveGuideProgress(){
 function updateGuideProgress(){
  const boxes=[...document.querySelectorAll("[data-guide-task]")];
  const total=boxes.length,done=boxes.filter(box=>box.checked).length;
- $("guideProgressText").textContent=total?(done===total?"Preparation checklist complete":done+" of "+total+" tasks completed"):"Checklist unavailable";
+ $("guideProgressText").textContent=total?(done===total?"All steps completed":done+" of "+total+" steps completed"):"Checklist unavailable";
  $("guideProgressCount").textContent=total?Math.round(done/total*100)+"%":"—";
  $("guideProgressBar").style.width=total?(done/total*100)+"%":"0%";
 }
@@ -1223,12 +1320,13 @@ function renderGermanyGuide(payload){
  germanyGuideData=payload;
  germanyGuideCompleted=readGuideProgress();
  const sections=payload.sections||[];
- $("guideNotice").textContent="A practical guide for students travelling from Pakistan. Mark tasks as you complete them; your checklist is saved only in this browser.";
- $("guideSections").innerHTML=sections.map((section,index)=>'<details class="guide-section" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body">'+(section.items||[]).map((item,itemIndex)=>{
-  const taskId=section.id+":"+itemIndex;
+ $("guideNotice").textContent="Follow the steps in order. Open one step at a time and mark it complete when you are ready. Your progress is saved only in this browser.";
+ $("guideSections").innerHTML=sections.map((section,index)=>{
+  const item=(section.items||[])[0]||{};
+  const taskId=section.id+":step";
   const checked=Boolean(germanyGuideCompleted[taskId]);
-  return '<article class="guide-topic"><h4>'+esc(item.title)+'</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>'<a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.label)+' ↗</a>').join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>Mark this topic as completed</span></label></article>';
- }).join("")+'</div></details>').join("");
+  return '<details class="guide-section" name="germany-guide-step" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
+ }).join("");
  $("guideSections").addEventListener("change",event=>{
   const box=event.target.closest("[data-guide-task]");
   if(!box)return;

@@ -1,3 +1,4 @@
+from datetime import date
 from app.extraction import (
     ExtractedPage,
     VILLIGST_DOCTORAL_FAQ_URL,
@@ -39,11 +40,222 @@ from app.extraction import (
 )
 import sqlite3
 import unittest
+from bs4 import BeautifulSoup
 
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
+    _find_labeled_text,
+    _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
+    _is_hec_knowledge_corridor_overview_url,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
 )
+
+
+class LabeledFieldExtractionBoundaryTests(unittest.TestCase):
+    def test_field_label_must_begin_the_content_node(self):
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>For more details, application deadline: 15 June 2027.</p>
+              <p>Application deadline: 30 June 2027.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertEqual(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text"),
+            "30 June 2027.",
+        )
+
+    def test_label_does_not_take_a_value_from_a_later_section(self):
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>Application deadline</p>
+              <h2>Other information</h2>
+              <p>Applications close on 30 June 2027.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
+
+    def test_embedded_label_without_a_standalone_field_is_not_extracted(self):
+        soup = BeautifulSoup(
+            "<main><p>For more details, application deadline: 15 June 2027.</p></main>",
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
+
+
+class OfficialExtractionOriginTests(unittest.TestCase):
+    def test_accepts_public_standard_https_dns_origins(self):
+        self.assertEqual(
+            _safe_official_origin("https://www.daad.de/en/"),
+            ("www.daad.de", 443),
+        )
+        self.assertEqual(
+            _safe_official_origin("https://WWW.DAAD.DE:443/path"),
+            ("www.daad.de", 443),
+        )
+
+    def test_rejects_insecure_or_nonstandard_origins(self):
+        for url in (
+            "http://www.daad.de/",
+            "https://user:pass@www.daad.de/",
+            "https://www.daad.de:8443/",
+            "https://localhost/",
+            "https://router.localhost/",
+            "https://service.local/",
+            "https://db.internal/",
+            "https://127.0.0.1/",
+            "https://[::1]/",
+            "https://internal/",
+        ):
+            with self.subTest(url=url):
+                self.assertIsNone(_safe_official_origin(url))
+
+    def test_hec_corridor_special_case_requires_exact_official_host_and_path(self):
+        self.assertTrue(_is_hec_knowledge_corridor_overview_url(
+            "https://www.hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx"
+        ))
+        self.assertTrue(_is_hec_knowledge_corridor_overview_url(
+            "https://hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx"
+        ))
+        for url in (
+            "https://hec.gov.pk.attacker.example/english/US-PakCorridor/Pages/Default.aspx",
+            "https://attacker-hec.gov.pk/english/US-PakCorridor/Pages/Default.aspx",
+            "https://www.hec.gov.pk.attacker.example/english/US-PakCorridor/Pages/Default.aspx",
+            "https://www.hec.gov.pk/other/Default.aspx",
+            "not a url",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(_is_hec_knowledge_corridor_overview_url(url))
+
+    def test_candidate_must_match_configured_source_origin(self):
+        source = "https://www.daad.de/en/"
+        self.assertEqual(
+            _safe_official_origin("https://www.daad.de/scholarships/"),
+            _safe_official_origin(source),
+        )
+        self.assertNotEqual(
+            _safe_official_origin("https://evil.example/"),
+            _safe_official_origin(source),
+        )
+
+
+class _FakePageResponse:
+    def __init__(self, *, status_code=200, url="https://www.daad.de/page", content_type="text/html; charset=utf-8", chunks=None, encoding="utf-8"):
+        self.status_code = status_code
+        self.url = url
+        self.headers = {"content-type": content_type}
+        self.encoding = encoding
+        self._chunks = list(chunks if chunks is not None else [b"<html>ok</html>"])
+
+    async def aiter_bytes(self):
+        for chunk in self._chunks:
+            yield chunk
+
+
+class _FakePageStream:
+    def __init__(self, response):
+        self.response = response
+
+    async def __aenter__(self):
+        return self.response
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+
+class _FakePageClient:
+    def __init__(self, response):
+        self.response = response
+        self.requested_url = None
+
+    def stream(self, method, url):
+        self.requested_url = url
+        return _FakePageStream(self.response)
+
+
+class OfficialExtractionFetchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_rejects_candidate_outside_configured_source_before_network_request(self):
+        client = _FakePageClient(_FakePageResponse())
+        html, error = await _fetch_page(
+            client,
+            "https://attacker.example/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("outside its configured official HTTPS origin", error)
+        self.assertIsNone(client.requested_url)
+
+    async def test_rejects_response_whose_final_url_changes_origin(self):
+        client = _FakePageClient(
+            _FakePageResponse(url="https://attacker.example/landing")
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("Cross-origin redirect", error)
+
+    async def test_rejects_non_html_response(self):
+        client = _FakePageClient(
+            _FakePageResponse(content_type="application/pdf")
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("did not return HTML", error)
+
+    async def test_rejects_body_over_limit_even_without_content_length(self):
+        client = _FakePageClient(
+            _FakePageResponse(chunks=[b"x" * (MAX_RESPONSE_BYTES + 1)])
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(html)
+        self.assertIn("exceeded the response size limit", error)
+
+    async def test_unsupported_charset_falls_back_to_utf8_with_replacement(self):
+        client = _FakePageClient(
+            _FakePageResponse(
+                chunks=[b"<html>caf\xc3\xa9</html>"],
+                encoding="not-a-real-codec",
+            )
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(error)
+        self.assertEqual(html, "<html>café</html>")
+
+    async def test_accepts_bounded_html_from_configured_origin(self):
+        client = _FakePageClient(
+            _FakePageResponse(chunks=[b"<html>", b"<body>official</body></html>"])
+        )
+        html, error = await _fetch_page(
+            client,
+            "https://www.daad.de/page",
+            allowed_source_url="https://www.daad.de/",
+        )
+        self.assertIsNone(error)
+        self.assertEqual(html, "<html><body>official</body></html>")
 
 
 class ScholarshipPageExtractionTests(unittest.TestCase):
@@ -719,9 +931,29 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(_parse_deadline_date("August 1, 2020"), "2020-08-01")
         self.assertEqual(_parse_deadline_date("30 September 2027"), "2027-09-30")
 
+
+    def test_normalizes_standalone_german_numeric_and_iso_deadlines(self) -> None:
+        self.assertEqual(_parse_deadline_date("Bewerbungsschluss: 15.06.2027"), "2027-06-15")
+        self.assertEqual(_parse_deadline_date("Deadline: 2027-06-15"), "2027-06-15")
+
+    def test_does_not_guess_ambiguous_slash_separated_deadline(self) -> None:
+        self.assertIsNone(_parse_deadline_date("Deadline: 06/07/2027"))
+
     def test_application_windows_extract_closing_date_not_opening_date(self) -> None:
         value = "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027"
         self.assertEqual(_parse_deadline_date(value), "2027-03-01")
+
+    def test_english_from_to_window_extracts_final_closing_date(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date("Applications run from 2027-06-01 to 2027-07-15"),
+            "2027-07-15",
+        )
+
+    def test_date_range_with_dash_extracts_final_closing_date(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date("Application period: 1 June 2027 – 15 July 2027"),
+            "2027-07-15",
+        )
 
     def test_application_windows_skip_past_round_when_a_later_round_is_upcoming(self) -> None:
         from datetime import date
@@ -1082,6 +1314,64 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
     def test_past_deadline_marks_that_cycle_closed(self) -> None:
         self.assertEqual(_classify_application_status("Application deadline: 1 January 2020", "2020-01-01"), "closed")
 
+    def test_deadline_day_is_not_marked_closed_before_the_day_ends(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Applications are open until March 1, 2027.",
+                "2027-03-01",
+                "open",
+                today=date(2027, 3, 1),
+            ),
+            "open",
+        )
+
+    def test_deadline_becomes_closed_on_the_following_day(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Applications are open until March 1, 2027.",
+                "2027-03-01",
+                "open",
+                today=date(2027, 3, 2),
+            ),
+            "closed",
+        )
+
+    def test_unparseable_deadline_does_not_change_explicit_status(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Applications are currently open.",
+                "not-a-date",
+                "open",
+                today=date(2027, 3, 2),
+            ),
+            "open",
+        )
+
+    def test_expired_deadline_is_not_overridden_by_rolling_language(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Applications accepted throughout the year. Application deadline: 1 January 2020",
+                "2020-01-01",
+            ),
+            "closed",
+        )
+
+    def test_stale_explicit_open_or_upcoming_status_cannot_override_past_deadline(self) -> None:
+        self.assertEqual(
+            _classify_application_status("Applications are open", "2020-01-01", "open"),
+            "closed",
+        )
+        self.assertEqual(
+            _classify_application_status("Applications will open soon", "2020-01-01", "upcoming"),
+            "closed",
+        )
+
+    def test_explicit_open_status_is_preserved_when_deadline_is_future(self) -> None:
+        self.assertEqual(
+            _classify_application_status("Programme details", "2099-01-01", "open"),
+            "open",
+        )
+
     def test_future_deadline_alone_does_not_mean_open(self) -> None:
         self.assertEqual(_classify_application_status("Application deadline: 1 January 2099", "2099-01-01"), "unknown")
 
@@ -1132,6 +1422,38 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
                 "HEC UESTP Faculty Training Programme - Master Leading to PhD"
             ),
             "faculty",
+        )
+
+    def test_faculty_reference_letter_mention_does_not_reclassify_students(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "For currently enrolled undergraduate students. "
+                "Applicants should request recommendation letters from faculty members."
+            ),
+            "student",
+        )
+
+    def test_faculty_applicant_audience_is_recognized(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "Faculty members may apply for this professional development award."
+            ),
+            "faculty",
+        )
+        self.assertEqual(
+            _classify_applicant_category(
+                "This programme is for university professors."
+            ),
+            "faculty",
+        )
+
+    def test_faculty_partner_mention_alone_does_not_set_applicant_category(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category(
+                "Students may apply. Faculty members at partner universities "
+                "will review the applications."
+            ),
+            "student",
         )
 
     def test_extracts_heading_based_eligibility_and_prose_funding(self) -> None:
@@ -1384,6 +1706,31 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertFalse(_is_mandatory_criterion("eligibility", "Applicants with science backgrounds are particularly encouraged."))
         self.assertFalse(_is_mandatory_criterion("eligibility", "Relevant experience is preferred."))
 
+    def test_explicitly_optional_eligibility_details_are_not_mandatory(self) -> None:
+        optional_statements = (
+            "A second language is optional.",
+            "Prior research experience is not required.",
+            "A portfolio is not a prerequisite.",
+            "Additional certificates are not compulsory.",
+            "Knowledge of German is nice to have.",
+            "Applicants with publications may be considered favourably.",
+            "Volunteer experience can strengthen the application.",
+            "Deutschkenntnisse sind wünschenswert.",
+            "Ein Praktikum ist keine Voraussetzung.",
+            "Zusätzliche Sprachkenntnisse sind von Vorteil.",
+        )
+        for statement in optional_statements:
+            with self.subTest(statement=statement):
+                self.assertFalse(_is_mandatory_criterion("eligibility", statement))
+
+    def test_optional_wording_does_not_override_explicit_age_boundary(self) -> None:
+        self.assertTrue(
+            _is_mandatory_criterion(
+                "age_limit",
+                "Applicants should be between 18 and 30 years old; no upper age limit applies to the second category.",
+            )
+        )
+
     def test_klu_scholarship_overview_is_not_misclassified_as_one_award(self) -> None:
         self.assertTrue(_is_generic_title("Scholarships & Financial Aid"))
         self.assertTrue(_is_generic_title("KLU Scholarships & Financial Aid"))
@@ -1396,13 +1743,17 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertIsNone(parse_scholarship_page(html, "https://example.org/scholarship"))
 
 
-    def test_explicit_official_current_status_overrides_date_inference(self) -> None:
+    def test_expired_deadline_beats_stale_open_flag_but_explicit_current_status_is_used(self) -> None:
         self.assertEqual(
             _classify_application_status("Deadline: 1 January 2099", "2099-01-01", "Closed"),
             "closed",
         )
         self.assertEqual(
             _classify_application_status("Deadline: 1 January 2020", "2020-01-01", "Open"),
+            "closed",
+        )
+        self.assertEqual(
+            _classify_application_status("Current application window", "2099-01-01", "Open"),
             "open",
         )
         self.assertEqual(
@@ -2830,6 +3181,34 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
         self.assertTrue(all(result.criteria_sources[item] == FU_BERLIN_DEUTSCHLANDSTIPENDIUM_URL for item in result.criteria))
 
 
+    def test_fu_berlin_recognizes_first_person_enrolment_and_acceptance_wording(self):
+        parsed = ExtractedPage(
+            title="Freie Universität Berlin Deutschlandstipendium",
+            description=None,
+            provider_name="Freie Universität Berlin",
+        )
+        html = """
+        <html><body><main>
+          <h1>Am I eligible to apply?</h1>
+          <p>I am enrolled as a student at Freie Universität during the funding period for which I wish to apply.</p>
+          <p>Or I have received a letter of acceptance from Freie Universität Berlin and will begin my studies there in my first semester.</p>
+          <p>During the entire funding period, I will still be within the standard time to degree for my degree program.</p>
+          <p>Students from all countries are welcome to apply if they fulfil the eligibility criteria.</p>
+        </main></body></html>
+        """
+        result = _augment_fu_berlin_deutschlandstipendium(parsed, html)
+        study_rule = next(
+            item for item in result.criteria
+            if item[1] == "Study at Freie Universität Berlin"
+        )
+        self.assertIn("standard time to degree", study_rule[2])
+        self.assertTrue(
+            any(item[1] == "International applicants" for item in result.criteria)
+        )
+        self.assertTrue(
+            all(url == FU_BERLIN_DEUTSCHLANDSTIPENDIUM_URL for url in result.criteria_sources.values())
+        )
+
     def test_privacy_only_santander_page_is_not_promoted_as_a_scholarship(self):
         html = """
         <html><head><title>Scholarships of the Openbank Deutschland AG</title></head>
@@ -2850,6 +3229,253 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
             "Santander Sorgenfrei Scholarship 2026/2027",
         )
         self.assertIsNone(result)
+
+
+    def test_application_submission_steps_are_not_misclassified_as_eligibility(self):
+        html = """
+        <html><body><main>
+          <h1>International Student Scholarship</h1>
+          <h2>Eligibility</h2>
+          <p>Applicants must be enrolled at a recognised university.</p>
+          <p>Applicants must submit the completed application through the online portal.</p>
+          <p>Bewerber müssen ihre Unterlagen über das Bewerbungsportal einreichen.</p>
+          <p>Applications are submitted only through the online portal.</p>
+          <p>Die Bewerbung erfolgt ausschließlich online.</p>
+        </main></body></html>
+        """
+        criteria = extract_criteria_from_html(html)
+        process_steps = [
+            item for item in criteria
+            if item[0] == "application_requirements"
+        ]
+        eligibility = [
+            item for item in criteria
+            if item[0] not in {"application_requirements", "required_documents"}
+            and _is_mandatory_criterion(item[0], item[2])
+        ]
+        self.assertEqual(len(process_steps), 4)
+        self.assertTrue(all(not _is_mandatory_criterion(item[0], item[2]) for item in process_steps))
+        self.assertTrue(any("enrolled at a recognised university" in item[2] for item in eligibility))
+
+    def test_application_process_classification_does_not_hide_academic_eligibility(self):
+        from app.extraction import _classify_eligibility_statement
+
+        process_kind, _ = _classify_eligibility_statement(
+            "Applicants must upload proof of their completed application through the portal."
+        )
+        study_kind, _ = _classify_eligibility_statement(
+            "Applicants must hold a recognised bachelor's degree."
+        )
+        self.assertEqual(process_kind, "application_requirements")
+        self.assertEqual(study_kind, "study_level")
+
+
+    def test_target_audience_is_informational_unless_source_explicitly_restricts_it(self):
+        from app.extraction import _classify_eligibility_statement, _is_mandatory_criterion
+
+        cases = (
+            ("The programme is aimed at early-career researchers.", False),
+            ("The scholarship is intended for international students.", False),
+            ("The programme is only for doctoral candidates.", True),
+            ("The programme is restricted to doctoral candidates.", True),
+            ("The scholarship is intended exclusively for doctoral candidates.", True),
+            ("The award is designed only for doctoral applicants.", True),
+            ("The programme is aimed exclusively at PhD students.", True),
+            ("The award is reserved for doctoral students.", True),
+            ("The scholarship is available exclusively to doctoral candidates.", True),
+            ("For international students only, the award is available.", True),
+            ("The award is limited to applicants enrolled at a German university.", True),
+            ("Das Stipendium richtet sich ausschließlich an Promovierende.", True),
+            ("Das Stipendium richtet sich nur an Promovierende.", True),
+        )
+        for statement, expected_mandatory in cases:
+            with self.subTest(statement=statement):
+                kind, _ = _classify_eligibility_statement(statement)
+                self.assertEqual(kind, "target_audience")
+                self.assertEqual(
+                    _is_mandatory_criterion(kind, statement),
+                    expected_mandatory,
+                )
+
+    def test_selection_timing_word_only_does_not_make_target_audience_exclusive(self):
+        from app.extraction import _classify_eligibility_statement, _is_mandatory_criterion
+
+        statement = (
+            "The programme is aimed at early-career researchers, and candidates "
+            "are shortlisted only after an interview."
+        )
+        kind, _ = _classify_eligibility_statement(statement)
+        self.assertEqual(kind, "target_audience")
+        self.assertFalse(_is_mandatory_criterion(kind, statement))
+
+    def test_unlabelled_target_audience_statements_are_preserved_without_becoming_gates(self):
+        html = """
+        <html><body><main>
+          <h1>International Research Scholarship</h1>
+          <p>The programme is aimed at early-career researchers.</p>
+          <p>The scholarship is restricted to doctoral candidates.</p>
+          <p>The award is available exclusively to doctoral candidates.</p>
+          <p>The programme is intended exclusively for doctoral students.</p>
+          <p>The award is reserved for PhD candidates.</p>
+        </main></body></html>
+        """
+        from app.extraction import _is_mandatory_criterion
+
+        criteria = extract_criteria_from_html(html)
+        audiences = [item for item in criteria if item[0] == "target_audience"]
+        self.assertEqual(len(audiences), 5)
+        self.assertFalse(_is_mandatory_criterion(audiences[0][0], audiences[0][2]))
+        self.assertTrue(all(
+            _is_mandatory_criterion(item[0], item[2])
+            for item in audiences[1:]
+        ))
+
+
+class ThwsStibetExtractionTests(unittest.TestCase):
+    def test_thws_stibet_i_keeps_semester_gate_and_does_not_make_selection_factors_mandatory(self):
+        url = "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        html = """
+        <html><body><main>
+          <h1>Scholarships</h1>
+          <h2>DAAD-scholarship STIBET I</h2>
+          <p>International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS.</p>
+          <p>The scholarship is available for a period of one or two months.</p>
+          <p>Selection criteria include excellent academic performance, social engagement at THWS, financial need, and the expectation of successful completion within one year.</p>
+        </main></body></html>
+        """
+        from app.extraction import _is_mandatory_criterion
+
+        parsed = parse_scholarship_page(
+            html,
+            url,
+            "DAAD STIBET I Scholarship for International Students",
+        )
+        self.assertIsNotNone(parsed)
+        semester_rules = [
+            item for item in parsed.criteria
+            if "third semester" in item[2].casefold()
+        ]
+        self.assertTrue(
+            semester_rules,
+            "the published third-semester condition must remain visible in the extracted criteria",
+        )
+        for kind, _label, statement in parsed.criteria:
+            if "financial need" in statement.casefold() or "social engagement" in statement.casefold():
+                self.assertFalse(
+                    _is_mandatory_criterion(kind, statement),
+                    "selection factors must not silently become mandatory applicant gates",
+                )
+
+
+class WuerzburgStibetSectionExtractionTests(unittest.TestCase):
+    BASE_URL = "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/"
+
+    HTML = """
+    <html><head><title>Scholarships and financial support - Student Affairs</title></head><body>
+      <main>
+        <div id="c765762" class="frame accordion">
+          <div class="accordion__content">
+            <p>International students studying in a higher semester of a Master course (at least 3rd semester) or State exam, finishing their studies in the winter term can apply for a study completion grant funded by the German Academic Exchange Service (DAAD) in order to prepare for their final exam if they meet certain requirements.</p>
+            <p>Deadline: 30 June for students completing their studies until 31 March (winter semester).</p>
+            <p>Deadline: 15 January for students completing their studies until 30 September (summer semester).</p>
+            <p>Students who are eligible to apply for BAföG (notwithstanding that they receive any) or doing their master thesis abroad cannot apply for a study completion grant within this funding programme.</p>
+            <p>There is no legal claim to receive a scholarship when applying.</p>
+          </div>
+        </div>
+        <div id="c1264789" class="frame accordion">
+          <div class="accordion__content">
+            <p>After additional funds have been allocated by the German Academic Exchange Service (DAAD) in the STIBET I programme, the University of Würzburg can grant scholarships for more equal opportunities in the winter semester 2026/2027 to international students who have not obtained their Abitur in Germany.</p>
+            <p>The scholarships are intended to help students overcome special challenges and living circumstances, e.g. students who are refugees, students with a disability (with a degree of at least 50%) and/or a chronic illness, students who care for minors in their own household or care for first and second degree relatives.</p>
+            <p>Suitable evidence in German or English of the special challenges and living circumstances must be submitted with the application.</p>
+            <p>The scholarships are intended for international students in a higher semester of a Master or state exam course (at least 3rd semester) or doctoral programme.</p>
+            <p><strong>Eligibility</strong></p>
+            <ul>
+              <li>Students must be in good academic standing and show their personal qualification.</li>
+              <li>Eligibility also depends on sufficient proof of indigence.</li>
+              <li>Students who are entitled to apply for BAföG are not eligible.</li>
+              <li>Applications proving the special need of students in a higher semester (3rd semester Master, state exam or doctoral degree) may be handed in until 04 September.</li>
+              <li>There is no legal claim to receive a scholarship.</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+    </body></html>
+    """
+
+    def test_study_completion_fragment_does_not_inherit_equal_opportunities_rules(self):
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#c765762",
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertIsNotNone(parsed)
+        content = " ".join([parsed.description or ""] + [str(value) for value in parsed.fields.values()] + [item[2] for item in parsed.criteria]).casefold()
+        self.assertIn("at least 3rd semester", content)
+        self.assertIn("30 june", content)
+        self.assertIn("15 january", content)
+        self.assertNotIn("indigence", content)
+        self.assertNotIn("equal opportunities", content)
+        self.assertNotIn("chronic illness", content)
+
+    def test_equal_opportunities_fragment_does_not_inherit_study_completion_rules(self):
+        from app.matching import evaluate_criterion
+
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#c1264789",
+            "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        )
+        self.assertIsNotNone(parsed)
+        content = " ".join([parsed.description or ""] + [str(value) for value in parsed.fields.values()] + [item[2] for item in parsed.criteria]).casefold()
+        self.assertIn("more equal opportunities", content)
+        self.assertIn("chronic illness", content)
+        self.assertIn("indigence", content)
+        self.assertIn("04 september", content, "the no-year application window should be retained verbatim")
+        sensitive_rules = [
+            item for item in parsed.criteria
+            if any(term in item[2].casefold() for term in ("refugee", "disability", "chronic illness", "care for minors"))
+        ]
+        self.assertTrue(sensitive_rules, "provider-published personal circumstances should remain visible")
+        for kind, label, requirement in sensitive_rules:
+            result = evaluate_criterion(
+                {
+                    "criterion_type": kind,
+                    "criterion_label": label,
+                    "requirement_text": requirement,
+                    "is_mandatory": True,
+                },
+                {},
+            )
+            self.assertEqual(result["status"], "unknown")
+            self.assertIn("does not ask you to disclose", result["explanation"])
+        self.assertNotIn("30 june", content)
+        self.assertNotIn("15 january", content)
+
+        financial_rule = next(
+            (item for item in parsed.criteria if "indigence" in item[2].casefold()),
+            None,
+        )
+        self.assertIsNotNone(financial_rule, "financial indigence must remain visible as an extracted rule")
+        if financial_rule is not None:
+            result = evaluate_criterion(
+                {
+                    "criterion_type": financial_rule[0],
+                    "criterion_label": financial_rule[1],
+                    "requirement_text": financial_rule[2],
+                    "is_mandatory": True,
+                },
+                {},
+            )
+            self.assertEqual(result["status"], "unknown")
+            self.assertIn("does not ask for income", result["explanation"])
+
+    def test_missing_curated_fragment_fails_closed_instead_of_parsing_full_index(self):
+        parsed = parse_scholarship_page(
+            self.HTML,
+            self.BASE_URL + "#missing-section-anchor",
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertIsNone(parsed)
 
 
 if __name__ == "__main__":

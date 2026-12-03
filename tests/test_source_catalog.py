@@ -138,6 +138,27 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
 
 
 
+    def test_wuerzburg_stibet_i_awards_are_separate_section_targets(self) -> None:
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – International Student Scholarships (STIBET I)"
+        )
+        base = "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/"
+        study_url = base + "#c765762"
+        equal_url = base + "#c1264789"
+        self.assertEqual(source["source_type"], "official_index")
+        self.assertEqual(source["official_url"], base)
+        self.assertEqual(source["provider_name"], "University of Würzburg")
+        self.assertEqual(source["programme_urls"], (study_url, equal_url))
+        self.assertEqual(
+            source["programme_titles"],
+            {
+                study_url: "University of Würzburg – DAAD STIBET I Study Completion Grant",
+                equal_url: "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+            },
+        )
+        self.assertNotEqual(study_url, equal_url)
+
     def test_wuerzburg_amend_scholarship_is_a_separate_official_programme(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         amend = sources["University of Würzburg – Amend Medical Scholarship"]
@@ -310,6 +331,33 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             klu["official_url"],
             "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
         )
+
+    def test_thws_stibet_i_is_a_separate_official_programme(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        source = sources["Technical University of Applied Sciences Würzburg-Schweinfurt"]
+        self.assertEqual(source["source_type"], "official_programme")
+        self.assertEqual(
+            source["official_url"],
+            "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
+        )
+        self.assertEqual(source["title"], "DAAD STIBET I Scholarship for International Students")
+        self.assertEqual(
+            source["provider_name"],
+            "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        )
+        self.assertEqual(source["country"], "Germany")
+
+    def test_daad_epos_is_a_separate_official_postgraduate_programme(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        epos = sources["DAAD – Development-Related Postgraduate Courses (EPOS)"]
+        self.assertEqual(epos["source_type"], "official_programme")
+        self.assertEqual(
+            epos["official_url"],
+            "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=50076777",
+        )
+        self.assertEqual(epos["title"], "Development-Related Postgraduate Courses (EPOS)")
+        self.assertEqual(epos["provider_name"], "German Academic Exchange Service (DAAD)")
+        self.assertEqual(epos["country"], "Germany")
 
     def test_daad_database_source_is_included(self) -> None:
         urls = [source["official_url"] for source in GERMANY_SOURCES]

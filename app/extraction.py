@@ -6,6 +6,7 @@ unverified. Every populated fact is accompanied by its source evidence.
 """
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
+import ipaddress
 import re
 from urllib.parse import urljoin, urlparse
 
@@ -19,7 +20,7 @@ MAX_RESPONSE_BYTES = 2_000_000
 USER_AGENT = "ScholarPathAI/0.4 (+official scholarship detail extractor)"
 FIELD_LABELS = {
     "provider_name": ("scholarship provider", "offered by", "administered by", "sponsor"),
-    "deadline_text": ("our next application deadlines", "application deadline", "application closes", "deadline", "apply by", "closing date"),
+    "deadline_text": ("our next application deadlines", "the application deadline", "application deadline", "the deadline", "application closes", "deadline", "apply by", "closing date"),
     "application_status": ("current status",),
     "funding_summary": ("funding", "scholarship value", "financial support", "tuition fee", "stipend"),
     "eligibility": ("eligibility", "who can apply", "eligible applicants"),
@@ -43,6 +44,11 @@ OPPORTUNITY_TERMS = ("scholarship", "fellowship", "grant", "bursary", "bursaries
 DATE_PATTERN = re.compile(
     r"(?i)\b(?:\d{1,2}[./ -](?:\d{1,2}|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[./, -]+\d{2,4}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b"
 )
+MONTH_NAME_PATTERN = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+UNYEARRED_DATE_PATTERN = re.compile(
+    rf"(?i)\b(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTH_NAME_PATTERN}|"
+    rf"{MONTH_NAME_PATTERN}\s+\d{{1,2}}(?:st|nd|rd|th)?)\b"
+)
 GERMAN_DATE_PATTERN = re.compile(
     r"(?i)\b(?P<day>\d{1,2})\.?\s+"
     r"(?P<month>januar|februar|märz|maerz|april|mai|juni|juli|august|"
@@ -57,6 +63,7 @@ GERMAN_NUMERIC_DATE_RANGE_PATTERN = re.compile(
     r"(?i)\b(?P<start_day>\d{1,2})\.(?P<start_month>\d{1,2})\.?\s*[-–]\s*"
     r"(?P<end_day>\d{1,2})\.(?P<end_month>\d{1,2})\.?(?P<year>\d{4})\b"
 )
+ISO_DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 ROLLING_PATTERN = re.compile(r"(?i)\b(rolling basis|no fixed deadline|applications? accepted throughout the year|open year[- ]round)\b")
 OPEN_PATTERN = re.compile(r"(?i)\b(applications? (?:(?:are )?(?:now )?)open|now accepting applications|currently accepting applications|apply now)\b")
 UPCOMING_PATTERN = re.compile(r"(?i)\b(applications? (?:will|are expected to) open|opens? for applications|(?:online )?application portal (?:will )?open(?:s)?\s+(?:on|from|in)|applications? (?:are )?open(?:s)?\s+(?:on|from|starting|beginning))\b")
@@ -340,6 +347,48 @@ def _classify_eligibility_statement(statement: str) -> tuple[str, str]:
         text,
     ):
         return "application_requirements", "Previous education or training clarification"
+    # Instructions for completing or transmitting an application are process
+    # steps, not personal eligibility gates. Keep them visible, but prevent
+    # matching from treating a portal action as a qualification.
+    if re.search(
+        r"\b(?:must|should|required to|need to|needs to|please|müssen|muss|"
+        r"erforderlich ist es|bitte)\s+(?:also\s+)?"
+        r"(?:submit|upload|provide|send|complete|fill in|register|apply|contact|"
+        r"einreichen|hochladen|vorlegen|ausfüllen|registrieren|kontaktieren|"
+        r"bewerben)\b|"
+        r"\b(?:applications?|application forms?)\s+(?:must|should|need to|can only)\s+"
+        r"(?:be submitted|be completed|be uploaded|be filed)\b|"
+        r"\b(?:applications?|application forms?)\s+(?:are|is)\s+"
+        r"(?:submitted|completed|uploaded|filed)\s+(?:only\s+)?(?:through|via|using)\b|"
+        r"\b(?:bewerbungen?|antr[aä]ge?)\s+(?:m[uü]ssen|muss|k[oö]nnen nur)\s+"
+        r"(?:online\s+)?(?:eingereicht|gestellt|abgegeben|ausgefüllt)\s+werden\b|"
+        r"\b(?:die )?bewerbung\s+erfolgt\s+(?:ausschließlich|nur)\s+"
+        r"(?:online|über)\b|"
+        r"\b(?:bewerber(?:innen)?|antragstellende?)\s+m[uü]ssen\b.{0,120}"
+        r"\b(?:einreichen|hochladen|vorlegen|ausfüllen|abgeben|stellen)\b",
+        statement,
+        re.IGNORECASE,
+    ):
+        return "application_requirements", "Application process"
+    # Keep broad audience descriptions separate from eligibility gates. Explicit
+    # exclusivity is preserved in the text and later treated as a hard boundary;
+    # neutral phrases such as "aimed at" remain descriptive only.
+    if re.search(
+        r"(?i)\b(?:aimed at|intended for|designed for|target(?:ed)? at|"
+        r"(?:aimed|intended|designed|targeted) (?:only|exclusively) (?:at|for)|"
+        r"(?:only|exclusively) (?:aimed|intended|designed|targeted) (?:at|for)|"
+        r"only for|only to|only applicants?|only candidates?|only students?|"
+        r"exclusively for|exclusively to|available (?:only|exclusively) to|"
+        r"open (?:only|exclusively) to|restricted to|limited to|solely for|solely to|reserved for|"
+        r"for\s+(?:international|domestic|doctoral|phd|master'?s|bachelor'?s|"
+        r"undergraduate|postgraduate|graduate|early-career)\s+"
+        r"(?:students?|candidates?|applicants?)\s+only|"
+        r"for applicants? who|richtet sich (?:(?:ausschließlich|nur) )?an|"
+        r"ist gedacht für|konzipiert für|ausschließlich für|ausschliesslich für|nur für|"
+        r"zielgruppe sind)\b",
+        statement,
+    ):
+        return "target_audience", "Target audience"
     if re.search(r"\b(?:under|less than|below)\s+\d{1,2}\s+years?\s+old\b|\b\d{1,2}\s+years?\s+old\b", text):
         return "age_limit", "Age limit"
     if re.search(r"\b(?:unter\s+\d{1,2}\s+jahre|jünger\s+als\s+\d{1,2}\s+jahre)\b", text):
@@ -388,11 +437,36 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         # This describes a funding type the foundation does not offer; it is
         # not a personal exclusion that should make doctoral applicants fail.
         return False
-    if criterion_type in {"target_audience", "selection_process", "selection_criteria"}:
+    if criterion_type == "target_audience":
+        # Neutral audience descriptions stay informational. Only wording that
+        # explicitly limits who may apply becomes a mandatory boundary; words
+        # such as "only" elsewhere in a selection explanation do not count.
+        return bool(re.search(
+            r"(?i)\b(?:only\s+(?:for|to|at|applicants?|candidates?|students?)|"
+            r"exclusively\s+(?:for|to|at)|"
+            r"(?:aimed|targeted)\s+(?:only|exclusively)\s+(?:at|for)|"
+            r"(?:intended|designed)\s+(?:only|exclusively)\s+for|"
+            r"(?:only|exclusively)\s+(?:aimed|targeted)\s+(?:at|for)|"
+            r"(?:only|exclusively)\s+(?:intended|designed)\s+for|"
+            r"(?:available|open)\s+(?:only|exclusively)\s+(?:to|for)|"
+            r"(?:restricted|limited)\s+to|solely\s+(?:for|to)|reserved\s+for|"
+            r"for\s+(?:[\w'’ -]+\s+){0,6}(?:students?|applicants?|candidates?|researchers?|scholars?|fellows?)\s+only|"
+            r"(?:students?|applicants?|candidates?|researchers?)\s+(?:only|exclusively)|"
+            r"may\s+only\s+(?:apply|be considered|participate)|"
+            r"can\s+only\s+(?:apply|be considered|participate)|"
+            r"must be|richtet sich (?:ausschließlich|nur) an|"
+            r"ausschließlich\s+für|nur\s+für|vorbehalten)\b",
+            requirement_text,
+        ))
+    if criterion_type in {"selection_process", "selection_criteria"}:
         # These describe award administration or ranking, not applicant eligibility.
         return False
     if criterion_type == "age_limit" and re.search(
         r"(?i)\bno\s+(?:upper\s+)?age\s+limit\b",
+        requirement_text,
+    ) and not re.search(
+        r"(?i)\b(?:between\s+\d{1,2}\s+and\s+\d{1,2}|under\s+\d{1,2}|below\s+\d{1,2}|"
+        r"less than\s+\d{1,2}|up to\s+\d{1,2}|\d{1,2}\s+years?\s+old)\b",
         requirement_text,
     ):
         # An explicit statement that there is no age ceiling is informational,
@@ -423,7 +497,11 @@ def _is_mandatory_criterion(criterion_type: str, requirement_text: str) -> bool:
         return True
     if re.search(
         r"\b(preferred|preferable|encouraged|recommended|desirable|an advantage|"
-        r"priority (?:will be|is) given|particularly welcome|should be poised|poised to assume)\b",
+        r"priority (?:will be|is) given|particularly welcome|should be poised|poised to assume|"
+        r"optional|not required|not mandatory|not compulsory|not essential|"
+        r"not a prerequisite|nice to have|may be considered|can strengthen (?:the )?application|"
+        r"wünschenswert|freiwillig|nicht erforderlich|nicht verpflichtend|keine voraussetzung|"
+        r"von vorteil)\b",
         text,
     ):
         return False
@@ -466,7 +544,11 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
             return None
 
     matches = sorted(
-        [*DATE_PATTERN.finditer(value), *GERMAN_DATE_PATTERN.finditer(value)],
+        [
+            *DATE_PATTERN.finditer(value),
+            *GERMAN_DATE_PATTERN.finditer(value),
+            *ISO_DATE_PATTERN.finditer(value),
+        ],
         key=lambda item: item.start(),
     )
     if not matches:
@@ -476,7 +558,7 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
     closing_matches = [
         match for match in matches
         if re.search(
-            r"(?i)(?:until|through|bis(?: einschließlich)?|deadline(?:\s+is)?|closes?(?:\s+on)?|closing date|apply by|no later than)\s*$",
+            r"(?i)(?:until|through|to|[-–—]|bis(?: einschließlich)?|deadline(?:\s+is)?|closes?(?:\s+on)?|closing date|apply by|no later than)\s*$",
             value[max(0, match.start() - 48):match.start()],
         )
     ]
@@ -497,11 +579,35 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
                 continue
             continue
 
+        # German official pages also publish standalone numeric dates such as
+        # 15.06.2027. Parse the unambiguous dotted day-month-year form and ISO
+        # dates; do not guess the meaning of ambiguous slash-separated dates.
+        numeric_german = re.fullmatch(
+            r"(?P<day>\d{1,2})\.(?P<month>\d{1,2})\.(?P<year>\d{4})",
+            candidate,
+        )
+        if numeric_german:
+            try:
+                parsed_dates.append(date(
+                    int(numeric_german.group("year")),
+                    int(numeric_german.group("month")),
+                    int(numeric_german.group("day")),
+                ))
+            except ValueError:
+                continue
+            continue
+        if ISO_DATE_PATTERN.fullmatch(candidate):
+            try:
+                parsed_dates.append(date.fromisoformat(candidate))
+            except ValueError:
+                continue
+            continue
+
         # English university pages commonly use ordinal dates such as "November 30th, 2026".
         candidate = re.sub(r"(?i)(\d{1,2})(?:st|nd|rd|th)\b", r"\1", candidate)
         for date_format in (
             "%B %d, %Y", "%B %d %Y", "%b %d, %Y", "%b %d %Y",
-            "%d %B %Y", "%d %b %Y", "%Y-%m-%d",
+            "%d %B %Y", "%d %b %Y",
         ):
             try:
                 parsed_dates.append(datetime.strptime(candidate, date_format).date())
@@ -533,7 +639,7 @@ def _is_opportunity(candidate_title: str, page_title: str, page_url: str, body_t
     has_opportunity_identity = any(term in searchable for term in OPPORTUNITY_TERMS) or "/scholarships/" in path
     has_specific_fact = any(term in body_text.lower() for term in (
         "eligibility", "who can apply", "application deadline", "apply by",
-        "funding", "financial assistance", "financial difficulty", "short-term support",
+        "funding", "funded by", "at least their third semester", "financial assistance", "financial difficulty", "short-term support",
         "registered the written thesis", "stipend", "tuition", "minimum gpa", "academic requirement",
         "application period", "applications open", "voraussetzungen",
         "bewerbungsfrist", "bewerbungsportal", "stipendium",
@@ -581,6 +687,16 @@ def _remove_site_chrome(soup: BeautifulSoup, page_url: str | None = None) -> Bea
         if node.parent is not None:
             node.decompose()
 
+    # Some universities publish distinct awards as separate sections on one
+    # official overview page. A curated URL fragment identifies the exact
+    # section; never fall back to the full index if that anchor disappears.
+    fragment = urlparse(page_url).fragment if page_url else ""
+    if fragment:
+        selected_section = soup.find(id=fragment)
+        if selected_section is not None:
+            return selected_section
+        return BeautifulSoup("", "html.parser")
+
     rich_content = soup.select_one(".ms-rtestate-field")
     if rich_content is not None:
         return rich_content
@@ -594,11 +710,15 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
         for label in labels:
             # Labels must begin the field text. A label appearing midway through
             # a navigation sentence is not a reliable field/value pair.
-            match = re.search(rf"\b{re.escape(label)}\s*(?:(?:is|are)\s+|[:–—-]\s*)(.+)$", text, re.I)
+            match = re.search(rf"^\s*{re.escape(label)}\s*(?:(?:is|are)\s+|[:–—-]\s*)(.+)$", text, re.I)
             value = _clean(match.group(1)) if match else ""
             if not value and text.lower().rstrip(":") == label:
-                sibling = node.find_next(["p", "li", "td", "dd"])
-                value = _clean(sibling.get_text(" ", strip=True)) if sibling else ""
+                # Only accept the immediately following sibling. A broad
+                # document-order search can jump across unrelated sections
+                # and attach an unrelated paragraph as this field's value.
+                sibling = node.find_next_sibling()
+                if sibling is not None and sibling.name in {"p", "li", "td", "dd"}:
+                    value = _clean(sibling.get_text(" ", strip=True))
             if not value or len(value) > 1200:
                 continue
             if field_name == "eligibility":
@@ -610,7 +730,7 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
                 )
                 if len(value.split()) < 3 and not any(term in value.lower() for term in meaningful_terms):
                     continue
-            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
+            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
                 continue
             return value
     return None
@@ -990,6 +1110,12 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"cannot apply|preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
         r"particularly welcome|priority (?:will be|is) given|at least|minimum of|maximum age|no older than|"
         r"no more than|between \d|professional experience|from the following countries|"
+        r"aimed at|intended for|intended to help|designed for|target(?:ed)? at|"
+        r"(?:aimed|intended|designed|targeted) (?:only|exclusively) (?:at|for)|"
+        r"only for|only applicants?|only candidates?|only students?|"
+        r"exclusively for|exclusively to|available only to|available exclusively to|open only to|open exclusively to|"
+        r"restricted to|limited to|solely for|reserved for|ausschließlich für|nur für|richtet sich (?:(?:ausschließlich|nur) )?an|"
+        r"ist gedacht für|konzipiert für|zielgruppe sind|"
         r"citizens? of|nationals? of|resident in|residing in|"
         r"hold a (?:bachelor|master|doctoral)|have completed|"
         r"müssen|muss|sollten|soll|voraussetzung(?:en)?|erforderlich|"
@@ -1013,7 +1139,7 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
         r"(?i)^(?:come from\b|have not been\b|hold (?:a|an)\b|"
         r"are already studying\b|wish to pursue\b|would like to pursue\b|"
         r"belong to\b|have sufficient knowledge\b|have a university degree\b|"
-        r"are of\b|currently reside\b)"
+        r"are of\b|currently reside\b|eligibility (?:also )?depends on\b)"
     )
     for node in content_root.find_all(["p", "li", "dd", "dt"]):
         raw = _clean(node.get_text(" ", strip=True))
@@ -1117,11 +1243,17 @@ def _extract_unlabelled_criteria(content_root: BeautifulSoup) -> list[tuple[str,
             if not (has_actor or has_qualification or statement_is_implied_list_condition):
                 continue
             lowered = statement.casefold()
+            classified_kind, classified_label = _classify_eligibility_statement(statement)
             if re.fullmatch(
                 r"(?i)wir akzeptieren ein sprachniveau von b2, auch ohne zertifikat[.!]?",
                 statement,
             ):
-                kind, label = _classify_eligibility_statement(statement)
+                kind, label = classified_kind, classified_label
+            elif classified_kind == "target_audience":
+                # Preserve audience wording as its own criterion type so the
+                # mandatory-status check can distinguish descriptive reach
+                # from an explicit applicant-only restriction.
+                kind, label = classified_kind, classified_label
             elif re.search(r"(?i)\b(preferred|preferable|desirable|recommended|encourage(?:d|s)?|"
                          r"particularly welcome|priority (?:will be|is) given|welcome applications|"
                          r"an advantage|besonders willkommen|engagiert(?:e|en)?|"
@@ -1271,36 +1403,46 @@ def _classify_application_status(
     body_text: str,
     deadline_date: str | None,
     source_status: str | None = None,
+    *,
+    today: date | None = None,
 ) -> str:
-    """Prefer an explicit programme-page status over inference from dates or prose."""
+    """Classify availability against one explicit UTC date, preserving deadline-day access."""
+    today = today or datetime.now(timezone.utc).date()
+    normalized = ""
     if source_status:
         normalized = _clean(source_status).casefold().replace("-", " ").replace("_", " ")
-        explicit_statuses = {
-            "open": "open",
-            "currently open": "open",
-            "accepting applications": "open",
-            "closed": "closed",
-            "upcoming": "upcoming",
-            "not yet open": "upcoming",
-            "shortlisted only": "shortlisted_only",
-            "discontinued": "discontinued",
-        }
-        if normalized in explicit_statuses:
-            return explicit_statuses[normalized]
-    if DISCONTINUED_PATTERN.search(body_text):
+
+    # Definitive terminal states take precedence over all inferred date/status
+    # signals. An explicit "open" flag is not enough to override an expired
+    # closing date: providers sometimes leave stale status labels on old rounds.
+    if normalized == "discontinued" or DISCONTINUED_PATTERN.search(body_text):
         return "discontinued"
-    if SHORTLISTED_PATTERN.search(body_text):
+    if normalized == "shortlisted only" or SHORTLISTED_PATTERN.search(body_text):
         return "shortlisted_only"
-    if CLOSED_PATTERN.search(body_text):
+    if normalized == "closed" or CLOSED_PATTERN.search(body_text):
         return "closed"
-    if ROLLING_PATTERN.search(body_text):
-        return "open"
     if deadline_date:
         try:
-            if datetime.strptime(deadline_date, "%Y-%m-%d").date() < datetime.now(timezone.utc).date():
+            if datetime.strptime(deadline_date, "%Y-%m-%d").date() < today:
                 return "closed"
         except ValueError:
+            # An unreadable date must not be used to infer either open or closed.
             pass
+
+    # A generic rolling/annual statement must not revive an explicitly expired
+    # application cycle on a page that still contains a stale deadline.
+    if ROLLING_PATTERN.search(body_text):
+        return "open"
+
+    explicit_statuses = {
+        "open": "open",
+        "currently open": "open",
+        "accepting applications": "open",
+        "upcoming": "upcoming",
+        "not yet open": "upcoming",
+    }
+    if normalized in explicit_statuses:
+        return explicit_statuses[normalized]
     if OPEN_PATTERN.search(body_text):
         return "open"
     if UPCOMING_PATTERN.search(body_text):
@@ -1312,18 +1454,22 @@ def _classify_applicant_category(body_text: str) -> str:
     text = body_text.lower()
     if re.search(r"\b(universit(?:y|ies)|institutions?|organisations?|organizations?) (?:may|can) apply\b", text):
         return "institution"
-    # Explicit faculty-training identity takes precedence over degree words in
-    # a programme title (for example, a faculty programme leading to a PhD).
-    if re.search(
-        r"\b(faculty members?|professors?|academic staff|faculty training|"
-        r"faculty development|university faculty)\b",
+    # A passing mention of faculty in a reference-letter or partner section
+    # is not enough to classify the intended applicant. Require audience or
+    # programme wording; this still takes precedence over a degree in a
+    # faculty-training programme title (for example, training leading to a PhD).
+    faculty_audience = re.search(
+        r"\b(?:for|to|among)\s+(?:university\s+)?(?:faculty members?|professors?|academic staff)\b|"
+        r"\b(?:faculty members?|professors?|academic staff)\s+(?:may|can|are eligible to)\s+apply\b|"
+        r"\b(?:faculty training|faculty development|university faculty programme|university faculty program)\b",
         text,
-    ):
+    )
+    if faculty_audience:
         return "faculty"
     # Degree-level eligibility is stronger evidence than incidental mentions
     # of work experience or professional references elsewhere on the page.
     if re.search(
-        r"\b(undergraduate students?|graduate students?|currently enrolled students?|students currently enrolled|"
+        r"\b(undergraduate students?|graduate students?|students?\s+(?:may|can)\s+apply|currently enrolled students?|students currently enrolled|"
         r"master'?s applicants?|phd applicants?|degree applicants?|graduate study|"
         r"master'?s\b|phd\b|"
         r"master'?s (?:degree|programme|program)|phd (?:degree|programme|program)|"
@@ -1368,6 +1514,24 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     # Preserve a date stated in natural language, e.g. "The application deadline is
     # November 30th, 2026." This wording is common on university pages and is
     # not always exposed as a colon-delimited field.
+    # Preserve all separately published, labelled application windows. Many
+    # university pages omit the year from recurring semester dates; retain the
+    # provider wording instead of inventing a year or inferring open/closed status.
+    labelled_deadlines = []
+    for node in content_root.find_all(["p", "li", "td", "dd"]):
+        value = _clean(node.get_text(" ", strip=True))
+        match = re.match(r"(?i)^(?:application )?deadline\s*[:–—-]\s*(.+)$", value)
+        if match and (
+            UNYEARRED_DATE_PATTERN.search(match.group(1))
+            or DATE_PATTERN.search(match.group(1))
+            or GERMAN_DATE_PATTERN.search(match.group(1))
+            or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(match.group(1))
+        ):
+            labelled_deadlines.append(_clean(match.group(1)))
+    if labelled_deadlines:
+        fields["deadline_text"] = " / ".join(dict.fromkeys(labelled_deadlines))[:1200]
+        evidence.append(("deadline_text", fields["deadline_text"]))
+
     if "deadline_text" not in fields:
         deadline_marker = re.search(r"(?i)\bapplication deadline\b", body_text)
         date_match = DATE_PATTERN.search(body_text, deadline_marker.end()) if deadline_marker else None
@@ -1392,9 +1556,9 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         application_windows = []
         for node in content_root.find_all(["p", "li", "td", "dd"]):
             value = _clean(node.get_text(" ", strip=True))
-            has_date = DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
+            has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
             has_window_marker = re.search(
-                r"(?i)\b(?:bis(?: einschließlich)?|application (?:period|window|deadline)|"
+                r"(?i)\b(?:bis(?: einschließlich)?|until|application (?:period|window|deadline)|"
                 r"bewerbungs(?:frist|schluss|zeitraum|portal)|closing date|applications? close|zwischen dem)\b",
                 value,
             )
@@ -2601,8 +2765,14 @@ def _augment_fu_berlin_deutschlandstipendium(
             parsed.evidence.append(evidence_item)
         parsed.evidence_sources[evidence_item] = source_url
 
-    if re.search(r"enrollment at fre[i]?e universität berlin", page_text) or re.search(
-        r"enrollment at fre ie universität berlin", page_text
+    if (
+        re.search(
+            r"(?:enrollment at|enrolled (?:as a )?student at|enrolled at) "
+            r"fre[i]?e universität(?: berlin)?",
+            page_text,
+        )
+        or re.search(r"enrollment at fre ie universität berlin", page_text)
+        or re.search(r"letter of acceptance from fre[i]?e universität berlin", page_text)
     ):
         add(
             "eligibility",
@@ -2610,7 +2780,10 @@ def _augment_fu_berlin_deutschlandstipendium(
             "Applicants must either be degree students at Freie Universität Berlin within the standard time to degree during the funding period, or hold a letter of acceptance to start a degree programme there.",
         )
 
-    if re.search(r"all nations and all parts of society", page_text):
+    if re.search(
+        r"all nations and all parts of society|students from all countries|all nationalities",
+        page_text,
+    ):
         add(
             "target_audience",
             "International applicants",
@@ -3687,7 +3860,9 @@ async def _fetch_hec_knowledge_corridor(
         if name == "overview":
             continue
         url = urljoin(HEC_KNOWLEDGE_CORRIDOR_BASE, filename)
-        html, error = await _fetch_page(client, url)
+        html, error = await _fetch_page(
+            client, url, allowed_source_url=HEC_KNOWLEDGE_CORRIDOR_BASE
+        )
         if html:
             pages[name] = (html, url)
     return _parse_hec_knowledge_corridor(pages)
@@ -3995,16 +4170,68 @@ def augment_curated_programme(
     return parsed
 
 
-async def _fetch_page(client: httpx.AsyncClient, url: str) -> tuple[str | None, str | None]:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-        return None, "Candidate URL is not a safe HTTPS URL."
+def _is_hec_knowledge_corridor_overview_url(url: str) -> bool:
+    """Recognize only the official HEC host and expected corridor overview path."""
+    try:
+        parsed = urlparse(url)
+        hostname = (parsed.hostname or "").casefold().rstrip(".")
+        path = parsed.path.casefold()
+        return (
+            hostname in {"hec.gov.pk", "www.hec.gov.pk"}
+            and "/us-pakcorridor/pages/" in path
+            and path.endswith("/default.aspx")
+        )
+    except ValueError:
+        return False
+
+
+def _safe_official_origin(url: str) -> tuple[str, int] | None:
+    """Normalize a public HTTPS origin, rejecting IP literals and nonstandard ports."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        port = parsed.port
+        if (
+            parsed.scheme.casefold() != "https"
+            or not host
+            or parsed.username
+            or parsed.password
+            or port not in (None, 443)
+        ):
+            return None
+        normalized_host = host.encode("idna").decode("ascii").casefold().rstrip(".")
+        if (
+            not normalized_host
+            or normalized_host == "localhost"
+            or normalized_host.endswith((".localhost", ".local", ".internal"))
+            or "." not in normalized_host
+        ):
+            return None
+        try:
+            ipaddress.ip_address(normalized_host)
+        except ValueError:
+            pass
+        else:
+            return None
+        return normalized_host, 443
+    except (UnicodeError, ValueError):
+        return None
+
+async def _fetch_page(
+    client: httpx.AsyncClient,
+    url: str,
+    allowed_source_url: str | None = None,
+) -> tuple[str | None, str | None]:
+    origin = _safe_official_origin(url)
+    allowed_origin = _safe_official_origin(allowed_source_url) if allowed_source_url else origin
+    if origin is None or allowed_origin is None or origin != allowed_origin:
+        return None, "Candidate URL is outside its configured official HTTPS origin."
     try:
         async with client.stream("GET", url) as response:
             if response.status_code != 200:
                 return None, f"HTTP {response.status_code}"
-            if urlparse(str(response.url)).hostname != parsed.hostname:
-                return None, "Cross-domain redirect was not followed."
+            if _safe_official_origin(str(response.url)) != origin:
+                return None, "Cross-origin redirect was not followed."
             if "text/html" not in response.headers.get("content-type", "").lower():
                 return None, "Candidate did not return HTML."
             length = response.headers.get("content-length")
@@ -4017,7 +4244,14 @@ async def _fetch_page(client: httpx.AsyncClient, url: str) -> tuple[str | None, 
                 if total > MAX_RESPONSE_BYTES:
                     return None, "Page exceeded the response size limit."
                 chunks.append(chunk)
-            return b"".join(chunks).decode(response.encoding or "utf-8", errors="replace"), None
+            body = b"".join(chunks)
+            try:
+                decoded = body.decode(response.encoding or "utf-8", errors="replace")
+            except LookupError:
+                # A malformed or unsupported charset label must not abort the
+                # entire live-source scan; UTF-8 replacement decoding is safe.
+                decoded = body.decode("utf-8", errors="replace")
+            return decoded, None
     except httpx.TimeoutException:
         return None, "Request timed out."
     except httpx.HTTPError as exc:
@@ -4048,7 +4282,8 @@ async def extract_candidate_details(
             candidate_filter = f" AND c.id IN ({placeholders})"
             candidate_params = tuple(candidate_ids)
         candidates = [dict(row) for row in connection.execute(
-            """SELECT c.id, c.source_id, c.title AS candidate_title, c.candidate_url
+            """SELECT c.id, c.source_id, c.title AS candidate_title, c.candidate_url,
+                      s.official_url AS source_official_url
                FROM discovery_candidates c
                JOIN sources s ON s.id = c.source_id
                WHERE c.status = 'candidate'
@@ -4071,12 +4306,12 @@ async def extract_candidate_details(
     async with httpx.AsyncClient(timeout=timeout, limits=limits, headers=headers,
                                  follow_redirects=False) as client:
         for candidate in candidates:
-            html, error = await _fetch_page(client, candidate["candidate_url"])
+            html, error = await _fetch_page(
+                client, candidate["candidate_url"], candidate["source_official_url"]
+            )
             candidate_path = urlparse(candidate["candidate_url"]).path.casefold()
-            is_hec_corridor_overview = (
-                "hec.gov.pk" in (urlparse(candidate["candidate_url"]).hostname or "").casefold()
-                and "/us-pakcorridor/pages/" in candidate_path
-                and candidate_path.endswith("/default.aspx")
+            is_hec_corridor_overview = _is_hec_knowledge_corridor_overview_url(
+                candidate["candidate_url"]
             )
             is_hec_commonwealth_announcement = (
                 (urlparse(candidate["candidate_url"]).hostname or "").casefold() == "www.hec.gov.pk"
