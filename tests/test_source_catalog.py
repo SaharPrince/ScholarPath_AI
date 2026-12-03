@@ -311,6 +311,21 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
         )
 
+    def test_thws_stibet_i_is_a_separate_official_programme(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        source = sources["Technical University of Applied Sciences Würzburg-Schweinfurt"]
+        self.assertEqual(source["source_type"], "official_programme")
+        self.assertEqual(
+            source["official_url"],
+            "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
+        )
+        self.assertEqual(source["title"], "DAAD STIBET I Scholarship for International Students")
+        self.assertEqual(
+            source["provider_name"],
+            "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        )
+        self.assertEqual(source["country"], "Germany")
+
     def test_daad_database_source_is_included(self) -> None:
         urls = [source["official_url"] for source in GERMANY_SOURCES]
         self.assertTrue(any("daad.pk" in url and "scholarship-database" in url for url in urls))

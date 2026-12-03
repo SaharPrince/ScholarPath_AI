@@ -70,6 +70,13 @@ class SourcePagePromotionTests(unittest.TestCase):
             "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
         }
         self.assertEqual(set(names[:2]), expected)
+    def test_thws_stibet_i_is_in_the_curated_priority_source_scan(self):
+        from app.live_discovery import _priority_sources
+        from app.source_catalog import GERMANY_SOURCES
+
+        names = [source["name"] for source in _priority_sources(GERMANY_SOURCES)]
+        self.assertIn("Technical University of Applied Sciences Würzburg-Schweinfurt", names)
+
     def test_directory_sources_are_never_promoted_as_individual_scholarships(self):
         from app.live_discovery import _is_promotable_source_page
 

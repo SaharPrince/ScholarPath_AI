@@ -3331,5 +3331,41 @@ class HecCommonwealthAnnouncementTests(unittest.TestCase):
         ))
 
 
+class ThwsStibetExtractionTests(unittest.TestCase):
+    def test_thws_stibet_i_keeps_semester_gate_and_does_not_make_selection_factors_mandatory(self):
+        url = "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        html = """
+        <html><body><main>
+          <h1>Scholarships</h1>
+          <h2>DAAD-scholarship STIBET I</h2>
+          <p>International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS.</p>
+          <p>The scholarship is available for a period of one or two months.</p>
+          <p>Selection criteria include excellent academic performance, social engagement at THWS, financial need, and the expectation of successful completion within one year.</p>
+        </main></body></html>
+        """
+        from app.extraction import _is_mandatory_criterion
+
+        parsed = parse_scholarship_page(
+            html,
+            url,
+            "DAAD STIBET I Scholarship for International Students",
+        )
+        self.assertIsNotNone(parsed)
+        semester_rules = [
+            item for item in parsed.criteria
+            if "third semester" in item[2].casefold()
+        ]
+        self.assertTrue(
+            semester_rules,
+            "the published third-semester condition must remain visible in the extracted criteria",
+        )
+        for kind, _label, statement in parsed.criteria:
+            if "financial need" in statement.casefold() or "social engagement" in statement.casefold():
+                self.assertFalse(
+                    _is_mandatory_criterion(kind, statement),
+                    "selection factors must not silently become mandatory applicant gates",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()

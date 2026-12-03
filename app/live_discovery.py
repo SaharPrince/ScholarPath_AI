@@ -51,6 +51,7 @@ def clear_last_discovery_report() -> None:
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+    "Technical University of Applied Sciences Würzburg-Schweinfurt",
 })
 
 
@@ -180,6 +181,8 @@ def _is_excluded_candidate_url(source: dict, url: str) -> bool:
 def _source_candidate_title(source: dict, url: str) -> str:
     """Use a specific, source-authored title for a curated programme URL."""
     title = source.get("programme_titles", {}).get(url)
+    if not title and url == source.get("official_url"):
+        title = source.get("title")
     return str(title or source["name"])
 
 
@@ -280,7 +283,7 @@ def _as_record(parsed, source: dict, url: str) -> dict:
     ]
     return {
         "id": _opportunity_id(url),
-        "title": source.get("programme_titles", {}).get(url) or parsed.title,
+        "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
         "provider_name": (source.get("provider_name") or source["name"]) if source.get("source_type") in {"official_programme", "government", "university"} else (parsed.provider_name or source.get("provider_name") or source["name"]),
         "country": "Germany",
         "study_destination": fields.get("study_destination") or "Germany",
