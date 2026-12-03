@@ -1141,6 +1141,50 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(c, {"german_language_level": "B1"})["status"], "fail")
         self.assertEqual(evaluate_criterion(c, {})["status"], "unknown")
 
+    def test_written_experience_thresholds_are_parsed_without_false_passes(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Professional experience",
+            "Applicants must have at least two years' professional experience.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"professional_experience_years": 1})["status"],
+            "fail",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"professional_experience_years": 2})["status"],
+            "pass",
+        )
+
+    def test_post_degree_experience_is_not_confused_with_total_experience(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Professional experience",
+            "Applicants must hold a university degree and have at least two years of related professional experience after the first degree (bachelor).",
+        )
+        # Total experience cannot prove how much was accumulated after graduation.
+        result = evaluate_criterion(criterion, {
+            "current_education_level": "bachelors",
+            "professional_experience_years": 10,
+        })
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("after your first university degree", result["explanation"])
+
+        self.assertEqual(
+            evaluate_criterion(criterion, {
+                "current_education_level": "bachelors",
+                "professional_experience_after_degree_years": 1.5,
+            })["status"],
+            "fail",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {
+                "current_education_level": "bachelors",
+                "professional_experience_after_degree_years": 2,
+            })["status"],
+            "pass",
+        )
+
     def test_university_degree_and_experience_are_checked_separately(self):
         c = self.criterion("study_level", "Study requirements", "have a university degree and professional experience in your home country")
         self.assertEqual(evaluate_criterion(c, {
