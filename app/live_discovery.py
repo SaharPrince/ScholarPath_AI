@@ -51,6 +51,7 @@ def clear_last_discovery_report() -> None:
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+    "DAAD – Development-Related Postgraduate Courses (EPOS)",
 })
 
 
@@ -190,9 +191,15 @@ def _source_page_urls(source: dict) -> list[str]:
     """Return root/index pages plus explicitly curated same-host programmes."""
     source_url = source["official_url"]
     source_host = _normalized_host(source_url)
-    base_urls = _daad_database_page_urls(source_url)
-    if "scholarship-database" in source_url:
-        base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
+    source_query = parse_qs(urlparse(source_url).query, keep_blank_values=True)
+    if "detail" in source_query:
+        # A DAAD database detail URL is already the curated programme page;
+        # do not expand its detail identifier into multiple result-index pages.
+        base_urls = [source_url]
+    else:
+        base_urls = _daad_database_page_urls(source_url)
+        if "scholarship-database" in source_url:
+            base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
     programme_urls = [
         url for url in source.get("programme_urls", ())
         if source_host and _normalized_host(url) == source_host
