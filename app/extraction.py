@@ -1527,7 +1527,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
             or GERMAN_DATE_PATTERN.search(match.group(1))
             or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(match.group(1))
         ):
-            labelled_deadlines.append(value)
+            labelled_deadlines.append(_clean(match.group(1)))
     if labelled_deadlines:
         fields["deadline_text"] = " / ".join(dict.fromkeys(labelled_deadlines))[:1200]
         evidence.append(("deadline_text", fields["deadline_text"]))
