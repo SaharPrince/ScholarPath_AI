@@ -14,6 +14,14 @@ LEGACY_KIEL_DEUTSCHLANDSTIPENDIUM_PDF_URL = "https://www.uni-kiel.de/gf-praesidi
 GERMANY_SOURCES = (
     {"name": "DAAD Pakistan – Scholarship Programmes for Pakistan", "official_url": "https://www.daad.pk/en/find-funding/daad-scholarship-programmes-for-pakistan/", "source_type": "official_index", "country": "Germany"},
     {"name": "DAAD Pakistan – Scholarship Database", "official_url": "https://www.daad.pk/en/find-funding/scholarship-database/?intention=&onlydaad=0&origin=194&pg=1&q=&status=0&subject=0&tab=&target=194&type=a", "source_type": "official_database", "country": "Germany"},
+    {
+        "name": "DAAD – Development-Related Postgraduate Courses (EPOS)",
+        "title": "Development-Related Postgraduate Courses (EPOS)",
+        "provider_name": "German Academic Exchange Service (DAAD)",
+        "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=50076777",
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "DAAD – Funding Opportunities from Other Organisations", "official_url": "https://www.daad.de/en/studying-in-germany/scholarships/funding-options/", "source_type": "official_index", "country": "Germany"},
     {"name": "German Federal Foreign Office – Scholarship Providers", "official_url": "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/01-stipendien/606688", "source_type": "official_index", "country": "Germany"},
     {"name": "Deutschlandstipendium – Federal Scholarship Programme", "official_url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/home/home_node.html", "programme_urls": ("https://www.deutschlandstipendium.de/deutschlandstipendium/de/studierende/stipendiatin-oder-stipendiat-werden/stipendiatin-oder-stipendiat-werden.html",), "source_type": "government", "country": "Germany"},
