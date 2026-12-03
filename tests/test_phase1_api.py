@@ -197,6 +197,8 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
             ("university_qs_rank", 2001),
             ("professional_experience_years", -0.1),
             ("professional_experience_years", 60.1),
+            ("professional_experience_after_degree_years", -0.1),
+            ("professional_experience_after_degree_years", 60.1),
             ("months_in_germany", -1),
             ("months_in_germany", 1201),
             ("months_remaining_in_program", 121),
@@ -219,6 +221,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
             gre_score=340,
             university_qs_rank=2000,
             professional_experience_years=60,
+            professional_experience_after_degree_years=60,
             months_in_germany=1200,
             months_remaining_in_program=120,
             remaining_semesters_in_program=30,
@@ -233,7 +236,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
     async def test_fractional_cgpa_and_professional_experience_remain_supported(self):
         with patch("app.main._live_results", new=AsyncMock(return_value=[])):
             result = await api.match_profile(
-                self.profile(cgpa=3.45, professional_experience_years=2.5)
+                self.profile(cgpa=3.45, professional_experience_years=2.5, professional_experience_after_degree_years=2.5)
             )
         self.assertEqual(result["total"], 0)
 
