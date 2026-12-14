@@ -2131,7 +2131,7 @@ def _augment_villigst_student_scholarship(
     if "855 euros" in page_text and "992 euros" in page_text:
         _add_curated_field(
             parsed, "funding_summary",
-            "The official page contains inconsistent figures: its overview says up to €855 per month plus €300 for study costs, while a later section says up to €992 per month plus a study-cost allowance. The page does not reconcile the amounts; applicants should confirm the current rate with the provider before relying on either figure.",
+            "The official page contains conflicting figures: its overview says up to €855 per month plus €300 for study costs, while a later section says up to €992 per month plus a study-cost allowance. The page does not reconcile the amounts; applicants should confirm the current rate with the provider before relying on either figure.",
             source_url,
         )
     if "15th january" in page_text and "15th july" in page_text:
