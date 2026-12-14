@@ -161,7 +161,7 @@ def _extract_interaction_text(interaction: Any) -> str:
     for node in _walk_mappings(_read(interaction, "steps", [])):
         if node.get("type") == "text" and isinstance(node.get("text"), str):
             fragments.append(node["text"])
-    return "\\n".join(fragments).strip()
+    return "\n".join(fragments).strip()
 
 
 def _extract_grounding(interaction: Any) -> tuple[list[dict[str, str]], list[str], list[str]]:
