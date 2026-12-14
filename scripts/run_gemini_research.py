@@ -46,6 +46,11 @@ def main() -> int:
             json.dumps(report, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        html_output = args.output.with_suffix(".html")
+        html_output.write_text(
+            render_research_report_html(report),
+            encoding="utf-8",
+        )
     except (GeminiResearchError, OSError, ValueError) as exc:
         print(f"Gemini research failed: {exc}", file=sys.stderr)
         return 1
