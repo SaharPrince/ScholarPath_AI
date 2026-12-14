@@ -11,4 +11,3 @@ venv/
 .coverage
 htmlcov/
 .DS_Store
-research_reports/
