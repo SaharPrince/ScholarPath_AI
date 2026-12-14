@@ -4,7 +4,11 @@ from __future__ import annotations
 import json
 import unittest
 
-from app.gemini_research import (\n    GeminiResearchError,\n    render_research_report_html,\n    research_with_gemini,\n)
+from app.gemini_research import (
+    GeminiResearchError,
+    render_research_report_html,
+    research_with_gemini,
+)
 
 
 OFFICIAL_URL = "https://www.example-university.de/scholarships/international"
@@ -57,6 +61,8 @@ class FakeInteractions:
                                     "type": "url_citation",
                                     "url": OFFICIAL_URL,
                                     "title": "Example University",
+                                    "start_index": 0,
+                                    "end_index": 31,
                                 }
                             ],
                         }
