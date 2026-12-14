@@ -10,6 +10,7 @@ from app.gemini_research import (
     DEFAULT_MODEL,
     DEFAULT_QUERY,
     GeminiResearchError,
+    render_research_report_html,
     research_with_gemini,
 )
 
@@ -54,7 +55,8 @@ def main() -> int:
         bool(candidate["programme_url_matches_grounding"])
         for candidate in candidates
     )
-    print(f"Research report saved: {args.output}")
+    print(f"Research JSON saved: {args.output}")
+    print(f"Research HTML saved: {html_output}")
     print(f"Candidate programmes: {len(candidates)}")
     print(f"Programme URLs present in grounding citations: {cited}")
     print("All candidates still require independent official-source review.")
