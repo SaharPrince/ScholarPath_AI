@@ -16,3 +16,8 @@ dependencies = [
 
 [tool.vercel]
 entrypoint = "app.main:app"
+
+[project.optional-dependencies]
+research = [
+    "google-genai>=3.0,<4.0",
+]
