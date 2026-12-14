@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from app.gemini_research import GeminiResearchError, research_with_gemini
+from app.gemini_research import (\n    GeminiResearchError,\n    render_research_report_html,\n    research_with_gemini,\n)
 
 
 OFFICIAL_URL = "https://www.example-university.de/scholarships/international"
@@ -166,6 +166,15 @@ class GeminiResearchTests(unittest.TestCase):
         )
         self.assertTrue(facts[1]["excerpt_truncated_for_source_limit"])
         self.assertTrue(facts[1]["statement_truncated_for_source_limit"])
+
+
+    def test_html_report_renders_search_suggestions_and_citations(self):
+        report = research_with_gemini("Research scholarships.", client=FakeClient())
+        page = render_research_report_html(report)
+        self.assertIn("<div>Google Search Suggestions</div>", page)
+        self.assertIn('href="https://www.example-university.de/scholarships/international"', page)
+        self.assertIn("[1]</a>", page)
+        self.assertIn("Research leads only", page)
 
 
 if __name__ == "__main__":
