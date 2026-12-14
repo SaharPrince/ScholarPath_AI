@@ -79,6 +79,44 @@ class ExtractedPage:
     criteria_sources: dict[tuple[str, str, str], str] = field(default_factory=dict)
 
 
+def _add_curated_criterion(
+    parsed: ExtractedPage,
+    kind: str,
+    label: str,
+    statement: str,
+    evidence_url: str,
+) -> None:
+    """Attach a provider-specific fact while retaining its official provenance."""
+    statement = _clean(statement)
+    if not statement:
+        return
+    item = (kind, label, statement)
+    if item not in parsed.criteria:
+        parsed.criteria.append(item)
+    parsed.criteria_sources[item] = evidence_url
+    evidence_item = ("eligibility", statement)
+    if evidence_item not in parsed.evidence:
+        parsed.evidence.append(evidence_item)
+    parsed.evidence_sources[evidence_item] = evidence_url
+
+
+def _add_curated_field(
+    parsed: ExtractedPage,
+    name: str,
+    value: str,
+    evidence_url: str,
+) -> None:
+    """Set a curated field and record the page that supports it."""
+    value = _clean(value)
+    if not value:
+        return
+    parsed.fields[name] = value
+    evidence_item = (name, value)
+    if evidence_item not in parsed.evidence:
+        parsed.evidence.append(evidence_item)
+    parsed.evidence_sources[evidence_item] = evidence_url
+
+
 def _clean(value: str) -> str:
     """Collapse whitespace and repair known missing-space joins in extracted page text."""
     # Strip invisible formatting characters copied from SharePoint pages.
@@ -1799,6 +1837,387 @@ def _augment_villigst_doctoral_faq(
             "Doctoral project stage",
             "Applicants whose doctoral project is already in its final phase cannot be considered.",
         )
+    return parsed
+
+
+
+
+GOETTINGEN_EMERGENCY_GRANT_URL = "https://www.uni-goettingen.de/en/516678.html"
+GOETTINGEN_ACADEMIC_BURSARY_URL = "https://www.uni-goettingen.de/en/516679.html"
+AVICENNA_INTERNATIONAL_PROGRAMME_URL = "https://www.avicenna-studienwerk.de/internationales-stipendienprogramm/"
+VILLIGST_STUDENT_SCHOLARSHIP_URL = "https://www.evstudienwerk.de/english/scholarship-for-students/"
+VILLIGST_DOCTORAL_SCHOLARSHIP_URL = "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/"
+
+
+def _augment_goettingen_emergency_grant(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = GOETTINGEN_EMERGENCY_GRANT_URL,
+) -> ExtractedPage:
+    """Capture Göttingen's emergency grant without inventing an award amount or deadline."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+    parsed.title = "Emergency Grants for Students in Financial Difficulty"
+    parsed.provider_name = "University of Göttingen"
+
+    if (
+        "international students" in page_text
+        and ("financial difficulty" in page_text or "financial difficulties" in page_text)
+        and ("3rd semester" in page_text or "third semester" in page_text)
+    ):
+        _add_curated_criterion(
+            parsed, "eligibility", "International student status and study stage",
+            "The grant is for international students at the University of Göttingen who are normally at least in their third semester.",
+            source_url,
+        )
+    if "financed most" in page_text and ("unexpected financial difficulty" in page_text or "unexpected financial difficulties" in page_text):
+        _add_curated_criterion(
+            parsed, "eligibility", "Financial circumstances",
+            "Applicants must have financed most of their studies themselves and be experiencing unexpected financial difficulty while studying at Göttingen.",
+            source_url,
+        )
+    if "maximum of six months" in page_text:
+        _add_curated_field(
+            parsed, "funding_summary",
+            "Short-term partial financial support for up to six months. The university states that the support does not cover all living expenses; no fixed amount is published on this page.",
+            source_url,
+        )
+    if "beihilfe@uni-goettingen.de" in page_text:
+        _add_curated_criterion(
+            parsed, "application_requirements", "Contact before applying",
+            "Applicants should contact the University of Göttingen International Office for detailed information and advice before applying.",
+            source_url,
+        )
+    parsed.application_status = _classify_application_status(
+        page_text, _parse_deadline_date(parsed.fields.get("deadline_text")), parsed.fields.get("application_status")
+    )
+    _add_curated_field(parsed, "application_status", parsed.application_status, source_url)
+    return parsed
+
+
+def _augment_goettingen_academic_bursary(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = GOETTINGEN_ACADEMIC_BURSARY_URL,
+) -> ExtractedPage:
+    """Capture Göttingen's DAAD-funded completion bursary with its thesis-registration gate."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+    parsed.title = "Academic Degree Bursaries for International Students"
+    parsed.provider_name = "University of Göttingen"
+
+    if "international students" in page_text and "partial scholarships" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "International student status",
+            "The bursaries are partial scholarships for international students at the University of Göttingen.",
+            source_url,
+        )
+    if "financed most" in page_text and ("about to complete" in page_text or "completing their studies" in page_text):
+        _add_curated_criterion(
+            parsed, "eligibility", "Study completion and self-financing",
+            "Applicants must have financed most of their studies themselves and be approaching completion of their studies at the University of Göttingen.",
+            source_url,
+        )
+    if "registered the written thesis" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Thesis registration",
+            "Applicants must have registered the written thesis for their current course of study.",
+            source_url,
+        )
+    if "maximum of six months" in page_text:
+        _add_curated_field(
+            parsed, "funding_summary",
+            "Partial bursary support for a maximum of six months. The official page does not publish a fixed amount.",
+            source_url,
+        )
+    if "beihilfe@uni-goettingen.de" in page_text:
+        _add_curated_criterion(
+            parsed, "application_requirements", "Contact for application advice",
+            "Applicants should contact the University of Göttingen International Office for information and advice about the bursary.",
+            source_url,
+        )
+    parsed.application_status = _classify_application_status(
+        page_text, _parse_deadline_date(parsed.fields.get("deadline_text")), parsed.fields.get("application_status")
+    )
+    _add_curated_field(parsed, "application_status", parsed.application_status, source_url)
+    return parsed
+
+
+def _augment_avicenna_international_programme(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = AVICENNA_INTERNATIONAL_PROGRAMME_URL,
+) -> ExtractedPage:
+    """Extract the Avicenna ISP's international study routes, status and distinct funding rates."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+    parsed.title = "Avicenna International Scholarship Programme"
+    parsed.provider_name = "Avicenna Studienwerk"
+
+    if "international muslim" in page_text and ("studierende" in page_text or "students" in page_text):
+        _add_curated_criterion(
+            parsed, "eligibility", "Intended applicant group",
+            "The programme is intended for international Muslim students and doctoral candidates; the provider also names imams and religious personnel as target groups.",
+            source_url,
+        )
+    if "überdurchschnittliches leistungspotential" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Academic potential",
+            "Applicants must demonstrate above-average potential for study or research.",
+            source_url,
+        )
+    if "soziales, kulturelles oder politisches engagement" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Social or civic engagement",
+            "Applicants must demonstrate social, cultural or political engagement.",
+            source_url,
+        )
+    if "masterstudium oder promotion" in page_text and "staatlich anerkannten hochschule" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Eligible study route",
+            "Applicants must intend to pursue a master's degree or doctorate at a state-recognised higher-education institution in Germany.",
+            source_url,
+        )
+    if "praktische ausbildung beim islamkolleg deutschland" in page_text:
+        _add_curated_criterion(
+            parsed, "application_requirements", "Theology applicants",
+            "Applicants intending to pursue theology must complete practical training at Islamkolleg Deutschland.",
+            source_url,
+        )
+    if "bildungsinländer" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Provider-defined Bildungsinländer category",
+            "The provider states that applicants it classifies as Bildungsinländer:innen are not eligible. This is the provider's specific German administrative category and should not be inferred from nationality alone.",
+            source_url,
+        )
+    if "bachelorstudium" in page_text and "nicht förderfähig" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Bachelor's study",
+            "Bachelor's degree study is listed as ineligible for the International Scholarship Programme.",
+            source_url,
+        )
+    if "teilzeit" in page_text and "nicht förderfähig" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Part-time study",
+            "Part-time study is listed as ineligible for the International Scholarship Programme.",
+            source_url,
+        )
+    if "staatsexamen" in page_text and "nicht förderfähig" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "State examination programmes",
+            "State examination programmes (Staatsexamen) are listed as ineligible.",
+            source_url,
+        )
+    if "doppelförderung" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Concurrent scholarship funding",
+            "Double funding through another gifted-student scholarship foundation is excluded.",
+            source_url,
+        )
+    if "zweiten masterstudium" in page_text or "zweite promotion" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Second degree route",
+            "Funding for a second master's degree or a second doctorate is excluded.",
+            source_url,
+        )
+
+    funding_markers = ("844 €", "1275 €", "1275€")
+    if any(marker in page_text for marker in funding_markers) and "mobilitätspauschale" in page_text:
+        _add_curated_field(
+            parsed, "funding_summary",
+            "Study route: €844 monthly stipend, plus a €100 monthly health-insurance subsidy and €100 monthly mobility allowance. Doctoral route: €1,275 monthly stipend, plus a €100 monthly health-insurance subsidy and €100 monthly mobility allowance. The page also lists conditional benefits: a €276 family supplement, a one-time €100/€50 start or book allowance, and a €2,050 doctoral printing-cost grant. These additional benefits are subject to the stated conditions and available funds.",
+            source_url,
+        )
+    if "gesamte dauer des masterstudiums" in page_text and "36 monate" in page_text:
+        _add_curated_criterion(
+            parsed, "other_information", "Funding duration",
+            "Master's funding is provided for the standard duration of the degree, with possible extension; doctoral funding is available for a maximum of 36 months.",
+            source_url,
+        )
+
+    if "01.03." in page_text and "15.04.2026" in page_text:
+        _add_curated_field(
+            parsed, "deadline_text",
+            "01 March–15 April 2026 for funding beginning 1 October 2026; this published application window has ended.",
+            source_url,
+        )
+        _add_curated_field(parsed, "deadline_date", "2026-04-15", source_url)
+    if (
+        "eine bewerbung ist aktuell nicht möglich" in page_text
+        or "bewerbungsportal ist momentan geschlossen" in page_text
+        or "bewerbungsportal ist derzeit geschlossen" in page_text
+    ):
+        parsed.application_status = "closed"
+        _add_curated_field(parsed, "application_status", "closed", source_url)
+    if not parsed.fields.get("application_url"):
+        application_link = root.find("a", href=re.compile(r"bewerbung\.avicenna-studienwerk\.de", re.I))
+        if application_link:
+            _add_curated_field(parsed, "application_url", str(application_link.get("href")), source_url)
+    return parsed
+
+
+def _augment_villigst_student_scholarship(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = VILLIGST_STUDENT_SCHOLARSHIP_URL,
+) -> ExtractedPage:
+    """Capture Villigst student rules while surfacing rather than resolving its funding discrepancy."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+    parsed.title = "Evangelisches Studienwerk Scholarship for Students"
+    parsed.provider_name = "Evangelisches Studienwerk"
+
+    if "proven social commitment" in page_text and "suitability for the course of studies" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Social commitment and study suitability",
+            "Applicants must demonstrate social commitment and suitability for their chosen course of study.",
+            source_url,
+        )
+    if "membership in a protestant church" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Protestant church membership",
+            "Membership in a Protestant church is a formal criterion, but the provider says exceptions are possible and non-members may apply for committee review.",
+            source_url,
+        )
+    if "section 8 of the german federal training assistance act" in page_text or "section 8" in page_text and "bafög" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Citizenship category",
+            "The provider accepts citizens of an EU member or accession country, or applicants with another citizenship that qualifies under Section 8 of the German Federal Training Assistance Act (BAföG). The provider also describes support for German citizens studying at universities elsewhere in Europe.",
+            source_url,
+        )
+    if "good german language skills" in page_text and ("testdaf" in page_text or "dsh" in page_text):
+        _add_curated_criterion(
+            parsed, "language_requirements", "German language proficiency",
+            "Applicants without German citizenship must demonstrate good German-language skills; the page names DSH and TestDaF.",
+            source_url,
+        )
+    if "valid qualification for university studies" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "University entrance qualification",
+            "Applicants must hold a valid qualification for university studies.",
+            source_url,
+        )
+    if "3rd subject-related semester" in page_text or "third subject-related semester" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Study progress at application",
+            "At the time of application, students must not have advanced beyond the third subject-related semester.",
+            source_url,
+        )
+    if "double degree" in page_text and "first commenced" in page_text:
+        _add_curated_criterion(
+            parsed, "application_requirements", "Double-degree semester calculation",
+            "For applicants pursuing a double degree, the semester count in the course first commenced is decisive.",
+            source_url,
+        )
+    if "older than 45" in page_text and "special application" in page_text:
+        _add_curated_criterion(
+            parsed, "application_requirements", "Applicants older than 45",
+            "Applicants older than 45 must submit a separate special application; the page does not describe this as an automatic exclusion.",
+            source_url,
+        )
+    if "part-time studies" in page_text and ("cannot support" in page_text or "cannot be supported" in page_text):
+        _add_curated_criterion(
+            parsed, "ineligibility", "Part-time study",
+            "Part-time study is not supported by this scholarship.",
+            source_url,
+        )
+    if "exclusively apply for support for a masters course" in page_text or "exclusively apply for support for a master" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Master's-only or second-course applications",
+            "The provider says applicants cannot apply exclusively for support for a master's course or a second course of study.",
+            source_url,
+        )
+
+    if "855 euros" in page_text and "992 euros" in page_text:
+        _add_curated_field(
+            parsed, "funding_summary",
+            "The official page contains inconsistent figures: its overview says up to €855 per month plus €300 for study costs, while a later section says up to €992 per month plus a study-cost allowance. The page does not reconcile the amounts; applicants should confirm the current rate with the provider before relying on either figure.",
+            source_url,
+        )
+    if "15th january" in page_text and "15th july" in page_text:
+        _add_curated_field(
+            parsed, "deadline_text",
+            "Recurring annual deadlines: 15 January for acceptance for the winter semester and 15 July for acceptance for the summer semester. These are recurring provider deadlines; no calendar year is stated on the page.",
+            source_url,
+        )
+    if not parsed.fields.get("application_url"):
+        application_url = _find_application_url(root, source_url)
+        if application_url:
+            _add_curated_field(parsed, "application_url", application_url, source_url)
+    parsed.application_status = _classify_application_status(
+        page_text, _parse_deadline_date(parsed.fields.get("deadline_text")), parsed.fields.get("application_status")
+    )
+    _add_curated_field(parsed, "application_status", parsed.application_status, source_url)
+    return parsed
+
+
+def _augment_villigst_doctoral_scholarship(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = VILLIGST_DOCTORAL_SCHOLARSHIP_URL,
+) -> ExtractedPage:
+    """Capture Villigst doctoral requirements, current funding and recurring deadlines."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+    parsed.title = "Evangelisches Studienwerk Doctoral Scholarship"
+    parsed.provider_name = "Evangelisches Studienwerk"
+
+    if "membership of a protestant church" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Protestant church membership",
+            "Membership of a Protestant church is a formal criterion; the provider's doctoral FAQ describes justified exceptions.",
+            source_url,
+        )
+    if "above-average study and examination performance" in page_text:
+        _add_curated_criterion(
+            parsed, "academic_requirements", "Academic performance",
+            "Applicants must have above-average study and examination performance; the page gives final grades of at least 'good' (or 'fully satisfactory' in law) as its stated standard.",
+            source_url,
+        )
+    if "degree giving entitlement to a doctorate" in page_text:
+        _add_curated_criterion(
+            parsed, "eligibility", "Doctoral qualification",
+            "Applicants must hold a degree that gives entitlement to pursue a doctorate.",
+            source_url,
+        )
+    if "admission to the doctorate by the university" in page_text:
+        _add_curated_criterion(
+            parsed, "doctoral_admission", "Admission to doctoral studies",
+            "Applicants must have admission to the doctorate from the university.",
+            source_url,
+        )
+    if "foreign degree" in page_text and "university in the federal republic of germany" in page_text:
+        _add_curated_criterion(
+            parsed, "doctoral_admission", "Applicants with a foreign degree",
+            "Applicants with a foreign degree may apply if they have been admitted to a university in Germany for doctoral study.",
+            source_url,
+        )
+    if "work is already in the final phase cannot be considered" in page_text:
+        _add_curated_criterion(
+            parsed, "ineligibility", "Doctoral project stage",
+            "Applicants whose doctoral work is already in its final phase cannot be considered.",
+            source_url,
+        )
+    if "1.750 euro" in page_text or "1,750 euro" in page_text:
+        _add_curated_field(
+            parsed, "funding_summary",
+            "€1,750 per month plus a €100 monthly research allowance. The scholarship is initially awarded for three years and may be extended, up to a maximum of four and a half years.",
+            source_url,
+        )
+    if "first business day in december" in page_text and "first business day in june" in page_text:
+        _add_curated_field(
+            parsed, "deadline_text",
+            "Recurring annual application windows: 1 September to the first business day in December, and 1 March to the first business day in June. No calendar year is specified on the provider page.",
+            source_url,
+        )
+    if not parsed.fields.get("application_url"):
+        application_url = _find_application_url(root, source_url)
+        if application_url:
+            _add_curated_field(parsed, "application_url", application_url, source_url)
+    parsed.application_status = _classify_application_status(
+        page_text, _parse_deadline_date(parsed.fields.get("deadline_text")), parsed.fields.get("application_status")
+    )
+    _add_curated_field(parsed, "application_status", parsed.application_status, source_url)
     return parsed
 
 
@@ -3959,6 +4378,11 @@ def augment_curated_programme(
         (REGENSBURG_DEUTSCHLANDSTIPENDIUM_URL, _augment_regensburg_deutschlandstipendium),
         (GOETTINGEN_DEUTSCHLANDSTIPENDIUM_URL, _augment_goettingen_deutschlandstipendium),
         (GOETTINGEN_NIEDERSACHSENSTIPENDIUM_URL, _augment_goettingen_niedersachsenstipendium),
+        (GOETTINGEN_EMERGENCY_GRANT_URL, _augment_goettingen_emergency_grant),
+        (GOETTINGEN_ACADEMIC_BURSARY_URL, _augment_goettingen_academic_bursary),
+        (AVICENNA_INTERNATIONAL_PROGRAMME_URL, _augment_avicenna_international_programme),
+        (VILLIGST_STUDENT_SCHOLARSHIP_URL, _augment_villigst_student_scholarship),
+        (VILLIGST_DOCTORAL_SCHOLARSHIP_URL, _augment_villigst_doctoral_scholarship),
         (TUEBINGEN_DEUTSCHLANDSTIPENDIUM_URL, _augment_tuebingen_deutschlandstipendium),
         (KLU_DEUTSCHLANDSTIPENDIUM_URL, _augment_klu_deutschlandstipendium),
         (OSKAR_KARL_FORSTER_URL, _augment_oskar_karl_forster),

@@ -22,6 +22,7 @@ from app.extraction import (
     _parse_deadline_date,
     augment_curated_programme,
     parse_scholarship_page,
+    _augment_villigst_doctoral_faq,
 )
 from app.source_catalog import GERMANY_SOURCES
 
@@ -355,6 +356,19 @@ async def discover_live_scholarships() -> list[dict]:
                 candidate_title,
                 source.get("provider_name") or source.get("name"),
             )
+            programme_followups = source.get("programme_eligibility_urls", {}).get(url, ())
+            if parsed and isinstance(programme_followups, str):
+                programme_followups = (programme_followups,)
+            if parsed:
+                for followup_url in programme_followups:
+                    followup_html, followup_error = await fetch(followup_url, source["name"])
+                    if followup_html:
+                        parsed = _augment_villigst_doctoral_faq(parsed, followup_html, followup_url)
+                    else:
+                        logger.warning(
+                            "Curated programme follow-up unavailable: source=%s url=%s error=%s",
+                            source["name"], followup_url, followup_error or "no response body",
+                        )
             host = _normalized_host(url)
             links = _candidate_links(html, url, host) if host else []
             return (_as_record(parsed, source, url) if parsed else None), links, html

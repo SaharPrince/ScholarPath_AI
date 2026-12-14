@@ -40,6 +40,7 @@ async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
                 await asyncio.sleep(0.5)
                 continue
             response.raise_for_status()
+            _assert_same_official_host(url, str(response.url))
             content_type = response.headers.get("content-type", "").lower()
             if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
                 raise ValueError(f"Expected HTML, received {content_type or 'unknown content type'}")
@@ -52,6 +53,22 @@ async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
     raise RuntimeError(f"Unable to fetch official page after retry: {url}")
 
 
+def _normalized_hostname(url: str) -> str:
+    """Normalize a hostname without treating a different provider as an alias."""
+    return (urlparse(url).hostname or "").casefold().removeprefix("www.").rstrip(".")
+
+
+def _assert_same_official_host(requested_url: str, final_url: str) -> None:
+    """Reject a redirect that leaves the official provider's hostname."""
+    requested_host = _normalized_hostname(requested_url)
+    final_host = _normalized_hostname(final_url)
+    if not requested_host or requested_host != final_host:
+        raise ValueError(
+            f"Refusing cross-domain redirect from {requested_host or 'unknown host'} "
+            f"to {final_host or 'unknown host'}"
+        )
+
+
 def _is_transient_failure(error: Exception) -> bool:
     """Distinguish temporary network/5xx failures from permanent bad URLs."""
     if isinstance(error, httpx.TransportError):
@@ -60,35 +77,44 @@ def _is_transient_failure(error: Exception) -> bool:
     return status_code is not None and 500 <= status_code < 600
 
 
-def _programme_candidate_title(source: dict | None, url: str) -> str | None:
-    """Supply a grounded programme name when checking a curated detail page.
+def _normalized_page_key(url: str) -> tuple[str, str, str, str]:
+    parsed = urlparse(url)
+    return (
+        parsed.scheme.casefold(),
+        _normalized_hostname(url),
+        parsed.path.rstrip("/") or "/",
+        parsed.query,
+    )
 
-    Many official pages use generic headings such as "Basic Principles" or
-    German titles such as "Stipendien". Their catalogue entry already names
-    the specific programme, so use that name as parser context rather than
-    treating a generic page heading as proof that the page is not an award.
-    Broad index pages do not receive this override.
-    """
+
+def _programme_candidate_title(source: dict | None, requested_url: str) -> str | None:
+    """Use the catalogue's original programme URL even when its path redirects."""
     if not source:
         return None
-    explicit_title = source.get("programme_titles", {}).get(url)
-    if explicit_title:
-        return explicit_title
+    requested_key = _normalized_page_key(requested_url)
+    for url, title in source.get("programme_titles", {}).items():
+        if _normalized_page_key(url) == requested_key and title:
+            return title
     is_curated_detail = (
-        url in source.get("programme_urls", ())
+        any(_normalized_page_key(url) == requested_key for url in source.get("programme_urls", ()))
         or source.get("source_type") in {"official_programme", "government"}
     )
     return source.get("name") if is_curated_detail else None
 
 
-def _parse_curated_page(html: str, final_url: str, source: dict | None):
-    """Use the same provider-specific extraction rules as request-time discovery."""
-    title = _programme_candidate_title(source, final_url)
+def _parse_curated_page(
+    html: str,
+    requested_url: str,
+    final_url: str,
+    source: dict | None,
+):
+    """Parse the fetched representation but match provider rules against its requested URL."""
+    title = _programme_candidate_title(source, requested_url)
     parsed = parse_scholarship_page(html, final_url, title)
     return augment_curated_programme(
         parsed,
         html,
-        final_url,
+        requested_url,
         title,
         (source.get("provider_name") or source.get("name")) if source else None,
     )
@@ -224,7 +250,7 @@ async def main() -> None:
             source = curated_programme_sources.get(url)
             try:
                 html, final_url = await get_page(client, url)
-                parsed = _parse_curated_page(html, final_url, source)
+                parsed = _parse_curated_page(html, url, final_url, source)
                 return url, final_url, parsed, None
             except Exception as exc:
                 return url, None, None, exc
