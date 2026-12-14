@@ -16,4 +16,3 @@ dependencies = [
 
 [tool.vercel]
 entrypoint = "app.main:app"
-
