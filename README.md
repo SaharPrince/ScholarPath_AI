@@ -93,28 +93,6 @@ The scholarship list and detail endpoints do not read from a persisted scholarsh
 
 5. Open `http://127.0.0.1:8000`.
 
-## Optional Gemini research workflow
-
-Gemini is an optional research assistant for finding potential scholarship programmes. It is deliberately kept outside the student-facing live discovery and matching request path.
-
-Install the optional research dependencies:
-
-```bash
-python -m pip install -r requirements-research.txt
-```
-
-Set an API key in your local environment. The Google Gen AI SDK accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`; do not paste keys into source files, commit them, or add them to public issue comments. For a research run:
-
-```bash
-python scripts/run_gemini_research.py --output research_reports/germany-scholarships.json
-```
-
-The command writes both a JSON data report and a local HTML research report. The HTML report displays the Search Suggestions and cited source links returned by Gemini. You can change the research question with `--query` and select a different supported model with `--model` or `GEMINI_RESEARCH_MODEL`. The default query searches for current individual German scholarship programmes that may be relevant to Pakistani students.
-
-The researcher makes two Gemini API calls: first it uses Google Search grounding and captures URL citations; then it converts the cited research into a validated JSON structure without invoking another search tool. The report preserves Google Search query/suggestion metadata and clearly marks every result as a research lead. Google API access, model availability, grounding availability, and charges depend on the Google project/account configuration; check the current Google AI pricing and terms before running it.
-
-**Research is not verification.** A URL matching a Gemini citation does not prove that it is an official provider page, that the page is current, or that Gemini interpreted it correctly. No Gemini result is imported automatically, saved as a scholarship, or used by the matcher. A developer must open the provider's official page, confirm every relevant fact and the current application cycle, and only then make a separately reviewed catalogue change with regression tests. Missing or conflicting facts remain unresolved.
-
 ## Tests
 
 Run the complete test suite:
