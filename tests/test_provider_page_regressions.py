@@ -1,0 +1,229 @@
+"""Offline regression tests for official German scholarship page extraction."""
+import unittest
+
+from app.extraction import (
+    _parse_deadline_date,
+    augment_curated_programme,
+    parse_scholarship_page,
+)
+from app.source_catalog import GERMANY_SOURCES
+
+
+AVICENNA_URL = "https://www.avicenna-studienwerk.de/internationales-stipendienprogramm/"
+VILLIGST_STUDENT_URL = "https://www.evstudienwerk.de/english/scholarship-for-students/"
+VILLIGST_DOCTORAL_URL = "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/"
+GOETTINGEN_EMERGENCY_URL = "https://www.uni-goettingen.de/en/516678.html"
+GOETTINGEN_BURSARY_URL = "https://www.uni-goettingen.de/en/516679.html"
+
+
+def parse_curated(html, url, title, provider):
+    parsed = parse_scholarship_page(html, url, title)
+    return augment_curated_programme(parsed, html, url, title, provider)
+
+
+class ProviderPageRegressionTests(unittest.TestCase):
+    def test_avicenna_isp_extracts_closed_status_deadline_funding_and_exclusions(self):
+        html = """
+        <html><head><title>Internationales Stipendienprogramm (ISP) – Avicenna-Studienwerk e.V.</title></head>
+        <body><main><article><div class="entry-content">
+          <p>Das internationale Stipendienprogramm fördert internationale muslimische Studierende und Promovierende.</p>
+          <p>Eine Bewerbung ist aktuell nicht möglich.</p>
+          <h2>Finanzielle Förderung</h2>
+          <p>Die finanzielle Förderung besteht aus einem monatlichen Stipendium. Die Stipendien müssen nicht zurückgezahlt werden.</p>
+          <h4>Studienförderung</h4>
+          <h5>844 €</h5><p>monatliche Stipendienrate</p>
+          <h5>100 €</h5><p>monatlicher Zuschuss zur Krankenversicherung</p>
+          <h5>100 €</h5><p>monatliche Mobilitätspauschale</p>
+          <h4>Promotionsförderung</h4>
+          <h5>1275 €</h5><p>monatliche Stipendienrate</p>
+          <h5>100 €</h5><p>monatlicher Zuschuss zur Krankenversicherung</p>
+          <h5>100 €</h5><p>monatliche Mobilitätspauschale</p>
+          <p>Das Stipendienprogramm richtet sich an internationale Studierende und Promovierende,
+          die an einer Hochschule in Deutschland ein Masterstudium oder eine Promotion absolvieren wollen.</p>
+          <h4>Bewerbungsvoraussetzungen</h4>
+          <ul>
+            <li>Überdurchschnittliches Leistungspotential für das Studium/die Forschung</li>
+            <li>Soziales, kulturelles oder politisches Engagement</li>
+            <li>Masterstudium oder Promotion an einer staatlich anerkannten Hochschule in Deutschland</li>
+            <li>Praktische Ausbildung beim Islamkolleg Deutschland, sofern ein Theologiestudium angestrebt wird</li>
+            <li>Nicht förderfähig: Bachelorstudium</li>
+            <li>Studium in Teilzeit</li>
+            <li>Staatsexamen</li>
+          </ul>
+          <p>Die Doppelförderung durch andere Begabtenförderwerke sowie die Förderung eines zweiten Masterstudiums oder einer zweiten Promotion sind ausgeschlossen.</p>
+          <p>Das Bewerbungsportal ist momentan geschlossen.</p>
+          <h3>Bewerbungszeitraum:</h3><p>01.03. – 15.04.2026</p>
+          <a href="https://bewerbung.avicenna-studienwerk.de/">JETZT BEWERBEN</a>
+        </div></article></main></body></html>
+        """
+        parsed = parse_curated(
+            html, AVICENNA_URL,
+            "Avicenna Studienwerk – International Scholarship Programme",
+            "Avicenna Studienwerk",
+        )
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.application_status, "closed")
+        self.assertEqual(parsed.fields.get("deadline_date"), "2026-04-15")
+        self.assertEqual(_parse_deadline_date(parsed.fields.get("deadline_text")), "2026-04-15")
+        funding = parsed.fields.get("funding_summary", "")
+        self.assertIn("€844", funding)
+        self.assertIn("€1,275", funding)
+        self.assertIn("€100", funding)
+        self.assertEqual(
+            parsed.fields.get("application_url"),
+            "https://bewerbung.avicenna-studienwerk.de/",
+        )
+        self.assertTrue(any(kind == "ineligibility" and "Bachelor" in statement for kind, _, statement in parsed.criteria))
+        self.assertTrue(any(url == AVICENNA_URL for url in parsed.evidence_sources.values()))
+        self.assertTrue(any(url == AVICENNA_URL for url in parsed.criteria_sources.values()))
+
+    def test_villigst_student_page_keeps_exception_routes_funding_conflict_and_recurring_deadlines(self):
+        html = """
+        <html><head><title>Scholarship for students » Evangelisches Studienwerk Villigst</title></head>
+        <body><article><h1>Scholarship for students</h1><main><div id="the-blocks">
+          <section class="block block-textabschnitt">
+            <h2>Scholarships for Students</h2>
+            <p>Our financial scholarship includes up to 855 Euros monthly plus 300 Euros for cost of studies.</p>
+            <p>Evangelisches Studienwerk awards scholarships for studying at universities in Germany.</p>
+            <p>The financial scholarship includes up to 992 Euros monthly plus an allowance for cost of studies.</p>
+            <h2>Requirements for the application for a scholarship</h2>
+            <ul>
+              <li>Proven social commitment and proven suitability for the course of studies.</li>
+              <li>Membership in a Protestant church (exceptions are possible: non-members may apply for committee review).</li>
+              <li>Citizenship of an EU member or accession country or other citizenship in accordance with Section 8 of the German Federal Training Assistance Act (BAföG).</li>
+              <li>For applicants without German citizenship: good German language skills (DSH or TestDaF).</li>
+              <li>Valid qualification for university studies.</li>
+              <li>At the time of application, students must not have advanced beyond the 3rd subject-related semester.</li>
+              <li>Applicants older than 45 must also enclose a special application.</li>
+            </ul>
+            <p>We cannot support any students in part-time studies.</p>
+            <p>It is not possible to exclusively apply for support for a Masters course or a second course of studies.</p>
+            <h2>Application deadlines and fees</h2>
+            <p>The application deadline for acceptance for the winter semester is 15th January.</p>
+            <p>The application deadline for acceptance for the summer semester is 15th July.</p>
+            <p>The processing charge is 12 euros.</p>
+            <a href="https://www.villigst.net/ESW/bew/startbew.nsf/MailNeuesPasswort?OpenForm&bewerbertyp=GF">Go to the online application portal</a>
+          </section>
+        </div></main></article></body></html>
+        """
+        parsed = parse_curated(
+            html, VILLIGST_STUDENT_URL,
+            "Evangelisches Studienwerk Scholarship for Students",
+            "Evangelisches Studienwerk",
+        )
+        self.assertIsNotNone(parsed)
+        self.assertIn("conflicting figures", parsed.fields.get("funding_summary", ""))
+        self.assertIn("€855", parsed.fields.get("funding_summary", ""))
+        self.assertIn("€992", parsed.fields.get("funding_summary", ""))
+        deadline = parsed.fields.get("deadline_text", "")
+        self.assertIn("15 January", deadline)
+        self.assertIn("15 July", deadline)
+        self.assertIsNone(_parse_deadline_date(deadline))
+        joined = " ".join(statement for _, _, statement in parsed.criteria)
+        self.assertIn("third subject-related semester", joined)
+        self.assertIn("DSH", joined)
+        self.assertIn("exceptions are possible", joined)
+        self.assertIn("older than 45", joined)
+        self.assertEqual(
+            parsed.fields.get("application_url"),
+            "https://www.villigst.net/ESW/bew/startbew.nsf/MailNeuesPasswort?OpenForm&bewerbertyp=GF",
+        )
+
+    def test_villigst_doctoral_page_keeps_recurring_periods_and_final_phase_exclusion(self):
+        html = """
+        <html><head><title>Scholarship for doctoral students » Evangelisches Studienwerk Villigst</title></head>
+        <body><article><h1>Scholarship for doctoral students</h1><main><div id="the-blocks">
+          <section class="block block-textabschnitt">
+            <h2>Our scholarship for doctoral students</h2>
+            <p>The full scholarship is currently 1.750 Euro per month. Doctoral candidates receive a research allowance of 100 Euro.</p>
+            <p>Scholarships are initially granted for three years and may be extended to four and a half years.</p>
+            <p>Applications from doctoral students whose work is already in the final phase cannot be considered for a doctoral scholarship.</p>
+            <h2>Requirements for the application for doctoral scholarship support</h2>
+            <ul>
+              <li>Membership of a Protestant church (exceptions in justified cases).</li>
+              <li>Quickly completed degree.</li>
+              <li>Above-average study and examination performance.</li>
+              <li>Degree giving entitlement to a doctorate.</li>
+              <li>Admission to the doctorate by the university.</li>
+              <li>Students with a foreign degree can apply if admitted to a university in the Federal Republic of Germany for a doctorate.</li>
+            </ul>
+            <h2>Application periods</h2>
+            <p>1.9. to the first business day in December (midnight).</p>
+            <p>1.3. to the first business day in June (midnight).</p>
+            <a href="https://www.villigst.net/ESW/bew/startbew.nsf/MailNeuesPasswort?OpenForm&bewerbertyp=Promotion">Register for the online application for a doctorate</a>
+          </section>
+        </div></main></article></body></html>
+        """
+        parsed = parse_curated(
+            html, VILLIGST_DOCTORAL_URL,
+            "Evangelisches Studienwerk Doctoral Scholarship",
+            "Evangelisches Studienwerk",
+        )
+        self.assertIsNotNone(parsed)
+        funding = parsed.fields.get("funding_summary", "")
+        self.assertIn("€1,750", funding)
+        self.assertIn("€100", funding)
+        deadline = parsed.fields.get("deadline_text", "")
+        self.assertIn("first business day in December", deadline)
+        self.assertIn("first business day in June", deadline)
+        self.assertIsNone(_parse_deadline_date(deadline))
+        self.assertTrue(any(kind == "ineligibility" and "final phase" in statement for kind, _, statement in parsed.criteria))
+        self.assertTrue(any(kind == "doctoral_admission" for kind, _, _ in parsed.criteria))
+
+    def test_goettingen_emergency_grant_fallback_does_not_invent_amount_or_deadline(self):
+        html = """
+        <html><body><main>
+          <h1>Emergency Grants for Students in Financial Difficulty</h1>
+          <p>International students of Göttingen University, regularly at least in their 3rd semester,
+          who find themselves in unexpected financial difficulty while studying at Göttingen University
+          and who have financed most their studies on their own can receive short-term support.</p>
+          <p>The support provides financial assistance without completely covering all living expenses.
+          The scholarships are awarded for a maximum of six months. An application is required.</p>
+          <p>Contact Nina Giebel for detailed information and advice. Email: beihilfe@uni-goettingen.de</p>
+        </main></body></html>
+        """
+        parsed = augment_curated_programme(
+            None, html, GOETTINGEN_EMERGENCY_URL,
+            "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+            "University of Göttingen",
+        )
+        self.assertIsNotNone(parsed)
+        self.assertIn("six months", parsed.fields.get("funding_summary", ""))
+        self.assertNotIn("€", parsed.fields.get("funding_summary", ""))
+        self.assertIsNone(parsed.fields.get("deadline_text"))
+        self.assertTrue(any("third semester" in statement for _, _, statement in parsed.criteria))
+
+    def test_goettingen_academic_bursary_fallback_requires_registered_thesis(self):
+        html = """
+        <html><body><main>
+          <h1>Academic Degree Bursaries</h1>
+          <p>Through DAAD funding, the bursary committee awards partial scholarships to international students.</p>
+          <p>They are intended for students who have financed most of their studies themselves and are about to complete their studies at the University of Göttingen.</p>
+          <p>The scholarships are awarded for a maximum of six months. Applicants must have registered the written thesis of their current course of study.</p>
+        </main></body></html>
+        """
+        parsed = augment_curated_programme(
+            None, html, GOETTINGEN_BURSARY_URL,
+            "University of Göttingen – Academic Degree Bursaries for International Students",
+            "University of Göttingen",
+        )
+        self.assertIsNotNone(parsed)
+        joined = " ".join(statement for _, _, statement in parsed.criteria)
+        self.assertIn("registered the written thesis", joined)
+        self.assertIn("financed most", joined)
+        self.assertIn("six months", parsed.fields.get("funding_summary", ""))
+        self.assertIsNone(parsed.fields.get("deadline_text"))
+
+    def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"].startswith("Evangelisches Studienwerk")
+        )
+        self.assertEqual(
+            source["programme_eligibility_urls"][VILLIGST_DOCTORAL_URL],
+            ("https://www.evstudienwerk.de/english/scholarship-for-doctoral-students-faq/",),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
