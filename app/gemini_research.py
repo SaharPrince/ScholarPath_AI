@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date, datetime, timezone
+import html as html_lib
 import json
 import os
 from typing import Any, Literal
@@ -164,12 +165,15 @@ def _extract_interaction_text(interaction: Any) -> str:
     return "\n".join(fragments).strip()
 
 
-def _extract_grounding(interaction: Any) -> tuple[list[dict[str, str]], list[str], list[str]]:
+def _extract_grounding(
+    interaction: Any,
+) -> tuple[list[dict[str, str]], list[str], list[str], list[dict[str, Any]]]:
     sources: list[dict[str, str]] = []
     seen_urls: set[str] = set()
     search_queries: list[str] = []
     suggestions_html: list[str] = []
     seen_suggestions: set[str] = set()
+    citation_occurrences: list[dict[str, Any]] = []
     steps = _read(interaction, "steps", []) or []
 
     for step in steps:
@@ -180,14 +184,21 @@ def _extract_grounding(interaction: Any) -> tuple[list[dict[str, str]], list[str
                 if annotation_type != "url_citation":
                     continue
                 url = str(_read(annotation, "url", "") or "").strip()
-                if not _safe_https_url(url) or url in seen_urls:
+                if not _safe_https_url(url):
                     continue
                 title = str(_read(annotation, "title", "") or "").strip()
-                sources.append({
+                citation_occurrences.append({
                     "title": title or (urlsplit(url).hostname or url),
                     "url": url,
+                    "start_index": _read(annotation, "start_index"),
+                    "end_index": _read(annotation, "end_index"),
                 })
-                seen_urls.add(url)
+                if url not in seen_urls:
+                    sources.append({
+                        "title": title or (urlsplit(url).hostname or url),
+                        "url": url,
+                    })
+                    seen_urls.add(url)
         if step_type == "google_search_call":
             arguments = _read(step, "arguments", {}) or {}
             queries = _read(arguments, "queries", []) or []
@@ -208,7 +219,12 @@ def _extract_grounding(interaction: Any) -> tuple[list[dict[str, str]], list[str
                     suggestions_html.append(suggestion)
                     seen_suggestions.add(suggestion)
 
-    return sources, list(dict.fromkeys(search_queries)), suggestions_html
+    return (
+        sources,
+        list(dict.fromkeys(search_queries)),
+        suggestions_html,
+        citation_occurrences,
+    )
 
 
 def _word_limited(value: str, limit: int) -> tuple[str, bool]:
@@ -328,7 +344,7 @@ def research_with_gemini(
             ) from exc
 
         research_text = _extract_interaction_text(grounded)
-        sources, search_queries, suggestions_html = _extract_grounding(grounded)
+        sources, search_queries, suggestions_html, citation_occurrences = _extract_grounding(grounded)
         if not research_text:
             raise GeminiResearchError("Gemini returned no usable research text.")
         if not sources:
@@ -419,6 +435,8 @@ def research_with_gemini(
             "query": clean_query,
             "research_status": "candidate_research_only",
             "automatic_catalogue_import": False,
+            "grounded_research_text": research_text,
+            "grounding_citations": citation_occurrences,
             "research_summary": payload.research_summary,
             "candidates": candidates,
             "research_gaps": payload.research_gaps,
@@ -437,3 +455,108 @@ def research_with_gemini(
             close = getattr(active_client, "close", None)
             if callable(close):
                 close()
+
+
+
+def render_research_report_html(report: Mapping[str, Any]) -> str:
+    """Render a local report with Google's supplied suggestions and source links."""
+    research_text = str(report.get("grounded_research_text") or "")
+    sources = report.get("grounded_sources") or []
+    citations = report.get("grounding_citations") or []
+    suggestions = report.get("google_search_suggestions_html") or []
+
+    source_numbers = {
+        source["url"]: index
+        for index, source in enumerate(sources, start=1)
+        if isinstance(source, Mapping) and source.get("url")
+    }
+    valid_ranges = []
+    for citation in citations:
+        if not isinstance(citation, Mapping):
+            continue
+        start = citation.get("start_index")
+        end = citation.get("end_index")
+        url = citation.get("url")
+        if (
+            isinstance(start, int)
+            and isinstance(end, int)
+            and 0 <= start < end <= len(research_text)
+            and url in source_numbers
+        ):
+            valid_ranges.append((start, end, url))
+
+    rendered_parts: list[str] = []
+    cursor = 0
+    for start, end, url in sorted(valid_ranges):
+        if start < cursor:
+            continue
+        rendered_parts.append(html_lib.escape(research_text[cursor:end]))
+        number = source_numbers[url]
+        safe_url = html_lib.escape(url, quote=True)
+        rendered_parts.append(
+            f'<a class="inline-citation" href="{safe_url}" '
+            f'target="_blank" rel="noopener noreferrer">[{number}]</a>'
+        )
+        cursor = end
+    rendered_parts.append(html_lib.escape(research_text[cursor:]))
+    grounded_markup = "".join(rendered_parts)
+
+    source_items = []
+    for index, source in enumerate(sources, start=1):
+        if not isinstance(source, Mapping):
+            continue
+        url = str(source.get("url") or "")
+        title = html_lib.escape(str(source.get("title") or url))
+        safe_url = html_lib.escape(url, quote=True)
+        source_items.append(
+            f'<li><a href="{safe_url}" target="_blank" '
+            f'rel="noopener noreferrer">[{index}] {title}</a></li>'
+        )
+
+    # Google's Search Suggestion markup is inserted unchanged, as supplied.
+    suggestion_markup = "".join(
+        suggestion for suggestion in suggestions if isinstance(suggestion, str)
+    )
+    suggestion_section = ""
+    if suggestion_markup:
+        suggestion_section = (
+            '<section class="search-suggestions" aria-label="Google Search Suggestions">'
+            f"{suggestion_markup}</section>"
+        )
+
+    title = html_lib.escape(str(report.get("query") or "ScholarPath research"))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScholarPath Gemini research report</title>
+  <style>
+    body {{ margin: 0; padding: 2rem 1rem; color: #202124; font: 16px/1.6 Arial, sans-serif; }}
+    main {{ width: 100%; max-width: 960px; margin: 0 auto; }}
+    h1 {{ font-size: 1.35rem; }}
+    .grounded-response, .search-suggestions {{ width: 100%; box-sizing: border-box; }}
+    .grounded-response {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
+    .inline-citation {{ margin-left: .2rem; font-size: .9em; }}
+    .search-suggestions {{ margin-top: 1rem; }}
+    .sources {{ margin-top: 1.5rem; }}
+    .notice {{ margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #ddd; }}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Gemini research — {title}</h1>
+    <section class="grounded-response" aria-label="Grounded research">
+      {grounded_markup}
+    </section>
+    {suggestion_section}
+    <section class="sources" aria-label="Grounding sources">
+      <h2>Sources</h2>
+      <ol>{"".join(source_items)}</ol>
+    </section>
+    <p class="notice">Research leads only. Every programme and claim requires independent
+    review against the current official provider page before it can enter ScholarPath.</p>
+  </main>
+</body>
+</html>
+"""
