@@ -100,7 +100,7 @@ Gemini is an optional research assistant for finding potential scholarship progr
 Install the research extra:
 
 ```bash
-python -m pip install -e ".[research]"
+python -m pip install -r requirements-research.txt
 ```
 
 Set an API key in your local environment. The Google Gen AI SDK accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`; do not paste keys into source files, commit them, or add them to public issue comments. For a research run:
@@ -109,7 +109,7 @@ Set an API key in your local environment. The Google Gen AI SDK accepts `GEMINI_
 python scripts/run_gemini_research.py --output research_reports/germany-scholarships.json
 ```
 
-You can change the research question with `--query` and select a different supported model with `--model` or `GEMINI_RESEARCH_MODEL`. The default query searches for current individual German scholarship programmes that may be relevant to Pakistani students.
+The command writes both a JSON data report and a local HTML research report. The HTML report displays the Search Suggestions and cited source links returned by Gemini. You can change the research question with `--query` and select a different supported model with `--model` or `GEMINI_RESEARCH_MODEL`. The default query searches for current individual German scholarship programmes that may be relevant to Pakistani students.
 
 The researcher makes two Gemini API calls: first it uses Google Search grounding and captures URL citations; then it converts the cited research into a validated JSON structure without invoking another search tool. The report preserves Google Search query/suggestion metadata and clearly marks every result as a research lead. Google API access, model availability, grounding availability, and charges depend on the Google project/account configuration; check the current Google AI pricing and terms before running it.
 
