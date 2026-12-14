@@ -97,7 +97,7 @@ The scholarship list and detail endpoints do not read from a persisted scholarsh
 
 Gemini is an optional research assistant for finding potential scholarship programmes. It is deliberately kept outside the student-facing live discovery and matching request path.
 
-Install the research extra:
+Install the optional research dependencies:
 
 ```bash
 python -m pip install -r requirements-research.txt
