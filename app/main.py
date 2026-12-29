@@ -11,7 +11,12 @@ from fastapi.responses import FileResponse
 from app.config import settings
 from app.currency import CurrencyRateUnavailable, build_conversion, get_currency_snapshot
 from app.germany_guide import get_germany_guide
-from app.live_discovery import clear_last_discovery_report, discover_live_scholarships, get_last_discovery_report
+from app.live_discovery import (
+    _deduplicate_live_records,
+    clear_last_discovery_report,
+    discover_live_scholarships,
+    get_last_discovery_report,
+)
 from app.matching import match_profile_to_scholarships
 from app.source_catalog import GERMANY_SOURCES
 
@@ -212,6 +217,7 @@ _DISCOVERY_STALE_MAX_AGE_SECONDS = 300
 _DISCOVERY_STALE_RETRY_SECONDS = 15
 _discovery_cache_success_at = 0.0
 _discovery_cache_expires_at = 0.0
+_discovery_cache_empty_retry_until = 0.0
 _discovery_cache_lock = asyncio.Lock()
 
 
@@ -250,11 +256,13 @@ def _stale_discovery_snapshot() -> list[dict] | None:
 
 async def _live_results() -> list[dict]:
     global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
-    global _discovery_cache_success_at
+    global _discovery_cache_success_at, _discovery_cache_empty_retry_until
 
     now = monotonic()
     if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
         return copy.deepcopy(_discovery_cache_rows)
+    if _discovery_cache_rows is None and now < _discovery_cache_empty_retry_until:
+        return []
 
     # Single-flight refresh: concurrent visitors share one provider scan instead
     # of launching dozens of duplicate requests to official websites.
@@ -262,9 +270,11 @@ async def _live_results() -> list[dict]:
         now = monotonic()
         if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
             return copy.deepcopy(_discovery_cache_rows)
+        if _discovery_cache_rows is None and now < _discovery_cache_empty_retry_until:
+            return []
         try:
             clear_last_discovery_report()
-            rows = await discover_live_scholarships()
+            rows = _deduplicate_live_records(await discover_live_scholarships())
         except TimeoutError as exc:
             stale_rows = _stale_discovery_snapshot()
             if stale_rows is not None:
@@ -282,14 +292,11 @@ async def _live_results() -> list[dict]:
                 detail="Live discovery could not reach the official sources. Please try again.",
             ) from exc
 
-        _discovery_cache_rows = copy.deepcopy(rows)
-        _discovery_cache_success_at = monotonic()
         report = get_last_discovery_report()
         if report:
             report["status"] = "partial" if report.get("partial") else "complete"
-            _discovery_cache_report = copy.deepcopy(report)
         else:
-            _discovery_cache_report = {
+            report = {
                 "partial": True,
                 "status": "unknown",
                 "total_sources": len(GERMANY_SOURCES),
@@ -302,6 +309,26 @@ async def _live_results() -> list[dict]:
                 "pages_unavailable": 0,
                 "pages_cancelled": 0,
             }
+
+        # An empty partial/unknown scrape is not a successful empty catalogue.
+        # Keep the last-good rows and downgrade them to stale when possible;
+        # otherwise use a short negative-cache window without storing [] as data.
+        if not rows and (report.get("partial") or report.get("status") == "unknown"):
+            stale_rows = _stale_discovery_snapshot()
+            if stale_rows is not None:
+                return stale_rows
+            _discovery_cache_rows = None
+            _discovery_cache_success_at = 0.0
+            _discovery_cache_expires_at = 0.0
+            _discovery_cache_empty_retry_until = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
+            report.update({"partial": True, "status": "partial_empty", "stale": False})
+            _discovery_cache_report = copy.deepcopy(report)
+            return []
+
+        _discovery_cache_rows = copy.deepcopy(rows)
+        _discovery_cache_success_at = monotonic()
+        _discovery_cache_empty_retry_until = 0.0
+        _discovery_cache_report = copy.deepcopy(report)
         _discovery_cache_expires_at = monotonic() + _DISCOVERY_CACHE_TTL_SECONDS
         return copy.deepcopy(_discovery_cache_rows)
 
