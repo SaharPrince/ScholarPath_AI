@@ -749,6 +749,34 @@ html,body{overflow-x:clip}
  .hero h1 em{white-space:normal}
 }
 
+
+/* Keep mobile navbar controls aligned; collapse the live badge before it crowds the theme toggle. */
+@media(max-width:600px){
+ .topbar .nav{
+  height:auto;
+  min-height:64px;
+  flex-wrap:nowrap;
+  gap:10px;
+  padding-top:10px;
+  padding-bottom:10px;
+ }
+ .topbar .brand{flex:0 1 auto;min-width:0;white-space:nowrap}
+ .topbar .navtools{
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  margin-left:auto;
+ }
+ .topbar .navnote{flex:0 1 auto;min-width:0;white-space:nowrap}
+ .topbar .theme-toggle{flex:0 0 auto;white-space:nowrap}
+}
+@media(max-width:400px){
+ .topbar .navnote{display:none!important}
+}
+
 </style>
 </head>
 <body>
