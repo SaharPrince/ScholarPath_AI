@@ -277,6 +277,43 @@ try {
         element.scrollWidth > element.clientWidth
       );
       assert.equal(heroHeadingOverflow, false, "mobile hero headline must fit without horizontal clipping");
+
+      const readNavbarGeometry = () => page.evaluate(() => {
+        const toggle = document.querySelector("#themeToggle");
+        const badge = document.querySelector(".navnote");
+        const bounds = element => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+            width: rect.width, height: rect.height };
+        };
+        const toggleBounds = bounds(toggle);
+        const badgeBounds = bounds(badge);
+        const badgeVisible = getComputedStyle(badge).display !== "none" &&
+          badgeBounds.width > 0 && badgeBounds.height > 0;
+        const overlap = badgeVisible &&
+          toggleBounds.left < badgeBounds.right &&
+          toggleBounds.right > badgeBounds.left &&
+          toggleBounds.top < badgeBounds.bottom &&
+          toggleBounds.bottom > badgeBounds.top;
+        return {
+          toggleVisible: toggleBounds.width > 0 && toggleBounds.height > 0,
+          badgeVisible,
+          overlap
+        };
+      });
+
+      const narrowNavbar = await readNavbarGeometry();
+      assert.equal(narrowNavbar.toggleVisible, true, "narrow mobile theme toggle must remain visible");
+      assert.equal(narrowNavbar.badgeVisible, false,
+        "very narrow mobile navbar should hide the live-source badge rather than crowd the theme toggle");
+      assert.equal(narrowNavbar.overlap, false, "narrow mobile navbar controls must not overlap");
+
+      await page.setViewportSize({ width: 440, height: viewport.height });
+      const compactNavbar = await readNavbarGeometry();
+      assert.equal(compactNavbar.toggleVisible, true, "compact mobile theme toggle must remain visible");
+      assert.equal(compactNavbar.badgeVisible, true, "live-source badge should remain visible when mobile width permits");
+      assert.equal(compactNavbar.overlap, false, "compact mobile navbar toggle and status badge bounding boxes must not overlap");
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
     }
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
