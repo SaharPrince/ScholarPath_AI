@@ -15,8 +15,9 @@ import httpx
 
 from app.discovery import _candidate_links, _daad_database_page_urls, _normalized_host
 from app.extraction import (
+    MAX_RESPONSE_BYTES,
     USER_AGENT,
-    _fetch_page,
+    _safe_official_origin,
     extract_criteria_from_html,
     _is_mandatory_criterion,
     _parse_deadline_date,
@@ -31,7 +32,10 @@ MAX_LIVE_RESULTS = 100
 # Keep each source request short enough to return partial results within
 # common serverless execution limits. Slow sources must not block all others.
 REQUEST_TIMEOUT = httpx.Timeout(3.5, connect=1.5)
-DISCOVERY_BUDGET_SECONDS = 8.0
+DISCOVERY_BUDGET_SECONDS = 25.0
+MAX_REDIRECTS = 3
+MAX_FAILURE_DIAGNOSTICS = 100
+_REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
 MAX_DAAD_INDEX_PAGES = 4
 REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
 logger = logging.getLogger(__name__)
@@ -47,6 +51,122 @@ def clear_last_discovery_report() -> None:
     """Clear stale metadata before starting a new scan."""
     global LAST_DISCOVERY_REPORT
     LAST_DISCOVERY_REPORT = {}
+
+def _page_failure(
+    url: str,
+    error_category: str,
+    message: str,
+    http_status: int | None = None,
+    redirect_target: str | None = None,
+) -> dict:
+    """Build a compact failure result for the scanner and API report."""
+    return {
+        "url": url[:2048],
+        "error_category": error_category,
+        "http_status": http_status,
+        "redirect_target": redirect_target[:2048] if redirect_target else None,
+        "message": message,
+    }
+
+
+async def _fetch_discovery_page(
+    client: httpx.AsyncClient,
+    url: str,
+    allowed_source_url: str | None = None,
+) -> tuple[str | None, dict | None]:
+    """Fetch HTML, following only up to three same-origin public HTTPS redirects."""
+    allowed_origin = _safe_official_origin(allowed_source_url) if allowed_source_url else _safe_official_origin(url)
+    if allowed_origin is None or _safe_official_origin(url) != allowed_origin:
+        return None, _page_failure(
+            url, "invalid_origin", "Page URL is outside its configured public HTTPS origin.",
+        )
+
+    current_url = url
+    redirects_followed = 0
+    try:
+        while True:
+            async with client.stream("GET", current_url) as response:
+                status = response.status_code
+                if status in _REDIRECT_STATUSES:
+                    location = response.headers.get("location", "").strip()
+                    if not location:
+                        return None, _page_failure(
+                            url, "redirect_missing_location",
+                            "Redirect response did not include a Location header.",
+                            http_status=status,
+                        )
+                    target = urljoin(str(response.url), location)
+                    target_origin = _safe_official_origin(target)
+                    if target_origin is None:
+                        scheme = urlparse(target).scheme.casefold()
+                        category = "https_downgrade" if scheme != "https" else "unsafe_redirect_target"
+                        message = (
+                            "Redirect attempted to leave HTTPS."
+                            if category == "https_downgrade"
+                            else "Redirect target uses an IP literal, credentials, or a non-standard port."
+                        )
+                        return None, _page_failure(
+                            url, category, message, http_status=status, redirect_target=target,
+                        )
+                    if target_origin != allowed_origin:
+                        return None, _page_failure(
+                            url, "cross_origin_redirect",
+                            "Redirect target is not on the configured official host.",
+                            http_status=status, redirect_target=target,
+                        )
+                    if redirects_followed >= MAX_REDIRECTS:
+                        return None, _page_failure(
+                            url, "too_many_redirects",
+                            f"Page exceeded the {MAX_REDIRECTS}-redirect limit.",
+                            http_status=status, redirect_target=target,
+                        )
+                    current_url = target
+                    redirects_followed += 1
+                    continue
+
+                if status != 200:
+                    return None, _page_failure(
+                        url, "http_error", f"HTTP {status}", http_status=status,
+                    )
+                if _safe_official_origin(str(response.url)) != allowed_origin:
+                    return None, _page_failure(
+                        url, "redirect_origin_mismatch",
+                        "Final response origin did not match the configured official host.",
+                        http_status=status,
+                    )
+                if "text/html" not in response.headers.get("content-type", "").lower():
+                    return None, _page_failure(
+                        url, "non_html_response", "Page did not return HTML.", http_status=status,
+                    )
+                length = response.headers.get("content-length")
+                if length and length.isdigit() and int(length) > MAX_RESPONSE_BYTES:
+                    return None, _page_failure(
+                        url, "response_too_large", "Page exceeds the response size limit.",
+                        http_status=status,
+                    )
+                chunks = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > MAX_RESPONSE_BYTES:
+                        return None, _page_failure(
+                            url, "response_too_large", "Page exceeded the response size limit.",
+                            http_status=status,
+                        )
+                    chunks.append(chunk)
+                body = b"".join(chunks)
+                try:
+                    decoded = body.decode(response.encoding or "utf-8", errors="replace")
+                except LookupError:
+                    decoded = body.decode("utf-8", errors="replace")
+                return decoded, None
+    except httpx.TimeoutException:
+        return None, _page_failure(url, "request_timeout", "Request timed out.")
+    except httpx.HTTPError as exc:
+        return None, _page_failure(
+            url, "transport_error", f"HTTP request failed: {type(exc).__name__}",
+        )
+
 
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
     "University of Göttingen – Academic Degree Bursaries for International Students",
@@ -317,6 +437,7 @@ async def discover_live_scholarships() -> list[dict]:
     pages_attempted = 0
     pages_unavailable = 0
     pages_cancelled = 0
+    failure_diagnostics: list[dict] = []
     source_completed: list[str] = []
     source_failed: list[str] = []
     source_timed_out: list[str] = []
@@ -327,8 +448,19 @@ async def discover_live_scholarships() -> list[dict]:
         timeout=REQUEST_TIMEOUT,
         limits=REQUEST_LIMITS,
         headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+        # Redirects are handled manually by _fetch_discovery_page for each safe hop.
         follow_redirects=False,
     ) as client:
+
+        def record_failure(url: str, failure: dict) -> None:
+            if len(failure_diagnostics) >= MAX_FAILURE_DIAGNOSTICS:
+                return
+            failure_diagnostics.append({
+                "url": url[:2048],
+                "error_category": str(failure.get("error_category") or "unknown_error"),
+                "http_status": failure.get("http_status"),
+                "redirect_target": failure.get("redirect_target"),
+            })
 
         async def fetch(
             url: str,
@@ -339,21 +471,24 @@ async def discover_live_scholarships() -> list[dict]:
             async with semaphore:
                 pages_attempted += 1
                 try:
-                    html, error = await _fetch_page(
-                        client,
-                        url,
-                        allowed_source_url=allowed_source_url or url,
+                    html, failure = await _fetch_discovery_page(
+                        client, url, allowed_source_url=allowed_source_url or url,
                     )
                 except asyncio.CancelledError:
                     pages_cancelled += 1
                     sources_with_unavailable_pages.add(source_name)
+                    record_failure(url, _page_failure(
+                        url, "cancelled", "Page request was cancelled by the scan budget.",
+                    ))
                     raise
+                if failure:
+                    record_failure(url, failure)
                 if html:
                     successful_pages += 1
                 else:
                     pages_unavailable += 1
                     sources_with_unavailable_pages.add(source_name)
-                return html, error
+                return html, failure.get("message") if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
             html, error = await fetch(url, source["name"], source["official_url"])
@@ -639,5 +774,6 @@ async def discover_live_scholarships() -> list[dict]:
         "pages_succeeded": successful_pages,
         "pages_unavailable": pages_unavailable,
         "pages_cancelled": pages_cancelled,
+        "failure_diagnostics": failure_diagnostics,
     }
     return ordered[:MAX_LIVE_RESULTS]

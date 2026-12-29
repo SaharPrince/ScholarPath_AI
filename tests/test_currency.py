@@ -224,6 +224,20 @@ class CurrencyCacheFallbackTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(CurrencyRateUnavailable):
                 await currency_service.get_currency_snapshot()
 
+    async def test_stale_cached_snapshot_is_rejected_after_max_age_inside_retry_window(self):
+        old_snapshot = self.snapshot(
+            timedelta(seconds=currency_service.MAX_RATE_AGE_SECONDS + 1)
+        )
+        old_snapshot["is_stale"] = True
+        currency_service._cache = old_snapshot
+        currency_service._cache_expires_at = currency_service.monotonic() + 3600
+        with patch(
+            "app.currency._fetch_snapshot",
+            new=AsyncMock(side_effect=CurrencyRateUnavailable("offline")),
+        ):
+            with self.assertRaises(CurrencyRateUnavailable):
+                await currency_service.get_currency_snapshot()
+
 
 class CurrencyApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_currency_endpoint_returns_only_requested_conversion(self):

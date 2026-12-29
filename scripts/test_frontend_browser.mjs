@@ -12,7 +12,7 @@ const scholarship = [{
   country: "Germany",
   study_destination: "Germany",
   deadline_text: "Not stated by the provider",
-  funding_summary: "Funding details are not included in this UI fixture.",
+  funding_summary: "Monatliche finanzielle Unterstützung.",
   application_status: "unknown",
   status: "unverified",
   source_name: "Rosa-Luxemburg-Stiftung",
@@ -75,6 +75,13 @@ try {
       body: JSON.stringify([{ name: "Rosa-Luxemburg-Stiftung" }])
     }));
     await page.route("**/api/currency-rates**", route => {
+      if (viewport.name === "mobile") {
+        return route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Exchange rates are temporarily unavailable." })
+        });
+      }
       const url = new URL(route.request().url());
       const amount = Number(url.searchParams.get("amount") || 1);
       const from = url.searchParams.get("from_currency") || "PKR";
@@ -87,10 +94,11 @@ try {
           amount, from_currency: from, to_currency: to,
           rate: rates[to] / rates[from],
           converted_amount: amount * rates[to] / rates[from],
-          updated_at: "2026-11-22T00:00:00+00:00",
-          next_update_at: "2026-11-23T00:00:00+00:00",
+          updated_at: "2026-12-28T00:00:00+00:00",
+          next_update_at: "2026-12-29T00:00:00+00:00",
+          notice: "Showing the last successful rate snapshot because the source could not be refreshed.",
           source: { name: "Test provider", url: "https://example.com" },
-          is_stale: false
+          is_stale: true
         })
       });
     });
@@ -278,19 +286,39 @@ try {
     }]));
     assert.equal(unclearThresholdFollowUp, null, "unclear score thresholds must be reviewed with the provider rather than prompting for a score");
 
-    await page.waitForSelector(".guide-section");
+    await page.waitForFunction(() => document.querySelector(".guide-section") !== null);
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
     await page.locator("#discoveryCoverage details summary").click();
     assert.match(await page.locator("#discoveryCoverage").innerText(), /Slow official provider/);
 
-    await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
-    assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
-    await page.locator("#currencySwap").click();
-    await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
-    assert.equal(await page.locator("#currencyFrom").inputValue(), "EUR");
-    assert.equal(await page.locator("#currencyTo").inputValue(), "PKR");
+    if (viewport.name === "desktop") {
+      await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
+      assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
+      assert.match(await page.locator("#currencyAsOf").innerText(), /Last successful rates:/);
+      assert.match(await page.locator("#currencySourceText").innerText(), /Last successful update/);
+      assert.match(await page.locator("#currencyNote").innerText(), /last successful rate snapshot/);
+      await page.locator("#currencySwap").click();
+      await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
+      assert.equal(await page.locator("#currencyFrom").inputValue(), "EUR");
+      assert.equal(await page.locator("#currencyTo").inputValue(), "PKR");
+    } else {
+      await page.waitForFunction(() => document.querySelector("#currencyResult")?.textContent === "");
+      assert.equal(await page.locator("#currency-panel").isVisible(), false,
+        "an unavailable exchange-rate source must omit the currency widget");
+      assert.equal(await page.locator("#currencyResult.currency-error").count(), 0,
+        "the unavailable currency state must not render a prominent error box");
+    }
 
+    const profileTop = await page.locator("#profilePanel").evaluate(element => element.getBoundingClientRect().top);
+    const catalogueTop = await page.locator("#explore-section").evaluate(element => element.getBoundingClientRect().top);
+    const guideTop = await page.locator("#guideAccordion").evaluate(element => element.getBoundingClientRect().top);
+    assert.ok(profileTop < guideTop, "the matching form must appear above the preparation guide");
+    assert.ok(catalogueTop < guideTop, "the scholarship catalogue must appear above the preparation guide");
+    assert.equal(await page.locator("#guideAccordion").getAttribute("open"), null,
+      "the 29-task preparation guide must be collapsed by default");
+    assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
+    await page.locator("#guideAccordion > summary").click();
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
     assert.equal(await page.locator(".guide-links a").count(), 1, "unsafe guide URLs must not become links");
@@ -314,7 +342,14 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
-    const original = page.locator(".original-wording");
+    const cardFundingSource = page.locator(".card .original-wording");
+    assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
+    assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
+    await cardFundingSource.locator("summary").click();
+    assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
+    const detailFundingSource = page.locator("#detailBody .fact .original-wording");
+    assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
+    const original = page.locator("#detailBody .requirement-group .original-wording");
     assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
     const originalChecks = [
       [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
@@ -325,6 +360,7 @@ try {
     for (const [pattern, label] of originalChecks) {
       const detail = original.filter({ hasText: pattern });
       assert.equal(await detail.count(), 1, viewport.name + ": missing original source wording (" + label + ")");
+      assert.equal(await detail.locator("summary").innerText(), "View original source text");
       await detail.locator("summary").click();
       assert.notEqual(await detail.getAttribute("open"), null, viewport.name + ": original wording did not expand (" + label + ")");
       assert.match(await detail.locator("p").innerText(), pattern);

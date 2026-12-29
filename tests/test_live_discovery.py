@@ -352,7 +352,7 @@ class SourcePagePromotionTests(unittest.TestCase):
             with (
                 patch.object(live_discovery, "GERMANY_SOURCES", sources),
                 patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 0.02),
-                patch.object(live_discovery, "_fetch_page", new=AsyncMock(side_effect=fake_fetch)),
+                patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
                 patch.object(live_discovery, "parse_scholarship_page", return_value=None),
             ):
                 rows = await live_discovery.discover_live_scholarships()
@@ -393,6 +393,126 @@ class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
         self.assertEqual(_normalized_host("https://provider.example/path"), "provider.example")
         self.assertIsNone(_normalized_host("https://provider.example:8443/path"))
         self.assertIsNone(_normalized_host("https://user:pass@provider.example/path"))
+
+class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
+    async def _fetch_with_handler(self, handler, url="https://provider.example/0"):
+        import httpx
+        from app import live_discovery
+
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(
+            transport=transport,
+            timeout=live_discovery.REQUEST_TIMEOUT,
+            follow_redirects=False,
+        ) as client:
+            return await live_discovery._fetch_discovery_page(client, url, url)
+
+    def test_scanner_budget_is_25_seconds_and_individual_requests_remain_bounded(self):
+        from app import live_discovery
+
+        self.assertEqual(live_discovery.DISCOVERY_BUDGET_SECONDS, 25.0)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 1.5)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 3.5)
+
+    async def test_follows_three_same_host_https_redirects(self):
+        import httpx
+
+        requested_paths = []
+
+        def handler(request):
+            requested_paths.append(request.url.path)
+            hop = int(request.url.path.strip("/") or "0")
+            if hop < 3:
+                return httpx.Response(302, headers={"Location": f"/{hop + 1}"})
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                content=b"<html><body>Scholarship</body></html>",
+            )
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(failure)
+        self.assertIn("Scholarship", html)
+        self.assertEqual(requested_paths, ["/0", "/1", "/2", "/3"])
+
+    async def test_blocks_downgrade_cross_host_ip_literal_and_nonstandard_port_redirects(self):
+        import httpx
+
+        cases = (
+            ("http://provider.example/insecure", "https_downgrade"),
+            ("https://other.example/away", "cross_origin_redirect"),
+            ("https://127.0.0.1/private", "unsafe_redirect_target"),
+            ("https://provider.example:8443/alternate", "unsafe_redirect_target"),
+        )
+        for target, expected_category in cases:
+            with self.subTest(target=target):
+                html, failure = await self._fetch_with_handler(
+                    lambda _request, target=target: httpx.Response(302, headers={"Location": target})
+                )
+                self.assertIsNone(html)
+                self.assertEqual(failure["error_category"], expected_category)
+                self.assertEqual(failure["http_status"], 302)
+                self.assertEqual(failure["redirect_target"], target)
+
+    async def test_rejects_a_fourth_redirect_hop(self):
+        import httpx
+
+        requested_paths = []
+
+        def handler(request):
+            requested_paths.append(request.url.path)
+            hop = int(request.url.path.strip("/") or "0")
+            return httpx.Response(301, headers={"Location": f"/{hop + 1}"})
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(html)
+        self.assertEqual(failure["error_category"], "too_many_redirects")
+        self.assertEqual(failure["http_status"], 301)
+        self.assertEqual(failure["redirect_target"], "https://provider.example/4")
+        self.assertEqual(requested_paths, ["/0", "/1", "/2", "/3"])
+
+    async def test_discovery_report_contains_bounded_per_url_failure_diagnostics(self):
+        from unittest.mock import AsyncMock, patch
+        from app import live_discovery
+
+        sources = tuple(
+            {
+                "name": f"Unavailable source {index}",
+                "official_url": f"https://provider{index}.example/scholarships",
+                "programme_urls": (f"https://provider{index}.example/scholarships",),
+                "source_type": "official_programme",
+                "country": "Germany",
+            }
+            for index in range(5)
+        )
+
+        async def failed_fetch(_client, url, allowed_source_url=None):
+            return None, {
+                "error_category": "http_error",
+                "http_status": 503,
+                "redirect_target": None,
+                "message": "HTTP 503",
+            }
+
+        with (
+            patch.object(live_discovery, "GERMANY_SOURCES", sources),
+            patch.object(live_discovery, "MAX_FAILURE_DIAGNOSTICS", 2),
+            patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 1.0),
+            patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=failed_fetch)),
+        ):
+            await live_discovery.discover_live_scholarships()
+
+        report = live_discovery.get_last_discovery_report()
+        self.assertEqual(report["pages_unavailable"], 5)
+        self.assertEqual(len(report["failure_diagnostics"]), 2)
+        for entry in report["failure_diagnostics"]:
+            self.assertEqual(set(entry), {
+                "url", "error_category", "http_status", "redirect_target",
+            })
+            self.assertEqual(entry["error_category"], "http_error")
+            self.assertEqual(entry["http_status"], 503)
+            self.assertIsNone(entry["redirect_target"])
+
 
 if __name__ == "__main__":
     unittest.main()
