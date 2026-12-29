@@ -2,7 +2,6 @@ import httpx
 import unittest
 from unittest.mock import patch
 
-<<<<<<< HEAD
 from app.extraction import (
     DAAD_REDIRECT_HOSTS as SHARED_DAAD_REDIRECT_HOSTS,
     _is_permitted_official_origin,
@@ -18,13 +17,6 @@ from scripts.live_source_verification import (
     _parse_curated_page,
     _safe_redirect_target,
     _unaccounted_core_sources,
-=======
-from scripts.live_source_verification import (
-    _assert_same_official_host,
-    _is_transient_failure,
-    _programme_candidate_title,
-    _parse_curated_page,
->>>>>>> origin/feature/germany-scholarship-catalogue
 )
 
 
