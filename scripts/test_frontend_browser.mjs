@@ -330,6 +330,12 @@ try {
     assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 steps completed/);
     await guideTask.check();
     assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
+    const cardFundingSource = page.locator(".card .original-wording");
+    assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
+    assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
+    await cardFundingSource.locator("summary").click();
+    assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
+
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
 
@@ -342,11 +348,6 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
-    const cardFundingSource = page.locator(".card .original-wording");
-    assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
-    assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
-    await cardFundingSource.locator("summary").click();
-    assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
     const detailFundingSource = page.locator("#detailBody .fact .original-wording");
     assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
     const original = page.locator("#detailBody .requirement-group .original-wording");
