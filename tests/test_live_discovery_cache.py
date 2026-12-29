@@ -3,6 +3,7 @@ import unittest
 
 import httpx
 from unittest.mock import AsyncMock, patch
+from time import monotonic
 
 from app import main
 
@@ -19,6 +20,8 @@ class LiveDiscoveryCacheTests(unittest.IsolatedAsyncioTestCase):
         main._discovery_cache_rows = None
         main._discovery_cache_report = {"status": "unknown", "partial": True}
         main._discovery_cache_expires_at = 0.0
+        main._discovery_cache_success_at = 0.0
+        main._discovery_cache_empty_retry_until = 0.0
 
     async def test_recent_scan_is_reused_and_returned_as_a_copy(self):
         rows = [{"id": 1, "title": "Example scholarship", "criteria": []}]
@@ -67,7 +70,7 @@ class LiveDiscoveryCacheTests(unittest.IsolatedAsyncioTestCase):
             "criteria": [],
         }]
         main._discovery_cache_report = {"status": "complete", "partial": False}
-        main._discovery_cache_success_at = __import__("time").monotonic()
+        main._discovery_cache_success_at = monotonic()
         main._discovery_cache_expires_at = 0.0
 
         partial_report = {
