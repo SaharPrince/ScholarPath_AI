@@ -213,6 +213,38 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertIn("source_country_mismatch", quarantined[0]["issues"])
         self.assertIn("provider_attribution_mismatch", quarantined[1]["issues"])
 
+    def test_conflicting_scraped_provider_evidence_is_removed_and_flagged(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        source = {
+            "name": "German Federal Foreign Office – Scholarship Providers",
+            "provider_name": "German Federal Foreign Office",
+            "official_url": "https://www.auswaertiges-amt.de/en/scholarship-providers",
+            "source_type": "government",
+            "country": "Germany",
+        }
+        record = {
+            "title": "International Scholarship",
+            "provider_name": "German Federal Foreign Office",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "student",
+            "source_name": source["name"],
+            "source_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            "criteria": [],
+            "evidence": [{
+                "field_name": "provider_name",
+                "evidence_text": "Federal Ministry of Education and Research",
+                "evidence_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            }],
+        }
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(quarantined, [])
+        self.assertEqual(accepted[0]["evidence"], [])
+        self.assertIn("data_quality_warnings", accepted[0])
+        self.assertIn("conflicted", accepted[0]["data_quality_warnings"][0])
+
     def test_evidence_from_an_unconfigured_mirror_origin_is_quarantined(self):
         from app.live_discovery import _sanitize_and_deduplicate_live_records
 
