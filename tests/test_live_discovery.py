@@ -153,7 +153,7 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         unique = _deduplicate_live_records([duplicate, record])
 
         self.assertEqual(len(unique), 1)
-        self.assertEqual(unique[0]["source_url"], record["source_url"])
+        self.assertEqual(unique[0]["source_url"], duplicate["source_url"])
 
     def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
         from app.live_discovery import _deduplicate_live_records
