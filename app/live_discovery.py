@@ -17,6 +17,8 @@ from app.discovery import _candidate_links, _daad_database_page_urls, _normalize
 from app.extraction import (
     MAX_RESPONSE_BYTES,
     USER_AGENT,
+    DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
     _safe_official_origin,
     extract_criteria_from_html,
     _is_mandatory_criterion,
@@ -36,13 +38,7 @@ DISCOVERY_BUDGET_SECONDS = 25.0
 MAX_REDIRECTS = 3
 MAX_FAILURE_DIAGNOSTICS = 100
 _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
-DAAD_REDIRECT_HOSTS = frozenset({
-    "daad.de",
-    "www.daad.de",
-    "www2.daad.de",
-    "daad.pk",
-    "www.daad.pk",
-})
+
 MAX_DAAD_INDEX_PAGES = 4
 REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
 logger = logging.getLogger(__name__)
@@ -76,20 +72,6 @@ def _page_failure(
     }
 
 
-def _is_permitted_official_origin(
-    allowed_origin: tuple[str, int] | None,
-    candidate_origin: tuple[str, int] | None,
-) -> bool:
-    """Allow same-origin traffic, plus redirects within the exact DAAD host allowlist."""
-    if allowed_origin is None or candidate_origin is None:
-        return False
-    if allowed_origin == candidate_origin:
-        return True
-    return (
-        allowed_origin[0] in DAAD_REDIRECT_HOSTS
-        and candidate_origin[0] in DAAD_REDIRECT_HOSTS
-        and allowed_origin[1] == candidate_origin[1] == 443
-    )
 
 
 async def _fetch_discovery_page(
@@ -436,7 +418,7 @@ def _as_record(parsed, source: dict, url: str) -> dict:
         "id": _opportunity_id(url),
         "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
         "provider_name": (source.get("provider_name") or source["name"]) if source.get("source_type") in {"official_programme", "government", "university"} else (parsed.provider_name or source.get("provider_name") or source["name"]),
-        "country": "Germany",
+        "country": str(source.get("country") or "Germany"),
         "study_destination": fields.get("study_destination") or "Germany",
         "funding_summary": fields.get("funding_summary"),
         "application_url": fields.get("application_url"),
@@ -453,7 +435,7 @@ def _as_record(parsed, source: dict, url: str) -> dict:
     }
 
 def _record_deduplication_key(record: dict) -> tuple:
-    """Identify the same programme across different official source-page URLs."""
+    """Return source-independent programme identity, excluding scrape/mirror metadata."""
     def normalized(value) -> str:
         return " ".join(str(value or "").split()).casefold()
 
@@ -466,40 +448,144 @@ def _record_deduplication_key(record: dict) -> tuple:
         )
         for item in (record.get("criteria") or ())
     ))
-    evidence = tuple(sorted(
-        (
-            normalized(item.get("field_name")),
-            normalized(item.get("evidence_text")),
-        )
-        for item in (record.get("evidence") or ())
-    ))
+    # IDs, source URLs, evidence URLs/text, timestamps, source labels, funding
+    # wording, and round/deadline status can differ between mirror pages. They
+    # are provenance/current-state fields, not programme identity. Published
+    # eligibility criteria remain in the identity so distinct awards are kept.
     return (
         normalized(record.get("title")),
         normalized(record.get("provider_name")),
         normalized(record.get("country")),
         normalized(record.get("study_destination")),
-        normalized(record.get("funding_summary")),
-        str(record.get("application_url") or "").strip(),
-        normalized(record.get("deadline_text")),
-        normalized(record.get("deadline_date")),
-        normalized(record.get("status")),
-        normalized(record.get("application_status")),
         normalized(record.get("applicant_category")),
-        normalized(record.get("source_name")),
         criteria,
-        evidence,
     )
 
 
+def _canonical_record_id(record: dict) -> int:
+    """Generate the same browser ID for one programme regardless of mirror URL or scrape time."""
+    digest = hashlib.sha256(repr(_record_deduplication_key(record)).encode("utf-8")).hexdigest()
+    return int(digest[:12], 16)
+
+
 def _deduplicate_live_records(records: list[dict] | tuple[dict, ...]) -> list[dict]:
-    """Collapse semantically identical records while preserving distinct awards."""
+    """Collapse mirrored copies and assign source-independent canonical IDs."""
     unique: dict[tuple, dict] = {}
-    # Select a stable canonical source URL when the same record was found on
-    # multiple pages; source URL, generated IDs and fetch timestamps are not
-    # programme identity.
+    # Lexical source URL order gives a deterministic canonical provenance URL.
     for record in sorted(records, key=lambda item: str(item.get("source_url") or "").casefold()):
-        unique.setdefault(_record_deduplication_key(record), record)
-    return list(unique.values())
+        key = _record_deduplication_key(record)
+        if key not in unique:
+            unique[key] = record
+
+    canonical = []
+    for key, original in unique.items():
+        record = dict(original)
+        record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
+        record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
+        record_id = int(hashlib.sha256(repr(key).encode("utf-8")).hexdigest()[:12], 16)
+        record["id"] = record_id
+        for index, criterion in enumerate(record["criteria"]):
+            criterion["id"] = f"{record_id}-{index}"
+        canonical.append(record)
+    return canonical
+
+
+def _sanitize_and_deduplicate_live_records(
+    records: list[dict] | tuple[dict, ...],
+    sources: tuple[dict, ...] | list[dict] | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Quarantine records with broken source/country/provenance and flag provider-copy conflicts."""
+    configured_sources = sources if sources is not None else GERMANY_SOURCES
+    source_by_name = {
+        " ".join(str(source.get("name") or "").split()).casefold(): source
+        for source in configured_sources
+    }
+    accepted: list[dict] = []
+    quarantined: list[dict] = []
+
+    for original in records:
+        record = dict(original)
+        record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
+        record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
+        source_name = " ".join(str(record.get("source_name") or "").split()).casefold()
+        source = source_by_name.get(source_name)
+        issues: list[str] = []
+        if source is None:
+            issues.append("unknown_configured_source")
+        else:
+            expected_country = " ".join(str(source.get("country") or "").split()).casefold()
+            record_country = " ".join(str(record.get("country") or "").split()).casefold()
+            if expected_country != "germany" or record_country != expected_country:
+                issues.append("source_country_mismatch")
+
+            source_origin = _safe_official_origin(str(source.get("official_url") or ""))
+            record_origin = _safe_official_origin(str(record.get("source_url") or ""))
+            if not _is_permitted_official_origin(source_origin, record_origin):
+                issues.append("record_source_outside_configured_origin")
+
+            for evidence_item in [
+                *(record.get("evidence") or ()),
+                *(record.get("criteria") or ()),
+            ]:
+                evidence_url = str(evidence_item.get("evidence_url") or "")
+                evidence_origin = _safe_official_origin(evidence_url)
+                if not _is_permitted_official_origin(source_origin, evidence_origin):
+                    issues.append("evidence_outside_configured_origin")
+                    break
+
+            expected_provider = " ".join(
+                str(source.get("provider_name") or source.get("name") or "").split()
+            ).casefold()
+            actual_provider = " ".join(str(record.get("provider_name") or "").split()).casefold()
+            curated_provider = source.get("source_type") in {"official_programme", "government", "university"}
+            if curated_provider and actual_provider != expected_provider:
+                issues.append("provider_attribution_mismatch")
+
+            # For curated programmes, the registry is authoritative. If scraped
+            # provider copy contradicts it, do not expose that fragment as a fact.
+            provider_evidence = [
+                item for item in record["evidence"]
+                if str(item.get("field_name") or "").casefold() == "provider_name"
+            ]
+            if curated_provider and any(
+                " ".join(str(item.get("evidence_text") or "").split()).casefold() != expected_provider
+                for item in provider_evidence
+            ):
+                record["evidence"] = [
+                    item for item in record["evidence"]
+                    if str(item.get("field_name") or "").casefold() != "provider_name"
+                ]
+                record.setdefault("data_quality_warnings", []).append(
+                    "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
+                )
+            elif not curated_provider and actual_provider != expected_provider:
+                # Directory/index pages can name a third-party provider, but
+                # only retain that name when the same official page explicitly
+                # supplies a matching provider evidence item.
+                has_matching_provider_evidence = any(
+                    " ".join(str(item.get("evidence_text") or "").split()).casefold() == actual_provider
+                    for item in provider_evidence
+                )
+                if actual_provider and not has_matching_provider_evidence:
+                    record["provider_name"] = source.get("name")
+                    record["evidence"] = [
+                        item for item in record["evidence"]
+                        if str(item.get("field_name") or "").casefold() != "provider_name"
+                    ]
+                    record.setdefault("data_quality_warnings", []).append(
+                        "Uncorroborated scraped provider attribution was replaced with the configured source name."
+                    )
+
+        if issues:
+            quarantined.append({
+                "source_name": record.get("source_name"),
+                "source_url": str(record.get("source_url") or "")[:2048],
+                "issues": sorted(set(issues)),
+            })
+            continue
+        accepted.append(record)
+
+    return _deduplicate_live_records(accepted), quarantined
 
 
 
@@ -817,8 +903,11 @@ async def discover_live_scholarships() -> list[dict]:
         # requests completed or timed out. Preserve the coverage report so the
         # API can distinguish "no awards found" from "partial/unavailable scan".
 
+    ordered, quarantined_records = _sanitize_and_deduplicate_live_records(
+        list(results.values()), GERMANY_SOURCES
+    )
     ordered = sorted(
-        _deduplicate_live_records(results.values()),
+        ordered,
         key=lambda item: (
             item["application_status"] == "closed",
             item["deadline_date"] is None,
@@ -853,5 +942,7 @@ async def discover_live_scholarships() -> list[dict]:
         "pages_unavailable": pages_unavailable,
         "pages_cancelled": pages_cancelled,
         "failure_diagnostics": failure_diagnostics,
+        "quarantined_records": len(quarantined_records),
+        "quarantine_diagnostics": quarantined_records[:MAX_FAILURE_DIAGNOSTICS],
     }
     return ordered[:MAX_LIVE_RESULTS]
