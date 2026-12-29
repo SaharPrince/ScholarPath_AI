@@ -2,15 +2,37 @@ import httpx
 import unittest
 from unittest.mock import patch
 
+from app.extraction import (
+    DAAD_REDIRECT_HOSTS as SHARED_DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
+)
 from scripts.live_source_verification import (
+    DAAD_INTERIM_MAINTENANCE_HOST,
+    DAAD_REDIRECT_HOSTS,
+    DAADTemporaryOutageError,
     _assert_same_official_host,
+    _classify_source_failure,
+    _is_permitted_evidence_host,
     _is_transient_failure,
     _programme_candidate_title,
     _parse_curated_page,
+    _safe_redirect_target,
+    _unaccounted_core_sources,
 )
 
 
 class LiveSourceVerificationTests(unittest.TestCase):
+
+    def test_live_and_verification_fetchers_share_the_same_daad_redirect_allowlist(self):
+        # This prevents the live scanner and manual verifier from drifting to
+        # different trust boundaries for cross-host redirects.
+        self.assertEqual(DAAD_REDIRECT_HOSTS, SHARED_DAAD_REDIRECT_HOSTS)
+        self.assertTrue(_is_permitted_official_origin(
+            ("www.daad.de", 443), ("www2.daad.de", 443)
+        ))
+        self.assertFalse(_is_permitted_official_origin(
+            ("www.daad.de", 443), ("attacker.example", 443)
+        ))
 
     def test_curated_page_verification_uses_the_live_discovery_augmenter(self):
         url = "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
@@ -133,6 +155,133 @@ class LiveSourceVerificationTests(unittest.TestCase):
             "source_type": "official_index",
         }
         self.assertEqual(_programme_candidate_title(source, url), "Named Individual Scholarship")
+
+    def test_failure_classification_separates_access_controls(self):
+        for status_code in (403, 429):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "access_restricted",
+                )
+
+    def test_temporary_http_failures_are_transient(self):
+        for status_code in (408, 425, 500, 502, 503, 504):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "transient",
+                )
+
+    def test_network_timeout_is_classified_as_transient(self):
+        self.assertEqual(
+            _classify_source_failure(httpx.ConnectTimeout("connection timed out")),
+            "transient",
+        )
+
+    def test_permanent_http_failures_remain_permanent(self):
+        for status_code in (400, 401, 404, 410):
+            with self.subTest(status_code=status_code):
+                self.assertEqual(
+                    _classify_source_failure(self._http_error(status_code)),
+                    "permanent",
+                )
+
+    def test_transient_or_restricted_core_sources_do_not_count_as_broken_urls(self):
+        missing = {
+            "DAAD Pakistan – Scholarship Programmes for Pakistan",
+            "DAAD Pakistan – Scholarship Database",
+        }
+        restricted = {"DAAD Pakistan – Scholarship Programmes for Pakistan"}
+        transient = {"DAAD Pakistan – Scholarship Database"}
+        self.assertEqual(
+            _unaccounted_core_sources(missing, restricted, transient),
+            set(),
+        )
+        self.assertEqual(
+            _unaccounted_core_sources(missing, restricted, set()),
+            {"DAAD Pakistan – Scholarship Database"},
+        )
+
+    @staticmethod
+    def _http_error(status_code):
+        request = httpx.Request("GET", "https://provider.example/scholarships")
+        response = httpx.Response(status_code, request=request)
+        return httpx.HTTPStatusError(
+            f"HTTP {status_code}",
+            request=request,
+            response=response,
+        )
+
+
+
+class LiveSourceVerificationRedirectTests(unittest.TestCase):
+
+    def test_documented_daad_interim_redirect_is_a_transient_outage(self):
+        self.assertEqual(DAAD_INTERIM_MAINTENANCE_HOST, "www.daad-interim.de")
+        self.assertNotIn(DAAD_INTERIM_MAINTENANCE_HOST, DAAD_REDIRECT_HOSTS)
+        with self.assertRaises(DAADTemporaryOutageError) as caught:
+            _safe_redirect_target(
+                "https://www.daad.de/en/studying-in-germany/scholarships/",
+                "https://www.daad-interim.de/",
+                "www.daad.de",
+                302,
+            )
+        self.assertIn("documented temporary maintenance site", str(caught.exception))
+        self.assertEqual(_classify_source_failure(caught.exception), "transient")
+
+    def test_unrelated_external_redirect_hosts_are_still_rejected(self):
+        with self.assertRaisesRegex(
+            ValueError, "outside the original host and DAAD allowlist"
+        ):
+            _safe_redirect_target(
+                "https://www.daad.de/",
+                "https://external.example/",
+                "www.daad.de",
+                302,
+            )
+
+    def test_non_daad_source_cannot_use_the_interim_redirect_exception(self):
+        with self.assertRaisesRegex(
+            ValueError, "outside the original host and DAAD allowlist"
+        ):
+            _safe_redirect_target(
+                "https://provider.example/",
+                "https://www.daad-interim.de/",
+                "provider.example",
+                302,
+            )
+
+
+class LiveSourceVerificationEvidenceHostTests(unittest.TestCase):
+
+    def test_accepts_the_goettingen_www_alias_in_both_directions(self):
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://uni-goettingen.de/en/218535.html",
+            "https://www.uni-goettingen.de/de/document/guidelines.pdf",
+        ))
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://www.uni-goettingen.de/en/218535.html",
+            "https://uni-goettingen.de/de/document/guidelines.pdf",
+        ))
+
+    def test_rejects_unrelated_cross_host_evidence_urls(self):
+        source_url = "https://uni-goettingen.de/en/218535.html"
+        for evidence_url in (
+            "https://external.example/evidence.pdf",
+            "https://www.uni-goettingen.de.attacker.example/evidence.pdf",
+            "https://uni-goettingen.org/evidence.pdf",
+        ):
+            with self.subTest(evidence_url=evidence_url):
+                self.assertFalse(
+                    _is_permitted_evidence_host(source_url, evidence_url)
+                )
+
+    def test_still_accepts_the_exact_same_host(self):
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://provider.example/scholarship",
+            "https://provider.example/eligibility",
+        ))
+        self.assertFalse(_is_permitted_evidence_host("", "https://provider.example/evidence"))
 
 
 if __name__ == "__main__":

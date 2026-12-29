@@ -53,10 +53,272 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
+    def test_daad_epos_detail_url_is_not_expanded_into_index_pages(self):
+        from app.live_discovery import _priority_sources, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "DAAD – Development-Related Postgraduate Courses (EPOS)"
+        )
+        url = source["official_url"]
+        self.assertEqual(_source_page_urls(source), [url])
+        self.assertEqual(
+            _source_candidate_title(source, url),
+            "Development-Related Postgraduate Courses (EPOS)",
+        )
+        self.assertIn(
+            source["name"],
+            [item["name"] for item in _priority_sources(GERMANY_SOURCES)],
+        )
+
+    def test_wuerzburg_stibet_sections_keep_distinct_titles_and_live_ids(self):
+        from app.live_discovery import _opportunity_id, _source_candidate_title, _source_page_urls
+        from app.source_catalog import GERMANY_SOURCES
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – International Student Scholarships (STIBET I)"
+        )
+        study_url, equal_url = source["programme_urls"]
+        self.assertEqual(
+            _source_candidate_title(source, study_url),
+            "University of Würzburg – DAAD STIBET I Study Completion Grant",
+        )
+        self.assertEqual(
+            _source_candidate_title(source, equal_url),
+            "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+        )
+        self.assertIn(study_url, _source_page_urls(source))
+        self.assertIn(equal_url, _source_page_urls(source))
+        self.assertNotEqual(_opportunity_id(study_url), _opportunity_id(equal_url))
+
     def test_live_ids_are_stable_and_do_not_require_database_ids(self):
         url = "https://provider.example/scholarship"
         self.assertEqual(_opportunity_id(url), _opportunity_id(url))
         self.assertIsInstance(_opportunity_id(url), int)
+
+
+    def test_identical_live_records_from_different_pages_are_deduplicated(self):
+        from app.live_discovery import _deduplicate_live_records
+
+        record = {
+            "id": 101,
+            "title": "Deutschlandstipendium Scholarships",
+            "provider_name": "University of Tübingen",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "funding_summary": "Monthly scholarship funding.",
+            "application_url": "https://uni-tuebingen.example/apply",
+            "deadline_text": "30 June",
+            "deadline_date": None,
+            "status": "unverified",
+            "application_status": "unknown",
+            "applicant_category": "student",
+            "source_name": "University of Tübingen",
+            "source_url": "https://uni-tuebingen.example/scholarships",
+            "last_checked_at": "2026-12-29T10:00:00+00:00",
+            "criteria": [{
+                "id": "101-0",
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled at the university.",
+                "is_mandatory": True,
+                "evidence_url": "https://uni-tuebingen.example/scholarships",
+            }],
+            "evidence": [{
+                "field_name": "funding_summary",
+                "evidence_text": "Monthly scholarship funding.",
+                "evidence_url": "https://uni-tuebingen.example/scholarships",
+            }],
+        }
+        duplicate = {
+            **record,
+            "id": 202,
+            "title": "  deutschlandstipendium   scholarships ",
+            "provider_name": "university of tübingen",
+            "source_name": "University of Tübingen mirror index",
+            "source_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            "last_checked_at": "2026-12-29T10:01:00+00:00",
+            "funding_summary": "Different mirrored funding wording",
+            "application_url": "https://mirror.uni-tuebingen.example/apply",
+            "deadline_text": "Rolling application window",
+            "application_status": "open",
+            "criteria": [{
+                **record["criteria"][0],
+                "id": "202-0",
+                "evidence_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            }],
+            "evidence": [{
+                "field_name": "description",
+                "evidence_text": "Text copied from the mirror page.",
+                "evidence_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            }],
+        }
+
+        unique = _deduplicate_live_records([duplicate, record])
+        reverse_unique = _deduplicate_live_records([record, duplicate])
+
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(unique[0]["source_url"], duplicate["source_url"])
+        self.assertEqual(unique[0]["id"], reverse_unique[0]["id"])
+        self.assertNotIn(unique[0]["id"], {record["id"], duplicate["id"]})
+        self.assertTrue(unique[0]["criteria"][0]["id"].startswith(str(unique[0]["id"])))
+
+    def test_source_country_and_curated_agency_integrity_quarantines_conflicts(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        source = {
+            "name": "German Federal Foreign Office – Scholarship Providers",
+            "provider_name": "German Federal Foreign Office",
+            "official_url": "https://www.auswaertiges-amt.de/en/scholarship-providers",
+            "source_type": "government",
+            "country": "Germany",
+        }
+        record = {
+            "id": 1,
+            "title": "International Scholarship",
+            "provider_name": "German Federal Foreign Office",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "student",
+            "source_name": source["name"],
+            "source_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            "criteria": [{
+                "criterion_type": "nationality",
+                "criterion_label": "Eligible nationality",
+                "requirement_text": "Pakistani nationals may apply.",
+                "is_mandatory": True,
+                "evidence_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            }],
+            "evidence": [{
+                "field_name": "provider_name",
+                "evidence_text": "German Federal Foreign Office",
+                "evidence_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            }],
+        }
+
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(quarantined, [])
+        self.assertIn("Pakistani nationals may apply.", accepted[0]["criteria"][0]["requirement_text"])
+
+        mismatched_country = {**record, "country": "Pakistan"}
+        mismatched_agency = {**record, "provider_name": "Federal Ministry of Education and Research"}
+        accepted, quarantined = _sanitize_and_deduplicate_live_records(
+            [mismatched_country, mismatched_agency], [source]
+        )
+        self.assertEqual(accepted, [])
+        self.assertEqual(len(quarantined), 2)
+        self.assertIn("source_country_mismatch", quarantined[0]["issues"])
+        self.assertIn("provider_attribution_mismatch", quarantined[1]["issues"])
+
+    def test_conflicting_scraped_provider_evidence_is_removed_and_flagged(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        source = {
+            "name": "German Federal Foreign Office – Scholarship Providers",
+            "provider_name": "German Federal Foreign Office",
+            "official_url": "https://www.auswaertiges-amt.de/en/scholarship-providers",
+            "source_type": "government",
+            "country": "Germany",
+        }
+        record = {
+            "title": "International Scholarship",
+            "provider_name": "German Federal Foreign Office",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "student",
+            "source_name": source["name"],
+            "source_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            "criteria": [],
+            "evidence": [{
+                "field_name": "provider_name",
+                "evidence_text": "Federal Ministry of Education and Research",
+                "evidence_url": "https://www.auswaertiges-amt.de/en/scholarship-providers/programme",
+            }],
+        }
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(quarantined, [])
+        self.assertEqual(accepted[0]["evidence"], [])
+        self.assertIn("data_quality_warnings", accepted[0])
+        self.assertIn("conflicted", accepted[0]["data_quality_warnings"][0])
+
+    def test_evidence_from_an_unconfigured_mirror_origin_is_quarantined(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        source = {
+            "name": "Example German Foundation",
+            "provider_name": "Example German Foundation",
+            "official_url": "https://foundation.example/scholarships",
+            "source_type": "official_programme",
+            "country": "Germany",
+        }
+        record = {
+            "title": "Example Scholarship",
+            "provider_name": "Example German Foundation",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "student",
+            "source_name": source["name"],
+            "source_url": "https://foundation.example/scholarships/example",
+            "criteria": [{
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled.",
+                "is_mandatory": True,
+                "evidence_url": "https://mirror-attacker.example/eligibility",
+            }],
+            "evidence": [],
+        }
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+        self.assertEqual(accepted, [])
+        self.assertEqual(len(quarantined), 1)
+        self.assertIn("evidence_outside_configured_origin", quarantined[0]["issues"])
+
+    def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
+        from app.live_discovery import _deduplicate_live_records
+
+        base = {
+            "title": "Deutschlandstipendium Scholarships",
+            "provider_name": "University of Tübingen",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "funding_summary": "Monthly scholarship funding.",
+            "application_url": "https://uni-tuebingen.example/apply",
+            "deadline_text": "30 June",
+            "deadline_date": None,
+            "status": "unverified",
+            "application_status": "unknown",
+            "applicant_category": "student",
+            "source_name": "University of Tübingen",
+            "source_url": "https://uni-tuebingen.example/scholarships",
+            "criteria": [{
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled at the university.",
+                "is_mandatory": True,
+            }],
+            "evidence": [],
+        }
+        separate_title = {
+            **base,
+            "title": "Deutschlandstipendium for Doctoral Candidates",
+            "source_url": "https://uni-tuebingen.example/doctoral-award",
+        }
+        separate_requirements = {
+            **base,
+            "source_url": "https://uni-tuebingen.example/second-round",
+            "criteria": [{
+                **base["criteria"][0],
+                "requirement_text": "Applicants must be enrolled in a Master's programme.",
+            }],
+        }
+
+        unique = _deduplicate_live_records([base, separate_title, separate_requirements])
+
+        self.assertEqual(len(unique), 3)
 
 
 class SourcePagePromotionTests(unittest.TestCase):
@@ -70,6 +332,13 @@ class SourcePagePromotionTests(unittest.TestCase):
             "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
         }
         self.assertEqual(set(names[:2]), expected)
+    def test_thws_stibet_i_is_in_the_curated_priority_source_scan(self):
+        from app.live_discovery import _priority_sources
+        from app.source_catalog import GERMANY_SOURCES
+
+        names = [source["name"] for source in _priority_sources(GERMANY_SOURCES)]
+        self.assertIn("Technical University of Applied Sciences Würzburg-Schweinfurt", names)
+
     def test_directory_sources_are_never_promoted_as_individual_scholarships(self):
         from app.live_discovery import _is_promotable_source_page
 
@@ -294,16 +563,18 @@ class SourcePagePromotionTests(unittest.TestCase):
             },
         )
 
-        async def fake_fetch(_client, url):
+        slow_source_gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
             if "slow.example" in url:
-                await asyncio.sleep(0.1)
+                await slow_source_gate.wait()
             return "<html><body><main>No individual awards listed.</main></body></html>", None
 
         async def run():
             with (
                 patch.object(live_discovery, "GERMANY_SOURCES", sources),
                 patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 0.02),
-                patch.object(live_discovery, "_fetch_page", new=AsyncMock(side_effect=fake_fetch)),
+                patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
                 patch.object(live_discovery, "parse_scholarship_page", return_value=None),
             ):
                 rows = await live_discovery.discover_live_scholarships()
@@ -317,6 +588,220 @@ class SourcePagePromotionTests(unittest.TestCase):
         self.assertEqual(report["timed_out_sources"], ["Slow official source"])
         self.assertGreaterEqual(report["pages_attempted"], 1)
         self.assertGreaterEqual(report["pages_succeeded"], 1)
+
+
+class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
+    def test_linked_eligibility_pages_must_use_the_same_safe_https_origin(self):
+        from app.live_discovery import _eligibility_links
+
+        html = """
+        <html><body>
+          <a href="/requirements/">Eligibility requirements</a>
+          <a href="https://provider.example:8443/requirements/">Alternate port</a>
+          <a href="https://user:pass@provider.example/requirements/">Credential URL</a>
+          <a href="http://provider.example/requirements/">Insecure scheme</a>
+          <a href="https://attacker.example/requirements/">External host</a>
+          <a href="//attacker.example/requirements/">Protocol-relative external host</a>
+        </body></html>
+        """
+        self.assertEqual(
+            _eligibility_links(html, "https://provider.example/scholarship/"),
+            ["https://provider.example/requirements/"],
+        )
+
+    def test_same_hostname_with_nonstandard_port_is_not_a_trusted_origin(self):
+        from app.discovery import _normalized_host
+
+        self.assertEqual(_normalized_host("https://provider.example/path"), "provider.example")
+        self.assertIsNone(_normalized_host("https://provider.example:8443/path"))
+        self.assertIsNone(_normalized_host("https://user:pass@provider.example/path"))
+
+class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
+    async def _fetch_with_handler(self, handler, url="https://provider.example/0"):
+        import httpx
+        from app import live_discovery
+
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(
+            transport=transport,
+            timeout=live_discovery.REQUEST_TIMEOUT,
+            follow_redirects=False,
+        ) as client:
+            return await live_discovery._fetch_discovery_page(client, url, url)
+
+    def test_scanner_budget_is_25_seconds_and_individual_requests_remain_bounded(self):
+        from app import live_discovery
+
+        self.assertEqual(live_discovery.DISCOVERY_BUDGET_SECONDS, 25.0)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 2.0)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 6.0)
+
+    async def test_follows_three_same_host_https_redirects(self):
+        import httpx
+
+        requested_paths = []
+
+        def handler(request):
+            requested_paths.append(request.url.path)
+            hop = int(request.url.path.strip("/") or "0")
+            if hop < 3:
+                return httpx.Response(302, headers={"Location": f"/{hop + 1}"})
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                content=b"<html><body>Scholarship</body></html>",
+            )
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(failure)
+        self.assertIn("Scholarship", html)
+        self.assertEqual(requested_paths, ["/0", "/1", "/2", "/3"])
+
+    async def test_blocks_downgrade_cross_host_ip_literal_and_nonstandard_port_redirects(self):
+        import httpx
+
+        cases = (
+            ("http://provider.example/insecure", "https_downgrade"),
+            ("https://other.example/away", "cross_origin_redirect"),
+            ("https://127.0.0.1/private", "unsafe_redirect_target"),
+            ("https://provider.example:8443/alternate", "unsafe_redirect_target"),
+        )
+        for target, expected_category in cases:
+            with self.subTest(target=target):
+                html, failure = await self._fetch_with_handler(
+                    lambda _request, target=target: httpx.Response(302, headers={"Location": target})
+                )
+                self.assertIsNone(html)
+                self.assertEqual(failure["error_category"], expected_category)
+                self.assertEqual(failure["http_status"], 302)
+                self.assertEqual(failure["redirect_target"], target)
+
+    async def test_rejects_a_fourth_redirect_hop(self):
+        import httpx
+
+        requested_paths = []
+
+        def handler(request):
+            requested_paths.append(request.url.path)
+            hop = int(request.url.path.strip("/") or "0")
+            return httpx.Response(301, headers={"Location": f"/{hop + 1}"})
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(html)
+        self.assertEqual(failure["error_category"], "too_many_redirects")
+        self.assertEqual(failure["http_status"], 301)
+        self.assertEqual(failure["redirect_target"], "https://provider.example/4")
+        self.assertEqual(requested_paths, ["/0", "/1", "/2", "/3"])
+
+    async def test_discovery_report_contains_bounded_per_url_failure_diagnostics(self):
+        from unittest.mock import AsyncMock, patch
+        from app import live_discovery
+
+        sources = tuple(
+            {
+                "name": f"Unavailable source {index}",
+                "official_url": f"https://provider{index}.example/scholarships",
+                "programme_urls": (f"https://provider{index}.example/scholarships",),
+                "source_type": "official_programme",
+                "country": "Germany",
+            }
+            for index in range(5)
+        )
+
+        async def failed_fetch(_client, url, allowed_source_url=None):
+            return None, {
+                "error_category": "http_error",
+                "http_status": 503,
+                "redirect_target": None,
+                "message": "HTTP 503",
+            }
+
+        with (
+            patch.object(live_discovery, "GERMANY_SOURCES", sources),
+            patch.object(live_discovery, "MAX_FAILURE_DIAGNOSTICS", 2),
+            patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 1.0),
+            patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=failed_fetch)),
+        ):
+            await live_discovery.discover_live_scholarships()
+
+        report = live_discovery.get_last_discovery_report()
+        self.assertEqual(report["pages_unavailable"], 5)
+        self.assertEqual(len(report["failure_diagnostics"]), 2)
+        for entry in report["failure_diagnostics"]:
+            self.assertEqual(set(entry), {
+                "url", "error_category", "http_status", "redirect_target",
+            })
+            self.assertEqual(entry["error_category"], "http_error")
+            self.assertEqual(entry["http_status"], 503)
+            self.assertIsNone(entry["redirect_target"])
+
+
+    def test_daad_cross_host_allowlist_is_exact_and_excludes_other_origins(self):
+        from app import live_discovery
+
+        source_origin = live_discovery._safe_official_origin("https://daad.de/start")
+        for host in live_discovery.DAAD_REDIRECT_HOSTS:
+            with self.subTest(host=host):
+                target_origin = live_discovery._safe_official_origin(f"https://{host}/next")
+                self.assertTrue(live_discovery._is_permitted_official_origin(source_origin, target_origin))
+
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            source_origin,
+            live_discovery._safe_official_origin("https://daad.de.attacker.example/"),
+        ))
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            live_discovery._safe_official_origin("https://provider.example/"),
+            live_discovery._safe_official_origin("https://www.daad.de/"),
+        ))
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            source_origin,
+            live_discovery._safe_official_origin("https://www.daad.de:8443/"),
+        ))
+
+    async def test_follows_redirect_between_official_daad_hosts(self):
+        import httpx
+
+        requested_hosts = []
+
+        def handler(request):
+            requested_hosts.append(request.url.host)
+            if request.url.host == "www2.daad.de":
+                return httpx.Response(302, headers={"Location": "https://www.daad.de/official-programme"})
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                content=b"<html><body>DAAD official source</body></html>",
+            )
+
+        html, failure = await self._fetch_with_handler(handler, url="https://www2.daad.de/start")
+        self.assertIsNone(failure)
+        self.assertIn("DAAD official source", html)
+        self.assertEqual(requested_hosts, ["www2.daad.de", "www.daad.de"])
+
+    def test_source_verifier_redirect_allowlist_reports_status_and_target(self):
+        from scripts.live_source_verification import _safe_redirect_target
+
+        for host in ("daad.de", "www.daad.de", "www2.daad.de", "daad.pk", "www.daad.pk"):
+            with self.subTest(host=host):
+                target = _safe_redirect_target(
+                    "https://www2.daad.de/start", f"https://{host}/programme", "www2.daad.de", 302,
+                )
+                self.assertEqual(target, f"https://{host}/programme")
+
+        blocked_targets = (
+            "https://attacker.example/away",
+            "http://www.daad.de/insecure",
+            "https://www.daad.de:8443/alternate",
+            "https://127.0.0.1/private",
+        )
+        for target in blocked_targets:
+            with self.subTest(target=target):
+                with self.assertRaisesRegex(ValueError, r"http_status=302.*redirect_target=") as context:
+                    _safe_redirect_target("https://www2.daad.de/start", target, "www2.daad.de", 302)
+                self.assertIn(target, str(context.exception))
+
+        with self.assertRaisesRegex(ValueError, r"http_status=302.*redirect_target="):
+            _safe_redirect_target("https://provider.example/start", "https://www.daad.de/away", "provider.example", 302)
 
 
 if __name__ == "__main__":

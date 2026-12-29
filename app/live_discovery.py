@@ -7,7 +7,7 @@ import asyncio
 import hashlib
 import logging
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -15,8 +15,11 @@ import httpx
 
 from app.discovery import _candidate_links, _daad_database_page_urls, _normalized_host
 from app.extraction import (
+    MAX_RESPONSE_BYTES,
     USER_AGENT,
-    _fetch_page,
+    DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
+    _safe_official_origin,
     extract_criteria_from_html,
     _is_mandatory_criterion,
     _parse_deadline_date,
@@ -31,8 +34,12 @@ MAX_CANDIDATES_PER_SOURCE = 3
 MAX_LIVE_RESULTS = 100
 # Keep each source request short enough to return partial results within
 # common serverless execution limits. Slow sources must not block all others.
-REQUEST_TIMEOUT = httpx.Timeout(3.5, connect=1.5)
-DISCOVERY_BUDGET_SECONDS = 8.0
+REQUEST_TIMEOUT = httpx.Timeout(6.0, connect=2.0)
+DISCOVERY_BUDGET_SECONDS = 25.0
+MAX_REDIRECTS = 3
+MAX_FAILURE_DIAGNOSTICS = 100
+_REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
+
 MAX_DAAD_INDEX_PAGES = 4
 REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
 logger = logging.getLogger(__name__)
@@ -49,6 +56,125 @@ def clear_last_discovery_report() -> None:
     global LAST_DISCOVERY_REPORT
     LAST_DISCOVERY_REPORT = {}
 
+def _page_failure(
+    url: str,
+    error_category: str,
+    message: str,
+    http_status: int | None = None,
+    redirect_target: str | None = None,
+) -> dict:
+    """Build a compact failure result for the scanner and API report."""
+    return {
+        "url": url[:2048],
+        "error_category": error_category,
+        "http_status": http_status,
+        "redirect_target": redirect_target[:2048] if redirect_target else None,
+        "message": message,
+    }
+
+
+
+
+async def _fetch_discovery_page(
+    client: httpx.AsyncClient,
+    url: str,
+    allowed_source_url: str | None = None,
+) -> tuple[str | None, dict | None]:
+    """Fetch HTML with bounded same-host or allowlisted DAAD HTTPS redirects."""
+    allowed_origin = _safe_official_origin(allowed_source_url) if allowed_source_url else _safe_official_origin(url)
+    request_origin = _safe_official_origin(url)
+    if not _is_permitted_official_origin(allowed_origin, request_origin):
+        return None, _page_failure(
+            url, "invalid_origin", "Page URL is outside its configured public HTTPS origin.",
+        )
+
+    current_url = url
+    redirects_followed = 0
+    try:
+        while True:
+            async with client.stream("GET", current_url) as response:
+                status = response.status_code
+                if status in _REDIRECT_STATUSES:
+                    location = response.headers.get("location", "").strip()
+                    if not location:
+                        return None, _page_failure(
+                            url, "redirect_missing_location",
+                            "Redirect response did not include a Location header.",
+                            http_status=status,
+                        )
+                    target = urljoin(str(response.url), location)
+                    target_origin = _safe_official_origin(target)
+                    if target_origin is None:
+                        scheme = urlparse(target).scheme.casefold()
+                        category = "https_downgrade" if scheme != "https" else "unsafe_redirect_target"
+                        message = (
+                            "Redirect attempted to leave HTTPS."
+                            if category == "https_downgrade"
+                            else "Redirect target uses an IP literal, credentials, or a non-standard port."
+                        )
+                        return None, _page_failure(
+                            url, category, message, http_status=status, redirect_target=target,
+                        )
+                    if not _is_permitted_official_origin(allowed_origin, target_origin):
+                        return None, _page_failure(
+                            url, "cross_origin_redirect",
+                            "Redirect target is not on the configured official host.",
+                            http_status=status, redirect_target=target,
+                        )
+                    if redirects_followed >= MAX_REDIRECTS:
+                        return None, _page_failure(
+                            url, "too_many_redirects",
+                            f"Page exceeded the {MAX_REDIRECTS}-redirect limit.",
+                            http_status=status, redirect_target=target,
+                        )
+                    current_url = target
+                    redirects_followed += 1
+                    continue
+
+                if status != 200:
+                    return None, _page_failure(
+                        url, "http_error", f"HTTP {status}", http_status=status,
+                    )
+                if not _is_permitted_official_origin(allowed_origin, _safe_official_origin(str(response.url))):
+                    return None, _page_failure(
+                        url, "redirect_origin_mismatch",
+                        "Final response origin did not match the configured official host.",
+                        http_status=status,
+                    )
+                if "text/html" not in response.headers.get("content-type", "").lower():
+                    return None, _page_failure(
+                        url, "non_html_response", "Page did not return HTML.", http_status=status,
+                    )
+                length = response.headers.get("content-length")
+                if length and length.isdigit() and int(length) > MAX_RESPONSE_BYTES:
+                    return None, _page_failure(
+                        url, "response_too_large", "Page exceeds the response size limit.",
+                        http_status=status,
+                    )
+                chunks = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > MAX_RESPONSE_BYTES:
+                        return None, _page_failure(
+                            url, "response_too_large", "Page exceeded the response size limit.",
+                            http_status=status,
+                        )
+                    chunks.append(chunk)
+                body = b"".join(chunks)
+                try:
+                    decoded = body.decode(response.encoding or "utf-8", errors="replace")
+                except LookupError:
+                    decoded = body.decode("utf-8", errors="replace")
+                return decoded, None
+    except httpx.TimeoutException:
+        return None, _page_failure(url, "request_timeout", "Request timed out.")
+    except httpx.HTTPError as exc:
+        return None, _page_failure(
+            url, "transport_error", f"HTTP request failed: {type(exc).__name__}",
+        )
+
+
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
@@ -57,9 +183,11 @@ GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
 
 PRIORITY_SOURCE_NAMES = frozenset({
     "Heinrich Böll Foundation – Scholarships",
+    "Technical University of Applied Sciences Würzburg-Schweinfurt",
     "Konrad Adenauer Foundation – International Scholarships",
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+    "DAAD – Development-Related Postgraduate Courses (EPOS)",
 })
 
 
@@ -181,6 +309,8 @@ def _is_excluded_candidate_url(source: dict, url: str) -> bool:
 def _source_candidate_title(source: dict, url: str) -> str:
     """Use a specific, source-authored title for a curated programme URL."""
     title = source.get("programme_titles", {}).get(url)
+    if not title and url == source.get("official_url"):
+        title = source.get("title")
     return str(title or source["name"])
 
 
@@ -188,9 +318,15 @@ def _source_page_urls(source: dict) -> list[str]:
     """Return root/index pages plus explicitly curated same-host programmes."""
     source_url = source["official_url"]
     source_host = _normalized_host(source_url)
-    base_urls = _daad_database_page_urls(source_url)
-    if "scholarship-database" in source_url:
-        base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
+    source_query = parse_qs(urlparse(source_url).query, keep_blank_values=True)
+    if "detail" in source_query:
+        # A DAAD database detail URL is already the curated programme page;
+        # do not expand its detail identifier into multiple result-index pages.
+        base_urls = [source_url]
+    else:
+        base_urls = _daad_database_page_urls(source_url)
+        if "scholarship-database" in source_url:
+            base_urls = base_urls[:MAX_DAAD_INDEX_PAGES]
     programme_urls = [
         url for url in source.get("programme_urls", ())
         if source_host and _normalized_host(url) == source_host
@@ -221,7 +357,7 @@ def _eligibility_links(html: str, page_url: str, limit: int = 3) -> list[str]:
         if not any(word in searchable_link for word in keywords):
             continue
         parsed = urlparse(target)
-        if parsed.scheme != "https" or parsed.hostname != base.hostname:
+        if _normalized_host(target) != _normalized_host(page_url):
             continue
         normalized = parsed._replace(fragment="").geturl()
         if normalized == page_url or normalized in seen:
@@ -281,9 +417,9 @@ def _as_record(parsed, source: dict, url: str) -> dict:
     ]
     return {
         "id": _opportunity_id(url),
-        "title": source.get("programme_titles", {}).get(url) or parsed.title,
+        "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
         "provider_name": (source.get("provider_name") or source["name"]) if source.get("source_type") in {"official_programme", "government", "university"} else (parsed.provider_name or source.get("provider_name") or source["name"]),
-        "country": "Germany",
+        "country": str(source.get("country") or "Germany"),
         "study_destination": fields.get("study_destination") or "Germany",
         "funding_summary": fields.get("funding_summary"),
         "application_url": fields.get("application_url"),
@@ -299,6 +435,160 @@ def _as_record(parsed, source: dict, url: str) -> dict:
         "last_checked_at": datetime.now(timezone.utc).isoformat(),
     }
 
+def _record_deduplication_key(record: dict) -> tuple:
+    """Return source-independent programme identity, excluding scrape/mirror metadata."""
+    def normalized(value) -> str:
+        return " ".join(str(value or "").split()).casefold()
+
+    criteria = tuple(sorted(
+        (
+            normalized(item.get("criterion_type")),
+            normalized(item.get("criterion_label")),
+            normalized(item.get("requirement_text")),
+            bool(item.get("is_mandatory")),
+        )
+        for item in (record.get("criteria") or ())
+    ))
+    # IDs, source URLs, evidence URLs/text, timestamps, source labels, funding
+    # wording, and round/deadline status can differ between mirror pages. They
+    # are provenance/current-state fields, not programme identity. Published
+    # eligibility criteria remain in the identity so distinct awards are kept.
+    return (
+        normalized(record.get("title")),
+        normalized(record.get("provider_name")),
+        normalized(record.get("country")),
+        normalized(record.get("study_destination")),
+        normalized(record.get("applicant_category")),
+        criteria,
+    )
+
+
+def _canonical_record_id(record: dict) -> int:
+    """Generate the same browser ID for one programme regardless of mirror URL or scrape time."""
+    digest = hashlib.sha256(repr(_record_deduplication_key(record)).encode("utf-8")).hexdigest()
+    return int(digest[:12], 16)
+
+
+def _deduplicate_live_records(records: list[dict] | tuple[dict, ...]) -> list[dict]:
+    """Collapse mirrored copies and assign source-independent canonical IDs."""
+    unique: dict[tuple, dict] = {}
+    # Lexical source URL order gives a deterministic canonical provenance URL.
+    for record in sorted(records, key=lambda item: str(item.get("source_url") or "").casefold()):
+        key = _record_deduplication_key(record)
+        if key not in unique:
+            unique[key] = record
+
+    canonical = []
+    for key, original in unique.items():
+        record = dict(original)
+        record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
+        record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
+        record_id = _canonical_record_id(original)
+        record["id"] = record_id
+        for index, criterion in enumerate(record["criteria"]):
+            criterion["id"] = f"{record_id}-{index}"
+        canonical.append(record)
+    return canonical
+
+
+def _sanitize_and_deduplicate_live_records(
+    records: list[dict] | tuple[dict, ...],
+    sources: tuple[dict, ...] | list[dict] | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Quarantine records with broken source/country/provenance and flag provider-copy conflicts."""
+    configured_sources = sources if sources is not None else GERMANY_SOURCES
+    source_by_name = {
+        " ".join(str(source.get("name") or "").split()).casefold(): source
+        for source in configured_sources
+    }
+    accepted: list[dict] = []
+    quarantined: list[dict] = []
+
+    for original in records:
+        record = dict(original)
+        record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
+        record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
+        source_name = " ".join(str(record.get("source_name") or "").split()).casefold()
+        source = source_by_name.get(source_name)
+        issues: list[str] = []
+        if source is None:
+            issues.append("unknown_configured_source")
+        else:
+            expected_country = " ".join(str(source.get("country") or "").split()).casefold()
+            record_country = " ".join(str(record.get("country") or "").split()).casefold()
+            if expected_country != "germany" or record_country != expected_country:
+                issues.append("source_country_mismatch")
+
+            source_origin = _safe_official_origin(str(source.get("official_url") or ""))
+            record_origin = _safe_official_origin(str(record.get("source_url") or ""))
+            if not _is_permitted_official_origin(source_origin, record_origin):
+                issues.append("record_source_outside_configured_origin")
+
+            for evidence_item in [
+                *(record.get("evidence") or ()),
+                *(record.get("criteria") or ()),
+            ]:
+                evidence_url = str(evidence_item.get("evidence_url") or "")
+                evidence_origin = _safe_official_origin(evidence_url)
+                if not _is_permitted_official_origin(source_origin, evidence_origin):
+                    issues.append("evidence_outside_configured_origin")
+                    break
+
+            expected_provider = " ".join(
+                str(source.get("provider_name") or source.get("name") or "").split()
+            ).casefold()
+            actual_provider = " ".join(str(record.get("provider_name") or "").split()).casefold()
+            curated_provider = source.get("source_type") in {"official_programme", "government", "university"}
+            if curated_provider and actual_provider != expected_provider:
+                issues.append("provider_attribution_mismatch")
+
+            # For curated programmes, the registry is authoritative. If scraped
+            # provider copy contradicts it, do not expose that fragment as a fact.
+            provider_evidence = [
+                item for item in record["evidence"]
+                if str(item.get("field_name") or "").casefold() == "provider_name"
+            ]
+            if curated_provider and any(
+                " ".join(str(item.get("evidence_text") or "").split()).casefold() != expected_provider
+                for item in provider_evidence
+            ):
+                record["evidence"] = [
+                    item for item in record["evidence"]
+                    if str(item.get("field_name") or "").casefold() != "provider_name"
+                ]
+                record.setdefault("data_quality_warnings", []).append(
+                    "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
+                )
+            elif not curated_provider and actual_provider != expected_provider:
+                # Directory/index pages can name a third-party provider, but
+                # only retain that name when the same official page explicitly
+                # supplies a matching provider evidence item.
+                has_matching_provider_evidence = any(
+                    " ".join(str(item.get("evidence_text") or "").split()).casefold() == actual_provider
+                    for item in provider_evidence
+                )
+                if actual_provider and not has_matching_provider_evidence:
+                    record["provider_name"] = source.get("name")
+                    record["evidence"] = [
+                        item for item in record["evidence"]
+                        if str(item.get("field_name") or "").casefold() != "provider_name"
+                    ]
+                    record.setdefault("data_quality_warnings", []).append(
+                        "Uncorroborated scraped provider attribution was replaced with the configured source name."
+                    )
+
+        if issues:
+            quarantined.append({
+                "source_name": record.get("source_name"),
+                "source_url": str(record.get("source_url") or "")[:2048],
+                "issues": sorted(set(issues)),
+            })
+            continue
+        accepted.append(record)
+
+    return _deduplicate_live_records(accepted), quarantined
+
+
 
 async def discover_live_scholarships() -> list[dict]:
     """Fetch current official source pages and extract specific opportunities."""
@@ -308,6 +598,7 @@ async def discover_live_scholarships() -> list[dict]:
     pages_attempted = 0
     pages_unavailable = 0
     pages_cancelled = 0
+    failure_diagnostics: list[dict] = []
     source_completed: list[str] = []
     source_failed: list[str] = []
     source_timed_out: list[str] = []
@@ -318,28 +609,54 @@ async def discover_live_scholarships() -> list[dict]:
         timeout=REQUEST_TIMEOUT,
         limits=REQUEST_LIMITS,
         headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+        # Redirects are handled manually by _fetch_discovery_page for each safe hop.
         follow_redirects=False,
     ) as client:
 
-        async def fetch(url: str, source_name: str):
+        def record_failure(url: str, failure: dict) -> None:
+            if len(failure_diagnostics) >= MAX_FAILURE_DIAGNOSTICS:
+                return
+            failure_diagnostics.append({
+                "url": url[:2048],
+                "error_category": str(failure.get("error_category") or "unknown_error"),
+                "http_status": failure.get("http_status"),
+                "redirect_target": failure.get("redirect_target"),
+            })
+
+        async def fetch(
+            url: str,
+            source_name: str,
+            allowed_source_url: str | None = None,
+        ):
             nonlocal pages_attempted, successful_pages, pages_unavailable, pages_cancelled
             async with semaphore:
                 pages_attempted += 1
                 try:
-                    html, error = await _fetch_page(client, url)
+                    html, failure = await _fetch_discovery_page(
+                        client, url, allowed_source_url=allowed_source_url or url,
+                    )
                 except asyncio.CancelledError:
                     pages_cancelled += 1
                     sources_with_unavailable_pages.add(source_name)
+                    record_failure(url, _page_failure(
+                        url, "cancelled", "Page request was cancelled by the scan budget.",
+                    ))
                     raise
+                if failure:
+                    record_failure(url, failure)
                 if html:
                     successful_pages += 1
                 else:
                     pages_unavailable += 1
                     sources_with_unavailable_pages.add(source_name)
-                return html, error
+                return html, (
+                    f"{failure.get('message') or failure.get('error_category') or 'Page request failed'} "
+                    f"[http_status={failure.get('http_status')!r}; "
+                    f"redirect_target={failure.get('redirect_target') or 'none'}]"
+                ) if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
-            html, error = await fetch(url, source["name"])
+            html, error = await fetch(url, source["name"], source["official_url"])
             if not html:
                 logger.warning(
                     "Official source page unavailable: source=%s url=%s error=%s",
@@ -380,7 +697,7 @@ async def discover_live_scholarships() -> list[dict]:
 
             async def fetch_eligibility_pages():
                 return await asyncio.gather(
-                    *(fetch(url, source["name"]) for url in eligibility_urls),
+                    *(fetch(url, source["name"], url) for url in eligibility_urls),
                     return_exceptions=True,
                 )
 
@@ -398,7 +715,7 @@ async def discover_live_scholarships() -> list[dict]:
                 if not requests:
                     return
                 pages = await asyncio.gather(
-                    *(fetch(url, record["source_name"]) for record, url in requests),
+                    *(fetch(url, record["source_name"], record["source_url"]) for record, url in requests),
                     return_exceptions=True,
                 )
                 for (record, requirements_url), page_result in zip(requests, pages):
@@ -596,11 +913,15 @@ async def discover_live_scholarships() -> list[dict]:
             run_source_group(priority_sources, DISCOVERY_BUDGET_SECONDS),
             run_source_group(secondary_sources, DISCOVERY_BUDGET_SECONDS),
         )
-        if successful_pages == 0:
-            raise RuntimeError("No official scholarship source pages responded")
+        # An empty result set is still a valid discovery outcome when source
+        # requests completed or timed out. Preserve the coverage report so the
+        # API can distinguish "no awards found" from "partial/unavailable scan".
 
+    ordered, quarantined_records = _sanitize_and_deduplicate_live_records(
+        list(results.values()), GERMANY_SOURCES
+    )
     ordered = sorted(
-        results.values(),
+        ordered,
         key=lambda item: (
             item["application_status"] == "closed",
             item["deadline_date"] is None,
@@ -634,5 +955,9 @@ async def discover_live_scholarships() -> list[dict]:
         "pages_succeeded": successful_pages,
         "pages_unavailable": pages_unavailable,
         "pages_cancelled": pages_cancelled,
+        "failure_diagnostics": failure_diagnostics,
+        "deduplicated_records": max(0, len(results) - len(ordered) - len(quarantined_records)),
+        "quarantined_records": len(quarantined_records),
+        "quarantine_diagnostics": quarantined_records[:MAX_FAILURE_DIAGNOSTICS],
     }
     return ordered[:MAX_LIVE_RESULTS]

@@ -6,7 +6,7 @@ the application's database.
 import asyncio
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -15,7 +15,13 @@ if str(PROJECT_ROOT) not in sys.path:
 import httpx
 
 from app.discovery import _candidate_links
-from app.extraction import augment_curated_programme, parse_scholarship_page
+from app.extraction import (
+    DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
+    _safe_official_origin,
+    augment_curated_programme,
+    parse_scholarship_page,
+)
 from app.source_catalog import GERMANY_SOURCES, OFFICIAL_SOURCES
 from app.live_discovery import _as_record, discover_live_scholarships
 
@@ -29,29 +35,106 @@ CORE_SOURCE_NAMES = {
     "DAAD Pakistan – Scholarship Programmes for Pakistan",
     "DAAD Pakistan – Scholarship Database",
 }
+DAAD_INTERIM_MAINTENANCE_HOST = "www.daad-interim.de"
+
+
+class DAADTemporaryOutageError(RuntimeError):
+    """A DAAD source redirected to its documented temporary maintenance site."""
+GOETTINGEN_EVIDENCE_HOST_ALIASES = frozenset({
+    "uni-goettingen.de",
+    "www.uni-goettingen.de",
+})
+
+
+def _safe_redirect_target(
+    current_url: str,
+    location: str,
+    original_host: str,
+    http_status: int | None = None,
+) -> str:
+    """Allow same-host redirects and HTTPS hops strictly within official DAAD hosts."""
+    target = urljoin(current_url, location)
+    parsed = urlparse(target)
+    target_origin = _safe_official_origin(target)
+    if target_origin is None:
+        reason = (
+            "redirect attempted to leave HTTPS"
+            if parsed.scheme.casefold() != "https"
+            else "redirect target is not a safe public HTTPS origin (IP literal, credentials, or non-standard port)"
+        )
+        raise ValueError(
+            f"Official-source redirect rejected: http_status={http_status!r} "
+            f"redirect_target={target!r} reason={reason}."
+        )
+
+    target_host = target_origin[0]
+    if (
+        original_host.casefold() in DAAD_REDIRECT_HOSTS
+        and target_host == DAAD_INTERIM_MAINTENANCE_HOST
+    ):
+        raise DAADTemporaryOutageError(
+            "DAAD source redirected to its documented temporary maintenance site: "
+            f"http_status={http_status!r} redirect_target={target!r}."
+        )
+
+    original_origin = _safe_official_origin(f"https://{original_host}/")
+    if not _is_permitted_official_origin(original_origin, target_origin):
+        raise ValueError(
+            f"Official-source redirect rejected: http_status={http_status!r} "
+            f"redirect_target={target!r} "
+            "reason=target host is outside the original host and DAAD allowlist."
+        )
+    return target
 
 
 async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
-    """Fetch an official page, retrying one transient network/server failure."""
-    for attempt in range(2):
-        try:
-            response = await client.get(url)
-            if response.status_code >= 500 and attempt == 0:
-                await asyncio.sleep(0.5)
-                continue
-            response.raise_for_status()
-            _assert_same_official_host(url, str(response.url))
-            content_type = response.headers.get("content-type", "").lower()
-            if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
-                raise ValueError(f"Expected HTML, received {content_type or 'unknown content type'}")
-            return response.text, str(response.url)
-        except httpx.TransportError:
-            if attempt == 0:
-                await asyncio.sleep(0.5)
-                continue
-            raise
-    raise RuntimeError(f"Unable to fetch official page after retry: {url}")
-
+    """Fetch an official page with bounded, same-host HTTPS redirects and one retry."""
+    initial_origin = _safe_official_origin(url)
+    if initial_origin is None:
+        raise ValueError("Official source URL must be a safe public HTTPS URL.")
+    original_host = initial_origin[0]
+    current_url = url
+    redirects = 0
+    while True:
+        response = None
+        for attempt in range(2):
+            try:
+                response = await client.get(current_url, follow_redirects=False)
+                if response.status_code >= 500 and attempt == 0:
+                    await asyncio.sleep(0.5)
+                    continue
+                break
+            except httpx.TransportError:
+                if attempt == 0:
+                    await asyncio.sleep(0.5)
+                    continue
+                raise
+        if response is None:
+            raise RuntimeError(f"Unable to fetch official page after retry: {current_url}")
+        if response.status_code in {300, 301, 302, 303, 307, 308}:
+            location = response.headers.get("location")
+            if not location:
+                raise ValueError(
+                    f"Official-source redirect missing Location: "
+                    f"http_status={response.status_code} redirect_target=None."
+                )
+            redirect_target = urljoin(current_url, location)
+            if redirects >= 3:
+                raise ValueError(
+                    f"Official-source redirect limit exceeded: "
+                    f"http_status={response.status_code} "
+                    f"redirect_target={redirect_target!r}."
+                )
+            current_url = _safe_redirect_target(
+                current_url, location, original_host, response.status_code,
+            )
+            redirects += 1
+            continue
+        response.raise_for_status()
+        content_type = response.headers.get("content-type", "").lower()
+        if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
+            raise ValueError(f"Expected HTML, received {content_type or 'unknown content type'}")
+        return response.text, str(response.url)
 
 def _normalized_hostname(url: str) -> str:
     """Normalize a hostname without treating a different provider as an alias."""
@@ -70,11 +153,46 @@ def _assert_same_official_host(requested_url: str, final_url: str) -> None:
 
 
 def _is_transient_failure(error: Exception) -> bool:
-    """Distinguish temporary network/5xx failures from permanent bad URLs."""
+    """Distinguish temporary network/HTTP failures from permanent bad URLs."""
+    if isinstance(error, DAADTemporaryOutageError):
+        return True
     if isinstance(error, httpx.TransportError):
         return True
     status_code = getattr(getattr(error, "response", None), "status_code", None)
-    return status_code is not None and 500 <= status_code < 600
+    return status_code in {408, 425} or (
+        status_code is not None and 500 <= status_code < 600
+    )
+
+
+def _classify_source_failure(error: Exception) -> str:
+    """Return a stable class for source errors used by both verifier phases."""
+    status_code = getattr(getattr(error, "response", None), "status_code", None)
+    if status_code in {403, 429}:
+        return "access_restricted"
+    if _is_transient_failure(error):
+        return "transient"
+    return "permanent"
+
+def _is_permitted_evidence_host(source_url: str, evidence_url: str) -> bool:
+    """Accept matching hosts and only the explicit Göttingen www/non-www alias pair."""
+    source_host = (urlparse(str(source_url)).hostname or "").casefold()
+    evidence_host = (urlparse(str(evidence_url)).hostname or "").casefold()
+    if not source_host or not evidence_host:
+        return False
+    return (
+        source_host == evidence_host
+        or {source_host, evidence_host} == GOETTINGEN_EVIDENCE_HOST_ALIASES
+    )
+
+
+
+def _unaccounted_core_sources(
+    missing: set[str],
+    access_restricted: set[str],
+    transient: set[str],
+) -> set[str]:
+    """Only permanent, unexplained core-source failures should block the audit."""
+    return missing - access_restricted - transient
 
 
 def _normalized_page_key(url: str) -> tuple[str, str, str, str]:
@@ -124,7 +242,9 @@ async def main() -> None:
     failures: list[str] = []
     blocking_failures: list[str] = []
     access_restricted: list[str] = []
+    access_restricted_sources: set[str] = set()
     transient_failures: list[str] = []
+    transient_sources: set[str] = set()
     reachable = 0
     core_reachable = set()
 
@@ -160,24 +280,32 @@ async def main() -> None:
 
             message = f"{source['name']}: {type(error).__name__}: {error}"
             failures.append(message)
+            failure_kind = _classify_source_failure(error)
             status_code = getattr(getattr(error, "response", None), "status_code", None)
-            if status_code in {403, 429}:
+            if failure_kind == "access_restricted":
                 # Some official providers block cloud CI traffic. This is
                 # not evidence that the source URL is invalid; report it
                 # distinctly rather than failing the whole PR.
                 access_restricted.append(message)
+                access_restricted_sources.add(source["name"])
                 print(f"ACCESS RESTRICTED | {source['name']} | HTTP {status_code}")
+            elif failure_kind == "transient":
+                # A one-run timeout or provider 5xx is a coverage warning, not
+                # proof that a curated official URL is permanently broken.
+                transient_failures.append(message)
+                transient_sources.add(source["name"])
+                print(f"TEMPORARILY UNAVAILABLE | {source['name']} | {type(error).__name__}: {error}")
             else:
                 if source["name"] in CORE_SOURCE_NAMES:
                     blocking_failures.append(message)
                 print(f"UNAVAILABLE | {source['name']} | {type(error).__name__}: {error}")
 
     missing_core = CORE_SOURCE_NAMES - core_reachable
-    restricted_core = {
-        name for name in CORE_SOURCE_NAMES
-        if any(name in item for item in access_restricted)
-    }
-    unaccounted_core = missing_core - restricted_core
+    restricted_core = CORE_SOURCE_NAMES & access_restricted_sources
+    transient_core = CORE_SOURCE_NAMES & transient_sources
+    unaccounted_core = _unaccounted_core_sources(
+        missing_core, restricted_core, transient_core
+    )
     if unaccounted_core:
         blocking_failures.append(
             "Core DAAD source pages failed for reasons other than access restrictions: "
@@ -271,11 +399,14 @@ async def main() -> None:
         if error is not None:
             status_code = getattr(getattr(error, "response", None), "status_code", None)
             message = f"{label}: {type(error).__name__}: {error}"
-            if status_code in {403, 429}:
+            failure_kind = _classify_source_failure(error)
+            if failure_kind == "access_restricted":
                 access_restricted.append(message)
+                access_restricted_sources.add(source.get("name", label))
                 print(f"CURATED PAGE ACCESS RESTRICTED | {label} | HTTP {status_code}")
-            elif _is_transient_failure(error):
+            elif failure_kind == "transient":
                 transient_failures.append(message)
+                transient_sources.add(source.get("name", label))
                 print(f"CURATED PAGE TEMPORARILY UNAVAILABLE | {label} | {type(error).__name__}: {error}")
             else:
                 blocking_failures.append(message)
@@ -326,20 +457,36 @@ async def main() -> None:
 
     missing_evidence = []
     for record in records:
-        source_host = urlparse(str(record.get("source_url", ""))).hostname
+        source_url = str(record.get("source_url") or "")
+        source_host = urlparse(source_url).hostname
         for criterion in record.get("criteria", []):
             evidence_url = criterion.get("evidence_url")
-            if not evidence_url or urlparse(str(evidence_url)).hostname != source_host:
+            evidence_url_text = str(evidence_url or "")
+            if not evidence_url or not _is_permitted_evidence_host(
+                source_url, evidence_url_text
+            ):
+                evidence_host = urlparse(evidence_url_text).hostname
                 missing_evidence.append(
-                    f"{record.get('title')}: {criterion.get('requirement_text')}"
+                    "title={!r} criterion={!r} source_url={!r} evidence_url={!r} "
+                    "source_host={!r} evidence_host={!r}".format(
+                        record.get("title"),
+                        criterion.get("requirement_text"),
+                        source_url,
+                        evidence_url,
+                        source_host,
+                        evidence_host,
+                    )
                 )
     if missing_evidence:
         blocking_failures.append(
-            "Some criteria lack same-host official evidence URLs: "
-            + "; ".join(missing_evidence[:10])
+            "Some criteria lack permitted same-host official evidence URLs:\\n"
+            + "\\n".join(f"  - {item}" for item in missing_evidence)
         )
 
     if blocking_failures:
+        print("Blocking failures:")
+        for failure in blocking_failures:
+            print(f"BLOCKING FAILURE | {failure}")
         print("LIVE CHECK RESULT: FAILED")
         raise SystemExit(1)
     if access_restricted or transient_failures or direct_unparsed or failures:

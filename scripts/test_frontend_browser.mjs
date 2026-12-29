@@ -12,12 +12,12 @@ const scholarship = [{
   country: "Germany",
   study_destination: "Germany",
   deadline_text: "Not stated by the provider",
-  funding_summary: "Funding details are not included in this UI fixture.",
+  funding_summary: "Monatliche finanzielle Unterstützung.",
   application_status: "unknown",
   status: "unverified",
   source_name: "Rosa-Luxemburg-Stiftung",
   source_url: sourceUrl,
-  application_url: null,
+  application_url: "javascript:alert(1)",
   applicant_category: "doctoral",
   criteria: [
     {
@@ -36,15 +36,23 @@ const scholarship = [{
       requirement_text:
         "ausgeprägtes gesellschaftliches Engagement im Sinne der Rosa-Luxemburg-Stiftung",
       is_mandatory: false,
-      evidence_url: sourceUrl
+      evidence_url: "data:text/html,<script>alert(1)</script>"
     },
     {
       id: "42-3",
       criterion_type: "eligibility",
+      criterion_label: "Credential URL",
+      requirement_text: "A third-party application portal.",
+      is_mandatory: true,
+      evidence_url: "https://user:password@official.example/eligibility"
+    },
+    {
+      id: "42-4",
+      criterion_type: "eligibility",
       criterion_label: "Application timing",
       requirement_text: "Anträge müssen bis zum 15. Oktober eingereicht werden.",
       is_mandatory: true,
-      evidence_url: sourceUrl
+      evidence_url: "javascript:alert(1)"
     }
   ]
 }];
@@ -67,6 +75,13 @@ try {
       body: JSON.stringify([{ name: "Rosa-Luxemburg-Stiftung" }])
     }));
     await page.route("**/api/currency-rates**", route => {
+      if (viewport.name === "mobile") {
+        return route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Exchange rates are temporarily unavailable." })
+        });
+      }
       const url = new URL(route.request().url());
       const amount = Number(url.searchParams.get("amount") || 1);
       const from = url.searchParams.get("from_currency") || "PKR";
@@ -79,10 +94,11 @@ try {
           amount, from_currency: from, to_currency: to,
           rate: rates[to] / rates[from],
           converted_amount: amount * rates[to] / rates[from],
-          updated_at: "2026-11-22T00:00:00+00:00",
-          next_update_at: "2026-11-23T00:00:00+00:00",
+          updated_at: "2026-12-28T00:00:00+00:00",
+          next_update_at: "2026-12-29T00:00:00+00:00",
+          notice: "Showing the last successful rate snapshot because the source could not be refreshed.",
           source: { name: "Test provider", url: "https://example.com" },
-          is_stale: false
+          is_stale: true
         })
       });
     });
@@ -105,7 +121,35 @@ try {
       })
     }));
 
+    const selectedTestType = viewport.name === "desktop" ? "gre" : "hat";
+    const selectedScoreField = selectedTestType === "gre" ? "gre_score" : "hat_score";
+    const selectedScore = selectedTestType === "gre" ? 315 : 65;
+    const selectedScoreLabel = selectedTestType === "gre" ? "What was your GRE score?" : "What was your HEC-HAT score?";
     let matchRequestCount = 0;
+    const alternativeTestScoreResult = {
+      total: 1,
+      likely_eligible: 0,
+      needs_more_information: 1,
+      not_eligible: 0,
+      notice: "Preliminary matching only.",
+      results: [{
+        id: 501,
+        title: "Adaptive Test Scholarship",
+        provider_name: "Official Provider",
+        deadline_text: "Not stated",
+        source_url: sourceUrl,
+        match_status: "needs_more_information",
+        checks_passed: 0,
+        checks_unknown: 1,
+        checks: [{
+          criterion_label: "GRE / HEC-HAT",
+          requirement_text: "Applicants need a GRE score of at least 300 or a HEC-HAT score of at least 60.",
+          status: "unknown",
+          explanation: "Add your GRE or HEC-HAT score to check this alternative requirement.",
+          evidence_url: sourceUrl
+        }]
+      }]
+    };
     await page.route("**/api/match", async route => {
       matchRequestCount += 1;
       const submitted = route.request().postDataJSON();
@@ -140,7 +184,17 @@ try {
           })
         });
       }
-      assert.equal(submitted.age, 20, "the adaptive answer should be included in the second matching request");
+      if (matchRequestCount === 2) {
+        assert.equal(submitted.age, 20, "the adaptive answer should be included in the next matching request");
+        return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(alternativeTestScoreResult)});
+      }
+      if (matchRequestCount === 3) {
+        assert.equal(submitted.test_score_type, selectedTestType, "the selected test type should be submitted");
+        assert.equal(submitted[selectedScoreField], undefined, "the score should be asked separately");
+        return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(alternativeTestScoreResult)});
+      }
+      assert.equal(submitted.test_score_type, selectedTestType);
+      assert.equal(submitted[selectedScoreField], selectedScore, "the selected test score should be submitted under the correct field");
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -149,17 +203,31 @@ try {
           likely_eligible: 1,
           needs_more_information: 0,
           not_eligible: 0,
+          open_opportunities: 0,
+          upcoming_opportunities: 1,
+          closed_opportunities: 1,
+          unknown_application_status: 1,
+          shortlisted_only_opportunities: 1,
+          discontinued_opportunities: 1,
           notice: "Preliminary matching only.",
           results: [{
             id: 501,
             title: "Adaptive Test Scholarship",
             provider_name: "Official Provider",
             deadline_text: "Not stated",
-            source_url: sourceUrl,
+            application_status: "closed",
+            verification_status: "unverified",
+            source_url: "javascript:alert(1)",
             match_status: "likely_eligible",
             checks_passed: 1,
             checks_unknown: 0,
-            checks: []
+            checks: [{
+              criterion_label: "Test criterion",
+              requirement_text: "A published condition.",
+              status: "unknown",
+              explanation: "Confirm the condition with the provider.",
+              evidence_url: "javascript:alert(1)"
+            }]
           }]
         })
       });
@@ -179,37 +247,165 @@ try {
           items: [{
             title: "Pack your documents",
             bullets: ["Keep your passport and admission letter in hand luggage."],
-            links: [{ label: "Official travel guidance", url: "https://www.make-it-in-germany.com/" }]
+            links: [
+              { label: "Official travel guidance", url: "https://www.make-it-in-germany.com/" },
+              { label: "Unsafe test link", url: "javascript:alert(1)" },
+              { label: "Credential URL", url: "https://user:password@example.com/" }
+            ]
           }]
         }]
       })
     }));
 
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
-    await page.waitForSelector(".card");
+    const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, color: style.color };
+    });
+    assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
+      "dark-theme Explore CTA must use a clear emerald primary background");
+    assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
+      "dark-theme Explore CTA must retain white foreground contrast");
+    await page.evaluate(theme => {
+      if (theme === null) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", theme);
+    }, originalTheme);
+    if (viewport.name === "mobile") {
+      const heroHeadingOverflow = await page.locator(".hero h1").evaluate(element =>
+        element.scrollWidth > element.clientWidth
+      );
+      assert.equal(heroHeadingOverflow, false, "mobile hero headline must fit without horizontal clipping");
 
-    await page.waitForSelector(".guide-section");
+      const readNavbarGeometry = () => page.evaluate(() => {
+        const toggle = document.querySelector("#themeToggle");
+        const badge = document.querySelector(".navnote");
+        const bounds = element => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+            width: rect.width, height: rect.height };
+        };
+        const toggleBounds = bounds(toggle);
+        const badgeBounds = bounds(badge);
+        const badgeVisible = getComputedStyle(badge).display !== "none" &&
+          badgeBounds.width > 0 && badgeBounds.height > 0;
+        const overlap = badgeVisible &&
+          toggleBounds.left < badgeBounds.right &&
+          toggleBounds.right > badgeBounds.left &&
+          toggleBounds.top < badgeBounds.bottom &&
+          toggleBounds.bottom > badgeBounds.top;
+        const sameRow = badgeVisible &&
+          toggleBounds.top < badgeBounds.bottom &&
+          toggleBounds.bottom > badgeBounds.top;
+        return {
+          toggleVisible: toggleBounds.width > 0 && toggleBounds.height > 0,
+          badgeVisible,
+          overlap,
+          sameRow
+        };
+      });
+
+      for (const [width, badgeShouldBeVisible] of [
+        [320, false],
+        [375, false],
+        [440, false],
+        [500, true]
+      ]) {
+        await page.setViewportSize({ width, height: viewport.height });
+        const navbar = await readNavbarGeometry();
+        assert.equal(navbar.toggleVisible, true,
+          width + "px mobile navbar must keep the theme toggle visible");
+        assert.equal(navbar.badgeVisible, badgeShouldBeVisible,
+          width + "px mobile navbar badge visibility must match available space");
+        assert.equal(navbar.overlap, false,
+          width + "px mobile theme toggle and status badge bounding boxes must not overlap");
+        if (badgeShouldBeVisible) {
+          assert.equal(navbar.sameRow, true,
+            width + "px mobile toggle and status badge must share one row");
+        }
+      }
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    }
+    assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
+    assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
+    await page.waitForSelector(".card");
+    const catalogueCardText = await page.locator(".card").first().innerText();
+    assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
+    assert.match(catalogueCardText, /Unverified/, "unverified source status must be visible on the catalogue card");
+    await page.locator(".detailbtn").first().click();
+    const catalogueDetailText = await page.locator("#detailBody").innerText();
+    assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
+    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
+    await page.keyboard.press("Shift+Tab");
+    assert.match(await page.evaluate(() => document.activeElement?.getAttribute("href") || ""), /^https:\/\//, "Shift+Tab should remain inside the detail dialog");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
+    await page.locator("#close").click();
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("detailbtn")), true, "closing the dialog should restore focus to its opener");
+    const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
+      title: "Private eligibility condition",
+      checks: [{status:"unknown",explanation:"The provider lists a personal, political, or sensitive circumstance. This matcher does not ask you to disclose it; review the official condition privately with the provider."}]
+    }]));
+    assert.equal(sensitiveFollowUp, null, "sensitive provider conditions must not trigger an applicant question");
+    const unclearThresholdFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
+      title: "Unclear test-score threshold",
+      checks: [{status:"unknown",explanation:"The source does not state clear GRE and HEC-HAT score thresholds; confirm the accepted alternative with the provider."}]
+    }]));
+    assert.equal(unclearThresholdFollowUp, null, "unclear score thresholds must be reviewed with the provider rather than prompting for a score");
+
+    await page.waitForFunction(() => document.querySelector(".guide-section") !== null);
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
     await page.locator("#discoveryCoverage details summary").click();
     assert.match(await page.locator("#discoveryCoverage").innerText(), /Slow official provider/);
 
-    await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
-    assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
-    await page.locator("#currencySwap").click();
-    await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
-    assert.equal(await page.locator("#currencyFrom").inputValue(), "EUR");
-    assert.equal(await page.locator("#currencyTo").inputValue(), "PKR");
+    if (viewport.name === "desktop") {
+      await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
+      assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
+      assert.match(await page.locator("#currencyAsOf").innerText(), /Last successful rates:/);
+      assert.match(await page.locator("#currencySourceText").innerText(), /Last successful update/);
+      assert.match(await page.locator("#currencyNote").innerText(), /last successful rate snapshot/);
+      await page.locator("#currencySwap").click();
+      await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
+      assert.equal(await page.locator("#currencyFrom").inputValue(), "EUR");
+      assert.equal(await page.locator("#currencyTo").inputValue(), "PKR");
+    } else {
+      await page.waitForFunction(() => document.querySelector("#currencyResult")?.textContent === "");
+      assert.equal(await page.locator("#currency-panel").isVisible(), false,
+        "an unavailable exchange-rate source must omit the currency widget");
+      assert.equal(await page.locator("#currencyResult.currency-error").count(), 0,
+        "the unavailable currency state must not render a prominent error box");
+    }
 
+    const profileTop = await page.locator("#profilePanel").evaluate(element => element.getBoundingClientRect().top);
+    const catalogueTop = await page.locator("#explore-section").evaluate(element => element.getBoundingClientRect().top);
+    const guideTop = await page.locator("#guideAccordion").evaluate(element => element.getBoundingClientRect().top);
+    assert.ok(profileTop < guideTop, "the matching form must appear above the preparation guide");
+    assert.ok(catalogueTop < guideTop, "the scholarship catalogue must appear above the preparation guide");
+    assert.equal(await page.locator("#guideAccordion").getAttribute("open"), null,
+      "the 29-task preparation guide must be collapsed by default");
+    assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
+    await page.locator("#guideAccordion > summary").click();
+    await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
+    assert.equal(await page.locator(".guide-links a").count(), 1, "unsafe guide URLs must not become links");
+    assert.match(await page.locator(".guide-links a").first().getAttribute("href"), /^https:\/\//);
     const guideTask = page.locator("[data-guide-task]");
     await guideTask.check();
-    assert.equal(await page.locator("#guideProgressText").innerText(), "Preparation checklist complete");
+    assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
     await guideTask.uncheck();
-    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 tasks completed/);
+    assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 steps completed/);
     await guideTask.check();
-    assert.equal(await page.locator("#guideProgressText").innerText(), "Preparation checklist complete");
+    assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
+    const cardFundingSource = page.locator(".card .original-wording");
+    assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
+    assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
+    await cardFundingSource.locator("summary").click();
+    assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
+
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
 
@@ -222,28 +418,47 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
-    assert.match(await page.locator(".criterion-copy").nth(1).innerText(), /published in German/i);
-    assert.match(await page.locator(".criterion-copy").nth(2).innerText(), /strong civic engagement/i);
-    const original = page.locator(".original-wording");
-    assert.equal(await original.count(), 3);
+    const detailFundingSource = page.locator("#detailBody .fact .original-wording");
+    assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
+    const original = page.locator("#detailBody .requirement-group .original-wording");
+    assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
     const originalChecks = [
-      [/Sehr gute Deutschkenntnisse/, "B2 wording"],
-      [/Anträge müssen bis zum 15\. Oktober/, "untranslated German fallback"],
-      [/ausgeprägtes gesellschaftliches Engagement/, "social engagement wording"]
+      [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
+      [/ausgeprägtes gesellschaftliches Engagement/, "social-engagement wording"],
+      [/A third-party application portal/, "third-party portal wording"],
+      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"]
     ];
-    for (let i = 0; i < originalChecks.length; i += 1) {
-      await original.nth(i).locator("summary").click();
-      assert.notEqual(await original.nth(i).getAttribute("open"), null, viewport.name + ": original wording did not expand (" + originalChecks[i][1] + ")");
-      assert.match(await original.nth(i).locator("p").innerText(), originalChecks[i][0]);
+    for (const [pattern, label] of originalChecks) {
+      const detail = original.filter({ hasText: pattern });
+      assert.equal(await detail.count(), 1, viewport.name + ": missing original source wording (" + label + ")");
+      assert.equal(await detail.locator("summary").innerText(), "View original source text");
+      await detail.locator("summary").click();
+      assert.notEqual(await detail.getAttribute("open"), null, viewport.name + ": original wording did not expand (" + label + ")");
+      assert.match(await detail.locator("p").innerText(), pattern);
     }
+    const displayedCriteria = (await page.locator(".criterion-copy").allInnerTexts()).join(" ");
+    assert.match(displayedCriteria, /gesellschaftliches Engagement|social and political issues|strong civic engagement/i,
+      "the German social-engagement criterion must remain visible in the requirements list");
 
     const evidenceHref = await page.locator(".criterion a").first().getAttribute("href");
     const sourceHref = await page.locator(".links a").first().getAttribute("href");
     assert.equal(evidenceHref, sourceUrl);
     assert.equal(sourceHref, sourceUrl);
+    assert.equal(await page.locator(".links a").count(), 1, "unsafe application URLs must be omitted");
+    assert.equal(await page.locator(".criterion a").count(), 1, "unsafe evidence URLs must be omitted");
+    assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"], a[href*="@"]').count(), 0, "unsafe schemes and embedded URL credentials must be omitted");
     await page.locator("#close").click();
     await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
 
+    assert.equal(await page.locator('#profileForm label[for="profile-nationality"]').count(), 1, "profile inputs should have associated labels");
+    assert.equal(await page.locator('#profileForm label[for="profile-current_education_level"]').count(), 1, "study-level select should have an associated label");
+    for (const name of ["age", "education_field", "german_language_level", "professional_experience_years", "residence_country", "admission_confirmed", "current_university_name", "domicile_region"]) {
+      const field = page.locator('#profileForm [name="' + name + '"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
+      assert.equal(await field.isVisible(), false, name + " should be requested only when a published criterion needs it");
+    }
+    assert.equal(await page.locator('#profileForm [name="nationality"]').isVisible(), true, "nationality should remain in the short starter form");
+    assert.equal(await page.locator('#profileForm [name="current_education_level"]').isVisible(), true, "highest education should remain in the short starter form");
+    assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
     const education = page.locator('#profileForm [name="current_education_level"]');
     const marksField = page.locator('#profileForm [name="academic_percentage"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
     const cgpaField = page.locator('#profileForm [name="cgpa"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
@@ -259,13 +474,61 @@ try {
     await page.locator("#matchButton").click();
     await page.waitForSelector("#adaptiveContinue");
     assert.equal(await page.locator("#matchResults h3").innerText(), "One more thing");
-    assert.equal(await page.locator("#matchResults h4").innerText(), "How old are you?");
+    assert.equal(await page.locator('#matchResults label[for="adaptiveAnswer"]').innerText(), "How old are you?");
+    assert.equal(await page.locator("#adaptiveAnswer").getAttribute("aria-describedby"), "adaptiveScholarship");
+    assert.equal(await page.locator("#adaptiveAnswer").getAttribute("step"), "1", "age is a whole-number input and must use integer increments");
     assert.equal(await page.locator("#matchResults input").count(), 1, "only one adaptive question should be shown at a time");
     await page.locator("#matchResults input").fill("20");
     await page.locator("#adaptiveContinue").click();
+    await page.waitForFunction(() => document.querySelector("#adaptiveLabel")?.textContent === "Which test score would you like to use?");
+    await page.locator("#adaptiveAnswer").selectOption(selectedTestType);
+    await page.locator("#adaptiveContinue").click();
+    await page.waitForFunction(expected => document.querySelector("#adaptiveLabel")?.textContent === expected, selectedScoreLabel);
+    await page.locator("#adaptiveAnswer").fill(String(selectedScore));
+    await page.locator("#adaptiveContinue").click();
     await page.waitForFunction(() => document.querySelector("#matchResults h3")?.textContent === "Your scholarship matches");
-    assert.equal(matchRequestCount, 2, "answering the adaptive question should trigger one fresh match");
-    assert.match(await page.locator("#matchResults").innerText(), /Adaptive Test Scholarship/);
+    assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
+    const matchResultsText = await page.locator("#matchResults").innerText();
+    assert.match(matchResultsText, /Adaptive Test Scholarship/);
+    assert.match(matchResultsText, /Closed — published criteria appear to fit/, "closed rounds must not be presented as actionable");
+    assert.match(matchResultsText, /source unverified/, "eligibility fit must remain distinct from source verification");
+    assert.match(matchResultsText, /Closed rounds/, "application availability must be counted separately from criteria fit");
+    assert.match(matchResultsText, /1 upcoming · 1 unknown/, "upcoming and unknown application states must be visible in the summary");
+    assert.match(matchResultsText, /1 shortlisted · 1 discontinued/, "restricted and discontinued rounds must be visible in the summary");
+    const staleCoverage = await page.evaluate(() => {
+      const target = document.getElementById("discoveryCoverage");
+      target.textContent = "";
+      renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
+      return target.innerText;
+    });
+    assert.match(staleCoverage, /last successful scan from about 2 mins ago/);
+    assert.match(staleCoverage, /changed to unknown/);
+    assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
+    await page.locator("#matchResults button[data-match]").click();
+    await page.waitForSelector("#overlay.show");
+    const matchDetailText = await page.locator("#detailBody").innerText();
+    assert.match(matchDetailText, /Application status/);
+    assert.match(matchDetailText, /Closed — published criteria appear to fit/);
+    assert.match(matchDetailText, /Source verification/);
+    assert.match(matchDetailText, /Not independently verified/);
+    assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
+    assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"]').count(), 0);
+
+    await page.evaluate(() => adaptiveRenderResults({
+      total:0,likely_eligible:0,needs_more_information:0,not_eligible:0,
+      results:[],notice:"Preliminary matching only."
+    }));
+    const noCatalogueResults = await page.locator("#matchResults").innerText();
+    assert.match(noCatalogueResults, /No opportunities were found for this study level/);
+    assert.match(noCatalogueResults, /not a decision about your eligibility overall/);
+
+    await page.evaluate(() => adaptiveRenderResults({
+      total:2,likely_eligible:0,needs_more_information:0,not_eligible:2,
+      results:[],notice:"Preliminary matching only."
+    }));
+    const noMatchingResults = await page.locator("#matchResults").innerText();
+    assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
+    assert.match(noMatchingResults, /not a provider decision/);
 
     await page.close();
   }

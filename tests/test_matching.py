@@ -1,6 +1,7 @@
 import unittest
 
-from app.matching import evaluate_criterion, match_scholarship
+from app.matching import evaluate_criterion, match_profile_to_scholarships, match_scholarship
+from scripts.live_source_verification import _safe_redirect_target
 
 
 class ProfileMatchingTests(unittest.TestCase):
@@ -10,6 +11,257 @@ class ProfileMatchingTests(unittest.TestCase):
             "requirement_text": text, "is_mandatory": mandatory,
             "evidence_url": "https://official.example/eligibility",
         }
+
+    def test_mandatory_flag_requires_a_valid_boolean_or_sqlite_integer(self):
+        criterion = self.criterion(
+            "selection_criteria",
+            "Selection preference",
+            "Preference is given to applicants with community involvement.",
+        )
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
+        for malformed in ("false", "true", None, 2, []):
+            with self.subTest(malformed=malformed):
+                criterion["is_mandatory"] = malformed
+                self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+        criterion["is_mandatory"] = 0
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
+        criterion["is_mandatory"] = 1
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "informational")
+
+    def test_malformed_mandatory_metadata_cannot_hide_study_level_mismatch(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 94, "title": "Doctoral Scholarship"}
+        for malformed in ("false", None, 2, []):
+            with self.subTest(malformed=malformed):
+                criteria = [{
+                    "criterion_type": "study_level",
+                    "criterion_label": "Academic qualification",
+                    "requirement_text": "Applicants must be admitted to a doctoral programme.",
+                    "is_mandatory": malformed,
+                }]
+                # Malformed metadata cannot be trusted to filter a scholarship
+                # out of discovery; the criterion remains unknown in evaluation.
+                self.assertIsNone(
+                    _target_level_mismatch(
+                        scholarship, criteria, {"target_study_level": "master"}
+                    )
+                )
+
+    def test_optional_study_level_preference_does_not_filter_discovery(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 95, "title": "Graduate Scholarship"}
+        criteria = [{
+            "criterion_type": "selection_criteria",
+            "criterion_label": "Preferred background",
+            "requirement_text": "Preference for doctoral applicants.",
+            "is_mandatory": False,
+        }]
+        self.assertIsNone(
+            _target_level_mismatch(
+                scholarship, criteria, {"target_study_level": "master"}
+            )
+        )
+
+    def test_explicit_restricted_target_audience_matches_intended_study_level(self):
+        from app.matching import _target_level_mismatch
+
+        scholarship = {"id": 96, "title": "International Research Opportunity"}
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The scholarship is available exclusively to doctoral candidates.",
+        )
+        self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            "fail",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                scholarship, [criterion], {"target_study_level": "phd"}
+            )
+        )
+        self.assertIsNotNone(
+            _target_level_mismatch(
+                scholarship, [criterion], {"target_study_level": "master"}
+            )
+        )
+
+    def test_multi_level_restricted_audience_keeps_both_named_routes(self):
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is restricted to Master's and doctoral students.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "Master's"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "PhD"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "Bachelor's"})["status"],
+            "fail",
+        )
+
+    def test_german_exclusive_doctoral_audience_matches_phd_level(self):
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "Das Stipendium richtet sich ausschließlich an Promovierende.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "master"})["status"],
+            "fail",
+        )
+
+    def test_reserved_for_and_exclusive_intent_phrases_match_the_study_level(self):
+        criteria = [
+            self.criterion(
+                "target_audience", "Target audience",
+                "The programme is intended exclusively for doctoral candidates."
+            ),
+            self.criterion(
+                "target_audience", "Target audience",
+                "The award is reserved for PhD students."
+            ),
+            self.criterion(
+                "target_audience", "Target audience",
+                "The scholarship is designed only for Master's students."
+            ),
+        ]
+        for criterion in criteria:
+            with self.subTest(text=criterion["requirement_text"]):
+                self.assertEqual(
+                    evaluate_criterion(criterion, {"target_study_level": "phd" if "doctoral" in criterion["requirement_text"].lower() or "phd" in criterion["requirement_text"].lower() else "master"})["status"],
+                    "pass",
+                )
+
+    def test_non_academic_exclusive_audience_stays_for_manual_review(self):
+        from app.matching import _target_level_mismatch
+
+        criterion = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is open only to international students.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"target_study_level": "phd"})["status"],
+            "unknown",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                {"id": 97, "title": "International Opportunity"},
+                [criterion],
+                {"target_study_level": "phd"},
+            )
+        )
+
+    def test_descriptive_audience_and_optional_audience_do_not_filter(self):
+        from app.matching import _target_level_mismatch
+
+        neutral = self.criterion(
+            "target_audience",
+            "Target audience",
+            "The programme is aimed at doctoral candidates.",
+            mandatory=False,
+        )
+        self.assertEqual(
+            evaluate_criterion(neutral, {"target_study_level": "master"})["status"],
+            "informational",
+        )
+        self.assertIsNone(
+            _target_level_mismatch(
+                {"id": 98, "title": "Open Opportunity"},
+                [neutral],
+                {"target_study_level": "master"},
+            )
+        )
+
+    def test_stale_source_freshness_is_carried_into_match_result(self):
+        scholarship = {
+            "id": 81,
+            "title": "Stale source opportunity",
+            "is_stale": True,
+            "stale_age_seconds": 125,
+            "application_status": "unknown",
+        }
+        result = match_scholarship(scholarship, [
+            self.criterion("age_limit", "Age limit", "Applicants must be 35 years old or younger.")
+        ], {"age": 20})
+        self.assertTrue(result["source_scan_stale"])
+        self.assertEqual(result["source_scan_age_seconds"], 125)
+
+    def test_out_of_range_profile_numbers_remain_unknown(self):
+        cases = [
+            (
+                self.criterion("age_limit", "Maximum age", "Applicants must be under 35 years old."),
+                {"age": -1},
+            ),
+            (
+                self.criterion("age_limit", "Maximum age", "Applicants must be under 35 years old."),
+                {"age": 101},
+            ),
+            (
+                self.criterion("residence_duration", "Time in Germany", "Applicants must not have been in Germany for more than 15 months."),
+                {"months_in_germany": -1},
+            ),
+            (
+                self.criterion("academic_requirements", "Minimum HAT score", "Minimum score of 60 out of 100 in HAT test."),
+                {"hat_score": 101},
+            ),
+            (
+                self.criterion("academic_requirements", "GRE score", "Applicants must have a GRE score of at least 300."),
+                {"gre_score": 341},
+            ),
+            (
+                self.criterion("university_rank", "University ranking", "Applicants need admission to a QS top 50 university."),
+                {"university_qs_rank": 0, "admission_confirmed": True},
+            ),
+            (
+                self.criterion("academic_requirements", "Years of education", "Applicants need 16 years of education."),
+                {"years_of_education": 31},
+            ),
+            (
+                self.criterion("study_timing", "Remaining semesters", "At least 2 semesters remaining are required."),
+                {"remaining_semesters_in_program": -1},
+            ),
+            (
+                self.criterion("academic_requirements", "Professional experience", "Applicants need at least 2 years of professional experience."),
+                {"professional_experience_years": 61},
+            ),
+            (
+                self.criterion("study_timing", "Months remaining", "At least 6 months remaining in the current study programme are required."),
+                {"months_remaining_in_program": 121},
+            ),
+            (
+                self.criterion("study_timing", "Current semester", "Applicants may apply from the second semester onwards."),
+                {"current_semester_in_program": 0},
+            ),
+            (
+                self.criterion("study_timing", "Programme duration", "At least half of the standard study period must remain."),
+                {"remaining_semesters_in_program": 6, "standard_programme_semesters": 31},
+            ),
+            (
+                self.criterion("study_timing", "Apprenticeship year", "The scholarship is available at the beginning of the first and no later than the beginning of the second year of apprenticeship."),
+                {"apprenticeship_year": 6},
+            ),
+        ]
+        for criterion, profile in cases:
+            with self.subTest(field=next(iter(profile))):
+                self.assertEqual(evaluate_criterion(criterion, profile)["status"], "unknown")
 
     def test_cgpa_requirement_uses_cgpa_profile_field(self):
         criterion = self.criterion(
@@ -134,6 +386,74 @@ class ProfileMatchingTests(unittest.TestCase):
         results = match_profile_to_scholarships(rows, criteria, {"target_study_level": "phd"})
         self.assertEqual(len(results), 1)
 
+    def test_multi_level_masters_and_phd_group_is_a_positive_match_for_both_levels(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Study level",
+            "For Master's and PhD applicants.",
+        )
+        for target_level in ("master", "phd"):
+            with self.subTest(target_level=target_level):
+                result = match_scholarship(
+                    {"id": 9103, "title": "Combined postgraduate award"},
+                    [criterion],
+                    {"target_study_level": target_level},
+                )
+                self.assertEqual(result["checks"][0]["status"], "pass")
+                self.assertEqual(result["match_status"], "likely_eligible")
+
+    def test_multi_level_study_group_does_not_match_an_unlisted_degree_level(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Study level",
+                "For Master's and PhD applicants.",
+            ),
+            {"target_study_level": "bachelors"},
+        )
+        self.assertEqual(result["status"], "fail")
+        self.assertIn("Master's", result["explanation"])
+        self.assertIn("PhD", result["explanation"])
+
+    def test_multi_level_study_group_requires_a_known_target_level(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Study level",
+                "For Master's and PhD applicants.",
+            ),
+            {},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_prerequisite_degree_list_is_not_misread_as_the_target_applicant_group(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "academic_requirements",
+                "Previous qualification",
+                "Applicants must already hold a Master's or PhD degree before applying.",
+            ),
+            {"target_study_level": "bachelors"},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_multi_level_study_scope_still_checks_other_requirements_in_same_text(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Study level and academic result",
+            "For Master's and PhD applicants. A minimum CGPA of 3.5 is required.",
+        )
+        below_threshold = evaluate_criterion(
+            criterion,
+            {"target_study_level": "phd", "cgpa": 3.4},
+        )
+        above_threshold = evaluate_criterion(
+            criterion,
+            {"target_study_level": "master", "cgpa": 3.6},
+        )
+        self.assertEqual(below_threshold["status"], "fail")
+        self.assertEqual(above_threshold["status"], "pass")
+
     def test_pakistani_nationality_passes(self):
         result = evaluate_criterion(
             self.criterion("nationality", "Nationality", "Pakistani/AJK nationals"),
@@ -227,6 +547,66 @@ class ProfileMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(c, {"hat_score": 65})["status"], "pass")
         self.assertEqual(evaluate_criterion(c, {"gre_score": 305})["status"], "pass")
         self.assertEqual(evaluate_criterion(c, {"hat_score": 50, "gre_score": 280})["status"], "fail")
+
+    def test_gre_or_hat_alternative_uses_the_published_thresholds(self):
+        c = self.criterion(
+            "academic_requirements",
+            "GRE or HEC-HAT",
+            "GRE score 310 and above/HEC-HAT score 70% and above",
+        )
+        self.assertEqual(evaluate_criterion(c, {"gre_score": 305})["status"], "fail")
+        self.assertEqual(evaluate_criterion(c, {"hat_score": 65})["status"], "fail")
+        self.assertEqual(evaluate_criterion(c, {"gre_score": 315})["status"], "pass")
+        self.assertEqual(evaluate_criterion(c, {"hat_score": 75})["status"], "pass")
+
+    def test_gre_or_hat_alternative_with_unparseable_thresholds_stays_unknown(self):
+        c = self.criterion(
+            "academic_requirements",
+            "GRE or HEC-HAT",
+            "GRE or HEC-HAT may be accepted; contact the provider for the required scores.",
+        )
+        result = evaluate_criterion(c, {})
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("thresholds", result["explanation"])
+
+    def test_selected_hat_score_cannot_be_satisfied_by_an_unselected_gre_score(self):
+        c = self.criterion(
+            "academic_requirements",
+            "GRE or HEC-HAT",
+            "GRE score 310 and above/HEC-HAT score 70% and above",
+        )
+        result = evaluate_criterion(c, {
+            "test_score_type": "hat",
+            "hat_score": 65,
+            "gre_score": 320,
+        })
+        self.assertEqual(result["status"], "fail")
+        self.assertIn("selected HEC-HAT", result["explanation"])
+
+    def test_selected_gre_score_cannot_be_satisfied_by_an_unselected_hat_score(self):
+        c = self.criterion(
+            "academic_requirements",
+            "GRE or HEC-HAT",
+            "GRE score 310 and above/HEC-HAT score 70% and above",
+        )
+        result = evaluate_criterion(c, {
+            "test_score_type": "gre",
+            "gre_score": 305,
+            "hat_score": 80,
+        })
+        self.assertEqual(result["status"], "fail")
+        self.assertIn("selected GRE", result["explanation"])
+
+    def test_selected_test_without_its_score_remains_unknown(self):
+        c = self.criterion(
+            "academic_requirements",
+            "GRE or HEC-HAT",
+            "GRE score 310 and above/HEC-HAT score 70% and above",
+        )
+        for selected_test in ("gre", "hat"):
+            with self.subTest(selected_test=selected_test):
+                result = evaluate_criterion(c, {"test_score_type": selected_test})
+                self.assertEqual(result["status"], "unknown")
 
     def test_category_i_and_ii_are_alternative_routes(self):
         scholarship = {"id": 7, "title": "Test", "status": "unverified", "application_status": "open"}
@@ -370,14 +750,17 @@ class ProfileMatchingTests(unittest.TestCase):
         self.assertEqual(result["checks"][1]["status"], "pass")
 
     def test_financial_challenges_remain_manual_provider_review(self):
-        criterion = self.criterion(
-            "eligibility",
-            "Financial circumstances",
-            "Applicants must be facing financial challenges during their studies.",
+        examples = (
+            ("Financial circumstances", "Applicants must be facing financial challenges during their studies."),
+            ("German financial need", "Applicants must demonstrate finanzielle Bedürftigkeit."),
+            ("German family income", "Applicants must disclose their Familieneinkommen."),
         )
-        result = evaluate_criterion(criterion, {})
-        self.assertEqual(result["status"], "unknown")
-        self.assertIn("does not ask for income", result["explanation"])
+        for label, requirement in examples:
+            with self.subTest(label=label):
+                criterion = self.criterion("eligibility", label, requirement)
+                result = evaluate_criterion(criterion, {})
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("does not ask for income", result["explanation"])
 
     def test_two_remaining_semesters_rule_is_matched_exactly(self):
         criterion = self.criterion(
@@ -631,8 +1014,78 @@ class ProfileMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(criterion, {})["status"], "unknown")
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+    def test_results_rank_current_rounds_before_closed_rounds(self):
+        rows = [
+            {"id": 1, "title": "Closed award", "application_status": "closed", "status": "unverified"},
+            {"id": 2, "title": "Unknown award", "application_status": "unknown", "status": "unverified"},
+            {"id": 3, "title": "Upcoming award", "application_status": "upcoming", "status": "unverified"},
+            {"id": 4, "title": "Open award", "application_status": "open", "status": "unverified"},
+            {"id": 5, "title": "Discontinued award", "application_status": "discontinued", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {row["id"]: [] for row in rows},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual(
+            [item["id"] for item in results],
+            [4, 3, 2, 1, 5],
+        )
+
+    def test_results_rank_verified_source_before_unverified_at_same_status(self):
+        rows = [
+            {"id": 1, "title": "Unverified award", "application_status": "open", "status": "unverified"},
+            {"id": 2, "title": "Verified award", "application_status": "open", "status": "verified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {row["id"]: [] for row in rows},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [2, 1])
+
+
+
+    def test_closed_opportunities_remain_visible_with_closed_status(self):
+        rows = [
+            {"id": 11, "title": "Closed award", "application_status": "closed", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {11: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["application_status"], "closed")
+        self.assertEqual(results[0]["verification_status"], "unverified")
+
+    def test_missing_application_status_is_unknown_not_open(self):
+        rows = [
+            {"id": 12, "title": "Unclassified award", "status": "unverified"},
+            {"id": 13, "title": "Open award", "application_status": "open", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {12: [], 13: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [13, 12])
+        self.assertEqual(results[1]["application_status"], "unknown")
+
+    def test_missing_deadline_ranks_after_dated_opportunity_with_same_status(self):
+        rows = [
+            {"id": 14, "title": "Undated award", "application_status": "open", "status": "unverified"},
+            {"id": 15, "title": "Dated award", "application_status": "open", "deadline_date": "2027-03-01", "status": "unverified"},
+        ]
+        results = match_profile_to_scholarships(
+            rows,
+            {14: [], 15: []},
+            {"target_study_level": "master"},
+        )
+        self.assertEqual([item["id"] for item in results], [15, 14])
+
+
 
 
 class GermanScholarshipMatchingTests(unittest.TestCase):
@@ -688,6 +1141,50 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(c, {"german_language_level": "B1"})["status"], "fail")
         self.assertEqual(evaluate_criterion(c, {})["status"], "unknown")
 
+    def test_written_experience_thresholds_are_parsed_without_false_passes(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Professional experience",
+            "Applicants must have at least two years' professional experience.",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"professional_experience_years": 1})["status"],
+            "fail",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {"professional_experience_years": 2})["status"],
+            "pass",
+        )
+
+    def test_post_degree_experience_is_not_confused_with_total_experience(self):
+        criterion = self.criterion(
+            "academic_requirements",
+            "Professional experience",
+            "Applicants must hold a university degree and have at least two years of related professional experience after the first degree (bachelor).",
+        )
+        # Total experience cannot prove how much was accumulated after graduation.
+        result = evaluate_criterion(criterion, {
+            "current_education_level": "bachelors",
+            "professional_experience_years": 10,
+        })
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("after your first university degree", result["explanation"])
+
+        self.assertEqual(
+            evaluate_criterion(criterion, {
+                "current_education_level": "bachelors",
+                "professional_experience_after_degree_years": 1.5,
+            })["status"],
+            "fail",
+        )
+        self.assertEqual(
+            evaluate_criterion(criterion, {
+                "current_education_level": "bachelors",
+                "professional_experience_after_degree_years": 2,
+            })["status"],
+            "pass",
+        )
+
     def test_university_degree_and_experience_are_checked_separately(self):
         c = self.criterion("study_level", "Study requirements", "have a university degree and professional experience in your home country")
         self.assertEqual(evaluate_criterion(c, {
@@ -739,18 +1236,46 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
         )
 
     def test_financial_need_is_not_inferred_or_requested(self):
-        c = self.criterion("eligibility", "Financial need", "Applicants must demonstrate financial need.")
-        result = evaluate_criterion(c, {})
-        self.assertEqual(result["status"], "unknown")
-        self.assertIn("does not ask for income", result["explanation"])
+        examples = [
+            ("Financial need", "Applicants must demonstrate financial need."),
+            ("Low income", "The award is reserved for low-income applicants."),
+            ("Income assessment", "Applicants are selected through a means-tested assessment."),
+            ("Proof of indigence", "Eligibility also depends on sufficient proof of indigence."),
+        ]
+        for label, requirement in examples:
+            with self.subTest(label=label):
+                result = evaluate_criterion(self.criterion("eligibility", label, requirement), {})
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("does not ask for income", result["explanation"])
 
     def test_sensitive_personal_conditions_are_left_for_private_provider_review(self):
         examples = [
             ("Disability", "Applicants with a disability may apply."),
+            ("Health condition", "Applicants with a chronic medical condition may apply."),
             ("Religion", "Applicants must belong to the Protestant denomination."),
+            ("Religious identity", "Jewish applicants may apply."),
+            ("Ethnicity", "Applicants must belong to the specified ethnic group."),
+            ("Caste", "Applicants from the specified caste may apply."),
+            ("Church membership", "Applicants must be members of a church."),
             ("Refugee status", "Applicants must have refugee status."),
+            ("Asylum status", "Applicants must have asylum status."),
             ("Gender", "This scholarship is for women applicants."),
+            ("Gender", "This scholarship is for male applicants."),
+            ("Political activity", "Applicants must be active members of a political party."),
             ("Care responsibilities", "Applicants caring for minor children are eligible."),
+            ("German denomination", "Applicants must belong to a recognised Konfession."),
+            ("German faith community", "Applicants must be members of a Glaubensgemeinschaft."),
+            ("German political party", "Applicants must be a Parteimitglied."),
+            ("Gender identity", "Applicants must disclose their Geschlechtsidentität."),
+            ("Sexual orientation", "Applicants must disclose their sexual orientation."),
+            ("Intersex status", "Applicants must disclose whether they are intergeschlechtlich."),
+            ("German religious affiliation", "Applicants must disclose their Religionszugehörigkeit."),
+            ("German church membership", "Applicants must provide proof of Kirchenmitgliedschaft."),
+            ("German political affiliation", "Applicants must disclose Parteizugehörigkeit."),
+            ("German political beliefs", "Applicants must disclose their politische Überzeugung."),
+            ("German caregiving", "Applicants with Betreuungspflichten may apply."),
+            ("German single parent status", "Alleinerziehende applicants may apply."),
+            ("German gender identity", "Applicants must disclose their geschlechtliche Identität."),
         ]
         for label, requirement in examples:
             with self.subTest(label=label):
@@ -780,6 +1305,42 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(c, {
             "current_university_name": "TU Berlin",
         })["status"], "unknown")
+
+    def test_german_university_alias_matches_accented_official_name(self):
+        c = self.criterion(
+            "eligibility",
+            "Enrolment",
+            "Applicants must be currently enrolled at the University of Würzburg.",
+        )
+        result = evaluate_criterion(c, {
+            "current_university_name": "Julius-Maximilians-Universität Würzburg",
+            "currently_enrolled_at_current_university": True,
+        })
+        self.assertEqual(result["status"], "pass")
+
+    def test_german_university_transliteration_matches_ue_spelling(self):
+        c = self.criterion(
+            "eligibility",
+            "Enrolment",
+            "Applicants must be currently enrolled at the University of Würzburg.",
+        )
+        result = evaluate_criterion(c, {
+            "current_university_name": "University of Wuerzburg",
+            "currently_enrolled_at_current_university": True,
+        })
+        self.assertEqual(result["status"], "pass")
+
+    def test_similarly_named_university_is_not_accepted_by_substring(self):
+        c = self.criterion(
+            "eligibility",
+            "Enrolment",
+            "Applicants must be currently enrolled at the University of Oxford.",
+        )
+        result = evaluate_criterion(c, {
+            "current_university_name": "Oxford Brookes University",
+            "currently_enrolled_at_current_university": True,
+        })
+        self.assertEqual(result["status"], "fail")
 
     def test_preferred_language_is_not_a_mandatory_match_failure(self):
         c = self.criterion("language_requirements", "Language", "German language skills are preferred.", mandatory=False)
@@ -1010,3 +1571,377 @@ class GermanStudyLevelFilteringTests(unittest.TestCase):
         rows = [{"id": 94, "title": "Promotions-förderung"}]
         criteria = {94: [self.criterion("study_level", "Academic qualification", "Promotionsstipendium für Doktorandinnen.")]}
         self.assertEqual(match_profile_to_scholarships(rows, criteria, {"target_study_level": "master"}), [])
+
+
+class SafeOfficialRedirectTests(unittest.TestCase):
+    def test_relative_redirect_stays_on_official_https_host(self):
+        self.assertEqual(
+            _safe_redirect_target(
+                "https://scholarship.example/apply",
+                "/eligibility",
+                "scholarship.example",
+            ),
+            "https://scholarship.example/eligibility",
+        )
+
+    def test_cross_host_redirect_is_rejected(self):
+        with self.assertRaises(ValueError):
+            _safe_redirect_target(
+                "https://official.example/start",
+                "https://attacker.example/collect",
+                "official.example",
+            )
+
+    def test_http_downgrade_redirect_is_rejected(self):
+        with self.assertRaises(ValueError):
+            _safe_redirect_target(
+                "https://official.example/start",
+                "http://official.example/redirected",
+                "official.example",
+            )
+
+    def test_redirect_with_embedded_credentials_is_rejected(self):
+        with self.assertRaises(ValueError):
+            _safe_redirect_target(
+                "https://official.example/start",
+                "https://user:password@official.example/private",
+                "official.example",
+            )
+
+
+class DomicileRegionAliasBoundaryTests(unittest.TestCase):
+    def criterion(self, requirement):
+        return {
+            "criterion_type": "nationality",
+            "criterion_label": "Domicile",
+            "requirement_text": requirement,
+            "is_mandatory": True,
+        }
+
+    def test_short_region_codes_require_token_boundaries(self):
+        from app.matching import _contains_region_alias
+
+        self.assertTrue(_contains_region_alias("Applicants from GB may apply", ("gb",)))
+        self.assertTrue(_contains_region_alias("Applicants from K.P. may apply", ("k.p.",)))
+        self.assertTrue(_contains_region_alias("Applicants from AJK may apply", ("ajk",)))
+        self.assertFalse(_contains_region_alias("Applicants from GBA may apply", ("gb",)))
+        self.assertFalse(_contains_region_alias("Applicants from XAJK may apply", ("ajk",)))
+
+    def test_gilgit_baltistan_abbreviation_is_not_matched_inside_longer_code(self):
+        accepted = evaluate_criterion(
+            self.criterion("Applicants must hold domicile in GB."),
+            {"nationality": "Pakistani", "domicile_region": "Gilgit-Baltistan"},
+        )
+        ambiguous = evaluate_criterion(
+            self.criterion("Applicants must hold domicile in GBA."),
+            {"nationality": "Pakistani", "domicile_region": "Gilgit-Baltistan"},
+        )
+        self.assertEqual(accepted["status"], "pass")
+        self.assertEqual(ambiguous["status"], "unknown")
+
+    def test_kpk_and_dotted_kp_aliases_are_recognized_as_complete_tokens(self):
+        for wording in (
+            "Applicants must have domicile in KPK.",
+            "Applicants must have domicile in K.P.",
+        ):
+            with self.subTest(wording=wording):
+                result = evaluate_criterion(
+                    self.criterion(wording),
+                    {"nationality": "Pakistani", "domicile_region": "Khyber Pakhtunkhwa"},
+                )
+                self.assertEqual(result["status"], "pass")
+
+    def test_multiple_explicit_domicile_regions_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion("Applicants must have domicile in Punjab or Sindh."),
+            {"nationality": "Pakistani", "domicile_region": "Punjab"},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+
+
+
+class CatalogueLinkTrustBoundaryTests(unittest.TestCase):
+    def test_only_absolute_public_https_links_are_exposed(self):
+        from app.matching import _safe_public_https_url
+
+        accepted = (
+            "https://www.example.edu/scholarship",
+            "https://example.edu:443/apply",
+        )
+        rejected = (
+            "http://example.edu/apply",
+            "javascript:alert(1)",
+            "data:text/html,hello",
+            "https://user:pass@example.edu/apply",
+            "https://example.edu:8443/apply",
+            "https://localhost/apply",
+            "https://router.localhost/apply",
+            "https://service.local/apply",
+            "https://db.internal/apply",
+            "https://127.0.0.1/apply",
+            "https://[::1]/apply",
+            "//example.edu/apply",
+            "https://example.edu/line\nbreak",
+            r"https://trusted.example\\@evil.example/path",
+            "https://example.edu/" + ("x" * 2050),
+            None,
+            {"url": "https://example.edu"},
+        )
+        for value in accepted:
+            with self.subTest(value=value):
+                self.assertEqual(_safe_public_https_url(value), value)
+        for value in rejected:
+            with self.subTest(value=value):
+                self.assertIsNone(_safe_public_https_url(value))
+
+    def test_match_result_does_not_expose_unsafe_catalogue_or_evidence_links(self):
+        scholarship = {
+            "id": 9001,
+            "title": "Link Boundary Scholarship",
+            "source_url": "https://user:pass@example.edu/source",
+            "application_url": "javascript:alert(1)",
+        }
+        criteria = [{
+            "id": 1,
+            "criterion_type": "eligibility",
+            "criterion_label": "Eligibility",
+            "requirement_text": "A requirement that needs manual review.",
+            "is_mandatory": True,
+            "evidence_url": "http://example.edu/criteria",
+        }]
+
+        result = match_scholarship(scholarship, criteria, {})
+
+        self.assertIsNone(result["source_url"])
+        self.assertIsNone(result["application_url"])
+        self.assertIsNone(result["checks"][0]["evidence_url"])
+        self.assertEqual(result["match_status"], "needs_more_information")
+
+    def test_valid_catalogue_links_are_preserved(self):
+        scholarship = {
+            "id": 9002,
+            "title": "Valid Link Scholarship",
+            "source_url": "https://www.example.edu/source",
+            "application_url": "https://apply.example.edu/form",
+        }
+        result = match_scholarship(scholarship, [], {})
+        self.assertEqual(result["source_url"], scholarship["source_url"])
+        self.assertEqual(result["application_url"], scholarship["application_url"])
+        self.assertEqual(
+            result["checks"][0]["evidence_url"],
+            scholarship["source_url"],
+        )
+
+
+class MatchProvenanceTests(unittest.TestCase):
+    def test_match_results_preserve_only_safe_source_evidence_and_report_link_coverage(self):
+        scholarship = {
+            "id": 9101,
+            "title": "Evidence Coverage Scholarship",
+            "source_url": "https://provider.example/scholarship",
+            "last_checked_at": "2026-12-01T09:55:00+00:00",
+            "evidence": [
+                {
+                    "field_name": "funding_summary",
+                    "evidence_text": "Monthly funding is available to selected students.",
+                    "evidence_url": "https://provider.example/funding",
+                },
+                {
+                    "field_name": "deadline_text",
+                    "evidence_text": "Applications close on 15 December.",
+                    "evidence_url": "http://provider.example/deadline",
+                },
+                {
+                    "field_name": "ignored",
+                    "evidence_text": {"unexpected": "object"},
+                    "evidence_url": "javascript:alert(1)",
+                },
+            ],
+        }
+        criteria = [
+            {
+                "id": 1,
+                "criterion_type": "eligibility",
+                "criterion_label": "Nationality",
+                "requirement_text": "International applicants may apply.",
+                "is_mandatory": True,
+                "evidence_url": "https://provider.example/eligibility",
+            },
+            {
+                "id": 2,
+                "criterion_type": "eligibility",
+                "criterion_label": "Language",
+                "requirement_text": "Applicants must meet the language requirement.",
+                "is_mandatory": True,
+                "evidence_url": "http://provider.example/language",
+            },
+        ]
+
+        result = match_scholarship(scholarship, criteria, {})
+
+        self.assertEqual(result["last_checked_at"], scholarship["last_checked_at"])
+        self.assertEqual(result["criteria_evidence_status"], "partial")
+        self.assertEqual(result["criteria_evidence_linked_count"], 1)
+        self.assertEqual(result["criteria_evidence_total_count"], 2)
+        self.assertEqual(len(result["source_evidence"]), 2)
+        self.assertEqual(
+            result["source_evidence"][0]["evidence_url"],
+            "https://provider.example/funding",
+        )
+        self.assertIsNone(result["source_evidence"][1]["evidence_url"])
+        self.assertNotIn("ignored", [item["field_name"] for item in result["source_evidence"]])
+
+    def test_match_without_structured_criteria_marks_evidence_unavailable(self):
+        result = match_scholarship(
+            {"id": 9102, "title": "No Criteria Scholarship"},
+            [],
+            {},
+        )
+        self.assertEqual(result["criteria_evidence_status"], "unavailable")
+        self.assertEqual(result["criteria_evidence_linked_count"], 0)
+        self.assertEqual(result["criteria_evidence_total_count"], 0)
+        self.assertEqual(result["source_evidence"], [])
+
+
+class AmbiguousAcademicThresholdTests(unittest.TestCase):
+    def criterion(self, text, label="Academic result"):
+        return {
+            "criterion_type": "academic_requirements",
+            "criterion_label": label,
+            "requirement_text": text,
+            "is_mandatory": True,
+        }
+
+    def test_different_marks_thresholds_for_applicant_groups_remain_unknown(self):
+        criterion = self.criterion(
+            "Minimum 60% marks for Bachelor's applicants and minimum 70% marks for Master's applicants."
+        )
+        for percentage in (60, 65, 70, 95):
+            with self.subTest(percentage=percentage):
+                result = evaluate_criterion(
+                    criterion,
+                    {"academic_percentage": percentage, "target_study_level": "master"},
+                )
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("more than one percentage threshold", result["explanation"])
+
+    def test_different_cgpa_thresholds_or_scales_remain_unknown(self):
+        criterion = self.criterion(
+            "Minimum CGPA of 3.0/4.0 for Master's applicants and minimum CGPA of 3.5/4.0 for PhD applicants.",
+            label="CGPA requirement",
+        )
+        result = evaluate_criterion(
+            criterion,
+            {"cgpa": 3.4, "target_study_level": "phd"},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("more than one CGPA threshold", result["explanation"])
+
+    def test_percentage_upper_bound_is_not_misread_as_a_minimum_only(self):
+        result = evaluate_criterion(
+            self.criterion("At least 60% marks are required, but not more than 80%."),
+            {"academic_percentage": 90},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("upper percentage", result["explanation"])
+
+    def test_maximum_cgpa_is_not_misread_as_a_minimum_requirement(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Maximum CGPA of 3.5/4.0 is accepted.",
+                label="CGPA requirement",
+            ),
+            {"cgpa": 3.0},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("upper CGPA", result["explanation"])
+
+    def test_cgpa_range_is_not_reduced_to_its_first_number(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "CGPA must be between 3.0 and 3.7 on a 4.0 scale.",
+                label="CGPA requirement",
+            ),
+            {"cgpa": 3.5},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_repeated_identical_academic_thresholds_remain_comparable(self):
+        marks = self.criterion(
+            "Minimum 60% marks are required. A minimum of 60% is also required in the final certificate."
+        )
+        cgpa = self.criterion(
+            "Minimum CGPA of 3.0/4.0 is required; the minimum CGPA is 3.0/4.0."
+        )
+        self.assertEqual(
+            evaluate_criterion(marks, {"academic_percentage": 65})["status"],
+            "pass",
+        )
+        self.assertEqual(
+            evaluate_criterion(cgpa, {"cgpa": 3.2})["status"],
+            "pass",
+        )
+
+
+class AmbiguousAgeThresholdTests(unittest.TestCase):
+    def criterion(self, requirement):
+        return {
+            "criterion_type": "age_limit",
+            "criterion_label": "Age limit",
+            "requirement_text": requirement,
+            "is_mandatory": True,
+        }
+
+    def test_multiple_age_thresholds_do_not_select_the_smallest_automatically(self):
+        requirement = (
+            "Applicants must be under 30 years old for Bachelor's study "
+            "and under 35 years old for Master's study."
+        )
+        for age in (25, 32, 36):
+            with self.subTest(age=age):
+                result = evaluate_criterion(self.criterion(requirement), {"age": age})
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("more than one age threshold", result["explanation"])
+
+    def test_separate_minimum_and_maximum_age_thresholds_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Minimum age is 18 years and maximum age is 30 years."
+            ),
+            {"age": 24},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_multiple_age_thresholds_with_employment_categories_remain_unknown(self):
+        result = evaluate_criterion(
+            self.criterion(
+                "Maximum age is 35 years for general applicants and 40 years "
+                "for public university faculty."
+            ),
+            {"age": 37, "regular_government_employee": False,
+             "public_university_faculty": True, "approved_rd_researcher": False},
+        )
+        self.assertEqual(result["status"], "unknown")
+
+    def test_single_strict_age_limit_keeps_boundary_exclusive(self):
+        criterion = self.criterion("Applicants must be under 35 years old.")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 34})["status"], "pass")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 35})["status"], "fail")
+
+    def test_reversed_age_range_is_not_treated_as_a_valid_rule(self):
+        result = evaluate_criterion(
+            self.criterion("Applicants must be between 30 and 18 years old."),
+            {"age": 24},
+        )
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("inconsistent", result["explanation"])
+
+    def test_single_age_range_remains_comparable(self):
+        criterion = self.criterion("Applicants must be between 18 and 30 years old.")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 24})["status"], "pass")
+        self.assertEqual(evaluate_criterion(criterion, {"age": 31})["status"], "fail")
+
+
+if __name__ == "__main__":
+    unittest.main()
