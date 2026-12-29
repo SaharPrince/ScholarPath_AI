@@ -258,6 +258,26 @@ try {
     }));
 
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
+    const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, color: style.color };
+    });
+    assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
+      "dark-theme Explore CTA must use a clear emerald primary background");
+    assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
+      "dark-theme Explore CTA must retain white foreground contrast");
+    await page.evaluate(theme => {
+      if (theme === null) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", theme);
+    }, originalTheme);
+    if (viewport.name === "mobile") {
+      const heroHeadingOverflow = await page.locator(".hero h1").evaluate(element =>
+        element.scrollWidth > element.clientWidth
+      );
+      assert.equal(heroHeadingOverflow, false, "mobile hero headline must fit without horizontal clipping");
+    }
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");

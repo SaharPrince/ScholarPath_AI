@@ -452,6 +452,56 @@ def _as_record(parsed, source: dict, url: str) -> dict:
         "last_checked_at": datetime.now(timezone.utc).isoformat(),
     }
 
+def _record_deduplication_key(record: dict) -> tuple:
+    """Identify the same programme across different official source-page URLs."""
+    def normalized(value) -> str:
+        return " ".join(str(value or "").split()).casefold()
+
+    criteria = tuple(sorted(
+        (
+            normalized(item.get("criterion_type")),
+            normalized(item.get("criterion_label")),
+            normalized(item.get("requirement_text")),
+            bool(item.get("is_mandatory")),
+        )
+        for item in (record.get("criteria") or ())
+    ))
+    evidence = tuple(sorted(
+        (
+            normalized(item.get("field_name")),
+            normalized(item.get("evidence_text")),
+        )
+        for item in (record.get("evidence") or ())
+    ))
+    return (
+        normalized(record.get("title")),
+        normalized(record.get("provider_name")),
+        normalized(record.get("country")),
+        normalized(record.get("study_destination")),
+        normalized(record.get("funding_summary")),
+        str(record.get("application_url") or "").strip(),
+        normalized(record.get("deadline_text")),
+        normalized(record.get("deadline_date")),
+        normalized(record.get("status")),
+        normalized(record.get("application_status")),
+        normalized(record.get("applicant_category")),
+        normalized(record.get("source_name")),
+        criteria,
+        evidence,
+    )
+
+
+def _deduplicate_live_records(records: list[dict] | tuple[dict, ...]) -> list[dict]:
+    """Collapse semantically identical records while preserving distinct awards."""
+    unique: dict[tuple, dict] = {}
+    # Select a stable canonical source URL when the same record was found on
+    # multiple pages; source URL, generated IDs and fetch timestamps are not
+    # programme identity.
+    for record in sorted(records, key=lambda item: str(item.get("source_url") or "").casefold()):
+        unique.setdefault(_record_deduplication_key(record), record)
+    return list(unique.values())
+
+
 
 async def discover_live_scholarships() -> list[dict]:
     """Fetch current official source pages and extract specific opportunities."""
@@ -768,7 +818,7 @@ async def discover_live_scholarships() -> list[dict]:
         # API can distinguish "no awards found" from "partial/unavailable scan".
 
     ordered = sorted(
-        results.values(),
+        _deduplicate_live_records(results.values()),
         key=lambda item: (
             item["application_status"] == "closed",
             item["deadline_date"] is None,

@@ -713,6 +713,42 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
  .card:hover{box-shadow:none}
 }
 
+
+/* Mobile hero fit and a clearly primary Explore action. */
+html,body{overflow-x:clip}
+.hero{overflow-x:clip}
+.searchbox #heroSearch{
+ background:#176b50;border:1px solid #176b50;border-radius:11px;
+ color:#fff;font-weight:750;box-shadow:0 7px 18px rgba(23,107,80,.22)
+}
+.searchbox #heroSearch:hover{
+ background:#10583f;border-color:#10583f;box-shadow:0 9px 20px rgba(16,88,63,.28)
+}
+:root[data-theme="dark"] .searchbox #heroSearch{
+ background:#168653;border-color:#31b879;color:#fff;
+ box-shadow:0 8px 20px rgba(22,134,83,.32)
+}
+:root[data-theme="dark"] .searchbox #heroSearch:hover{
+ background:#1a9b60;border-color:#4fce8a
+}
+@media(max-width:620px){
+ .hero{overflow-x:clip}
+ .pattern{right:-36px;top:14px;width:min(185px,52vw);height:150px;opacity:.26}
+ .orb.one{
+  width:clamp(108px,35vw,144px);height:clamp(108px,35vw,144px);
+  right:-38px;top:18px;opacity:.48
+ }
+ .orb.two{
+  width:clamp(44px,13vw,58px);height:clamp(44px,13vw,58px);
+  right:14%;top:190px;opacity:.45
+ }
+ .hero h1{
+  font-size:clamp(30px,8.4vw,44px);line-height:1.06;
+  letter-spacing:-.045em;max-width:100%;overflow-wrap:normal
+ }
+ .hero h1 em{white-space:normal}
+}
+
 </style>
 </head>
 <body>

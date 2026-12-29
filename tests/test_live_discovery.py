@@ -99,6 +99,106 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertIsInstance(_opportunity_id(url), int)
 
 
+    def test_identical_live_records_from_different_pages_are_deduplicated(self):
+        from app.live_discovery import _deduplicate_live_records
+
+        record = {
+            "id": 101,
+            "title": "Deutschlandstipendium Scholarships",
+            "provider_name": "University of Tübingen",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "funding_summary": "Monthly scholarship funding.",
+            "application_url": "https://uni-tuebingen.example/apply",
+            "deadline_text": "30 June",
+            "deadline_date": None,
+            "status": "unverified",
+            "application_status": "unknown",
+            "applicant_category": "student",
+            "source_name": "University of Tübingen",
+            "source_url": "https://uni-tuebingen.example/scholarships",
+            "last_checked_at": "2026-12-29T10:00:00+00:00",
+            "criteria": [{
+                "id": "101-0",
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled at the university.",
+                "is_mandatory": True,
+                "evidence_url": "https://uni-tuebingen.example/scholarships",
+            }],
+            "evidence": [{
+                "field_name": "funding_summary",
+                "evidence_text": "Monthly scholarship funding.",
+                "evidence_url": "https://uni-tuebingen.example/scholarships",
+            }],
+        }
+        duplicate = {
+            **record,
+            "id": 202,
+            "title": "  deutschlandstipendium   scholarships ",
+            "provider_name": "university of tübingen",
+            "source_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            "last_checked_at": "2026-12-29T10:01:00+00:00",
+            "criteria": [{
+                **record["criteria"][0],
+                "id": "202-0",
+                "evidence_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            }],
+            "evidence": [{
+                **record["evidence"][0],
+                "evidence_url": "https://uni-tuebingen.example/deutschlandstipendium",
+            }],
+        }
+
+        unique = _deduplicate_live_records([duplicate, record])
+
+        self.assertEqual(len(unique), 1)
+        self.assertEqual(unique[0]["source_url"], record["source_url"])
+
+    def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
+        from app.live_discovery import _deduplicate_live_records
+
+        base = {
+            "title": "Deutschlandstipendium Scholarships",
+            "provider_name": "University of Tübingen",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "funding_summary": "Monthly scholarship funding.",
+            "application_url": "https://uni-tuebingen.example/apply",
+            "deadline_text": "30 June",
+            "deadline_date": None,
+            "status": "unverified",
+            "application_status": "unknown",
+            "applicant_category": "student",
+            "source_name": "University of Tübingen",
+            "source_url": "https://uni-tuebingen.example/scholarships",
+            "criteria": [{
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled at the university.",
+                "is_mandatory": True,
+            }],
+            "evidence": [],
+        }
+        separate_title = {
+            **base,
+            "title": "Deutschlandstipendium for Doctoral Candidates",
+            "source_url": "https://uni-tuebingen.example/doctoral-award",
+        }
+        separate_requirements = {
+            **base,
+            "source_url": "https://uni-tuebingen.example/second-round",
+            "criteria": [{
+                **base["criteria"][0],
+                "requirement_text": "Applicants must be enrolled in a Master's programme.",
+            }],
+        }
+
+        unique = _deduplicate_live_records([base, separate_title, separate_requirements])
+
+        self.assertEqual(len(unique), 3)
+
+
 class SourcePagePromotionTests(unittest.TestCase):
     def test_goettingen_programmes_are_first_in_the_bounded_priority_scan(self):
         from app.live_discovery import _priority_sources
