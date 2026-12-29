@@ -3,11 +3,15 @@ import unittest
 from unittest.mock import patch
 
 from scripts.live_source_verification import (
+    DAAD_INTERIM_MAINTENANCE_HOST,
+    DAAD_REDIRECT_HOSTS,
+    DAADTemporaryOutageError,
     _classify_source_failure,
     _is_permitted_evidence_host,
     _is_transient_failure,
     _programme_candidate_title,
     _parse_curated_page,
+    _safe_redirect_target,
     _unaccounted_core_sources,
 )
 
@@ -137,6 +141,44 @@ class LiveSourceVerificationTests(unittest.TestCase):
             response=response,
         )
 
+
+
+class LiveSourceVerificationRedirectTests(unittest.TestCase):
+
+    def test_documented_daad_interim_redirect_is_a_transient_outage(self):
+        self.assertEqual(DAAD_INTERIM_MAINTENANCE_HOST, "www.daad-interim.de")
+        self.assertNotIn(DAAD_INTERIM_MAINTENANCE_HOST, DAAD_REDIRECT_HOSTS)
+        with self.assertRaises(DAADTemporaryOutageError) as caught:
+            _safe_redirect_target(
+                "https://www.daad.de/en/studying-in-germany/scholarships/",
+                "https://www.daad-interim.de/",
+                "www.daad.de",
+                302,
+            )
+        self.assertIn("documented temporary maintenance site", str(caught.exception))
+        self.assertEqual(_classify_source_failure(caught.exception), "transient")
+
+    def test_unrelated_external_redirect_hosts_are_still_rejected(self):
+        with self.assertRaisesRegex(
+            ValueError, "outside the original host and DAAD allowlist"
+        ):
+            _safe_redirect_target(
+                "https://www.daad.de/",
+                "https://external.example/",
+                "www.daad.de",
+                302,
+            )
+
+    def test_non_daad_source_cannot_use_the_interim_redirect_exception(self):
+        with self.assertRaisesRegex(
+            ValueError, "outside the original host and DAAD allowlist"
+        ):
+            _safe_redirect_target(
+                "https://provider.example/",
+                "https://www.daad-interim.de/",
+                "provider.example",
+                302,
+            )
 
 
 class LiveSourceVerificationEvidenceHostTests(unittest.TestCase):

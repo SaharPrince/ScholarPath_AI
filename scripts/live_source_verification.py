@@ -36,6 +36,11 @@ DAAD_REDIRECT_HOSTS = frozenset({
     "daad.pk",
     "www.daad.pk",
 })
+DAAD_INTERIM_MAINTENANCE_HOST = "www.daad-interim.de"
+
+
+class DAADTemporaryOutageError(RuntimeError):
+    """A DAAD source redirected to its documented temporary maintenance site."""
 GOETTINGEN_EVIDENCE_HOST_ALIASES = frozenset({
     "uni-goettingen.de",
     "www.uni-goettingen.de",
@@ -64,6 +69,15 @@ def _safe_redirect_target(
         )
 
     target_host = target_origin[0]
+    if (
+        original_host.casefold() in DAAD_REDIRECT_HOSTS
+        and target_host == DAAD_INTERIM_MAINTENANCE_HOST
+    ):
+        raise DAADTemporaryOutageError(
+            "DAAD source redirected to its documented temporary maintenance site: "
+            f"http_status={http_status!r} redirect_target={target!r}."
+        )
+
     same_host = target_host == original_host.casefold()
     allowlisted_daad_hop = (
         original_host.casefold() in DAAD_REDIRECT_HOSTS
@@ -130,6 +144,8 @@ async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
 
 def _is_transient_failure(error: Exception) -> bool:
     """Distinguish temporary network/HTTP failures from permanent bad URLs."""
+    if isinstance(error, DAADTemporaryOutageError):
+        return True
     if isinstance(error, httpx.TransportError):
         return True
     status_code = getattr(getattr(error, "response", None), "status_code", None)

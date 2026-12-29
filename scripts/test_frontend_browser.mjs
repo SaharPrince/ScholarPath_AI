@@ -319,6 +319,7 @@ try {
       "the 29-task preparation guide must be collapsed by default");
     assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
     await page.locator("#guideAccordion > summary").click();
+    await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
     assert.equal(await page.locator(".guide-links a").count(), 1, "unsafe guide URLs must not become links");
