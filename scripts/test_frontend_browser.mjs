@@ -263,7 +263,7 @@ try {
     await page.waitForSelector(".card");
     const catalogueCardText = await page.locator(".card").first().innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
-    assert.match(catalogueCardText, /Not independently verified/, "live extraction must not be presented as independently verified");
+    assert.match(catalogueCardText, /Unverified/, "unverified source status must be visible on the catalogue card");
     await page.locator(".detailbtn").first().click();
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
