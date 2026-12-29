@@ -4,8 +4,10 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync(path.join(process.cwd(), "app/static/index.html"), "utf8");
-const inlineScript = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
-assert.ok(inlineScript, "the page must contain its inline browser script");
+const inlineScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  .map(match => match[1])
+  .find(script => script.includes("function hasMultipleClauses("));
+assert.ok(inlineScript, "requirement helpers must remain available for testing");
 
 const start = inlineScript.indexOf("function hasMultipleClauses(");
 const end = inlineScript.indexOf("\nfunction renderRequirements(", start);
