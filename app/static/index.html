@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102c2a">
+<script>
+(()=> {
+ const key="scholarpath:theme:v1";
+ let saved=null;
+ try{saved=localStorage.getItem(key);}catch{}
+ const theme=(saved==="light"||saved==="dark")?saved:
+  (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+ document.documentElement.dataset.theme=theme;
+})();
+</script>
 <title>ScholarPath AI — Find scholarships with clarity</title>
 <style>
 :root{color-scheme:light;--ink:#172b2a;--muted:#647572;--line:#e4ebe7;--paper:#f5f8f5;--white:#fff;--green:#176b55;--green2:#dff2e9;--gold:#e7b65b;--shadow:0 18px 55px rgba(24,54,44,.09)}
@@ -161,7 +171,7 @@ body{background:var(--paper);color:var(--ink);letter-spacing:-.008em}
 .hero h1{font-size:clamp(40px,5.6vw,64px);line-height:1.02;letter-spacing:-.065em;max-width:720px;margin:18px 0 17px}
 .hero p{max-width:610px;color:#d5e4db;font-size:16px;line-height:1.75}
 .hero-tags{gap:9px;margin-top:28px}
-.tag{border-color:rgba(213,237,222,.27);background:rgba(255,255,255,.045);padding:7px 12px;font-size:11px;backdrop-filter:blur(8px)}
+.tag{border-color:rgba(213,237,222,.27);background:rgba(255,255,255,.045);padding:7px 12px;font-size:11px;backdrop-filter:none}
 .hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:28px;color:#f5fff8;text-decoration:none;font-size:13px;font-weight:750}
 .hero-cta span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#d9f0e2;color:#14533f;transition:transform .18s}
 .hero-cta:hover span{transform:translateY(3px)}
@@ -354,7 +364,7 @@ button:active,.detailbtn:active,.match-button:active{transform:translateY(1px) s
 }
 .detailbtn:hover,.match-button:hover{box-shadow:0 8px 18px rgba(23,107,80,.14)}
 .close:hover{background:#e8f2eb;border-color:#c8ddce;color:#15583f;transform:rotate(4deg)}
-.overlay{backdrop-filter:blur(5px)}
+.overlay{backdrop-filter:none}
 .drawer{border-left:1px solid rgba(255,255,255,.7)}
 .drawerhead{padding-bottom:18px;border-bottom:1px solid #e6ede7}
 .fact:hover{transform:translateY(-2px)}
@@ -536,10 +546,177 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 @media(max-width:720px){.germany-guide{padding:19px 16px;margin:24px 0}.guide-heading{display:block}.guide-heading h2{font-size:23px}.guide-source-badge{display:inline-flex;margin-top:12px}.guide-sections{grid-template-columns:1fr}.guide-progress{padding:13px}.guide-section summary{padding:14px}.guide-section-body{padding:0 13px 13px}}
 
 .match-state.application-not-open{background:#edf1ee;color:#5b6b63}
+
+/* Phase 3 — restrained glass, theme tokens and micro-interactions. */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,248,242,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav{gap:14px}
+.navtools{display:flex;align-items:center;gap:14px;min-width:0}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 11px;border:1px solid rgba(55,92,70,.18);border-radius:11px;background:rgba(255,255,255,.58);color:#29483a;font-size:11px;font-weight:750;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.theme-toggle:hover{background:#fff;border-color:#9fc7ad;transform:translateY(-1px)}
+.theme-toggle:focus-visible{outline:3px solid rgba(72,145,102,.42);outline-offset:3px}
+.searchbox{position:relative;z-index:2;background:rgba(255,255,255,.78);border-color:rgba(225,234,227,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card{display:flex;flex-direction:column;min-width:0;animation-duration:220ms;animation-delay:calc(var(--card-index,0)*40ms)}
+.card:nth-child(n){animation-delay:calc(var(--card-index,0)*40ms)}
+.card:hover{transform:translateY(-2px);border-color:#a9ceb7;box-shadow:0 13px 28px rgba(20,49,38,.075)}
+.cardtop{align-items:flex-start}
+.status-badges{display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+.pill{padding:5px 11px;border:1px solid transparent;letter-spacing:.01em}
+.pill.open{background:#e2f4e9;color:#176b45;border-color:#c7e8d2}
+.pill.upcoming{background:#fff4df;color:#8c6019;border-color:#f2dfb7}
+.pill.unknown{background:#edf1ef;color:#5f7068;border-color:#e0e7e2}
+.pill.closed{background:#fcebe8;color:#a34a3c;border-color:#f2d5d0}
+.pill.verification-badge.verified{background:#e2f4e9;color:#176b45;border-color:#c7e8d2}
+.pill.verification-badge.unverified{background:#f0f2ef;color:#64736c;border-color:#e1e7e2}
+.card{border-color:#e2eae4}
+.cardfoot{align-items:flex-end;margin-top:auto;padding-top:18px}
+.cardfoot .source{flex:1 1 auto;min-width:0;max-width:65%}
+.cardfoot .detailbtn{flex:0 0 auto;margin-left:auto}
+.detailbtn{transition:background .18s,border-color .18s,color .18s,transform .18s}
+.overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.drawer{background:rgba(251,253,251,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s,border-color .2s}
+.skeleton-card{gap:12px;justify-content:flex-start;min-height:260px}
+.skeleton{display:block;position:relative;overflow:hidden;border-radius:9px;background:#edf2ee}
+.skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);animation:skeleton-shimmer 1.15s ease-in-out infinite}
+.skeleton-badge{width:106px;height:25px;border-radius:30px}
+.skeleton-title{width:78%;height:23px;margin-top:9px}
+.skeleton-line{width:92%;height:12px}
+.skeleton-line.short{width:58%}
+.skeleton-block{width:100%;height:78px;margin-top:8px}
+@keyframes skeleton-shimmer{to{transform:translateX(100%)}}
+.guide-accordion{interpolate-size:allow-keywords}
+@supports selector(details::details-content){
+ .guide-accordion::details-content{block-size:0;overflow:clip;transition:block-size .22s ease,content-visibility .22s allow-discrete}
+ .guide-accordion[open]::details-content{block-size:auto}
+}
+@media(max-width:720px){.navtools{gap:0}.theme-toggle{min-height:34px;padding:0 9px;font-size:10px}.cardfoot{align-items:flex-start}.cardfoot .source{max-width:100%}}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e4eee8;--muted:#9aada5;--line:rgba(255,255,255,.08);--paper:#0b1110;--white:#121b18;--green:#83c9a4;--green2:#1b3027;--gold:#d7b56f;--shadow:0 18px 48px rgba(0,0,0,.28)}
+:root[data-theme="dark"] body{background:#0b1110;color:#e4eee8}
+:root[data-theme="dark"] .topbar{background:rgba(11,17,16,.84);color:#e4eee8;border-bottom:1px solid rgba(255,255,255,.08)}
+:root[data-theme="dark"] .brand,:root[data-theme="dark"] .navlinks a{color:#e4eee8}
+:root[data-theme="dark"] .navlinks a:hover{color:#a5dfbd}
+:root[data-theme="dark"] .navnote{color:#a4b8ae}
+:root[data-theme="dark"] .theme-toggle{background:rgba(18,27,24,.84);border-color:rgba(255,255,255,.12);color:#d9e8df}
+:root[data-theme="dark"] .theme-toggle:hover{background:#1b2b24;border-color:rgba(131,201,164,.42)}
+:root[data-theme="dark"] .hero{color:#e4eee8;background:radial-gradient(ellipse at 78% 15%,rgba(58,116,83,.19),transparent 34%),linear-gradient(120deg,#0b1110 0%,#102019 58%,#13261e 100%)}
+:root[data-theme="dark"] .hero:before{opacity:.08;background-image:linear-gradient(rgba(145,183,157,.24) 1px,transparent 1px),linear-gradient(90deg,rgba(145,183,157,.24) 1px,transparent 1px)}
+:root[data-theme="dark"] .hero h1,:root[data-theme="dark"] .hero p{color:#e4eee8}
+:root[data-theme="dark"] .hero p,:root[data-theme="dark"] .trustline{color:#a9bbb1}
+:root[data-theme="dark"] .hero h1 em{color:#91d2ad}
+:root[data-theme="dark"] .hero .eyebrow{color:#a9dfbf!important;background:rgba(18,27,24,.76);border-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .searchbox{background:rgba(18,27,24,.84);border-color:rgba(255,255,255,.1);box-shadow:0 15px 38px rgba(0,0,0,.24)}
+:root[data-theme="dark"] .searchbox input{color:#e4eee8}
+:root[data-theme="dark"] .searchbox input::placeholder{color:#879b91}
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .profile-panel,
+:root[data-theme="dark"] .currency-panel,
+:root[data-theme="dark"] .guide-accordion,
+:root[data-theme="dark"] .germany-guide,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .fact,
+:root[data-theme="dark"] .criterion,
+:root[data-theme="dark"] .currency-source,
+:root[data-theme="dark"] .currency-converter,
+:root[data-theme="dark"] .guide-progress,
+:root[data-theme="dark"] .guide-section,
+:root[data-theme="dark"] .match-stat,
+:root[data-theme="dark"] .match-result,
+:root[data-theme="dark"] .empty,
+:root[data-theme="dark"] .loading{background-color:#121b18;border-color:rgba(255,255,255,.08);color:#e4eee8}
+:root[data-theme="dark"] .stat:after{background:#203329}
+:root[data-theme="dark"] .profile-panel:before{background:linear-gradient(#80c9a2,#276d4e)}
+:root[data-theme="dark"] .stat strong{color:#e4eee8}
+:root[data-theme="dark"] .section-head h2,
+:root[data-theme="dark"] .profile-panel h2,
+:root[data-theme="dark"] .currency-heading h2,
+:root[data-theme="dark"] .guide-heading h2,
+:root[data-theme="dark"] .card h3,
+:root[data-theme="dark"] .drawer h2{color:#e4eee8}
+:root[data-theme="dark"] .section-head p,
+:root[data-theme="dark"] .profile-panel p,
+:root[data-theme="dark"] .provider,
+:root[data-theme="dark"] .meta,
+:root[data-theme="dark"] .source,
+:root[data-theme="dark"] .trust,
+:root[data-theme="dark"] .currency-heading p,
+:root[data-theme="dark"] .currency-note,
+:root[data-theme="dark"] .guide-heading p,
+:root[data-theme="dark"] .guide-footnote,
+:root[data-theme="dark"] .guide-section summary small,
+:root[data-theme="dark"] .guide-topic li,
+:root[data-theme="dark"] .guide-task,
+:root[data-theme="dark"] .drawer p,
+:root[data-theme="dark"] .criterion p,
+:root[data-theme="dark"] .fact small,
+:root[data-theme="dark"] .privacy-note,
+:root[data-theme="dark"] .profile-field label,
+:root[data-theme="dark"] .currency-fields label,
+:root[data-theme="dark"] .empty,
+:root[data-theme="dark"] .loading{color:#9aada5}
+:root[data-theme="dark"] .eyebrow{color:#93d0ad!important}
+:root[data-theme="dark"] .card .funding,
+:root[data-theme="dark"] .original-wording p,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .guide-notice,
+:root[data-theme="dark"] .match-stat{background:#17231e;color:#b4c5bb;border-color:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .guide-progress-track{background:#26362e}
+:root[data-theme="dark"] .guide-progress-track span{background:#72bd93}
+:root[data-theme="dark"] .guide-section summary strong,
+:root[data-theme="dark"] .guide-topic h4,
+:root[data-theme="dark"] .criterion-label,
+:root[data-theme="dark"] .criterion-copy{color:#dce9e1}
+:root[data-theme="dark"] .guide-source-badge,
+:root[data-theme="dark"] .currency-badge{background:#19382a;color:#a8e3be}
+:root[data-theme="dark"] .original-wording summary{color:#9edbb7}
+:root[data-theme="dark"] .match-result h4{color:#e4eee8}
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .profile-field input,
+:root[data-theme="dark"] .profile-field select,
+:root[data-theme="dark"] .select-trigger,
+:root[data-theme="dark"] .currency-fields input,
+:root[data-theme="dark"] .currency-fields select{background:#0e1714;border-color:rgba(255,255,255,.1);color:#e4eee8}
+:root[data-theme="dark"] .select-menu{background:#121b18;border-color:rgba(255,255,255,.12)}
+:root[data-theme="dark"] .select-option{color:#e4eee8}
+:root[data-theme="dark"] .select-option[aria-selected="true"],
+:root[data-theme="dark"] .select-option:hover{background:#20372b;color:#b5e2c6}
+:root[data-theme="dark"] option{background:#121b18;color:#e4eee8}
+:root[data-theme="dark"] .currency-result{background:#1b3027;color:#b5e2c6}
+:root[data-theme="dark"] .currency-result small{color:#9aada5}
+:root[data-theme="dark"] .currency-swap{background:#182921;border-color:rgba(255,255,255,.1);color:#a5d9ba}
+:root[data-theme="dark"] .currency-source strong{color:#e4eee8}
+:root[data-theme="dark"] .coverage-notice{background:#17231e;border-color:rgba(255,255,255,.1);color:#c4d3ca}
+:root[data-theme="dark"] .coverage-notice.partial{background:#282217;border-color:#5d4b27;color:#ead7a7}
+:root[data-theme="dark"] .coverage-notice.unknown{background:#20201a;border-color:#504a34;color:#d8cfad}
+:root[data-theme="dark"] .pill{background:#20312a;color:#c6d8cd;border-color:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .pill.open,
+:root[data-theme="dark"] .pill.verification-badge.verified{background:#19382a;color:#a8e3be;border-color:#285b3e}
+:root[data-theme="dark"] .pill.upcoming{background:#352b19;color:#efd49d;border-color:#5b4724}
+:root[data-theme="dark"] .pill.unknown,
+:root[data-theme="dark"] .pill.verification-badge.unverified{background:#202b26;color:#b4c4bb;border-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .pill.closed{background:#38221f;color:#efb2a7;border-color:#5a312c}
+:root[data-theme="dark"] .detailbtn{background:#1b3829;color:#b6e4c7;border:1px solid #2c5c41}
+:root[data-theme="dark"] .detailbtn:hover{background:#244a34}
+:root[data-theme="dark"] .drawer{background:rgba(18,27,24,.92);border-left:1px solid rgba(255,255,255,.08);color:#e4eee8}
+:root[data-theme="dark"] .close{background:#18251f;border-color:rgba(255,255,255,.1);color:#dce9e1}
+:root[data-theme="dark"] .close:hover{background:#20372b;border-color:#3a7652}
+:root[data-theme="dark"] .criterion a,
+:root[data-theme="dark"] .links a,
+:root[data-theme="dark"] .currency-source a,
+:root[data-theme="dark"] .guide-links a{color:#9edbb7}
+:root[data-theme="dark"] .footer{background:#0e1714;border-top-color:rgba(255,255,255,.08);color:#91a49a}
+:root[data-theme="dark"] .skeleton{background:#22312b}
+:root[data-theme="dark"] .skeleton:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .card,.skeleton:after,.live-dot,.pulse,.pattern,.orb{animation:none!important}
+ .card,.card:hover,.card h3,.theme-toggle,.detailbtn,.match-button,.searchbox,.overlay,.drawer,.guide-accordion::details-content{transition:none!important;transform:none!important}
+ .card:hover{box-shadow:none}
+}
+
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navnote"><span class="live-dot"></span> Live official sources</div></div></header>
+<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Live official sources</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
 <section class="hero"><div class="pattern" aria-hidden="true"></div><div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div><div class="shell hero-inner"><div class="eyebrow"><span class="pulse"></span> A clearer path to your future</div><h1>Find scholarships.<br><em>Know where you stand.</em></h1><p>Discover current opportunities from official German providers, understand the eligibility rules, and see what still needs checking — without guesswork.</p><div class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search by scholarship, provider or destination…" aria-label="Search scholarships"><button class="primary" id="heroSearch">Explore opportunities <span aria-hidden="true">→</span></button></div><div class="trustline"><span><b class="check">✓</b> Official-source links</span><span><b class="check">✓</b> Clear eligibility criteria</span><span><b class="check">✓</b> Verification status shown</span></div></div></section>
 <main class="shell">
 <div class="stats"><div class="stat"><strong id="totalCount">—</strong><span>Live opportunities found</span></div><div class="stat"><strong id="openCount">—</strong><span>Open according to source</span></div><div class="stat"><strong id="sourceCount">—</strong><span>Active official sources</span></div></div>
@@ -628,6 +805,38 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 <script>
 const $=id=>document.getElementById(id);
+const THEME_STORAGE_KEY="scholarpath:theme:v1";
+const systemThemePreference=window.matchMedia("(prefers-color-scheme: dark)");
+function readStoredTheme(){
+ try{
+  const saved=localStorage.getItem(THEME_STORAGE_KEY);
+  return saved==="light"||saved==="dark"?saved:null;
+ }catch{return null;}
+}
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ const toggle=$("themeToggle"),label=$("themeToggleLabel");
+ if(toggle){
+  toggle.setAttribute("aria-pressed",String(theme==="dark"));
+  toggle.setAttribute("aria-label",theme==="dark"?"Switch to light theme":"Switch to dark theme");
+ }
+ if(label)label.textContent=theme==="dark"?"Light mode":"Dark mode";
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#0b1110":"#f7f8f2");
+}
+applyTheme(readStoredTheme()||(systemThemePreference.matches?"dark":"light"));
+$("themeToggle")?.addEventListener("click",()=>{
+ const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ applyTheme(next);
+ try{localStorage.setItem(THEME_STORAGE_KEY,next);}catch{}
+});
+const syncSystemTheme=event=>{
+ if(!readStoredTheme())applyTheme(event.matches?"dark":"light");
+};
+if(systemThemePreference.addEventListener)systemThemePreference.addEventListener("change",syncSystemTheme);
+else if(systemThemePreference.addListener)systemThemePreference.addListener(syncSystemTheme);
+window.addEventListener("storage",event=>{
+ if(event.key===THEME_STORAGE_KEY)applyTheme(readStoredTheme()||(systemThemePreference.matches?"dark":"light"));
+});
 let detailReturnFocus=null;
 function openDetail(){
  detailReturnFocus=document.activeElement;
@@ -747,6 +956,7 @@ initCurrencyConverter();
 const nice=v=>String(v||"unknown").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const statusClass=v=>["open","closed","upcoming"].includes(v)?v:"unknown";
 const sourceVerificationLabel=v=>v==="verified"?"Verified":"Not independently verified ("+nice(v)+")";
+const sourceVerificationBadgeLabel=v=>v==="verified"?"Verified":"Unverified";
 const shortText=v=>v?String(v):"Not stated by the source";
 function hasMultipleClauses(value){
  return /[;,]|\b(?:and|or|but|unless|except|as well as|whereas|while|und|oder|aber|außer|ausgenommen|sowie|während|auch wenn)\b/i.test(String(value||""));
@@ -931,8 +1141,8 @@ function render(){
  $("totalCount").textContent=rows.length;
  $("openCount").textContent=rows.filter(x=>x.application_status==="open").length;
  $("sourceCount").textContent=activeSourceCount;
- $("cards").innerHTML=rows.length?rows.map(x=>`<article class="card">
- <div class="cardtop"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="trust">Source: ${esc(sourceVerificationLabel(x.status))}</span></div>
+ $("cards").innerHTML=rows.length?rows.map((x,index)=>`<article class="card" style="--card-index:${Math.min(index,8)}">
+ <div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="pill verification-badge ${x.status==="verified"?"verified":"unverified"}">${esc(sourceVerificationBadgeLabel(x.status))}</span></div></div>
  <h3>${esc(x.title)}</h3><div class="provider">${esc(x.provider_name||"Provider not stated")}</div>
  <div class="meta"><span>⌖ ${esc(x.study_destination||x.country||"Destination not stated")}</span><span>◷ ${esc(x.deadline_text||"Deadline not stated")}</span></div>
  <div class="funding">${x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page."}</div>
@@ -947,8 +1157,11 @@ $("cards").addEventListener("click",e=>{
  showDetail(Number(button.dataset.id));
 });
 
+function renderSkeletonCards(){
+ return Array.from({length:3},()=>'<article class="card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-badge"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span><span class="skeleton skeleton-block"></span></article>').join("");
+}
 async function load(){
- $("cards").innerHTML='<div class="empty"><strong>Searching official German sources…</strong>Fetching current scholarship information directly from providers. Nothing is loaded from a stored scholarship catalogue.</div>';
+ $("cards").innerHTML=renderSkeletonCards();
  $("resultCount").textContent="Searching live sources…";
  try{
   // Fetch the live catalogue and static source count together to avoid serial network waits.

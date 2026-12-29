@@ -411,8 +411,8 @@ class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
         from app import live_discovery
 
         self.assertEqual(live_discovery.DISCOVERY_BUDGET_SECONDS, 25.0)
-        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 1.5)
-        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 3.5)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 2.0)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 6.0)
 
     async def test_follows_three_same_host_https_redirects(self):
         import httpx
@@ -512,6 +512,74 @@ class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(entry["error_category"], "http_error")
             self.assertEqual(entry["http_status"], 503)
             self.assertIsNone(entry["redirect_target"])
+
+
+    def test_daad_cross_host_allowlist_is_exact_and_excludes_other_origins(self):
+        from app import live_discovery
+
+        source_origin = live_discovery._safe_official_origin("https://daad.de/start")
+        for host in live_discovery.DAAD_REDIRECT_HOSTS:
+            with self.subTest(host=host):
+                target_origin = live_discovery._safe_official_origin(f"https://{host}/next")
+                self.assertTrue(live_discovery._is_permitted_official_origin(source_origin, target_origin))
+
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            source_origin,
+            live_discovery._safe_official_origin("https://daad.de.attacker.example/"),
+        ))
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            live_discovery._safe_official_origin("https://provider.example/"),
+            live_discovery._safe_official_origin("https://www.daad.de/"),
+        ))
+        self.assertFalse(live_discovery._is_permitted_official_origin(
+            source_origin,
+            live_discovery._safe_official_origin("https://www.daad.de:8443/"),
+        ))
+
+    async def test_follows_redirect_between_official_daad_hosts(self):
+        import httpx
+
+        requested_hosts = []
+
+        def handler(request):
+            requested_hosts.append(request.url.host)
+            if request.url.host == "www2.daad.de":
+                return httpx.Response(302, headers={"Location": "https://www.daad.de/official-programme"})
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                content=b"<html><body>DAAD official source</body></html>",
+            )
+
+        html, failure = await self._fetch_with_handler(handler, url="https://www2.daad.de/start")
+        self.assertIsNone(failure)
+        self.assertIn("DAAD official source", html)
+        self.assertEqual(requested_hosts, ["www2.daad.de", "www.daad.de"])
+
+    def test_source_verifier_redirect_allowlist_reports_status_and_target(self):
+        from scripts.live_source_verification import _safe_redirect_target
+
+        for host in ("daad.de", "www.daad.de", "www2.daad.de", "daad.pk", "www.daad.pk"):
+            with self.subTest(host=host):
+                target = _safe_redirect_target(
+                    "https://www2.daad.de/start", f"https://{host}/programme", "www2.daad.de", 302,
+                )
+                self.assertEqual(target, f"https://{host}/programme")
+
+        blocked_targets = (
+            "https://attacker.example/away",
+            "http://www.daad.de/insecure",
+            "https://www.daad.de:8443/alternate",
+            "https://127.0.0.1/private",
+        )
+        for target in blocked_targets:
+            with self.subTest(target=target):
+                with self.assertRaisesRegex(ValueError, r"http_status=302.*redirect_target=") as context:
+                    _safe_redirect_target("https://www2.daad.de/start", target, "www2.daad.de", 302)
+                self.assertIn(target, str(context.exception))
+
+        with self.assertRaisesRegex(ValueError, r"http_status=302.*redirect_target="):
+            _safe_redirect_target("https://provider.example/start", "https://www.daad.de/away", "provider.example", 302)
 
 
 if __name__ == "__main__":

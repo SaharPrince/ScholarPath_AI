@@ -31,11 +31,18 @@ MAX_CANDIDATES_PER_SOURCE = 3
 MAX_LIVE_RESULTS = 100
 # Keep each source request short enough to return partial results within
 # common serverless execution limits. Slow sources must not block all others.
-REQUEST_TIMEOUT = httpx.Timeout(3.5, connect=1.5)
+REQUEST_TIMEOUT = httpx.Timeout(6.0, connect=2.0)
 DISCOVERY_BUDGET_SECONDS = 25.0
 MAX_REDIRECTS = 3
 MAX_FAILURE_DIAGNOSTICS = 100
 _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
+DAAD_REDIRECT_HOSTS = frozenset({
+    "daad.de",
+    "www.daad.de",
+    "www2.daad.de",
+    "daad.pk",
+    "www.daad.pk",
+})
 MAX_DAAD_INDEX_PAGES = 4
 REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
 logger = logging.getLogger(__name__)
@@ -69,14 +76,31 @@ def _page_failure(
     }
 
 
+def _is_permitted_official_origin(
+    allowed_origin: tuple[str, int] | None,
+    candidate_origin: tuple[str, int] | None,
+) -> bool:
+    """Allow same-origin traffic, plus redirects within the exact DAAD host allowlist."""
+    if allowed_origin is None or candidate_origin is None:
+        return False
+    if allowed_origin == candidate_origin:
+        return True
+    return (
+        allowed_origin[0] in DAAD_REDIRECT_HOSTS
+        and candidate_origin[0] in DAAD_REDIRECT_HOSTS
+        and allowed_origin[1] == candidate_origin[1] == 443
+    )
+
+
 async def _fetch_discovery_page(
     client: httpx.AsyncClient,
     url: str,
     allowed_source_url: str | None = None,
 ) -> tuple[str | None, dict | None]:
-    """Fetch HTML, following only up to three same-origin public HTTPS redirects."""
+    """Fetch HTML with bounded same-host or allowlisted DAAD HTTPS redirects."""
     allowed_origin = _safe_official_origin(allowed_source_url) if allowed_source_url else _safe_official_origin(url)
-    if allowed_origin is None or _safe_official_origin(url) != allowed_origin:
+    request_origin = _safe_official_origin(url)
+    if not _is_permitted_official_origin(allowed_origin, request_origin):
         return None, _page_failure(
             url, "invalid_origin", "Page URL is outside its configured public HTTPS origin.",
         )
@@ -108,7 +132,7 @@ async def _fetch_discovery_page(
                         return None, _page_failure(
                             url, category, message, http_status=status, redirect_target=target,
                         )
-                    if target_origin != allowed_origin:
+                    if not _is_permitted_official_origin(allowed_origin, target_origin):
                         return None, _page_failure(
                             url, "cross_origin_redirect",
                             "Redirect target is not on the configured official host.",
@@ -128,7 +152,7 @@ async def _fetch_discovery_page(
                     return None, _page_failure(
                         url, "http_error", f"HTTP {status}", http_status=status,
                     )
-                if _safe_official_origin(str(response.url)) != allowed_origin:
+                if not _is_permitted_official_origin(allowed_origin, _safe_official_origin(str(response.url))):
                     return None, _page_failure(
                         url, "redirect_origin_mismatch",
                         "Final response origin did not match the configured official host.",
@@ -488,7 +512,11 @@ async def discover_live_scholarships() -> list[dict]:
                 else:
                     pages_unavailable += 1
                     sources_with_unavailable_pages.add(source_name)
-                return html, failure.get("message") if failure else None
+                return html, (
+                    f"{failure.get('message') or failure.get('error_category') or 'Page request failed'} "
+                    f"[http_status={failure.get('http_status')!r}; "
+                    f"redirect_target={failure.get('redirect_target') or 'none'}]"
+                ) if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
             html, error = await fetch(url, source["name"], source["official_url"])

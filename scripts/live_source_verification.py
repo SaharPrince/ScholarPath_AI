@@ -15,7 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import httpx
 
 from app.discovery import _candidate_links
-from app.extraction import augment_curated_programme, parse_scholarship_page
+from app.extraction import _safe_official_origin, augment_curated_programme, parse_scholarship_page
 from app.source_catalog import GERMANY_SOURCES, OFFICIAL_SOURCES
 from app.live_discovery import _as_record, discover_live_scholarships
 
@@ -29,29 +29,57 @@ CORE_SOURCE_NAMES = {
     "DAAD Pakistan – Scholarship Programmes for Pakistan",
     "DAAD Pakistan – Scholarship Database",
 }
+DAAD_REDIRECT_HOSTS = frozenset({
+    "daad.de",
+    "www.daad.de",
+    "www2.daad.de",
+    "daad.pk",
+    "www.daad.pk",
+})
 
 
-def _safe_redirect_target(current_url: str, location: str, original_host: str) -> str:
-    """Allow only HTTPS redirects that remain on the original official host."""
+def _safe_redirect_target(
+    current_url: str,
+    location: str,
+    original_host: str,
+    http_status: int | None = None,
+) -> str:
+    """Allow same-host redirects and HTTPS hops strictly within official DAAD hosts."""
     target = urljoin(current_url, location)
     parsed = urlparse(target)
-    if (
-        parsed.scheme != "https"
-        or not parsed.hostname
-        or parsed.username
-        or parsed.password
-        or parsed.hostname.casefold() != original_host.casefold()
-    ):
-        raise ValueError("Official-source redirect left its original HTTPS host.")
+    target_origin = _safe_official_origin(target)
+    if target_origin is None:
+        reason = (
+            "redirect attempted to leave HTTPS"
+            if parsed.scheme.casefold() != "https"
+            else "redirect target is not a safe public HTTPS origin (IP literal, credentials, or non-standard port)"
+        )
+        raise ValueError(
+            f"Official-source redirect rejected: http_status={http_status!r} "
+            f"redirect_target={target!r} reason={reason}."
+        )
+
+    target_host = target_origin[0]
+    same_host = target_host == original_host.casefold()
+    allowlisted_daad_hop = (
+        original_host.casefold() in DAAD_REDIRECT_HOSTS
+        and target_host in DAAD_REDIRECT_HOSTS
+    )
+    if not (same_host or allowlisted_daad_hop):
+        raise ValueError(
+            f"Official-source redirect rejected: http_status={http_status!r} "
+            f"redirect_target={target!r} "
+            "reason=target host is outside the original host and DAAD allowlist."
+        )
     return target
 
 
 async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
     """Fetch an official page with bounded, same-host HTTPS redirects and one retry."""
-    initial = urlparse(url)
-    if initial.scheme != "https" or not initial.hostname or initial.username or initial.password:
-        raise ValueError("Official source URL must be HTTPS and contain no credentials.")
-    original_host = initial.hostname
+    initial_origin = _safe_official_origin(url)
+    if initial_origin is None:
+        raise ValueError("Official source URL must be a safe public HTTPS URL.")
+    original_host = initial_origin[0]
     current_url = url
     redirects = 0
     while True:
@@ -70,11 +98,23 @@ async def get_page(client: httpx.AsyncClient, url: str) -> tuple[str, str]:
                 raise
         if response is None:
             raise RuntimeError(f"Unable to fetch official page after retry: {current_url}")
-        if response.status_code in {301, 302, 303, 307, 308}:
+        if response.status_code in {300, 301, 302, 303, 307, 308}:
             location = response.headers.get("location")
-            if not location or redirects >= 3:
-                raise ValueError("Official-source redirect is missing a target or exceeds the redirect limit.")
-            current_url = _safe_redirect_target(current_url, location, original_host)
+            if not location:
+                raise ValueError(
+                    f"Official-source redirect missing Location: "
+                    f"http_status={response.status_code} redirect_target=None."
+                )
+            redirect_target = urljoin(current_url, location)
+            if redirects >= 3:
+                raise ValueError(
+                    f"Official-source redirect limit exceeded: "
+                    f"http_status={response.status_code} "
+                    f"redirect_target={redirect_target!r}."
+                )
+            current_url = _safe_redirect_target(
+                current_url, location, original_host, response.status_code,
+            )
             redirects += 1
             continue
         response.raise_for_status()
