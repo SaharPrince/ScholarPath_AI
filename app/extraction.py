@@ -4217,6 +4217,32 @@ def _safe_official_origin(url: str) -> tuple[str, int] | None:
     except (UnicodeError, ValueError):
         return None
 
+
+DAAD_REDIRECT_HOSTS = frozenset({
+    "daad.de",
+    "www.daad.de",
+    "www2.daad.de",
+    "daad.pk",
+    "www.daad.pk",
+})
+
+
+def _is_permitted_official_origin(
+    allowed_origin: tuple[str, int] | None,
+    candidate_origin: tuple[str, int] | None,
+) -> bool:
+    """Share the same-origin and exact DAAD HTTPS redirect policy across fetchers."""
+    if allowed_origin is None or candidate_origin is None:
+        return False
+    if allowed_origin == candidate_origin:
+        return True
+    return (
+        allowed_origin[0] in DAAD_REDIRECT_HOSTS
+        and candidate_origin[0] in DAAD_REDIRECT_HOSTS
+        and allowed_origin[1] == candidate_origin[1] == 443
+    )
+
+
 async def _fetch_page(
     client: httpx.AsyncClient,
     url: str,
