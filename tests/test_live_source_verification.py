@@ -2,6 +2,10 @@ import httpx
 import unittest
 from unittest.mock import patch
 
+from app.extraction import (
+    DAAD_REDIRECT_HOSTS as SHARED_DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
+)
 from scripts.live_source_verification import (
     DAAD_INTERIM_MAINTENANCE_HOST,
     DAAD_REDIRECT_HOSTS,
@@ -17,6 +21,17 @@ from scripts.live_source_verification import (
 
 
 class LiveSourceVerificationTests(unittest.TestCase):
+
+    def test_live_and_verification_fetchers_share_the_same_daad_redirect_allowlist(self):
+        # This prevents the live scanner and manual verifier from drifting to
+        # different trust boundaries for cross-host redirects.
+        self.assertEqual(DAAD_REDIRECT_HOSTS, SHARED_DAAD_REDIRECT_HOSTS)
+        self.assertTrue(_is_permitted_official_origin(
+            ("www.daad.de", 443), ("www2.daad.de", 443)
+        ))
+        self.assertFalse(_is_permitted_official_origin(
+            ("www.daad.de", 443), ("attacker.example", 443)
+        ))
 
     def test_curated_page_verification_uses_the_live_discovery_augmenter(self):
         url = "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
