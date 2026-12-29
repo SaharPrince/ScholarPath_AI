@@ -15,7 +15,13 @@ if str(PROJECT_ROOT) not in sys.path:
 import httpx
 
 from app.discovery import _candidate_links
-from app.extraction import _safe_official_origin, augment_curated_programme, parse_scholarship_page
+from app.extraction import (
+    DAAD_REDIRECT_HOSTS,
+    _is_permitted_official_origin,
+    _safe_official_origin,
+    augment_curated_programme,
+    parse_scholarship_page,
+)
 from app.source_catalog import GERMANY_SOURCES, OFFICIAL_SOURCES
 from app.live_discovery import _as_record, discover_live_scholarships
 
@@ -29,13 +35,6 @@ CORE_SOURCE_NAMES = {
     "DAAD Pakistan – Scholarship Programmes for Pakistan",
     "DAAD Pakistan – Scholarship Database",
 }
-DAAD_REDIRECT_HOSTS = frozenset({
-    "daad.de",
-    "www.daad.de",
-    "www2.daad.de",
-    "daad.pk",
-    "www.daad.pk",
-})
 DAAD_INTERIM_MAINTENANCE_HOST = "www.daad-interim.de"
 
 
@@ -78,12 +77,8 @@ def _safe_redirect_target(
             f"http_status={http_status!r} redirect_target={target!r}."
         )
 
-    same_host = target_host == original_host.casefold()
-    allowlisted_daad_hop = (
-        original_host.casefold() in DAAD_REDIRECT_HOSTS
-        and target_host in DAAD_REDIRECT_HOSTS
-    )
-    if not (same_host or allowlisted_daad_hop):
+    original_origin = _safe_official_origin(f"https://{original_host}/")
+    if not _is_permitted_official_origin(original_origin, target_origin):
         raise ValueError(
             f"Official-source redirect rejected: http_status={http_status!r} "
             f"redirect_target={target!r} "
