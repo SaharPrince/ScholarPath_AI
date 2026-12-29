@@ -295,24 +295,36 @@ try {
           toggleBounds.right > badgeBounds.left &&
           toggleBounds.top < badgeBounds.bottom &&
           toggleBounds.bottom > badgeBounds.top;
+        const sameRow = badgeVisible &&
+          toggleBounds.top < badgeBounds.bottom &&
+          toggleBounds.bottom > badgeBounds.top;
         return {
           toggleVisible: toggleBounds.width > 0 && toggleBounds.height > 0,
           badgeVisible,
-          overlap
+          overlap,
+          sameRow
         };
       });
 
-      const narrowNavbar = await readNavbarGeometry();
-      assert.equal(narrowNavbar.toggleVisible, true, "narrow mobile theme toggle must remain visible");
-      assert.equal(narrowNavbar.badgeVisible, false,
-        "very narrow mobile navbar should hide the live-source badge rather than crowd the theme toggle");
-      assert.equal(narrowNavbar.overlap, false, "narrow mobile navbar controls must not overlap");
-
-      await page.setViewportSize({ width: 440, height: viewport.height });
-      const compactNavbar = await readNavbarGeometry();
-      assert.equal(compactNavbar.toggleVisible, true, "compact mobile theme toggle must remain visible");
-      assert.equal(compactNavbar.badgeVisible, true, "live-source badge should remain visible when mobile width permits");
-      assert.equal(compactNavbar.overlap, false, "compact mobile navbar toggle and status badge bounding boxes must not overlap");
+      for (const [width, badgeShouldBeVisible] of [
+        [320, false],
+        [375, false],
+        [440, false],
+        [500, true]
+      ]) {
+        await page.setViewportSize({ width, height: viewport.height });
+        const navbar = await readNavbarGeometry();
+        assert.equal(navbar.toggleVisible, true,
+          width + "px mobile navbar must keep the theme toggle visible");
+        assert.equal(navbar.badgeVisible, badgeShouldBeVisible,
+          width + "px mobile navbar badge visibility must match available space");
+        assert.equal(navbar.overlap, false,
+          width + "px mobile theme toggle and status badge bounding boxes must not overlap");
+        if (badgeShouldBeVisible) {
+          assert.equal(navbar.sameRow, true,
+            width + "px mobile toggle and status badge must share one row");
+        }
+      }
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
     }
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
