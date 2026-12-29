@@ -36,6 +36,10 @@ DAAD_REDIRECT_HOSTS = frozenset({
     "daad.pk",
     "www.daad.pk",
 })
+GOETTINGEN_EVIDENCE_HOST_ALIASES = frozenset({
+    "uni-goettingen.de",
+    "www.uni-goettingen.de",
+})
 
 
 def _safe_redirect_target(
@@ -142,6 +146,18 @@ def _classify_source_failure(error: Exception) -> str:
     if _is_transient_failure(error):
         return "transient"
     return "permanent"
+
+def _is_permitted_evidence_host(source_url: str, evidence_url: str) -> bool:
+    """Accept matching hosts and only the explicit Göttingen www/non-www alias pair."""
+    source_host = (urlparse(str(source_url)).hostname or "").casefold()
+    evidence_host = (urlparse(str(evidence_url)).hostname or "").casefold()
+    if not source_host or not evidence_host:
+        return False
+    return (
+        source_host == evidence_host
+        or {source_host, evidence_host} == GOETTINGEN_EVIDENCE_HOST_ALIASES
+    )
+
 
 
 def _unaccounted_core_sources(
@@ -406,20 +422,36 @@ async def main() -> None:
 
     missing_evidence = []
     for record in records:
-        source_host = urlparse(str(record.get("source_url", ""))).hostname
+        source_url = str(record.get("source_url") or "")
+        source_host = urlparse(source_url).hostname
         for criterion in record.get("criteria", []):
             evidence_url = criterion.get("evidence_url")
-            if not evidence_url or urlparse(str(evidence_url)).hostname != source_host:
+            evidence_url_text = str(evidence_url or "")
+            if not evidence_url or not _is_permitted_evidence_host(
+                source_url, evidence_url_text
+            ):
+                evidence_host = urlparse(evidence_url_text).hostname
                 missing_evidence.append(
-                    f"{record.get('title')}: {criterion.get('requirement_text')}"
+                    "title={!r} criterion={!r} source_url={!r} evidence_url={!r} "
+                    "source_host={!r} evidence_host={!r}".format(
+                        record.get("title"),
+                        criterion.get("requirement_text"),
+                        source_url,
+                        evidence_url,
+                        source_host,
+                        evidence_host,
+                    )
                 )
     if missing_evidence:
         blocking_failures.append(
-            "Some criteria lack same-host official evidence URLs: "
-            + "; ".join(missing_evidence[:10])
+            "Some criteria lack permitted same-host official evidence URLs:\\n"
+            + "\\n".join(f"  - {item}" for item in missing_evidence)
         )
 
     if blocking_failures:
+        print("Blocking failures:")
+        for failure in blocking_failures:
+            print(f"BLOCKING FAILURE | {failure}")
         print("LIVE CHECK RESULT: FAILED")
         raise SystemExit(1)
     if access_restricted or transient_failures or direct_unparsed or failures:

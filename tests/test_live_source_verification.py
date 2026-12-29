@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from scripts.live_source_verification import (
     _classify_source_failure,
+    _is_permitted_evidence_host,
     _is_transient_failure,
     _programme_candidate_title,
     _parse_curated_page,
@@ -135,6 +136,39 @@ class LiveSourceVerificationTests(unittest.TestCase):
             request=request,
             response=response,
         )
+
+
+
+class LiveSourceVerificationEvidenceHostTests(unittest.TestCase):
+
+    def test_accepts_the_goettingen_www_alias_in_both_directions(self):
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://uni-goettingen.de/en/218535.html",
+            "https://www.uni-goettingen.de/de/document/guidelines.pdf",
+        ))
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://www.uni-goettingen.de/en/218535.html",
+            "https://uni-goettingen.de/de/document/guidelines.pdf",
+        ))
+
+    def test_rejects_unrelated_cross_host_evidence_urls(self):
+        source_url = "https://uni-goettingen.de/en/218535.html"
+        for evidence_url in (
+            "https://external.example/evidence.pdf",
+            "https://www.uni-goettingen.de.attacker.example/evidence.pdf",
+            "https://uni-goettingen.org/evidence.pdf",
+        ):
+            with self.subTest(evidence_url=evidence_url):
+                self.assertFalse(
+                    _is_permitted_evidence_host(source_url, evidence_url)
+                )
+
+    def test_still_accepts_the_exact_same_host(self):
+        self.assertTrue(_is_permitted_evidence_host(
+            "https://provider.example/scholarship",
+            "https://provider.example/eligibility",
+        ))
+        self.assertFalse(_is_permitted_evidence_host("", "https://provider.example/evidence"))
 
 
 if __name__ == "__main__":
