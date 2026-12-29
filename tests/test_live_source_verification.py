@@ -10,6 +10,7 @@ from scripts.live_source_verification import (
     DAAD_INTERIM_MAINTENANCE_HOST,
     DAAD_REDIRECT_HOSTS,
     DAADTemporaryOutageError,
+    _assert_same_official_host,
     _classify_source_failure,
     _is_permitted_evidence_host,
     _is_transient_failure,
