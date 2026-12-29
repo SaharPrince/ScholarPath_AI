@@ -482,7 +482,7 @@ def _deduplicate_live_records(records: list[dict] | tuple[dict, ...]) -> list[di
         record = dict(original)
         record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
         record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
-        record_id = int(hashlib.sha256(repr(key).encode("utf-8")).hexdigest()[:12], 16)
+        record_id = _canonical_record_id(original)
         record["id"] = record_id
         for index, criterion in enumerate(record["criteria"]):
             criterion["id"] = f"{record_id}-{index}"
@@ -942,6 +942,7 @@ async def discover_live_scholarships() -> list[dict]:
         "pages_unavailable": pages_unavailable,
         "pages_cancelled": pages_cancelled,
         "failure_diagnostics": failure_diagnostics,
+        "deduplicated_records": max(0, len(results) - len(ordered) - len(quarantined_records)),
         "quarantined_records": len(quarantined_records),
         "quarantine_diagnostics": quarantined_records[:MAX_FAILURE_DIAGNOSTICS],
     }
