@@ -933,7 +933,8 @@ function renderDiscoveryCoverage(report){
   ? "Some official pages could not be reached. "+succeeded+" of "+attempted+" pages checked successfully. This list may be incomplete."
   : "Official-source check completed. "+succeeded+" pages checked successfully. Check each scholarship's official page before applying.";
  box.appendChild(summary);
- const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]].filter(([,items])=>items.length);
+ const seenDiagnostics=new Set();
+ const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]].map(([label,items])=>[label,(items||[]).filter(name=>{if(seenDiagnostics.has(name))return false;seenDiagnostics.add(name);return true;})]).filter(([,items])=>items.length);
  if(groups.length){
   const disclosure=document.createElement("details");disclosure.style.marginTop="7px";
   const heading=document.createElement("summary");heading.textContent="See which checks had problems";heading.style.cursor="pointer";disclosure.appendChild(heading);
@@ -1673,7 +1674,8 @@ function renderGermanyGuide(payload){
   const item=(section.items||[])[0]||{};
   const taskId=section.id+":step";
   const checked=Boolean(germanyGuideCompleted[taskId]);
-  return '<details class="guide-section" name="germany-guide-step" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4><ul>'+(item.bullets||[]).map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>'+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
+  const bullets=(item.bullets||[]).map(bullet=>String(bullet??"").trim()).filter(Boolean);
+  return '<details class="guide-section" name="germany-guide-step" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4>'+(bullets.length?'<ul>'+bullets.map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>':"")+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
  }).join("");
  $("guideSections").addEventListener("change",event=>{
   const box=event.target.closest("[data-guide-task]");

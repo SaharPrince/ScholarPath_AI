@@ -35,14 +35,22 @@ MAX_CANDIDATES_PER_SOURCE = 3
 MAX_LIVE_RESULTS = 100
 # Keep each source request short enough to return partial results within
 # common serverless execution limits. Slow sources must not block all others.
-REQUEST_TIMEOUT = httpx.Timeout(6.0, connect=2.0)
+REQUEST_TIMEOUT = httpx.Timeout(8.0, connect=2.5)
 DISCOVERY_BUDGET_SECONDS = 25.0
 MAX_REDIRECTS = 3
 MAX_FAILURE_DIAGNOSTICS = 100
+MAX_FETCH_ATTEMPTS = 2
+RETRY_DELAY_SECONDS = 0.25
 _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
+_RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 MAX_DAAD_INDEX_PAGES = 4
 REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
+DISCOVERY_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,de;q=0.8",
+}
 logger = logging.getLogger(__name__)
 LAST_DISCOVERY_REPORT: dict = {}
 
@@ -91,8 +99,9 @@ async def _fetch_discovery_page(
 
     current_url = url
     redirects_followed = 0
-    try:
-        while True:
+    attempts = 0
+    while True:
+        try:
             async with client.stream("GET", current_url) as response:
                 status = response.status_code
                 if status in _REDIRECT_STATUSES:
@@ -130,8 +139,13 @@ async def _fetch_discovery_page(
                         )
                     current_url = target
                     redirects_followed += 1
+                    attempts = 0
                     continue
 
+                if status in _RETRYABLE_STATUSES and attempts + 1 < MAX_FETCH_ATTEMPTS:
+                    attempts += 1
+                    await asyncio.sleep(RETRY_DELAY_SECONDS)
+                    continue
                 if status != 200:
                     return None, _page_failure(
                         url, "http_error", f"HTTP {status}", http_status=status,
@@ -168,12 +182,16 @@ async def _fetch_discovery_page(
                 except LookupError:
                     decoded = body.decode("utf-8", errors="replace")
                 return decoded, None
-    except httpx.TimeoutException:
-        return None, _page_failure(url, "request_timeout", "Request timed out.")
-    except httpx.HTTPError as exc:
-        return None, _page_failure(
-            url, "transport_error", f"HTTP request failed: {type(exc).__name__}",
-        )
+        except httpx.TimeoutException:
+            return None, _page_failure(url, "request_timeout", "Request timed out.")
+        except httpx.HTTPError as exc:
+            if attempts + 1 < MAX_FETCH_ATTEMPTS and isinstance(exc, httpx.TransportError):
+                attempts += 1
+                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                continue
+            return None, _page_failure(
+                url, "transport_error", f"HTTP request failed: {type(exc).__name__}",
+            )
 
 
 GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
@@ -610,7 +628,7 @@ async def discover_live_scholarships() -> list[dict]:
     async with httpx.AsyncClient(
         timeout=REQUEST_TIMEOUT,
         limits=REQUEST_LIMITS,
-        headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+        headers=DISCOVERY_HEADERS,
         # Redirects are handled manually by _fetch_discovery_page for each safe hop.
         follow_redirects=False,
     ) as client:
@@ -938,9 +956,11 @@ async def discover_live_scholarships() -> list[dict]:
     global LAST_DISCOVERY_REPORT
     total_sources = len(GERMANY_SOURCES)
     completed_names = sorted(set(source_completed))
-    failed_names = sorted(set(source_failed))
     timed_out_names = sorted(set(source_timed_out))
-    unavailable_names = sorted(sources_with_unavailable_pages)
+    failed_names = sorted(set(source_failed) - set(timed_out_names))
+    unavailable_names = sorted(
+        sources_with_unavailable_pages - set(timed_out_names) - set(failed_names)
+    )
     partial = bool(
         len(completed_names) < total_sources
         or failed_names

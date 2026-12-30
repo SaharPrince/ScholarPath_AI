@@ -449,4 +449,15 @@ for (const name of requiredCore) {
   assert.ok(jsFields.includes(name), "required profile field must be allowlisted: " + name);
 }
 
+// Footer must not render stray list items above the copyright notice.
+const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/i);
+assert.ok(footerMatch, "page must keep a footer with the copyright notice");
+assert.match(footerMatch[0], /© 2026 ScholarPath AI/, "footer must keep the ScholarPath AI copyright line");
+assert.equal(/<li\b/i.test(footerMatch[0]), false, "footer must not contain list items");
+assert.equal(/<ul\b/i.test(footerMatch[0]), false, "footer must not contain lists");
+assert.ok(
+  inlineScript.includes("map(bullet=>String(bullet??\"\").trim()).filter(Boolean)"),
+  "guide bullets must ignore blank entries so no empty list items render"
+);
+
 process.stdout.write("Frontend requirement-summary tests passed.\n");

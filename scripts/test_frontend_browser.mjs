@@ -258,7 +258,7 @@ try {
           subtitle: "Prepare before departure.",
           items: [{
             title: "Pack your documents",
-            bullets: ["Keep your passport and admission letter in hand luggage."],
+            bullets: ["Keep your passport and admission letter in hand luggage.", "", "   "],
             links: [
               { label: "Official travel guidance", url: "https://www.make-it-in-germany.com/" },
               { label: "Unsafe test link", url: "javascript:alert(1)" },
@@ -403,6 +403,8 @@ try {
     await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
+    assert.equal(await page.locator(".guide-topic li").count(), 1, "blank guide bullets must not render empty list items");
+    assert.equal(await page.locator("footer li").count(), 0, "the footer must not render list items above the copyright notice");
     assert.equal(await page.locator(".guide-links a").count(), 1, "unsafe guide URLs must not become links");
     assert.match(await page.locator(".guide-links a").first().getAttribute("href"), /^https:\/\//);
     const guideTask = page.locator("[data-guide-task]");
@@ -527,6 +529,25 @@ try {
     });
     assert.match(staleCoverage, /last successful scan from about 2 mins ago/);
     assert.match(staleCoverage, /changed to unknown/);
+    const dedupedCoverage = await page.evaluate(() => {
+      const target = document.getElementById("discoveryCoverage");
+      target.textContent = "";
+      renderDiscoveryCoverage({
+        status: "partial",
+        partial: true,
+        pages_succeeded: 1,
+        pages_attempted: 2,
+        timed_out_sources: ["Same provider"],
+        failed_sources: [],
+        sources_with_unavailable_pages: ["Same provider"]
+      });
+      const text = target.textContent;
+      return { text, occurrences: (text.match(/Same provider/g) || []).length };
+    });
+    assert.equal(dedupedCoverage.occurrences, 1,
+      "a source must not appear in both Timed out and Pages unavailable");
+    assert.doesNotMatch(dedupedCoverage.text, /Pages unavailable/,
+      "duplicate unavailable entry must be removed after the timed-out group claims the source");
     assert.match(matchResultsText, /Mandatory criteria not met/, "failed criteria must not be phrased as a final provider decision");
     await page.locator("#matchResults button[data-match]").click();
     await page.waitForSelector("#overlay.show");

@@ -1808,6 +1808,35 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertTrue(_is_generic_title("Scholarships & Financial Aid"))
         self.assertTrue(_is_generic_title("KLU Scholarships & Financial Aid"))
 
+    def test_generic_scholarship_recipient_headings_fall_back_to_curated_title(self) -> None:
+        self.assertTrue(_is_generic_title("Information for scholarship recipients:"))
+        self.assertTrue(_is_generic_title("Become a scholarship holder!"))
+        cases = (
+            (
+                "Information for scholarship recipients:",
+                "University of Kiel – Deutschlandstipendium",
+                "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+            ),
+            (
+                "Become a scholarship holder!",
+                "HAW Kiel – Deutschlandstipendium",
+                "https://www.haw-kiel.de/en/studium/stipendiatin-werden/",
+            ),
+        )
+        for heading, candidate_title, url in cases:
+            with self.subTest(heading=heading):
+                html = f"""
+                <html><body><main>
+                  <h1>{heading}</h1>
+                  <p>All prospective students who are enrolled at the university in all subjects are eligible to apply.</p>
+                  <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+                </main></body></html>
+                """
+                page = parse_scholarship_page(html, url, candidate_title)
+                self.assertIsNotNone(page)
+                assert page is not None
+                self.assertEqual(page.title, candidate_title)
+
     def test_deadline_only_page_is_not_promoted(self) -> None:
         html = """<html><body><main>
           <h1>Example Scholarship</h1>

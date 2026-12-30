@@ -624,8 +624,54 @@ class SourcePagePromotionTests(unittest.TestCase):
         self.assertEqual(report["total_sources"], 2)
         self.assertEqual(report["completed_sources"], 1)
         self.assertEqual(report["timed_out_sources"], ["Slow official source"])
+        self.assertNotIn("Slow official source", report["sources_with_unavailable_pages"])
         self.assertGreaterEqual(report["pages_attempted"], 1)
         self.assertGreaterEqual(report["pages_succeeded"], 1)
+
+    def test_timed_out_source_is_not_also_listed_as_pages_unavailable(self):
+        from unittest.mock import AsyncMock, patch
+        import asyncio
+        from app import live_discovery
+
+        sources = (
+            {
+                "name": "Partly failing slow source",
+                "official_url": "https://slow.example/scholarships",
+                "programme_urls": (
+                    "https://slow.example/one",
+                    "https://slow.example/two",
+                ),
+                "source_type": "official_index",
+                "country": "Germany",
+            },
+        )
+        slow_gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
+            if url.endswith("/one"):
+                return None, {
+                    "error_category": "request_timeout",
+                    "http_status": None,
+                    "redirect_target": None,
+                    "message": "Request timed out.",
+                }
+            await slow_gate.wait()
+            return "<html><body><main>No awards.</main></body></html>", None
+
+        async def run():
+            with (
+                patch.object(live_discovery, "GERMANY_SOURCES", sources),
+                patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 0.2),
+                patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
+                patch.object(live_discovery, "parse_scholarship_page", return_value=None),
+            ):
+                await live_discovery.discover_live_scholarships()
+            return live_discovery.get_last_discovery_report()
+
+        report = asyncio.run(run())
+        self.assertEqual(report["timed_out_sources"], ["Partly failing slow source"])
+        self.assertEqual(report["sources_with_unavailable_pages"], [])
+        self.assertEqual(report["pages_unavailable"], 1)
 
 
 class LiveDiscoveryEligibilityOriginTests(unittest.TestCase):
@@ -671,8 +717,47 @@ class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
         from app import live_discovery
 
         self.assertEqual(live_discovery.DISCOVERY_BUDGET_SECONDS, 25.0)
-        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 2.0)
-        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 6.0)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.connect, 2.5)
+        self.assertEqual(live_discovery.REQUEST_TIMEOUT.read, 8.0)
+        self.assertEqual(live_discovery.MAX_FETCH_ATTEMPTS, 2)
+        self.assertIn("Accept-Language", live_discovery.DISCOVERY_HEADERS)
+
+    async def test_retries_one_transient_transport_failure_with_a_bounded_attempt_limit(self):
+        import httpx
+
+        attempts = 0
+
+        def handler(request):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise httpx.ConnectError("temporary network failure", request=request)
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                content=b"<html><body>Recovered page</body></html>",
+            )
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(failure)
+        self.assertIn("Recovered page", html)
+        self.assertEqual(attempts, 2)
+
+    async def test_retryable_http_status_is_retried_once_then_reported(self):
+        import httpx
+
+        attempts = 0
+
+        def handler(_request):
+            nonlocal attempts
+            attempts += 1
+            return httpx.Response(503, headers={"Content-Type": "text/html"})
+
+        html, failure = await self._fetch_with_handler(handler)
+        self.assertIsNone(html)
+        self.assertEqual(failure["error_category"], "http_error")
+        self.assertEqual(failure["http_status"], 503)
+        self.assertEqual(attempts, 2)
 
     async def test_follows_three_same_host_https_redirects(self):
         import httpx

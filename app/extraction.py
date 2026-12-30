@@ -39,6 +39,8 @@ GENERIC_PAGE_TERMS = (
     "scholarship programmes for", "scholarship programs for",
     "all scholarships", "scholarship index", "scholarships & financial aid",
     "promoting mutual understanding through exchanges",
+    "information for scholarship recipients",
+    "become a scholarship holder",
 )
 OPPORTUNITY_TERMS = ("scholarship", "fellowship", "grant", "bursary", "bursaries", "studentship", "award", "programme", "program", "ugrad", "fulbright", "humphrey", "flta", "epos")
 DATE_PATTERN = re.compile(
