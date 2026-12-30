@@ -321,6 +321,44 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(len(unique), 3)
 
 
+    def test_kaad_programme_1_and_2_remain_separate_records_and_collapse_exact_duplicates(self) -> None:
+        from app.live_discovery import _deduplicate_live_records, _record_deduplication_key
+        base_criteria = [
+            {
+                "criterion_type": "eligibility",
+                "criterion_label": "Study stage",
+                "requirement_text": "Applicants must hold a university degree.",
+                "is_mandatory": True,
+            }
+        ]
+        prog1 = {
+            "title": "KAAD Scholarship Programme 1",
+            "provider_name": "Catholic Academic Exchange Service (KAAD)",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "international_student",
+            "source_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1",
+            "status": "unverified",
+            "criteria": base_criteria,
+        }
+        prog1_dup = {
+            **prog1,
+            "title": "KAAD\u00ad Scholarship  Programme 1",
+            "source_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1?mirror=1",
+        }
+        prog2 = {
+            **prog1,
+            "title": "KAAD Scholarship Programme 2",
+            "source_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2",
+        }
+        deduped = _deduplicate_live_records([prog1, prog1_dup, prog2])
+        self.assertEqual(len(deduped), 2)
+        self.assertNotEqual(
+            _record_deduplication_key(prog1),
+            _record_deduplication_key(prog2),
+        )
+        self.assertTrue(all(r.get("status") == "unverified" for r in deduped))
+
 class SourcePagePromotionTests(unittest.TestCase):
     def test_goettingen_programmes_are_first_in_the_bounded_priority_scan(self):
         from app.live_discovery import _priority_sources
