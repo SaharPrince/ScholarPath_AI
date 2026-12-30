@@ -57,13 +57,19 @@ const scholarship = [{
   ]
 }];
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 try {
   for (const viewport of [
     { name: "desktop", width: 1280, height: 900 },
     { name: "mobile", width: 375, height: 812 }
   ]) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    const consoleErrors = [];
+    const pageErrors = [];
+    page.on("console", message => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("pageerror", error => pageErrors.push(String(error)));
     await page.route("**/api/scholarships**", route => route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -154,7 +160,13 @@ try {
       matchRequestCount += 1;
       const submitted = route.request().postDataJSON();
       if (matchRequestCount === 1) {
-        assert.equal(submitted.age, undefined, "age should be requested only when a live criterion needs it");
+        assert.equal(submitted.age, undefined, "empty visible age should stay out of the first request");
+        assert.equal(submitted.nationality, "Pakistani", "visible starter answers should be submitted");
+        assert.equal(submitted.current_education_level, "intermediate", "visible education level should be submitted");
+        assert.equal(submitted.target_study_level, "bachelors", "visible target level should be submitted");
+        for (const hiddenField of ["cgpa", "residence_country", "current_university_name", "domicile_region", "doctoral_admission_confirmed", "academic_percentage", "education_field", "german_language_level", "professional_experience_years", "admission_confirmed"]) {
+          assert.equal(hiddenField in submitted, false, hiddenField + " must stay out of the first match request when hidden, disabled, or empty");
+        }
         return route.fulfill({
           status: 200,
           contentType: "application/json",
@@ -452,25 +464,37 @@ try {
 
     assert.equal(await page.locator('#profileForm label[for="profile-nationality"]').count(), 1, "profile inputs should have associated labels");
     assert.equal(await page.locator('#profileForm label[for="profile-current_education_level"]').count(), 1, "study-level select should have an associated label");
-    for (const name of ["age", "education_field", "german_language_level", "professional_experience_years", "residence_country", "admission_confirmed", "current_university_name", "domicile_region"]) {
-      const field = page.locator('#profileForm [name="' + name + '"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
-      assert.equal(await field.isVisible(), false, name + " should be requested only when a published criterion needs it");
+    const fieldWrapper = name => page.locator('#profileForm [name="' + name + '"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
+    for (const name of ["education_field", "german_language_level", "professional_experience_years", "residence_country", "admission_confirmed", "current_university_name", "domicile_region"]) {
+      assert.equal(await fieldWrapper(name).isVisible(), false, name + " should start hidden until its prerequisites are met");
     }
     assert.equal(await page.locator('#profileForm [name="nationality"]').isVisible(), true, "nationality should remain in the short starter form");
     assert.equal(await page.locator('#profileForm [name="current_education_level"]').isVisible(), true, "highest education should remain in the short starter form");
+    assert.equal(await page.locator('#profileForm [name="target_study_level"]').isVisible(), true, "target study level should remain in the short starter form");
+    assert.equal(await page.locator('#profileForm [name="age"]').isVisible(), true, "age should appear below the required starter fields");
+    assert.equal(await page.locator('#profileForm [name="current_education_level"]').getAttribute("required"), "", "highest education must be required");
     assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
     const education = page.locator('#profileForm [name="current_education_level"]');
-    const marksField = page.locator('#profileForm [name="academic_percentage"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
-    const cgpaField = page.locator('#profileForm [name="cgpa"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
+    const marksField = fieldWrapper("academic_percentage");
+    const cgpaField = fieldWrapper("cgpa");
     await education.selectOption("intermediate");
     assert.equal(await marksField.isVisible(), true, "Intermediate applicants should see percentage marks");
     assert.equal(await cgpaField.isVisible(), false, "Intermediate applicants should not see CGPA");
+    assert.equal(await fieldWrapper("education_field").isVisible(), true, "education field should appear after selecting a level");
+    assert.equal(await fieldWrapper("german_language_level").isVisible(), false, "language level must wait for required core answers");
     await education.selectOption("bachelors");
     assert.equal(await marksField.isVisible(), false, "University applicants should not see school percentage marks");
     assert.equal(await cgpaField.isVisible(), true, "University applicants should see CGPA");
     await education.selectOption("intermediate");
     await page.locator('#profileForm [name="nationality"]').fill("Pakistani");
     await page.locator('#profileForm [name="target_study_level"]').selectOption("bachelors");
+    for (const name of ["german_language_level", "professional_experience_years", "admission_confirmed"]) {
+      assert.equal(await fieldWrapper(name).isVisible(), true, name + " should appear after required core answers are complete");
+    }
+    await page.evaluate(() => {
+      document.querySelector('#profileForm [name="cgpa"]').value = "3.9";
+      document.querySelector('#profileForm [name="residence_country"]').value = "Pakistan";
+    });
     await page.locator("#matchButton").click();
     await page.waitForSelector("#adaptiveContinue");
     assert.equal(await page.locator("#matchResults h3").innerText(), "One more thing");
@@ -530,6 +554,11 @@ try {
     assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
     assert.match(noMatchingResults, /not a provider decision/);
 
+    const unexpectedConsoleErrors = consoleErrors.filter(text =>
+      !(viewport.name === "mobile" && /Failed to load resource.*503/.test(text))
+    );
+    assert.deepEqual(unexpectedConsoleErrors, [], "browser console must have no unexpected errors");
+    assert.deepEqual(pageErrors, [], "page must have no uncaught errors");
     await page.close();
   }
 } finally {

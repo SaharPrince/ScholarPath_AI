@@ -23,6 +23,24 @@ from app.source_catalog import GERMANY_SOURCES
 
 MAX_MATCH_REQUEST_BYTES = 16 * 1024
 
+# Keep this allowlist strictly in sync with PROFILE_ALLOWED_FIELDS in
+# app/static/index.html. Unsupported fields are rejected at the API boundary.
+ALLOWED_PROFILE_FIELDS = frozenset({
+    "nationality", "residence_country", "dual_national", "age",
+    "regular_government_employee", "public_university_faculty",
+    "approved_rd_researcher", "receiving_other_scholarship", "has_phd",
+    "target_study_level", "current_education_level", "academic_percentage", "cgpa",
+    "education_field", "domicile_region", "years_of_education", "latest_degree_division",
+    "hat_score", "hat_category", "gre_score", "university_qs_rank", "admission_confirmed",
+    "german_language_level", "professional_experience_years", "professional_experience_after_degree_years",
+    "months_in_germany", "residence_duration_exception", "first_semester_timing", "german_residence_permit", "currently_enrolled_in_germany",
+    "months_remaining_in_program", "remaining_semesters_in_program", "current_semester_in_program", "standard_programme_semesters", "apprenticeship_year", "apprenticeship_second_year_stage", "recognized_apprenticeship", "has_training_contract",
+    "current_university_name", "currently_enrolled_at_current_university",
+    "applied_to_current_university",
+    "doctoral_admission_confirmed", "doctoral_project_final_phase",
+    "test_score_type",
+})
+
 
 class MatchRequestSizeLimitMiddleware:
     """Bound applicant JSON payloads before FastAPI parses them."""
@@ -370,22 +388,7 @@ async def get_scholarship(scholarship_id: int) -> dict:
 @app.post("/api/match", tags=["matching"])
 async def match_profile(profile: dict) -> dict:
     """Match the submitted profile against recently fetched official-source criteria."""
-    allowed = {
-        "nationality", "residence_country", "dual_national", "age",
-        "regular_government_employee", "public_university_faculty",
-        "approved_rd_researcher", "receiving_other_scholarship", "has_phd",
-        "target_study_level", "current_education_level", "academic_percentage", "cgpa",
-        "education_field", "domicile_region", "years_of_education", "latest_degree_division",
-        "hat_score", "hat_category", "gre_score", "university_qs_rank", "admission_confirmed",
-        "german_language_level", "professional_experience_years", "professional_experience_after_degree_years",
-        "months_in_germany", "residence_duration_exception", "first_semester_timing", "german_residence_permit", "currently_enrolled_in_germany",
-        "months_remaining_in_program", "remaining_semesters_in_program", "current_semester_in_program", "standard_programme_semesters", "apprenticeship_year", "apprenticeship_second_year_stage", "recognized_apprenticeship", "has_training_contract",
-        "current_university_name", "currently_enrolled_at_current_university",
-        "applied_to_current_university",
-        "doctoral_admission_confirmed", "doctoral_project_final_phase",
-        "test_score_type",
-    }
-    unknown_fields = set(profile) - allowed
+    unknown_fields = set(profile) - ALLOWED_PROFILE_FIELDS
     if unknown_fields:
         raise HTTPException(
             status_code=422,

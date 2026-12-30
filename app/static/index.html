@@ -809,9 +809,9 @@ html,body{overflow-x:clip}
  <p>Tell us your nationality and study plans. Add language level, experience or admission details when you know them; missing facts stay marked for review.</p>
  <form id="profileForm"><div class="profile-grid">
   <div class="profile-field"><label>Nationality <span style="color:#a34a3c">required</span></label><input name="nationality" type="text" required maxlength="80" placeholder="e.g. Pakistani, Indian, Afghan"></div>
-  <div class="profile-field"><label>Age</label><input name="age" type="number" min="13" max="100" placeholder="Your age"></div>
   <div class="profile-field"><label>Highest education completed <span style="color:#a34a3c">required</span></label><select name="current_education_level" required><option value="">Choose</option><option value="below_matric">Below Matric</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / HSSC</option><option value="bachelors">Bachelor's</option><option value="masters">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
   <div class="profile-field"><label>What do you want to study next? <span style="color:#a34a3c">required</span></label><select name="target_study_level" required><option value="">Choose</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / FA / FSc / ICS / ICom</option><option value="bachelors">Bachelor's / Undergraduate</option><option value="master">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
+  <div class="profile-field"><label>Age</label><input name="age" type="number" min="13" max="100" step="1" placeholder="Your age"></div>
   <div class="profile-field"><label>Marks in your latest completed class (%) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="academic_percentage" type="number" min="0" max="100" step="0.01" placeholder="e.g. 82.5"></div>
   <div class="profile-field" data-cgpa-field hidden><label>CGPA (out of 4.0) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="cgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.45" disabled></div>
   <div class="profile-field"><label>Study group / subject <span style="font-weight:400;color:#7b8983">optional</span></label><input name="education_field" type="text" maxlength="120" placeholder="e.g. Pre-medical, ICS, Computer Science"></div>
@@ -821,7 +821,7 @@ html,body{overflow-x:clip}
   <div class="profile-field"><label>Have you secured admission to a German university? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="admission_confirmed"><option value="">Not sure / not yet</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Have you been formally admitted to doctoral studies? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="doctoral_admission_confirmed"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Is your doctoral project already in its final phase? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="doctoral_project_final_phase"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
-  <div class="profile-field"><label>Months you have been in Germany <span style="font-weight:400;color:#7b8983">optional</span></label><input name="months_in_germany" type="number" min="0" max="600" step="1" placeholder="e.g. 8"></div>
+  <div class="profile-field"><label>Months you have been in Germany <span style="font-weight:400;color:#7b8983">optional</span></label><input name="months_in_germany" type="number" min="0" max="1200" step="1" placeholder="e.g. 8"></div>
   <div class="profile-field"><label>If you have been in Germany over 15 months, does a prior-study or study-preparation exception apply? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="residence_duration_exception"><option value="">Not sure / not applicable</option><option value="prior_study">I previously studied in Germany</option><option value="study_preparation">I came for university study preparation</option><option value="none">Neither applies</option></select></div>
   <div class="profile-field"><label>German residence permit purpose <span style="font-weight:400;color:#7b8983">optional</span></label><select name="german_residence_permit"><option value="">Choose if applicable</option><option value="study">Study purposes</option><option value="other">Other purpose</option><option value="none">No German residence permit</option></select></div>
   <div class="profile-field"><label>Currently enrolled at a German university? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="currently_enrolled_in_germany"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
@@ -829,10 +829,10 @@ html,body{overflow-x:clip}
   <div class="profile-field"><label>Currently enrolled at this university? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="currently_enrolled_at_current_university"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Have you applied to start a programme at this university in the upcoming winter semester? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="applied_to_current_university"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Months remaining in current programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="months_remaining_in_program" type="number" min="0" max="120" step="1" placeholder="e.g. 10"></div>
-  <div class="profile-field"><label>Semesters remaining in current programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="remaining_semesters_in_program" type="number" min="0" max="20" step="1" placeholder="e.g. 2"></div>
-  <div class="profile-field"><label>Current semester in this programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="current_semester_in_program" type="number" min="0" max="20" step="1" placeholder="0 if not started"></div>
+  <div class="profile-field"><label>Semesters remaining in current programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="remaining_semesters_in_program" type="number" min="0" max="30" step="1" placeholder="e.g. 2"></div>
+  <div class="profile-field"><label>Current semester in this programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="current_semester_in_program" type="number" min="1" max="30" step="1" placeholder="e.g. 2"></div>
   <div class="profile-field"><label>For a new Master’s programme, what is your start stage? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="first_semester_timing"><option value="">Not applicable / unsure</option><option value="not_started">The programme has not started</option><option value="at_beginning">I am at the beginning of the first semester</option><option value="after_beginning">The first semester is already underway</option><option value="later_semester">I am beyond the first semester</option></select></div>
-  <div class="profile-field"><label>Total standard semesters in this programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="standard_programme_semesters" type="number" min="1" max="20" step="1" placeholder="e.g. 6"></div>
+  <div class="profile-field"><label>Total standard semesters in this programme <span style="font-weight:400;color:#7b8983">optional</span></label><input name="standard_programme_semesters" type="number" min="1" max="30" step="1" placeholder="e.g. 6"></div>
   <div class="profile-field"><label>Current apprenticeship year <span style="font-weight:400;color:#7b8983">optional</span></label><select name="apprenticeship_year"><option value="">Not applicable</option><option value="1">First year</option><option value="2">Second year</option><option value="3">Third year</option><option value="4">Fourth year</option></select></div>
   <div class="profile-field"><label>If you are in the second apprenticeship year, are you at its beginning? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="apprenticeship_second_year_stage"><option value="">Not applicable / unsure</option><option value="beginning">Yes, at the beginning</option><option value="later">No, later in the second year</option></select></div>
   <div class="profile-field"><label>Is your apprenticeship state-recognized? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="recognized_apprenticeship"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
@@ -1301,6 +1301,21 @@ profileForm.querySelectorAll(".profile-field").forEach((wrapper,index)=>{
  if(!control.id)control.id=control.name?"profile-"+control.name:"profile-field-"+index;
  label.htmlFor=control.id;
 });
+const PROFILE_ALLOWED_FIELDS = new Set([
+ "nationality", "residence_country", "dual_national", "age",
+ "regular_government_employee", "public_university_faculty",
+ "approved_rd_researcher", "receiving_other_scholarship", "has_phd",
+ "target_study_level", "current_education_level", "academic_percentage", "cgpa",
+ "education_field", "domicile_region", "years_of_education", "latest_degree_division",
+ "hat_score", "hat_category", "gre_score", "university_qs_rank", "admission_confirmed",
+ "german_language_level", "professional_experience_years", "professional_experience_after_degree_years",
+ "months_in_germany", "residence_duration_exception", "first_semester_timing", "german_residence_permit", "currently_enrolled_in_germany",
+ "months_remaining_in_program", "remaining_semesters_in_program", "current_semester_in_program", "standard_programme_semesters", "apprenticeship_year", "apprenticeship_second_year_stage", "recognized_apprenticeship", "has_training_contract",
+ "current_university_name", "currently_enrolled_at_current_university",
+ "applied_to_current_university",
+ "doctoral_admission_confirmed", "doctoral_project_final_phase",
+ "test_score_type",
+]);
 const profileField=name=>profileForm.querySelector('[name="'+name+'"]')?.closest(".profile-field");
 function setProfileField(name,visible){
  const wrapper=profileField(name);if(!wrapper)return;
@@ -1319,28 +1334,25 @@ function updateProfileFields(){
  const target=profileForm.elements.target_study_level.value;
  const hasRequiredCore=Boolean(nationality&&current&&target);
  const universityLevel=["bachelors","masters","phd"].includes(current);
+ const schoolLevel=["below_matric","matric","intermediate"].includes(current);
  profileForm.querySelectorAll(".profile-field").forEach(wrapper=>{
   wrapper.hidden=true;
   wrapper.querySelectorAll("input,select,textarea").forEach(control=>{control.disabled=true;});
  });
- ["nationality","current_education_level","target_study_level"].forEach(name=>setProfileField(name,true));
+ ["nationality","current_education_level","target_study_level","age"].forEach(name=>setProfileField(name,true));
  if(current){
-  setProfileField("age",true);
-  setProfileField("academic_percentage",["below_matric","matric","intermediate"].includes(current));
+  setProfileField("academic_percentage",schoolLevel);
   setProfileField("cgpa",universityLevel);
   setProfileField("education_field",true);
  }
  if(hasRequiredCore){
-  ["german_language_level","professional_experience_years","residence_country","admission_confirmed"].forEach(name=>setProfileField(name,true));
-  if(target==="phd"||current==="masters"||current==="phd"){
-   setProfileField("doctoral_admission_confirmed",true);
-  }
+  ["german_language_level","professional_experience_years","admission_confirmed"].forEach(name=>setProfileField(name,true));
  }
 }
 function buildProfilePayload(){
  const payload={};
  Array.from(profileForm.elements).forEach(control=>{
-  if(!control.name||!isFieldReady(control))return;
+  if(!control.name||!PROFILE_ALLOWED_FIELDS.has(control.name)||!isFieldReady(control))return;
   const val=String(control.value??"").trim();
   if(val!=="")payload[control.name]=val;
  });
@@ -1389,7 +1401,7 @@ const adaptiveQuestions = {
  academic_percentage:["What percentage marks did you receive in your latest completed class?","number",0,100],
  cgpa:["What is your CGPA on a 4.0 scale?","number",0,4],
  education_field:["What is your degree subject or field of study?","text"],
- hat_category:["Which HAT category applies to your test?","options",[["I","Category I"],["II","Category II"],["III","Category III"],["IV","Category IV"]]],
+ hat_category:["Which HAT category applies to your test?","options",[["HAT-I","Category I"],["HAT-II","Category II"],["HAT-III","Category III"],["HAT-IV","Category IV"]]],
  test_score_type:["Which test score would you like to use?", "options", [["gre","GRE"],["hat","HEC-HAT"]]],
  hat_score:["What was your HEC-HAT score?","number",0,100],
  gre_score:["What was your GRE score?","number",0,340],
@@ -1443,8 +1455,12 @@ const adaptiveMatchers = [
  [/approved R&D researcher/i,"approved_rd_researcher"],
  [/university.degree requirement|highest education level.*university.degree/i,"current_education_level"]
 ];
+let profileAnswers={};
 let adaptiveProfile={};
-function adaptiveHas(key){return adaptiveProfile[key]!==undefined&&adaptiveProfile[key]!==null&&adaptiveProfile[key]!=="";}
+function profileValuePresent(value){return value!==undefined&&value!==null&&String(value).trim()!=="";}
+function adaptiveHas(key){return profileValuePresent(profileAnswers[key])||profileValuePresent(adaptiveProfile[key]);}
+function profileAnswerValue(key){return profileValuePresent(adaptiveProfile[key])?adaptiveProfile[key]:profileAnswers[key];}
+function buildMatchPayload(){return {...profileAnswers,...adaptiveProfile};}
 function adaptiveNextQuestion(results){
  for(const scholarship of results||[]){
   for(const check of scholarship.checks||[]){
@@ -1457,15 +1473,15 @@ function adaptiveNextQuestion(results){
    for(const [pattern,field] of adaptiveMatchers){if(pattern.test(explanation)){key=field;break;}}
    if(/standard total and remaining semesters/i.test(explanation)&&adaptiveHas("remaining_semesters_in_program"))key="standard_programme_semesters";
    if(/QS rank and confirm whether you have admission/i.test(explanation)&&adaptiveHas("university_qs_rank")&&!adaptiveHas("admission_confirmed"))key="admission_confirmed";
-   if(key==="test_score_type"&&adaptiveHas("test_score_type"))key=adaptiveProfile.test_score_type==="gre"?"gre_score":"hat_score";
+   if(key==="test_score_type"&&adaptiveHas("test_score_type"))key=profileAnswerValue("test_score_type")==="gre"?"gre_score":"hat_score";
    if(key==="regular_government_employee")key=["regular_government_employee","public_university_faculty","approved_rd_researcher"].find(k=>!adaptiveHas(k));
    if(key&&!adaptiveHas(key)&&adaptiveQuestions[key])return {key,definition:adaptiveQuestions[key],scholarship:scholarship.title};
   }
  }
  return null;
 }
-function adaptiveNormalize(){
- const data={...adaptiveProfile};
+function adaptiveNormalize(profile){
+ const data={...(profile||{})};
  ["age","months_in_germany","remaining_semesters_in_program","standard_programme_semesters","current_semester_in_program","months_remaining_in_program","apprenticeship_year","professional_experience_years","professional_experience_after_degree_years","academic_percentage","cgpa","hat_score","gre_score","years_of_education","university_qs_rank"].forEach(k=>{if(data[k]!==undefined&&data[k]!=="")data[k]=Number(data[k]);});
  ["dual_national","currently_enrolled_in_germany","currently_enrolled_at_current_university","applied_to_current_university","recognized_apprenticeship","has_training_contract","receiving_other_scholarship","has_phd","doctoral_admission_confirmed","doctoral_project_final_phase","admission_confirmed","regular_government_employee","public_university_faculty","approved_rd_researcher"].forEach(k=>{if(data[k]==="true")data[k]=true;else if(data[k]==="false")data[k]=false;});
  return data;
@@ -1527,7 +1543,7 @@ function adaptiveRenderResults(p){
 async function adaptiveRun(){
  const button=$("matchButton"),box=$("matchResults");button.disabled=true;button.textContent="Checking your matches…";box.classList.add("show");box.innerHTML="<p>Comparing your answers with official criteria…</p>";
  try{
-  const response=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(adaptiveNormalize())});
+  const response=await fetch("/api/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(adaptiveNormalize(buildMatchPayload()))});
   const payload=await response.json();if(!response.ok)throw new Error(payload.detail||"Matching failed");
   const question=adaptiveNextQuestion(payload.results||[]);
   if(question)adaptiveRenderQuestion(question);
@@ -1538,14 +1554,8 @@ async function adaptiveRun(){
 /* Capture-phase handler prevents the former all-at-once submit handler from running. */
 profileForm.addEventListener("submit",event=>{
  event.preventDefault();event.stopImmediatePropagation();
- const baseProfile=buildProfilePayload();
- const preservedAdaptive={};
- Object.keys(adaptiveProfile||{}).forEach(key=>{
-  if(!(key in baseProfile)&&adaptiveProfile[key]!==""&&adaptiveProfile[key]!=null){
-   preservedAdaptive[key]=adaptiveProfile[key];
-  }
- });
- adaptiveProfile={...baseProfile,...preservedAdaptive};
+ profileAnswers=buildProfilePayload();
+ adaptiveProfile={};
  adaptiveRun();
 },true);
 

@@ -182,19 +182,12 @@ assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("reside
 assert.equal(adaptiveHelpersSandbox.adaptiveRules.adaptiveInputTextLimit("education_field"), 120);
 
 const adaptiveMatcherStart = inlineScript.indexOf("const adaptiveMatchers = [");
-const adaptiveMatcherEnd = inlineScript.indexOf("\n];", adaptiveMatcherStart) + 3;
-const adaptiveFunctionStart = inlineScript.indexOf("function adaptiveNextQuestion(", adaptiveMatcherEnd);
-const adaptiveFunctionEnd = inlineScript.indexOf("\nfunction adaptiveNormalize(", adaptiveFunctionStart);
+const adaptiveFunctionEnd = inlineScript.indexOf("\nfunction adaptiveNormalize(", adaptiveMatcherStart);
 assert.ok(
-  adaptiveMatcherStart >= 0 &&
-    adaptiveMatcherEnd > adaptiveMatcherStart &&
-    adaptiveFunctionStart > adaptiveMatcherEnd &&
-    adaptiveFunctionEnd > adaptiveFunctionStart,
+  adaptiveMatcherStart >= 0 && adaptiveFunctionEnd > adaptiveMatcherStart,
   "adaptive follow-up matcher must remain testable"
 );
 const adaptiveMatchSandbox = {
-  adaptiveProfile: {},
-  adaptiveHas: () => false,
   adaptiveQuestions: {
     test_score_type: ["Which test score would you like to use?", "options", [["gre", "GRE"], ["hat", "HEC-HAT"]]],
     hat_score: ["What was your HEC-HAT score?", "number", 0, 100],
@@ -202,10 +195,9 @@ const adaptiveMatchSandbox = {
   },
 };
 vm.runInNewContext(
-  inlineScript.slice(adaptiveMatcherStart, adaptiveMatcherEnd) +
-    "\n" +
-    inlineScript.slice(adaptiveFunctionStart, adaptiveFunctionEnd) +
-    "\nglobalThis.chooseAdaptiveFollowUp = adaptiveNextQuestion;",
+  inlineScript.slice(adaptiveMatcherStart, adaptiveFunctionEnd) +
+    "\nglobalThis.chooseAdaptiveFollowUp = adaptiveNextQuestion;" +
+    "\nglobalThis.adaptiveState = { setProfileAnswers(v){ profileAnswers = v; }, setAdaptiveProfile(v){ adaptiveProfile = v; }, getProfileAnswers(){ return profileAnswers; }, getAdaptiveProfile(){ return adaptiveProfile; }, adaptiveHas, profileAnswerValue, buildMatchPayload };",
   adaptiveMatchSandbox
 );
 assert.equal(
@@ -230,5 +222,231 @@ assert.ok(
   clearThresholdFollowUp && ["test_score_type", "hat_score", "gre_score"].includes(clearThresholdFollowUp.key),
   "a clear alternative threshold may still request the relevant test answer"
 );
+assert.deepEqual(
+  Array.from(questions.hat_category[2], item => item[0]),
+  ["HAT-I", "HAT-II", "HAT-III", "HAT-IV"],
+  "adaptive HAT categories must match the API's accepted values"
+);
+
+// Personal Scholarship Finder alignment: required starter fields, progressive
+// disclosure, explicit payload filtering, and adaptive answer separation.
+const formStart = html.indexOf('<form id="profileForm">');
+const formEnd = html.indexOf('</form>', formStart);
+assert.ok(formStart >= 0 && formEnd > formStart, "profile finder form must remain present");
+const formHtml = html.slice(formStart, formEnd);
+const formNames = [...formHtml.matchAll(/name="([^"]+)"/g)].map(match => match[1]);
+const requiredCore = ["nationality", "current_education_level", "target_study_level"];
+for (const name of requiredCore) {
+  const tag = formHtml.match(new RegExp('<[^>]*name="' + name + '"[^>]*>'))?.[0] || "";
+  assert.ok(/\brequired\b/.test(tag), name + " must be required upfront");
+}
+assert.equal(/\brequired\b/.test(formHtml.match(/<[^>]*name="age"[^>]*>/)?.[0] || ""), false, "age must remain optional");
+const order = ["nationality", "current_education_level", "target_study_level", "age", "academic_percentage"];
+for (let i = 1; i < order.length; i++) {
+  assert.ok(
+    formHtml.indexOf('name="' + order[i - 1] + '"') < formHtml.indexOf('name="' + order[i] + '"'),
+    order[i] + " must appear after " + order[i - 1]
+  );
+}
+
+const profileStart = inlineScript.indexOf("const PROFILE_ALLOWED_FIELDS = new Set([");
+const profileEndMarker = "\nupdateProfileFields();";
+const profileEnd = inlineScript.indexOf(profileEndMarker, profileStart);
+assert.ok(profileStart >= 0 && profileEnd > profileStart, "profile payload builder must remain testable");
+
+function makeFakeProfileForm(names) {
+  const wrappers = [];
+  const elements = [];
+  const byName = {};
+  const makeControl = (name, inWrappers) => {
+    const control = {
+      name,
+      value: "",
+      disabled: false,
+      tagName: "SELECT",
+      addEventListener() {},
+    };
+    const wrapper = {
+      hidden: false,
+      querySelector() { return control; },
+      querySelectorAll() { return [control]; },
+    };
+    control.closest = selector => (selector === ".profile-field" ? wrapper : null);
+    control.wrapper = wrapper;
+    wrapper.control = control;
+    elements.push(control);
+    Object.defineProperty(elements, name, { value: control, enumerable: true, configurable: true });
+    byName[name] = control;
+    if (inWrappers) wrappers.push(wrapper);
+  };
+  for (const name of names) makeControl(name, true);
+  makeControl("unsupported_choice", false);
+  const profileForm = {
+    elements,
+    querySelector(selector) {
+      const match = /^\[name="([^"]+)"\]$/.exec(selector);
+      return match ? byName[match[1]] || null : null;
+    },
+    querySelectorAll(selector) {
+      return selector === ".profile-field" ? wrappers : [];
+    },
+    addEventListener() {},
+  };
+  return { profileForm, byName, wrappers, elements };
+}
+
+const fakeForm = makeFakeProfileForm(formNames);
+const profileSandbox = { profileForm: fakeForm.profileForm };
+vm.runInNewContext(
+  inlineScript.slice(profileStart, profileEnd + profileEndMarker.length) +
+    "\nglobalThis.profileHelpers = { updateProfileFields, buildProfilePayload, isFieldReady, PROFILE_ALLOWED_FIELDS };",
+  profileSandbox
+);
+const profileHelpers = profileSandbox.profileHelpers;
+const control = name => fakeForm.byName[name];
+const isShown = name => !control(name).wrapper.hidden && !control(name).disabled;
+const isHiddenDisabled = name => control(name).wrapper.hidden && control(name).disabled;
+
+for (const name of [...requiredCore, "age"]) {
+  assert.ok(isShown(name), name + " must be visible and enabled in the starter form");
+}
+const progressiveFields = [
+  "academic_percentage", "cgpa", "education_field",
+  "german_language_level", "professional_experience_years", "admission_confirmed",
+];
+for (const name of [...progressiveFields, "residence_country", "doctoral_admission_confirmed", "current_university_name", "domicile_region"]) {
+  assert.ok(isHiddenDisabled(name), name + " must start hidden and disabled");
+}
+
+control("current_education_level").value = "intermediate";
+profileHelpers.updateProfileFields();
+assert.ok(isShown("academic_percentage"), "school-level applicants should see percentage marks");
+assert.ok(isHiddenDisabled("cgpa"), "school-level applicants should not see CGPA");
+assert.ok(isShown("education_field"), "education field should appear after selecting a level");
+for (const name of ["german_language_level", "professional_experience_years", "admission_confirmed"]) {
+  assert.ok(isHiddenDisabled(name), name + " must wait for all required core answers");
+}
+
+control("current_education_level").value = "bachelors";
+profileHelpers.updateProfileFields();
+assert.ok(isShown("cgpa"), "university-level applicants should see CGPA");
+assert.ok(isHiddenDisabled("academic_percentage"), "university-level applicants should not see school marks");
+assert.ok(isShown("education_field"), "education field should remain visible for university applicants");
+
+control("nationality").value = "Pakistani";
+control("target_study_level").value = "master";
+profileHelpers.updateProfileFields();
+for (const name of ["german_language_level", "professional_experience_years", "admission_confirmed"]) {
+  assert.ok(isShown(name), name + " should appear after required core answers are complete");
+}
+for (const name of ["residence_country", "doctoral_admission_confirmed", "current_university_name", "domicile_region"]) {
+  assert.ok(isHiddenDisabled(name), name + " must stay hidden for adaptive follow-up");
+}
+
+control("nationality").value = "  Pakistani  ";
+control("current_education_level").value = "bachelors";
+control("target_study_level").value = "master";
+control("age").value = "22";
+control("cgpa").value = "3.5";
+control("education_field").value = "  Computer Science  ";
+control("german_language_level").value = "B2";
+control("professional_experience_years").value = "";
+control("admission_confirmed").value = "true";
+control("academic_percentage").value = "80";
+control("residence_country").value = "Pakistan";
+control("unsupported_choice").value = "yes";
+profileHelpers.updateProfileFields();
+const profilePayload = profileHelpers.buildProfilePayload();
+assert.deepEqual(Object.assign({}, profilePayload), {
+  nationality: "Pakistani",
+  current_education_level: "bachelors",
+  target_study_level: "master",
+  age: "22",
+  cgpa: "3.5",
+  education_field: "Computer Science",
+  german_language_level: "B2",
+  admission_confirmed: "true",
+});
+for (const key of Object.keys(profilePayload)) {
+  assert.ok(profileHelpers.PROFILE_ALLOWED_FIELDS.has(key), "payload key must be allowlisted: " + key);
+}
+assert.equal("academic_percentage" in profilePayload, false, "hidden percentage marks must be excluded");
+assert.equal("residence_country" in profilePayload, false, "hidden specialist fields must be excluded");
+assert.equal("professional_experience_years" in profilePayload, false, "empty controls must be excluded");
+assert.equal("unsupported_choice" in profilePayload, false, "unsupported controls must be excluded");
+
+// Adaptive answers stay in adaptiveProfile; profileAnswers stays separate until
+// buildMatchPayload() merges them for a request.
+profileSandbox.adaptiveProfile = {};
+profileSandbox.profileAnswers = {};
+const separationStart = inlineScript.indexOf("let profileAnswers={};");
+const separationEnd = inlineScript.indexOf("\nfunction adaptiveNextQuestion(", separationStart);
+assert.ok(separationStart >= 0 && separationEnd > separationStart, "adaptive answer separation must remain testable");
+const separationSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(separationStart, separationEnd) +
+    "\nglobalThis.separation = {" +
+    " setProfileAnswers(v){ profileAnswers = v; }," +
+    " setAdaptiveProfile(v){ adaptiveProfile = v; }," +
+    " getProfileAnswers(){ return profileAnswers; }," +
+    " getAdaptiveProfile(){ return adaptiveProfile; }," +
+    " adaptiveHas, profileAnswerValue, buildMatchPayload };",
+  separationSandbox
+);
+separationSandbox.separation.setProfileAnswers({
+  nationality: "Pakistani",
+  current_education_level: "bachelors",
+  target_study_level: "master",
+});
+separationSandbox.separation.setAdaptiveProfile({ age: "22", admission_confirmed: "true" });
+const mergedPayload = separationSandbox.separation.buildMatchPayload();
+assert.equal(mergedPayload.nationality, "Pakistani");
+assert.equal(mergedPayload.age, "22");
+assert.equal("age" in separationSandbox.separation.getProfileAnswers(), false, "adaptive answers must not be written into profileAnswers");
+assert.equal("nationality" in separationSandbox.separation.getAdaptiveProfile(), false, "profile answers must not be written into adaptiveProfile");
+assert.equal(separationSandbox.separation.adaptiveHas("nationality"), true, "adaptiveHas must see base profile answers");
+assert.equal(separationSandbox.separation.adaptiveHas("age"), true, "adaptiveHas must see adaptive answers");
+assert.equal(separationSandbox.separation.profileAnswerValue("nationality"), "Pakistani");
+assert.equal(separationSandbox.separation.profileAnswerValue("age"), "22");
+assert.equal(JSON.stringify(separationSandbox.separation.getProfileAnswers()), JSON.stringify({
+  nationality: "Pakistani",
+  current_education_level: "bachelors",
+  target_study_level: "master",
+}), "merging must not mutate profileAnswers");
+assert.equal(JSON.stringify(separationSandbox.separation.getAdaptiveProfile()), JSON.stringify({ age: "22", admission_confirmed: "true" }), "merging must not mutate adaptiveProfile");
+
+const normalizeStart = inlineScript.indexOf("function adaptiveNormalize(");
+const normalizeEnd = inlineScript.indexOf("\nconst adaptiveIntegerFields=", normalizeStart);
+assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart, "adaptive normalization must remain testable");
+const normalizeSandbox = {};
+vm.runInNewContext(
+  inlineScript.slice(normalizeStart, normalizeEnd) + "\nglobalThis.adaptiveNormalize = adaptiveNormalize;",
+  normalizeSandbox
+);
+const normalized = normalizeSandbox.adaptiveNormalize({ ...mergedPayload, cgpa: "3.5", professional_experience_years: "2" });
+assert.equal(normalized.age, 22);
+assert.equal(normalized.cgpa, 3.5);
+assert.equal(normalized.professional_experience_years, 2);
+assert.equal(normalized.admission_confirmed, true);
+assert.equal(inlineScript.includes("JSON.stringify(adaptiveNormalize(buildMatchPayload()))"), true, "match requests must send the merged payload");
+
+// Exact allowlist sync with the FastAPI boundary.
+const mainPy = fs.readFileSync(path.join(process.cwd(), "app/main.py"), "utf8");
+const pythonAllowlist = mainPy.match(/ALLOWED_PROFILE_FIELDS\s*=\s*frozenset\(\{([\s\S]*?)\}\)/);
+assert.ok(pythonAllowlist, "app/main.py must declare ALLOWED_PROFILE_FIELDS");
+const pythonFields = [...pythonAllowlist[1].matchAll(/"([a-z_]+)"/g)].map(match => match[1]);
+const jsAllowlist = inlineScript.match(/const PROFILE_ALLOWED_FIELDS = new Set\(\[([\s\S]*?)\]\);/);
+assert.ok(jsAllowlist, "index.html must declare PROFILE_ALLOWED_FIELDS");
+const jsFields = [...jsAllowlist[1].matchAll(/"([a-z_]+)"/g)].map(match => match[1]);
+assert.equal(new Set(jsFields).size, jsFields.length, "JS allowlist must not contain duplicates");
+assert.equal(new Set(pythonFields).size, pythonFields.length, "Python allowlist must not contain duplicates");
+assert.deepEqual([...jsFields].sort(), [...pythonFields].sort(), "JS and Python profile allowlists must match exactly");
+assert.deepEqual([...profileHelpers.PROFILE_ALLOWED_FIELDS].sort(), [...jsFields].sort(), "runtime JS allowlist must match the declared one");
+for (const name of formNames) {
+  assert.ok(jsFields.includes(name), "profile form control must be allowlisted: " + name);
+}
+for (const name of requiredCore) {
+  assert.ok(jsFields.includes(name), "required profile field must be allowlisted: " + name);
+}
 
 process.stdout.write("Frontend requirement-summary tests passed.\n");
