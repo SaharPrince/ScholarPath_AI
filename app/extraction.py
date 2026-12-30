@@ -20,7 +20,7 @@ MAX_RESPONSE_BYTES = 2_000_000
 USER_AGENT = "ScholarPathAI/0.4 (+official scholarship detail extractor)"
 FIELD_LABELS = {
     "provider_name": ("scholarship provider", "offered by", "administered by", "sponsor"),
-    "deadline_text": ("our next application deadlines", "the application deadline", "application deadline", "the deadline", "application closes", "deadline", "apply by", "closing date"),
+    "deadline_text": ("our next application deadlines", "the application deadline", "application deadline", "the deadline", "application closes", "deadline", "apply by", "closing date", "bewerbungsfrist", "bewerbungsschluss", "bewerbungszeitraum", "einsendeschluss", "bewerbung bis", "frist für die bewerbung"),
     "application_status": ("current status",),
     "funding_summary": ("funding", "scholarship value", "financial support", "tuition fee", "stipend"),
     "eligibility": ("eligibility", "who can apply", "eligible applicants"),
@@ -53,6 +53,10 @@ GERMAN_DATE_PATTERN = re.compile(
     r"(?i)\b(?P<day>\d{1,2})\.?\s+"
     r"(?P<month>januar|februar|märz|maerz|april|mai|juni|juli|august|"
     r"september|oktober|november|dezember)\s+(?P<year>\d{4})\b"
+)
+GERMAN_NUMERIC_DATE_PATTERN = re.compile(
+    r"(?<!\d)(?P<day>\d{1,2})\.(?P<month>\d{1,2})\."
+    r"(?P<year>\d{4})(?!\d)"
 )
 GERMAN_MONTHS = {
     "januar": 1, "februar": 2, "märz": 3, "maerz": 3, "april": 4,
@@ -127,7 +131,7 @@ def _add_curated_field(
 def _clean(value: str) -> str:
     """Collapse whitespace and repair known missing-space joins in extracted page text."""
     # Strip invisible formatting characters copied from SharePoint pages.
-    value = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", value)
+    value = re.sub(r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", value)
     text = " ".join(value.split()).strip()
     # Repair common SharePoint joins such as AnnualStipend, FullyFunded,
     # DairyScience, and 1000Ph.D. without splitting acronym endings like PhD.
@@ -585,6 +589,7 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
         [
             *DATE_PATTERN.finditer(value),
             *GERMAN_DATE_PATTERN.finditer(value),
+            *GERMAN_NUMERIC_DATE_PATTERN.finditer(value),
             *ISO_DATE_PATTERN.finditer(value),
         ],
         key=lambda item: item.start(),
@@ -596,7 +601,7 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
     closing_matches = [
         match for match in matches
         if re.search(
-            r"(?i)(?:until|through|to|[-–—]|bis(?: einschließlich)?|deadline(?:\s+is)?|closes?(?:\s+on)?|closing date|apply by|no later than)\s*$",
+            r"(?i)(?:until|through|to|[-–—]|bis(?:\s+(?:zum|einschließlich(?:\s+zum)?))?|deadline(?:\s+is)?|closes?(?:\s+on)?|closing date|apply by|no later than)\s*$",
             value[max(0, match.start() - 48):match.start()],
         )
     ]
@@ -612,6 +617,20 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
                     int(german_match.group("year")),
                     month,
                     int(german_match.group("day")),
+                ))
+            except ValueError:
+                continue
+            continue
+
+        # Dotted DD.MM.YYYY is an unambiguous German date. Slash-separated
+        # dates are deliberately not accepted because their ordering varies.
+        numeric_german = GERMAN_NUMERIC_DATE_PATTERN.fullmatch(candidate)
+        if numeric_german:
+            try:
+                parsed_dates.append(date(
+                    int(numeric_german.group("year")),
+                    int(numeric_german.group("month")),
+                    int(numeric_german.group("day")),
                 ))
             except ValueError:
                 continue
@@ -748,7 +767,12 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
         for label in labels:
             # Labels must begin the field text. A label appearing midway through
             # a navigation sentence is not a reliable field/value pair.
-            match = re.search(rf"^\s*{re.escape(label)}\s*(?:(?:is|are)\s+|[:–—-]\s*)(.+)$", text, re.I)
+            separator = r"(?:\s*(?:(?:is|are)\s+|[:–—-]\s*)|\s+(?=zum\b))"
+            match = re.search(
+                rf"^\s*{re.escape(label)}{separator}(.+)$",
+                text,
+                re.I,
+            )
             value = _clean(match.group(1)) if match else ""
             if not value and text.lower().rstrip(":") == label:
                 # Only accept the immediately following sibling. A broad
@@ -768,7 +792,7 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
                 )
                 if len(value.split()) < 3 and not any(term in value.lower() for term in meaningful_terms):
                     continue
-            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
+            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
                 continue
             return value
     return None
@@ -1563,6 +1587,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
             UNYEARRED_DATE_PATTERN.search(match.group(1))
             or DATE_PATTERN.search(match.group(1))
             or GERMAN_DATE_PATTERN.search(match.group(1))
+            or GERMAN_NUMERIC_DATE_PATTERN.search(match.group(1))
             or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(match.group(1))
         ):
             labelled_deadlines.append(_clean(match.group(1)))
@@ -1582,9 +1607,9 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     if "deadline_text" not in fields:
         deadline_section = _find_heading_section(
             content_root,
-            ("Application Deadlines", "Our Next Application Deadlines", "Deadlines"),
+            ("Application Deadlines", "Our Next Application Deadlines", "Deadlines", "Bewerbungsfristen", "Bewerbungsfrist", "Bewerbungsschluss", "Bewerbungszeitraum", "Einsendeschluss"),
         )
-        if deadline_section and (DATE_PATTERN.search(deadline_section) or GERMAN_DATE_PATTERN.search(deadline_section)):
+        if deadline_section and (DATE_PATTERN.search(deadline_section) or GERMAN_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(deadline_section)):
             fields["deadline_text"] = deadline_section[:1200]
             evidence.append(("deadline_text", fields["deadline_text"]))
 
@@ -1594,10 +1619,10 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         application_windows = []
         for node in content_root.find_all(["p", "li", "td", "dd"]):
             value = _clean(node.get_text(" ", strip=True))
-            has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
+            has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
             has_window_marker = re.search(
-                r"(?i)\b(?:bis(?: einschließlich)?|until|application (?:period|window|deadline)|"
-                r"bewerbungs(?:frist|schluss|zeitraum|portal)|closing date|applications? close|zwischen dem)\b",
+                r"(?i)\b(?:bis(?:\s+(?:zum|einschließlich(?:\s+zum)?))?|ab dem|vom|zwischen dem|until|application (?:period|window|deadline)|"
+                r"bewerbungs(?:frist|schluss|zeitraum|portal)|einsendeschluss|bewerbung bis|frist für die bewerbung|closing date|applications? close)\b",
                 value,
             )
             if has_date and has_window_marker:

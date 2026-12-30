@@ -936,6 +936,79 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(_parse_deadline_date("Bewerbungsschluss: 15.06.2027"), "2027-06-15")
         self.assertEqual(_parse_deadline_date("Deadline: 2027-06-15"), "2027-06-15")
 
+    def test_german_bewerbungsfrist_numeric_date_with_fixed_today(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date(
+                "Bewerbungsfrist: 15.06.2027",
+                today=date(2027, 1, 1),
+            ),
+            "2027-06-15",
+        )
+
+    def test_german_bewerbung_bis_zum_closing_date_with_fixed_today(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date(
+                "Bewerbung bis zum 30. Juni 2027",
+                today=date(2027, 1, 1),
+            ),
+            "2027-06-30",
+        )
+
+    def test_german_bewerbungsschluss_month_name_with_fixed_today(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date(
+                "Bewerbungsschluss: 15. März 2027",
+                today=date(2027, 1, 1),
+            ),
+            "2027-03-15",
+        )
+
+    def test_english_applications_close_with_fixed_today(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date(
+                "Applications close on 30 June 2027",
+                today=date(2027, 1, 1),
+            ),
+            "2027-06-30",
+        )
+
+    def test_yearless_german_bewerbungsfrist_does_not_infer_year(self) -> None:
+        self.assertIsNone(
+            _parse_deadline_date(
+                "Bewerbungsfrist: 15. Juni",
+                today=date(2027, 1, 1),
+            )
+        )
+
+    def test_german_numeric_date_range_extracts_closing_date(self) -> None:
+        self.assertEqual(
+            _parse_deadline_date(
+                "15.06.–30.06.2027",
+                today=date(2027, 1, 1),
+            ),
+            "2027-06-30",
+        )
+
+    def test_clean_strips_soft_hyphen_zero_width_and_bidi_marks(self) -> None:
+        self.assertEqual(
+            _clean("Bewer\u00adbungsfrist\u200b:\u202e 15.06.2027\ufeff"),
+            "Bewerbungsfrist: 15.06.2027",
+        )
+
+    def test_find_labeled_text_accepts_german_numeric_deadline(self) -> None:
+        soup = BeautifulSoup(
+            "<main><p>Bewerbungsfrist: 15.06.2027</p></main>",
+            "html.parser",
+        )
+        self.assertEqual(
+            _find_labeled_text(
+                soup,
+                ("bewerbungsfrist",),
+                "deadline_text",
+            ),
+            "15.06.2027",
+        )
+
     def test_does_not_guess_ambiguous_slash_separated_deadline(self) -> None:
         self.assertIsNone(_parse_deadline_date("Deadline: 06/07/2027"))
 
