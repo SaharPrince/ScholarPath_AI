@@ -891,12 +891,16 @@ async def discover_live_scholarships() -> list[dict]:
                 task.cancel()
             for task in done:
                 source_name = task_sources[task]
-                source_completed.append(source_name)
+                if task.cancelled():
+                    source_timed_out.append(source_name)
+                    continue
                 try:
                     task.result()
                 except Exception:
                     source_failed.append(source_name)
                     logger.exception("Official source scan failed")
+                else:
+                    source_completed.append(source_name)
 
         # Prioritize curated individual programme pages and the main
         # scholarship foundations. Their named awards are more actionable than

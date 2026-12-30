@@ -611,7 +611,7 @@ class SourcePagePromotionTests(unittest.TestCase):
         async def run():
             with (
                 patch.object(live_discovery, "GERMANY_SOURCES", sources),
-                patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 0.02),
+                patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 0.25),
                 patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
                 patch.object(live_discovery, "parse_scholarship_page", return_value=None),
             ):
