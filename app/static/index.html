@@ -1307,21 +1307,51 @@ function setProfileField(name,visible){
  wrapper.hidden=!visible;
  wrapper.querySelectorAll("input,select,textarea").forEach(control=>{control.disabled=!visible;});
 }
+function isFieldReady(control){
+ if(!control||control.disabled)return false;
+ const wrapper=control.closest(".profile-field");
+ if(wrapper&&wrapper.hidden)return false;
+ return true;
+}
 function updateProfileFields(){
+ const nationality=String(profileForm.elements.nationality?.value||"").trim();
  const current=profileForm.elements.current_education_level.value;
+ const target=profileForm.elements.target_study_level.value;
+ const hasRequiredCore=Boolean(nationality&&current&&target);
  const universityLevel=["bachelors","masters","phd"].includes(current);
- // Fail closed: every field starts hidden and disabled. Only the short starter
- // profile is revealed here; specialist details are requested by the adaptive
- // eligibility flow after the first match check.
  profileForm.querySelectorAll(".profile-field").forEach(wrapper=>{
   wrapper.hidden=true;
   wrapper.querySelectorAll("input,select,textarea").forEach(control=>{control.disabled=true;});
  });
  ["nationality","current_education_level","target_study_level"].forEach(name=>setProfileField(name,true));
- setProfileField("academic_percentage",["below_matric","matric","intermediate"].includes(current));
- setProfileField("cgpa",universityLevel);
+ if(current){
+  setProfileField("age",true);
+  setProfileField("academic_percentage",["below_matric","matric","intermediate"].includes(current));
+  setProfileField("cgpa",universityLevel);
+  setProfileField("education_field",true);
+ }
+ if(hasRequiredCore){
+  ["german_language_level","professional_experience_years","residence_country","admission_confirmed"].forEach(name=>setProfileField(name,true));
+  if(target==="phd"||current==="masters"||current==="phd"){
+   setProfileField("doctoral_admission_confirmed",true);
+  }
+ }
 }
-["current_education_level","target_study_level"].forEach(name=>profileForm.elements[name].addEventListener("change",updateProfileFields));
+function buildProfilePayload(){
+ const payload={};
+ Array.from(profileForm.elements).forEach(control=>{
+  if(!control.name||!isFieldReady(control))return;
+  const val=String(control.value??"").trim();
+  if(val!=="")payload[control.name]=val;
+ });
+ return payload;
+}
+["nationality","current_education_level","target_study_level"].forEach(name=>{
+ const el=profileForm.elements[name];
+ if(!el)return;
+ el.addEventListener("change",updateProfileFields);
+ if(el.tagName==="INPUT")el.addEventListener("input",updateProfileFields);
+});
 updateProfileFields();
 
 // The capture-phase adaptive handler below is the only profile submission path.
@@ -1508,8 +1538,14 @@ async function adaptiveRun(){
 /* Capture-phase handler prevents the former all-at-once submit handler from running. */
 profileForm.addEventListener("submit",event=>{
  event.preventDefault();event.stopImmediatePropagation();
- adaptiveProfile=Object.fromEntries(new FormData(profileForm).entries());
- Object.keys(adaptiveProfile).forEach(key=>{if(adaptiveProfile[key]==="")delete adaptiveProfile[key];});
+ const baseProfile=buildProfilePayload();
+ const preservedAdaptive={};
+ Object.keys(adaptiveProfile||{}).forEach(key=>{
+  if(!(key in baseProfile)&&adaptiveProfile[key]!==""&&adaptiveProfile[key]!=null){
+   preservedAdaptive[key]=adaptiveProfile[key];
+  }
+ });
+ adaptiveProfile={...baseProfile,...preservedAdaptive};
  adaptiveRun();
 },true);
 
