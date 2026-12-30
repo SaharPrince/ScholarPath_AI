@@ -1,3 +1,4 @@
+import re
 """Request-time scholarship discovery from official German provider pages.
 
 No opportunity, candidate, extraction, or eligibility data is written to a database.
@@ -438,7 +439,8 @@ def _as_record(parsed, source: dict, url: str) -> dict:
 def _record_deduplication_key(record: dict) -> tuple:
     """Return source-independent programme identity, excluding scrape/mirror metadata."""
     def normalized(value) -> str:
-        return " ".join(str(value or "").split()).casefold()
+        cleaned = re.sub(r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", str(value or ""))
+        return " ".join(cleaned.split()).casefold()
 
     criteria = tuple(sorted(
         (
