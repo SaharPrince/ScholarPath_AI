@@ -10,6 +10,10 @@ from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.currency import CurrencyRateUnavailable, build_conversion, get_currency_snapshot
+from app.discovery_snapshot import (
+    DEFAULT_SNAPSHOT_PATH,
+    load_prebuilt_discovery_snapshot,
+)
 from app.germany_guide import get_germany_guide
 from app.live_discovery import (
     _deduplicate_live_records,
@@ -215,7 +219,10 @@ def list_sources() -> list[dict]:
 
 
 # Reuse a recent official-source scan across list, detail, and matching requests.
-# This is a short-lived process cache only: no scholarship data is written to disk or a database.
+# This is a short-lived process cache only: scholarship records are never written
+# to a database. Full discovery is prebuilt by a scheduled job; user requests
+# read that snapshot immediately instead of running a 101-page crawl.
+DISCOVERY_SNAPSHOT_PATH = DEFAULT_SNAPSHOT_PATH
 _DISCOVERY_CACHE_TTL_SECONDS = 60
 _discovery_cache_rows: list[dict] | None = None
 _discovery_cache_report: dict = {
@@ -272,6 +279,27 @@ def _stale_discovery_snapshot() -> list[dict] | None:
     return rows
 
 
+def _load_prebuilt_snapshot_into_cache() -> list[dict] | None:
+    """Load the scheduled snapshot into the process cache when no fresher one exists."""
+    global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
+    global _discovery_cache_success_at, _discovery_cache_empty_retry_until
+
+    loaded = load_prebuilt_discovery_snapshot(DISCOVERY_SNAPSHOT_PATH)
+    if loaded is None:
+        return None
+    rows, report = loaded
+    rows = _deduplicate_live_records(rows)
+    report = copy.deepcopy(report)
+    report["status"] = "partial" if report.get("partial") else "complete"
+    report["snapshot_source"] = "prebuilt"
+    _discovery_cache_rows = copy.deepcopy(rows)
+    _discovery_cache_report = report
+    _discovery_cache_success_at = monotonic()
+    _discovery_cache_expires_at = _discovery_cache_success_at + _DISCOVERY_CACHE_TTL_SECONDS
+    _discovery_cache_empty_retry_until = 0.0
+    return copy.deepcopy(rows)
+
+
 async def _live_results() -> list[dict]:
     global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
     global _discovery_cache_success_at, _discovery_cache_empty_retry_until
@@ -290,6 +318,11 @@ async def _live_results() -> list[dict]:
             return copy.deepcopy(_discovery_cache_rows)
         if _discovery_cache_rows is None and now < _discovery_cache_empty_retry_until:
             return []
+        # The prebuilt snapshot is the normal path. It is read immediately from
+        # disk and cached in process memory, with no network crawl in the request.
+        prebuilt_rows = _load_prebuilt_snapshot_into_cache()
+        if prebuilt_rows is not None:
+            return prebuilt_rows
         try:
             clear_last_discovery_report()
             rows = _deduplicate_live_records(await discover_live_scholarships())
@@ -367,7 +400,7 @@ async def _live_results() -> list[dict]:
 
 
 def _snapshot_for_match() -> list[dict]:
-    """Read only the in-memory source snapshot; never trigger a source scan here."""
+    """Read only the cached or prebuilt source snapshot; never scan here."""
     now = monotonic()
     if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
         return copy.deepcopy(_discovery_cache_rows)
@@ -375,6 +408,9 @@ def _snapshot_for_match() -> list[dict]:
         stale_rows = _stale_discovery_snapshot()
         if stale_rows is not None:
             return stale_rows
+    prebuilt_rows = _load_prebuilt_snapshot_into_cache()
+    if prebuilt_rows is not None:
+        return prebuilt_rows
     raise HTTPException(
         status_code=503,
         detail=(

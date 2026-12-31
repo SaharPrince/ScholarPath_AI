@@ -1,0 +1,1736 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-31T10:40:49.426893+00:00",
+  "report": {
+    "scan_started_at": "2026-12-31T10:39:50.221875+00:00",
+    "scan_completed_at": "2026-12-31T10:40:49.426893+00:00",
+    "partial": true,
+    "total_sources": 34,
+    "completed_sources": 34,
+    "failed_sources": [],
+    "timed_out_sources": [],
+    "sources_with_unavailable_pages": [
+      "Alexander von Humboldt Foundation – Funding",
+      "Avicenna Studienwerk – International Scholarship Programme",
+      "Avicenna Studienwerk – Scholarships and Funding Overview",
+      "Evangelisches Studienwerk – Scholarships",
+      "Freie Universität Berlin – Deutschlandstipendium",
+      "German Research Foundation (DFG) – Research Funding Programmes",
+      "HAW Kiel – Deutschlandstipendium",
+      "Kühne Logistics University – Deutschlandstipendium",
+      "Kühne Logistics University – Scholarships and Financial Aid",
+      "Rosa Luxemburg Foundation – Scholarship Department",
+      "University of Göttingen – Academic Degree Bursaries for International Students",
+      "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
+      "University of Göttingen – Deutschlandstipendium",
+      "University of Göttingen – Niedersachsenstipendium",
+      "University of Göttingen – Scholarships and Funding for International Students",
+      "University of Kiel – Deutschlandstipendium",
+      "University of Kiel – Scholarships",
+      "University of Regensburg – Deutschlandstipendium",
+      "University of Regensburg – International Office Study Grant and Funding",
+      "University of Tübingen – DAAD STIBET Grants",
+      "University of Tübingen – Deutschlandstipendium",
+      "University of Würzburg – Amend Medical Scholarship",
+      "University of Würzburg – Oskar Karl Forster Scholarship",
+      "University of Würzburg – Romana Schott Scholarship",
+      "University of Würzburg – Scholarships by Target Group"
+    ],
+    "blocked_sources": [],
+    "rate_limited_sources": [],
+    "source_issues": [
+      {
+        "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
+        "url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
+        "url": "https://www.rosalux.de/berufliche-bildung",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
+        "url": "https://www.rosalux.de/stiftung/studienwerk",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/our-mission-statement/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-students/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Alexander von Humboldt Foundation – Funding",
+        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Kiel – Deutschlandstipendium",
+        "url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Scholarships and Funding for International Students",
+        "url": "https://uni-goettingen.de/en/575849.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – DAAD STIBET Grants",
+        "url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Niedersachsenstipendium",
+        "url": "https://uni-goettingen.de/en/306042.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
+        "url": "https://uni-goettingen.de/en/689526.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/218535.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "German Research Foundation (DFG) – Research Funding Programmes",
+        "url": "https://www.dfg.de/en/research-funding",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Kühne Logistics University – Deutschlandstipendium",
+        "url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – Deutschlandstipendium",
+        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Academic Degree Bursaries for International Students",
+        "url": "https://www.uni-goettingen.de/en/646873.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Würzburg – Scholarships by Target Group",
+        "url": "https://www.uni-wuerzburg.de/en/scholarships/by-target-group/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Academic Degree Bursaries for International Students",
+        "url": "https://www.uni-goettingen.de/en/scholarships+and+funding+for+international+students/575849.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Würzburg – Oskar Karl Forster Scholarship",
+        "url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Würzburg – Romana Schott Scholarship",
+        "url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Regensburg – Deutschlandstipendium",
+        "url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Kiel – Scholarships",
+        "url": "https://www.uni-kiel.de/en/tf/study/scholarships",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Regensburg – International Office Study Grant and Funding",
+        "url": "https://www.uni-regensburg.de/en/international/coming-to-regensburg/pursuing-a-degree-program/funding",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Kühne Logistics University – Scholarships and Financial Aid",
+        "url": "https://www.klu.org/student-life/student-services/scholarships-financial-aid",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Würzburg – Amend Medical Scholarship",
+        "url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Freie Universität Berlin – Deutschlandstipendium",
+        "url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "HAW Kiel – Deutschlandstipendium",
+        "url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Avicenna Studienwerk – International Scholarship Programme",
+        "url": "https://www.avicenna-studienwerk.de/internationales-stipendienprogramm/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Avicenna Studienwerk – Scholarships and Funding Overview",
+        "url": "https://www.avicenna-studienwerk.de/stipendium/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
+        "url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      }
+    ],
+    "pages_attempted": 63,
+    "pages_succeeded": 32,
+    "pages_unavailable": 31,
+    "pages_cancelled": 0,
+    "failure_diagnostics": [
+      {
+        "url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.rosalux.de/berufliche-bildung",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.rosalux.de/stiftung/studienwerk",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.evstudienwerk.de/english/our-mission-statement/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-students/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/575849.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/306042.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/689526.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/218535.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.dfg.de/en/research-funding",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-goettingen.de/en/646873.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-wuerzburg.de/en/scholarships/by-target-group/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-goettingen.de/en/scholarships+and+funding+for+international+students/575849.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-kiel.de/en/tf/study/scholarships",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-regensburg.de/en/international/coming-to-regensburg/pursuing-a-degree-program/funding",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.klu.org/student-life/student-services/scholarships-financial-aid",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.avicenna-studienwerk.de/internationales-stipendienprogramm/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.avicenna-studienwerk.de/stipendium/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      }
+    ],
+    "deduplicated_records": 0,
+    "quarantined_records": 0,
+    "quarantine_diagnostics": [],
+    "status": "partial"
+  },
+  "scholarships": [
+    {
+      "id": 208207089884473,
+      "title": "DAAD STIBET I Scholarship for International Students",
+      "provider_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": "Application period in a winter semester is from 1st October till 5th of November.",
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+      "source_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
+      "criteria": [
+        {
+          "id": "208207089884473-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS.",
+          "is_mandatory": true,
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        },
+        {
+          "id": "208207089884473-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Talented students who have performed (or are expected to perform) highly in their studies or profession are eligible for funding.",
+          "is_mandatory": true,
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Application period in a winter semester is from 1st October till 5th of November.",
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS. The scholarship is available for a period of one or two months. Selection criteria include excellent academic performance, social engagement at THWS, financial need, and the expectation of successful completion within one year. Details about the application process and selection criteria can be obtained by contacting welcome[at]thws.de.",
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:12.700367+00:00"
+    },
+    {
+      "id": 110708658473706,
+      "title": "Tailwind for Talents: Scholarships for Graduates and PhD students",
+      "provider_name": "Heinrich Böll Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027\nThe online application portal opens on January 15, 2027, and closes on March 1, 2027.",
+      "deadline_date": "2027-03-01",
+      "status": "unverified",
+      "application_status": "upcoming",
+      "applicant_category": "student",
+      "source_name": "Heinrich Böll Foundation – Scholarships",
+      "source_url": "https://www.boell.de/en/scholarships",
+      "criteria": [
+        {
+          "id": "110708658473706-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Study level",
+          "requirement_text": "Students: International students who have completed their first degree abroad can apply prior to starting a Master's degree program in Germany.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "id": "110708658473706-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Priority is given to applicants from DAC countries who have not yet taken up residence in Germany at the time of their application.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "id": "110708658473706-2",
+          "criterion_type": "study_level",
+          "criterion_label": "Study level",
+          "requirement_text": "PhD students: International PhD students who have completed their graduate degree abroad may apply for a PhD program in Germany.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "id": "110708658473706-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Priority is given to international applicants from DAC countries who have not yet taken up residence in Germany at the time of their application.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027\nThe online application portal opens on January 15, 2027, and closes on March 1, 2027.",
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Students: International students who have completed their first degree abroad can apply prior to starting a Master's degree program in Germany. Priority is given to applicants from DAC countries who have not yet taken up residence in Germany at the time of their application.\nPhD students: International PhD students who have completed their graduate degree abroad may apply for a PhD program in Germany. Priority is given to international applicants from DAC countries who have not yet taken up residence in Germany at the time of their application.",
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "field_name": "study_destination",
+          "evidence_text": "Germany",
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Heinrich Böll Foundation Scholarship Department Schumannstraße 8, 10117 Berlin, Germany T +49 (0) 30 285 34-400 F +49 (0) 30 285 34-409 E studienwerk@boell.de www.boell.de/studienwerk",
+          "evidence_url": "https://www.boell.de/en/scholarships"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:39:56.373407+00:00"
+    },
+    {
+      "id": 235480691462395,
+      "title": "FES Scholarship for International Students",
+      "provider_name": "Friedrich Ebert Foundation – Study Funding",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Friedrich Ebert Foundation – Study Funding",
+      "source_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen",
+      "criteria": [
+        {
+          "id": "235480691462395-0",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "Die Grundförderung für Ausländer:innen richtet sich an passende internationale Studierende an einer deutschen Hochschule.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-1",
+          "criterion_type": "nationality",
+          "criterion_label": "Nationality and residence",
+          "requirement_text": "Die Grundförderung für Ausländer:innen schließt Bachelor-, Master- und Diplomstudiengänge ein, sowie Studiengänge, die das Staatsexamen zum Ziel haben.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Voraussetzung für eine Bewerbung sind erste benotete Leistungsnachweise und gute deutsche Sprachkenntnisse.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Selbst wenn Sie ein Studium in englischer Sprache absolvieren, müssen Sie mit Ihrer Bewerbung ausreichende deutsche Sprachkenntnisse nachweisen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "German language level clarification",
+          "requirement_text": "Wir akzeptieren ein Sprachniveau von B2, auch ohne Zertifikat.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-5",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "bereits an einer deutschen, staatlichen oder staatlich anerkannten Hochschule oder Fachhochschule studieren",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-6",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "sehr gute deutsche Sprachkenntnisse haben",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-7",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "überdurchschnittliche Noten im Studium haben",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-8",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Selection preference",
+          "requirement_text": "gesellschaftspolitisch engagiert sind",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-9",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "sich mit den Werten der Sozialen Demokratie identifizieren",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-10",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Wir tragen dazu bei, dass unsere Stipendiat:innen sich ohne finanzielle Sorgen auf das Studium konzentrieren können und mehr Zeit für ihr Engagement haben.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "235480691462395-11",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Viele der ehemaligen Stipendiat:innen stehen als Mentor:innen bei Fragen rund um das Studium und die Berufsplanung mit Rat und Tat zur Seite.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Die Grundförderung für Ausländer:innen richtet sich an passende internationale Studierende an einer deutschen Hochschule. Bewerbungen sind formell sowohl aus Deutschland als auch aus dem Ausland möglich. Wir freuen uns besonders, wenn wir Studierenden aus dem Ausland die Chance eröffnen können, an einer deutschen Hochschule ihr Studium zu absolvieren.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:06.233236+00:00"
+    },
+    {
+      "id": 244762717886592,
+      "title": "FES Scholarship for International Doctoral Candidates",
+      "provider_name": "Friedrich Ebert Foundation – Study Funding",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Friedrich Ebert Foundation – Study Funding",
+      "source_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen",
+      "criteria": [
+        {
+          "id": "244762717886592-0",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "Die Promotionsförderung für Ausländer:innen richtet sich an Promovierende an einer deutschen Hochschule.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-1",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Voraussetzung für eine Bewerbung sind gute deutsche Sprachkenntnisse.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Ein Nachweis über deutsche Sprachkenntnisse ist auch notwendig, wenn die Dissertation in englischer Sprache verfasst wird.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "German language level clarification",
+          "requirement_text": "Wir akzeptieren ein Sprachniveau von B2, auch ohne Zertifikat.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-4",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "an einer deutschen Hochschule zur Promotion zugelassen sind",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-5",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "sehr gute deutsche Sprachkenntnisse haben",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-6",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Selection preference",
+          "requirement_text": "gesellschaftspolitisch engagiert sind",
+          "is_mandatory": false,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-7",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "sich mit den Werten der Sozialen Demokratie identifizieren",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-8",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "das Studium mit überdurchschnittlichem Ergebnis zügig abgeschlossen haben",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-9",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Wir tragen dazu bei, dass unsere Stipendiat:innen sich ohne finanzielle Sorgen auf die Promotion konzentrieren können und mehr Zeit für ihr Engagement haben.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-10",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Viele der ehemaligen Stipendiat:innen stehen als Mentor:innen bei Fragen rund um das Studium und die Berufsplanung mit Rat und Tat zur Seite.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "id": "244762717886592-11",
+          "criterion_type": "nationality",
+          "criterion_label": "Nationality and residence",
+          "requirement_text": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Die Promotionsförderung für Ausländer:innen richtet sich an Promovierende an einer deutschen Hochschule.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:03.428403+00:00"
+    },
+    {
+      "id": 133697754692079,
+      "title": "FES Scholarship for Apprentices",
+      "provider_name": "Friedrich Ebert Foundation – Study Funding",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Friedrich Ebert Foundation – Study Funding",
+      "source_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende",
+      "criteria": [
+        {
+          "id": "133697754692079-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Neben dem ehrenamtlichen Engagement erwarten wir von unseren Stipendiat:innen, dass sie mit Leidenschaft in die Ausbildung gehen oder gestartet sind und dort Leistung zeigen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "id": "133697754692079-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "am Anfang des ersten und spätestens am Anfang des zweiten Ausbildungsjahres stehen",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "id": "133697754692079-2",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "einen staatlich anerkannten Ausbildungsberuf erlernen - als Orientierung dient das aktuelle Lexikon der Ausbildungsberufe",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "id": "133697754692079-3",
+          "criterion_type": "work_experience",
+          "criterion_label": "Work experience",
+          "requirement_text": "einen Ausbildungsvertrag oder die schriftliche Zusage für einen Ausbildungsplatz haben",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "id": "133697754692079-4",
+          "criterion_type": "nationality",
+          "criterion_label": "Nationality and residence",
+          "requirement_text": "deutsche Staatsangehörige oder Bürger:innen eines EU- oder EWR-Staates oder Geflüchtete oder geduldete Ausländer:innen sind",
+          "is_mandatory": true,
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "Wir beteiligen uns an dem Projekt „Begabte Auszubildende und Fachkräfte in der Förderung der Begabtenförderungswerke ( BAFF )“ des Bundesministeriums für Forschung, Technologie und Raumfahrt ( BMFTR ). Damit öffnen wir die Begabtenförderung der FES für Auszubildende - hier geht es zu unserem Flyer .",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:07.644352+00:00"
+    },
+    {
+      "id": 16234721855676,
+      "title": "Scholarships for doctoral students",
+      "provider_name": "Friedrich Naumann Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Friedrich Naumann Foundation – Scholarships",
+      "source_url": "https://www.freiheit.org/scholarships-for-doctoral-students",
+      "criteria": [
+        {
+          "id": "16234721855676-0",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Doctorates in human medicine and dentistry",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "id": "16234721855676-1",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Postdoctoral programmes",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "id": "16234721855676-2",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Postgraduate courses",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "id": "16234721855676-3",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Doctorates during the final phase",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "id": "16234721855676-4",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Projects (printing subsidies, travel subsidies, etc.).",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "id": "16234721855676-5",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligible applicant group",
+          "requirement_text": "around 150 doctoral students from all disciplines annually who are working on a convincing and innovative research project and have been admitted to a doctoral programme at a university",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "ineligibility",
+          "evidence_text": "Doctorates in human medicine and dentistry\nPostdoctoral programmes\nPostgraduate courses\nDoctorates during the final phase\nProjects (printing subsidies, travel subsidies, etc.).",
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Are you looking for funding to realise your doctoral project? Do your previous study and examination achievements demonstrate a special ability with regard to academic work? Is your work making a significant contribution to research? Then become a doctoral scholarship holder of the Friedrich Naumann Foundation for Freedom! We support around 150 doctoral students from all disciplines annually who are working on a convincing and innovative research project and have been admitted to a doctoral programme at a university.",
+          "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:08.562762+00:00"
+    },
+    {
+      "id": 152314528669486,
+      "title": "Student scholarships",
+      "provider_name": "Friedrich Naumann Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Friedrich Naumann Foundation – Scholarships",
+      "source_url": "https://www.freiheit.org/student-scholarships",
+      "criteria": [
+        {
+          "id": "152314528669486-0",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Second degrees",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-1",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Part-time degrees",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-2",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Distance learning courses that are not completed full-time",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-3",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Advanced and supplementary degree courses",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-4",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Bachelor programmes for foreign, non-EU students",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-5",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Studies during their final phase (the minimum funding period is 2 semesters when starting the scholarship)",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-6",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Any type of project (internships, language courses, travel subsidies, etc.)",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-7",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligible applicant group",
+          "requirement_text": "German and foreign students who study full-time at state or state-recognized universities and technical colleges",
+          "is_mandatory": true,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "id": "152314528669486-8",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Selection preferences",
+          "requirement_text": "good to very good grades or academic achievements, are you interested in politics, are you committed and have a liberal, cosmopolitan attitude?",
+          "is_mandatory": false,
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "ineligibility",
+          "evidence_text": "Second degrees\nPart-time degrees\nDistance learning courses that are not completed full-time\nAdvanced and supplementary degree courses\nBachelor programmes for foreign, non-EU students\nStudies during their final phase (the minimum funding period is 2 semesters when starting the scholarship)\nAny type of project (internships, language courses, travel subsidies, etc.)",
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Do you have good to very good grades or academic achievements, are you interested in politics, are you committed and have a liberal, cosmopolitan attitude? Then the Friedrich Naumann Foundation for Freedom is the right place for you and you can apply for a scholarship here. We support German and foreign students who study full-time at state or state-recognized universities and technical colleges.",
+          "evidence_url": "https://www.freiheit.org/student-scholarships"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:04.365958+00:00"
+    },
+    {
+      "id": 272050856768148,
+      "title": "Hanns Seidel Scholarship for Apprentices",
+      "provider_name": "Hanns Seidel Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+      "application_url": null,
+      "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+      "deadline_date": "2026-06-15",
+      "status": "unverified",
+      "application_status": "closed",
+      "applicant_category": "unknown",
+      "source_name": "Hanns Seidel Foundation – Scholarships",
+      "source_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+      "criteria": [
+        {
+          "id": "272050856768148-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "die Voraussetzungen nach § 10 BAföG entsprechend erfüllen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-3",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Previous education or training clarification",
+          "requirement_text": "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-4",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Previous education or training clarification",
+          "requirement_text": "Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen. Für die Entscheidung über den Zugang zur Förderung ist das Verzeichnis der anerkannten Ausbildungsberufe des Bundesinstituts für Berufsbildung (BIBB) in der jeweils geltenden Fassung zugrunde zu legen, siehe unter https://www.bibb.de/de/65925.php . Im Bereich der bundesrechtlich geregelten Ausbildungsberufe ist dieses Verzeichnis abschließend.\nzu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und\ndie Voraussetzungen nach § 10 BAföG entsprechend erfüllen. Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung. Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:32.405328+00:00"
+    },
+    {
+      "id": 59045265391284,
+      "title": "Hanns Seidel Journalism Scholarship",
+      "provider_name": "Hanns Seidel Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Hanns Seidel Foundation – Scholarships",
+      "source_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+      "criteria": [
+        {
+          "id": "59045265391284-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Die journalistische Förderung dient der qualifizierten Ausbildung von Nachwuchsjournalistinnen und -journalisten.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Sie haben die Wahl: Entweder durchlaufen sie die normale journalistische Förderung oder sie entscheiden sich für das journalistische Intensivprogramm in dem sie neben den Pflichtseminaren auch journalistische Praktika und regelmäßigen Veröffentlichungen nachweisen (oder sie weisen diese aus ihrem Studium nach), sowie einem Abschlussprojekt.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-2",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Pflicht-Akademien: Ihre journalistische Grundausbildung Die Ausbildung ist trimedial aufgebaut.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-3",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Die Ausbildung der journalistischen Förderung will eine oft theoretische Ausbildung mit praxisnaher Ausbildung ergänzen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "Sie möchten Geschichten erzählen, Menschen erreichen und Themen sichtbar machen, die sonst untergehen? In der Journalistischen Förderung der Hanns-Seidel-Stiftung erhalten Sie eine praxisnahe journalistische Zusatzausbildung, die Sie wirklich voranbringt – unabhängig davon, ob Ihr Ziel Print/Online, Hörfunk/Radio, TV/Video, Podcast oder Social Media ist.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:34.240874+00:00"
+    },
+    {
+      "id": 51469758546366,
+      "title": "KAAD Scholarship Programme 1",
+      "provider_name": "Catholic Academic Exchange Service (KAAD)",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": "https://www.kaad.de/en/scholarship-application",
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "student",
+      "source_name": "Catholic Academic Exchange Service (KAAD)",
+      "source_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1",
+      "criteria": [
+        {
+          "id": "51469758546366-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "come from and currently reside in a developing or emerging country in Africa, Asia, the Middle East or Latin America,",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Study requirements",
+          "requirement_text": "have a university degree and professional experience in your home country",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-2",
+          "criterion_type": "study_level",
+          "criterion_label": "Study level",
+          "requirement_text": "would like to pursue a Master's degree, a PhD or other postgraduate studies, or are planning a post-doc or a research stay (2-6 months for academics) at a German university",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "are of Catholic denomination (or generally belong to a Christian denomination, especially for applicants from the Near and Middle East).",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-4",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Applicants of another religion can be funded if they are proposed by Catholic partners in view of a documentable willingness to engage in interreligious dialogue.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-5",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "have German language skills prior to entry (KAAD can provide for a German language course of max. 6 months in Germany).",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "id": "51469758546366-6",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "German language skills of at least level B1 (or at least A2 in the case of English-language degree programmes) for participation in our compulsory educational programme.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "eligibility",
+          "evidence_text": "come from and currently reside in a developing or emerging country in Africa, Asia, the Middle East or Latin America,\nhave a university degree and professional experience in your home country\nwould like to pursue a Master's degree, a PhD or other postgraduate studies, or are planning a post-doc or a research stay (2-6 months for academics) at a German university\nare of Catholic denomination (or generally belong to a Christian denomination, especially for applicants from the Near and Middle East). Applicants of another religion can be funded if they are proposed by Catholic partners in view of a documentable willingness to engage in interreligious dialogue.\nhave German language skills prior to entry (KAAD can provide for a German language course of max. 6 months in Germany).",
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "field_name": "application_url",
+          "evidence_text": "https://www.kaad.de/en/scholarship-application",
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "You can apply for KAAD Scholarship Programme 1 if you:",
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:09.451431+00:00"
+    },
+    {
+      "id": 72548574925371,
+      "title": "KAAD Scholarship Programme 2",
+      "provider_name": "Catholic Academic Exchange Service (KAAD)",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Catholic Academic Exchange Service (KAAD)",
+      "source_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2",
+      "criteria": [
+        {
+          "id": "72548574925371-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Study requirements",
+          "requirement_text": "Applications for scholarships must be submitted exclusively through the Catholic University Community (KHG) or the Catholic Student Community (KSG) at your university.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "It is not possible to apply directly to the KAAD.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "come from a country in Africa, Asia, the Near and Middle East, or Latin America,",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "have not been in Germany for more than 15 months",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-4",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "hold a residence permit for study purposes",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-5",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "are already studying in Germany and have at least six months remaining in your program,",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-6",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "wish to pursue a master’s degree program (applications for which are possible during the final semesters of a bachelor’s degree), a Diplom or Magister degree program (applications may be submitted no earlier than after the intermediate examination or preliminary diploma), or a doctoral degree at a German university, and",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-7",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "belong to the Catholic Church or another Christian denomination, or",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-8",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "belong to another religion and are nominated by Catholic partners based on your demonstrable willingness to engage in interreligious dialogue",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "id": "72548574925371-9",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "and have sufficient knowledge of the German language (at least at a conversational level).",
+          "is_mandatory": true,
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applications for scholarships must be submitted exclusively through the Catholic University Community (KHG) or the Catholic Student Community (KSG) at your university.\nIt is not possible to apply directly to the KAAD.",
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Applications for scholarships must be submitted exclusively through the Catholic University Community (KHG) or the Catholic Student Community (KSG) at your university.",
+          "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:11.458826+00:00"
+    },
+    {
+      "id": 2528515824260,
+      "title": "Emergency Grants for Students in Financial Difficulty",
+      "provider_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Short-term partial financial support for up to six months. The university states that the support does not cover all living expenses; no fixed amount is published on this page.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+      "source_url": "https://www.uni-goettingen.de/en/516678.html",
+      "criteria": [
+        {
+          "id": "2528515824260-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "International students of Göttingen University, regularly at least in their 3rd semester, who find themselves in unexpected financial difficulty while their studies at Göttingen University and who have financed most their studies on their own can receive short-term support through the Scholarships and Grants Committee (STIBA).",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "id": "2528515824260-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "International student status and study stage",
+          "requirement_text": "The grant is for international students at the University of Göttingen who are normally at least in their third semester.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "id": "2528515824260-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Financial circumstances",
+          "requirement_text": "Applicants must have financed most of their studies themselves and be experiencing unexpected financial difficulty while studying at Göttingen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "id": "2528515824260-3",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Contact before applying",
+          "requirement_text": "Applicants should contact the University of Göttingen International Office for detailed information and advice before applying.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "International students of Göttingen University, regularly at least in their 3rd semester, who find themselves in unexpected financial difficulty while their studies at Göttingen University and who have financed most their studies on their own can receive short-term support through the Scholarships and Grants Committee (STIBA). The support provides financial assistance without completely covering all living expenses. The scholarships are awarded for a maximum of six months. An application is required for this. Please contact Nina Giebel for more detailed information as well as for a detailed consultation. Contact: The International Office Incoming Office Von-Siebold-Straße 2 37075 Göttingen Personal Office Hours: Mon 10 am -12 pm and Wed 2-4 pm Nina Giebel International Students Advisor Von-Siebold-Straße 2 37075 Göttingen Email: beihilfe@uni-goettingen.de Contact Map Find us on Facebook",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The grant is for international students at the University of Göttingen who are normally at least in their third semester.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants must have financed most of their studies themselves and be experiencing unexpected financial difficulty while studying at Göttingen.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Short-term partial financial support for up to six months. The university states that the support does not cover all living expenses; no fixed amount is published on this page.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants should contact the University of Göttingen International Office for detailed information and advice before applying.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        },
+        {
+          "field_name": "application_status",
+          "evidence_text": "unknown",
+          "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:39:53.621662+00:00"
+    },
+    {
+      "id": 185640604294664,
+      "title": "Academic Degree Bursaries for International Students",
+      "provider_name": "University of Göttingen – Academic Degree Bursaries for International Students",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Partial bursary support for a maximum of six months. The official page does not publish a fixed amount.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Göttingen – Academic Degree Bursaries for International Students",
+      "source_url": "https://www.uni-goettingen.de/en/516679.html",
+      "criteria": [
+        {
+          "id": "185640604294664-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility from programme description",
+          "requirement_text": "Applicants must have registered the written thesis of their current course of study.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "id": "185640604294664-1",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "They are intended for students who have financed most their studies on their own and are about to complete their studies at the University of Göttingen at the time of application.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "id": "185640604294664-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "International student status",
+          "requirement_text": "The bursaries are partial scholarships for international students at the University of Göttingen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "id": "185640604294664-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Study completion and self-financing",
+          "requirement_text": "Applicants must have financed most of their studies themselves and be approaching completion of their studies at the University of Göttingen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "id": "185640604294664-4",
+          "criterion_type": "eligibility",
+          "criterion_label": "Thesis registration",
+          "requirement_text": "Applicants must have registered the written thesis for their current course of study.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "id": "185640604294664-5",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Contact for application advice",
+          "requirement_text": "Applicants should contact the University of Göttingen International Office for information and advice about the bursary.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "Through funding provided by the German Academic Exchange Service (DAAD), the bursary and financial assistance committee (STIBA) awards partial scholarships to international students. They are intended for students who have financed most their studies on their own and are about to complete their studies at the University of Göttingen at the time of application. Bursaries provide financial assistance without completely covering all living expenses. The scholarships are awarded for a maximum of six months. Applicants must have registered the written thesis of their current course of study. Please contact Ms. Nina Giebel for information and advice on the scholarship. Contact: The International Office Incoming Office Von-Siebold-Straße 2 37075 Göttingen Personal Office Hours: Mon 10 am -12 pm and Wed 2-4 pm Nina Giebel International Students Advisor Von-Siebold-Straße 2 37075 Göttingen Email: beihilfe@uni-goettingen.de Contact Map Find us on Facebook",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The bursaries are partial scholarships for international students at the University of Göttingen.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants must have financed most of their studies themselves and be approaching completion of their studies at the University of Göttingen.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants must have registered the written thesis for their current course of study.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Partial bursary support for a maximum of six months. The official page does not publish a fixed amount.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants should contact the University of Göttingen International Office for information and advice about the bursary.",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        },
+        {
+          "field_name": "application_status",
+          "evidence_text": "unknown",
+          "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:39:54.438367+00:00",
+      "data_quality_warnings": [
+        "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
+      ]
+    },
+    {
+      "id": 110106798298312,
+      "title": "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
+      "provider_name": "University of Würzburg",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": "Applications that proof the special need of a student in a higher semester (3rd semester Master, state exam or doctoral degee) may be handed in until 04 September at the Service Center Inter National Transfer.",
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Würzburg – International Student Scholarships (STIBET I)",
+      "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789",
+      "criteria": [
+        {
+          "id": "110106798298312-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "The scholarships are intended to help students overcome special challenges and living circumstances , e.g. students who are refugees, students with a disability (with a degree of at least 50%) and/or a chronic illness , students who care for minors in their own household or care for first and second degree relatives .",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        },
+        {
+          "id": "110106798298312-1",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "The scholarships are intended for international students in a higher semester of a Master or state exam course (at least 3rd semester) or doctoral programme.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        },
+        {
+          "id": "110106798298312-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Students must be in good academic standing and show their personal qualification.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        },
+        {
+          "id": "110106798298312-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Eligibility also depends on sufficient proof of indigence",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        },
+        {
+          "id": "110106798298312-4",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Students who are entitled to apply for BAföG are not eligible.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Applications that proof the special need of a student in a higher semester (3rd semester Master, state exam or doctoral degee) may be handed in until 04 September at the Service Center Inter National Transfer.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "After additional funds have been allocated by the German Academic Exchange Service (DAAD) in the “STIBET I” programme, the University of Würzburg will be able to grant scholarships for more equal opportunities in the winter semester 2026/2027 to international students who have not obtained their Abitur in Germany (Bildungsausländer).",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:39.976786+00:00"
+    },
+    {
+      "id": 156641729266737,
+      "title": "University of Würzburg – DAAD STIBET I Study Completion Grant",
+      "provider_name": "University of Würzburg",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": "30 June for students completing their studies until 31 March (winter semester). / 15 January for students completing their studies until 30 September (summer semester).",
+      "deadline_date": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Würzburg – International Student Scholarships (STIBET I)",
+      "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762",
+      "criteria": [
+        {
+          "id": "156641729266737-0",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "International students studying in a higher semester of a Master course (at least 3rd semester) or State exam, finishing their studys in the winter term can apply for a study completition grant funded by the German Acadamic Exchange service (DAAD) in order to prepare for their final exam if they meet certain requirements.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
+        },
+        {
+          "id": "156641729266737-1",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Ineligibility",
+          "requirement_text": "Students who are eligible to apply for BAföG (notwithstanding that they receive any) or doing their master thesis abroad cannot apply for a study completition grant within this funding programme.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "30 June for students completing their studies until 31 March (winter semester).",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
+        },
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "30 June for students completing their studies until 31 March (winter semester). / 15 January for students completing their studies until 30 September (summer semester).",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "International students studying in a higher semester of a Master course (at least 3rd semester) or State exam, finishing their studys in the winter term can apply for a study completition grant funded by the German Acadamic Exchange service (DAAD) in order to prepare for their final exam if they meet certain requirements.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
+        }
+      ],
+      "last_checked_at": "2026-12-31T10:40:41.153995+00:00"
+    }
+  ]
+}

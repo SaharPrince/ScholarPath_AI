@@ -1,0 +1,54 @@
+name: Refresh discovery snapshot
+
+on:
+  schedule:
+    # Every 12 hours. Full discovery runs here, outside Vercel request limits.
+    - cron: "23 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-discovery-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out working branch
+        uses: actions/checkout@v4
+        with:
+          ref: working
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build discovery snapshot
+        run: |
+          python scripts/build_discovery_snapshot.py \
+            --output data/discovery_snapshot.json \
+            --timeout 30 \
+            --connect-timeout 10 \
+            --budget 600
+
+      - name: Commit snapshot only if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/discovery_snapshot.json
+          if git diff --cached --quiet -- data/discovery_snapshot.json; then
+            echo "Discovery snapshot did not change."
+            exit 0
+          fi
+          git commit -m "Refresh scholarship discovery snapshot"
+          git push origin HEAD:working

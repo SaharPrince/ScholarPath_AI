@@ -669,8 +669,18 @@ def _sanitize_and_deduplicate_live_records(
 
 
 
-async def discover_live_scholarships() -> list[dict]:
-    """Fetch current official source pages and extract specific opportunities."""
+async def discover_live_scholarships(
+    *,
+    request_timeout: httpx.Timeout | None = None,
+    budget_seconds: float | None = None,
+) -> list[dict]:
+    """Fetch current official source pages and extract specific opportunities.
+
+    The scheduled snapshot builder can pass a longer per-request timeout and a
+    larger scan budget because it does not run inside a serverless request.
+    """
+    effective_timeout = request_timeout or REQUEST_TIMEOUT
+    effective_budget = DISCOVERY_BUDGET_SECONDS if budget_seconds is None else budget_seconds
     semaphore = asyncio.Semaphore(max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES) * 3))
     results: dict[str, dict] = {}
     successful_pages = 0
@@ -688,7 +698,7 @@ async def discover_live_scholarships() -> list[dict]:
     scan_started_at = datetime.now(timezone.utc).isoformat()
 
     async with httpx.AsyncClient(
-        timeout=REQUEST_TIMEOUT,
+        timeout=effective_timeout,
         limits=REQUEST_LIMITS,
         headers=DISCOVERY_HEADERS,
         # Redirects are handled manually by _fetch_discovery_page for each safe hop.
@@ -1013,8 +1023,8 @@ async def discover_live_scholarships() -> list[dict]:
         # the secondary group only after the priority budget expired left it
         # almost no time on slow providers and made results depend on ordering.
         await asyncio.gather(
-            run_source_group(priority_sources, DISCOVERY_BUDGET_SECONDS),
-            run_source_group(secondary_sources, DISCOVERY_BUDGET_SECONDS),
+            run_source_group(priority_sources, effective_budget),
+            run_source_group(secondary_sources, effective_budget),
         )
         # An empty result set is still a valid discovery outcome when source
         # requests completed or timed out. Preserve the coverage report so the

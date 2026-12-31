@@ -421,6 +421,10 @@ try {
     await page.waitForFunction(() => document.querySelector(".guide-section") !== null);
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
+    assert.equal(await page.locator("#discoveryCoverage details").getAttribute("open"), null,
+      "partial-scan coverage banner must be collapsed by default");
+    assert.equal(await page.locator("#discoveryCoverage details p").first().isVisible(), false,
+      "partial-scan source diagnostics must stay hidden until expanded");
     await page.locator("#discoveryCoverage details summary").click();
     const coverageDetails = await page.locator("#discoveryCoverage").innerText();
     assert.match(coverageDetails, /Slow official provider/);
