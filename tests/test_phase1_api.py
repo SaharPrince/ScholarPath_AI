@@ -41,7 +41,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
             self.criterion("academic_requirements", "Minimum aggregate", "At least 60% aggregate marks are required."),
             self.criterion("age_limit", "Age limit", "Applicants must be 35 years old or younger."),
         ])
-        with patch("app.main._live_results", new=AsyncMock(return_value=[row])):
+        with patch("app.main._snapshot_for_match", return_value=[row]):
             result = await api.match_profile(self.profile(academic_percentage=57.9))
 
         self.assertEqual(result["total"], 1)
@@ -54,7 +54,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         row = self.scholarship([
             self.criterion("age_limit", "Age limit", "Applicants must be 35 years old or younger."),
         ])
-        with patch("app.main._live_results", new=AsyncMock(return_value=[row])):
+        with patch("app.main._snapshot_for_match", return_value=[row]):
             result = await api.match_profile(self.profile())
 
         self.assertEqual(result["needs_more_information"], 1)
@@ -70,7 +70,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
                 "Applicants need a GRE score of at least 300 or a HEC-HAT score of at least 60.",
             ),
         ])
-        with patch("app.main._live_results", new=AsyncMock(return_value=[row])):
+        with patch("app.main._snapshot_for_match", return_value=[row]):
             result = await api.match_profile(self.profile(test_score_type="hat"))
         self.assertEqual(result["needs_more_information"], 1)
 
@@ -100,7 +100,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.status_code, 422)
 
     async def test_apprenticeship_second_year_stage_remains_a_text_choice(self):
-        with patch("app.main._live_results", new=AsyncMock(return_value=[])):
+        with patch("app.main._snapshot_for_match", return_value=[]):
             result = await api.match_profile(
                 self.profile(apprenticeship_second_year_stage="beginning")
             )
@@ -137,7 +137,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
             first_semester_timing="at_beginning",
             domicile_region="Punjab",
         )
-        with patch("app.main._live_results", new=AsyncMock(return_value=[])):
+        with patch("app.main._snapshot_for_match", return_value=[]):
             result = await api.match_profile(profile)
         self.assertEqual(result["total"], 0)
 
@@ -229,12 +229,12 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
             standard_programme_semesters=30,
             years_of_education=30,
         )
-        with patch("app.main._live_results", new=AsyncMock(return_value=[])):
+        with patch("app.main._snapshot_for_match", return_value=[]):
             result = await api.match_profile(profile)
         self.assertEqual(result["total"], 0)
 
     async def test_fractional_cgpa_and_professional_experience_remain_supported(self):
-        with patch("app.main._live_results", new=AsyncMock(return_value=[])):
+        with patch("app.main._snapshot_for_match", return_value=[]):
             result = await api.match_profile(
                 self.profile(cgpa=3.45, professional_experience_years=2.5, professional_experience_after_degree_years=2.5)
             )
@@ -260,10 +260,10 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         discontinued_row["id"] = 706
         discontinued_row["application_status"] = "discontinued"
         with patch(
-            "app.main._live_results",
-            new=AsyncMock(return_value=[
+            "app.main._snapshot_for_match",
+            return_value=[
                 open_row, closed_row, upcoming_row, unknown_row, shortlisted_row, discontinued_row
-            ]),
+            ],
         ):
             result = await api.match_profile(self.profile())
 
@@ -285,7 +285,7 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
         row = self.scholarship([])
         row["is_stale"] = True
         row["application_status"] = "unknown"
-        with patch("app.main._live_results", new=AsyncMock(return_value=[row])):
+        with patch("app.main._snapshot_for_match", return_value=[row]):
             result = await api.match_profile(self.profile())
 
         self.assertTrue(result["source_scan_stale"])

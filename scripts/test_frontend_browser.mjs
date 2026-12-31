@@ -17,6 +17,12 @@ const scholarship = [{
   status: "unverified",
   source_name: "Rosa-Luxemburg-Stiftung",
   source_url: sourceUrl,
+  source_metadata: {
+    unavailable_pages: [
+      { url: "https://www.rosalux.de/official-requirements", reason: "blocked: HTTP 403 [http_status=403; redirect_target=none]" }
+    ]
+  },
+  data_quality_warnings: ["Provider copy conflicted with the curated registry; registry attribution was retained."],
   application_url: "javascript:alert(1)",
   applicant_category: "doctoral",
   criteria: [
@@ -123,7 +129,10 @@ try {
         pages_cancelled: 1,
         failed_sources: [],
         timed_out_sources: ["Slow official provider"],
-        sources_with_unavailable_pages: ["Restricted provider"]
+        sources_with_unavailable_pages: ["Restricted provider"],
+        source_issues: [
+          { source_name: "Restricted provider", url: "https://restricted.example/scholarships", reason: "blocked", http_status: 403, message: "HTTP 403" }
+        ]
       })
     }));
 
@@ -385,11 +394,17 @@ try {
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
     assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     await page.keyboard.press("Shift+Tab");
     assert.match(await page.evaluate(() => document.activeElement?.getAttribute("href") || ""), /^https:\/\//, "Shift+Tab should remain inside the detail dialog");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
+    await page.locator("#detailBody .provenance summary").click();
+    const provenanceText = await page.locator("#detailBody .provenance").innerText();
+    assert.match(provenanceText, /Source provenance/, "provenance details must be available inside the detail view");
+    assert.match(provenanceText, /Access blocked/, "detail provenance must label blocked source pages");
+    assert.match(provenanceText, /Data quality note/, "detail provenance must show source quality warnings");
     await page.locator("#close").click();
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("detailbtn")), true, "closing the dialog should restore focus to its opener");
     const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
@@ -407,7 +422,9 @@ try {
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
     await page.locator("#discoveryCoverage details summary").click();
-    assert.match(await page.locator("#discoveryCoverage").innerText(), /Slow official provider/);
+    const coverageDetails = await page.locator("#discoveryCoverage").innerText();
+    assert.match(coverageDetails, /Slow official provider/);
+    assert.match(coverageDetails, /Restricted provider — Access blocked \(HTTP 403\)/, "coverage details must label blocked sources explicitly");
 
     if (viewport.name === "desktop") {
       await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);

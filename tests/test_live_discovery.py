@@ -981,6 +981,59 @@ class LiveDiscoveryFairnessRegressionTests(unittest.IsolatedAsyncioTestCase):
                     _is_promotable_source_page({"title": title}, {"source_type": "official_programme"})
                 )
 
+    async def test_report_labels_blocked_and_unavailable_sources_explicitly(self):
+        from unittest.mock import AsyncMock, patch
+        from app import live_discovery
+
+        sources = (
+            {
+                "name": "Blocked provider",
+                "official_url": "https://blocked.example/scholarships",
+                "source_type": "official_index",
+                "country": "Germany",
+            },
+            {
+                "name": "Unavailable provider",
+                "official_url": "https://unavailable.example/scholarships",
+                "source_type": "official_index",
+                "country": "Germany",
+            },
+        )
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
+            if "blocked.example" in url:
+                return None, {
+                    "error_category": "http_error",
+                    "http_status": 403,
+                    "redirect_target": None,
+                    "message": "HTTP 403",
+                }
+            return None, {
+                "error_category": "http_error",
+                "http_status": 503,
+                "redirect_target": None,
+                "message": "HTTP 503",
+            }
+
+        with (
+            patch.object(live_discovery, "GERMANY_SOURCES", sources),
+            patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 2.0),
+            patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
+        ):
+            await live_discovery.discover_live_scholarships()
+            report = live_discovery.get_last_discovery_report()
+
+        self.assertEqual(report["blocked_sources"], ["Blocked provider"])
+        self.assertEqual(
+            set(report["sources_with_unavailable_pages"]),
+            {"Blocked provider", "Unavailable provider"},
+        )
+        issues = {entry["source_name"]: entry for entry in report["source_issues"]}
+        self.assertEqual(issues["Blocked provider"]["reason"], "blocked")
+        self.assertEqual(issues["Blocked provider"]["http_status"], 403)
+        self.assertEqual(issues["Unavailable provider"]["reason"], "temporarily_unavailable")
+        self.assertEqual(issues["Unavailable provider"]["http_status"], 503)
+
 
 if __name__ == "__main__":
     unittest.main()

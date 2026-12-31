@@ -115,6 +115,8 @@ assert.equal(
   "Last successful scan · 1 hr ago"
 );
 assert.match(inlineScript, /Extracted source notes/);
+assert.match(inlineScript, /sourceProvenanceBlock\(x\)/, "extra provenance must render inside the detail view");
+assert.match(inlineScript, /issueReasonLabel/, "blocked and unavailable source reasons must have explicit labels");
 assert.ok(inlineScript.includes("criteriaEvidenceLabel(x)"));
 
 const linkStart = inlineScript.indexOf("const safeExternalUrl=");

@@ -92,6 +92,46 @@ def _page_failure(
     }
 
 
+def _failure_reason_label(failure: dict) -> str:
+    """Give an explicit, stable label for an unavailable source or page."""
+    status = failure.get("http_status")
+    category = str(failure.get("error_category") or "").casefold()
+    if status in {401, 403, 451}:
+        return "blocked"
+    if status == 429:
+        return "rate_limited"
+    if status in {404, 410}:
+        return "not_found"
+    if category == "request_timeout":
+        return "timed_out"
+    if category == "cancelled":
+        return "cancelled"
+    if category in {
+        "https_downgrade", "cross_origin_redirect", "unsafe_redirect_target",
+        "invalid_origin", "too_many_redirects", "redirect_missing_location",
+        "redirect_origin_mismatch",
+    }:
+        return "redirect_rejected"
+    if category == "non_html_response":
+        return "unsupported_response"
+    if category == "response_too_large":
+        return "response_too_large"
+    if status in {None, 500, 502, 503, 504}:
+        return "temporarily_unavailable"
+    return "unavailable"
+
+
+def _failure_summary(failure: dict) -> str:
+    """Format a short reason string for logs and record-level provenance."""
+    reason = _failure_reason_label(failure)
+    message = failure.get("message") or failure.get("error_category") or "Page request failed"
+    return (
+        f"{reason}: {message} "
+        f"[http_status={failure.get('http_status')!r}; "
+        f"redirect_target={failure.get('redirect_target') or 'none'}]"
+    )
+
+
 
 
 async def _fetch_discovery_page(
@@ -283,6 +323,15 @@ def _has_actionable_eligibility(record: dict) -> bool:
         and item.get("criterion_type") not in {"selection_process", "target_audience"}
         for item in record.get("criteria", [])
     )
+
+
+def _record_unavailable_page(record: dict, url: str, reason: str | None) -> None:
+    """Keep secondary-page failures as detail-only provenance on the record."""
+    metadata = record.setdefault("source_metadata", {})
+    pages = metadata.setdefault("unavailable_pages", [])
+    entry = {"url": str(url or "")[:2048], "reason": str(reason or "unavailable")[:300]}
+    if entry not in pages and len(pages) < 10:
+        pages.append(entry)
 
 
 def _promote_actionable_records(results: dict[str, dict], records_with_html) -> None:
@@ -631,6 +680,9 @@ async def discover_live_scholarships() -> list[dict]:
     pages_unavailable = 0
     pages_cancelled = 0
     failure_diagnostics: list[dict] = []
+    source_issues: list[dict] = []
+    blocked_sources: set[str] = set()
+    rate_limited_sources: set[str] = set()
     source_completed: list[str] = []
     source_failed: list[str] = []
     source_timed_out: list[str] = []
@@ -645,7 +697,21 @@ async def discover_live_scholarships() -> list[dict]:
         follow_redirects=False,
     ) as client:
 
-        def record_failure(url: str, failure: dict) -> None:
+        def record_failure(url: str, failure: dict, source_name: str | None = None) -> None:
+            reason = _failure_reason_label(failure)
+            name = source_name or "Unknown source"
+            if reason == "blocked":
+                blocked_sources.add(name)
+            elif reason == "rate_limited":
+                rate_limited_sources.add(name)
+            if len(source_issues) < MAX_FAILURE_DIAGNOSTICS:
+                source_issues.append({
+                    "source_name": name,
+                    "url": url[:2048],
+                    "reason": reason,
+                    "http_status": failure.get("http_status"),
+                    "message": str(failure.get("message") or "")[:200],
+                })
             if len(failure_diagnostics) >= MAX_FAILURE_DIAGNOSTICS:
                 return
             failure_diagnostics.append({
@@ -672,20 +738,16 @@ async def discover_live_scholarships() -> list[dict]:
                     sources_with_unavailable_pages.add(source_name)
                     record_failure(url, _page_failure(
                         url, "cancelled", "Page request was cancelled by the scan budget.",
-                    ))
+                    ), source_name)
                     raise
                 if failure:
-                    record_failure(url, failure)
+                    record_failure(url, failure, source_name)
                 if html:
                     successful_pages += 1
                 else:
                     pages_unavailable += 1
                     sources_with_unavailable_pages.add(source_name)
-                return html, (
-                    f"{failure.get('message') or failure.get('error_category') or 'Page request failed'} "
-                    f"[http_status={failure.get('http_status')!r}; "
-                    f"redirect_target={failure.get('redirect_target') or 'none'}]"
-                ) if failure else None
+                return html, _failure_summary(failure) if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
             html, error = await fetch(url, source["name"], source["official_url"])
@@ -758,6 +820,7 @@ async def discover_live_scholarships() -> list[dict]:
                             requirements_url,
                             page_result,
                         )
+                        _record_unavailable_page(record, requirements_url, f"fetch_error: {type(page_result).__name__}")
                         continue
                     requirements_html, error = page_result
                     if requirements_html:
@@ -770,6 +833,7 @@ async def discover_live_scholarships() -> list[dict]:
                             requirements_url,
                             error or "no response body",
                         )
+                        _record_unavailable_page(record, requirements_url, error or "unavailable")
 
             eligibility_task = asyncio.create_task(fetch_eligibility_pages())
             index_tasks = [
@@ -850,6 +914,7 @@ async def discover_live_scholarships() -> list[dict]:
                 )
                 _promote_actionable_records(results, programme_records)
                 eligibility_pages: dict[str, str] = {}
+                eligibility_failures: dict[str, str] = {}
                 for url, page_result in zip(eligibility_urls, eligibility_results):
                     if isinstance(page_result, Exception):
                         logger.warning(
@@ -858,6 +923,7 @@ async def discover_live_scholarships() -> list[dict]:
                             url,
                             page_result,
                         )
+                        eligibility_failures[url] = f"fetch_error: {type(page_result).__name__}"
                         continue
                     requirements_html, error = page_result
                     if requirements_html:
@@ -869,12 +935,15 @@ async def discover_live_scholarships() -> list[dict]:
                             url,
                             error or "no response body",
                         )
+                        eligibility_failures[url] = error or "unavailable"
 
                 root_followups = []
                 for record, page_html in root_records:
                     for requirements_url, requirements_html in eligibility_pages.items():
                         extracted = extract_criteria_from_html(requirements_html, requirements_url)
                         _merge_linked_criteria(record, extracted, requirements_url)
+                    for requirements_url, reason in eligibility_failures.items():
+                        _record_unavailable_page(record, requirements_url, reason)
                     if page_html and not record["criteria"]:
                         root_followups.append((record, page_html))
                     if _has_actionable_eligibility(record):
@@ -989,6 +1058,9 @@ async def discover_live_scholarships() -> list[dict]:
         "failed_sources": failed_names,
         "timed_out_sources": timed_out_names,
         "sources_with_unavailable_pages": unavailable_names,
+        "blocked_sources": sorted(blocked_sources),
+        "rate_limited_sources": sorted(rate_limited_sources),
+        "source_issues": source_issues[:MAX_FAILURE_DIAGNOSTICS],
         "pages_attempted": pages_attempted,
         "pages_succeeded": successful_pages,
         "pages_unavailable": pages_unavailable,

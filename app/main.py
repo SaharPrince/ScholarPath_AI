@@ -366,6 +366,25 @@ async def _live_results() -> list[dict]:
         return copy.deepcopy(_discovery_cache_rows)
 
 
+def _snapshot_for_match() -> list[dict]:
+    """Read only the in-memory source snapshot; never trigger a source scan here."""
+    now = monotonic()
+    if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
+        return copy.deepcopy(_discovery_cache_rows)
+    if _discovery_cache_rows is not None:
+        stale_rows = _stale_discovery_snapshot()
+        if stale_rows is not None:
+            return stale_rows
+    raise HTTPException(
+        status_code=503,
+        detail=(
+            "The live scholarship catalogue is still loading. "
+            "Wait for the scholarship list to load, then try matching again."
+        ),
+        headers={"Retry-After": "15"},
+    )
+
+
 @app.get("/api/discovery-status", tags=["scholarships"])
 async def discovery_status() -> dict:
     """Expose whether the most recent live scan covered all configured sources."""
@@ -594,7 +613,7 @@ async def match_profile(profile: dict) -> dict:
             detail="Please provide the required profile details: " + ", ".join(missing_fields),
         )
 
-    scholarships = await _live_results()
+    scholarships = _snapshot_for_match()
     criteria_by_id = {row["id"]: row.get("criteria", []) for row in scholarships}
     results = match_profile_to_scholarships(scholarships, criteria_by_id, profile)
     visible_results = [item for item in results if item["match_status"] != "not_eligible"]

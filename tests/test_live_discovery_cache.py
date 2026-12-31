@@ -279,6 +279,55 @@ class PartialSnapshotConsistencyRegressionTests(unittest.IsolatedAsyncioTestCase
         list_id = list_response.json()[0]["id"]
         self.assertEqual(match_response.json()["results"][0]["id"], list_id)
 
+    async def test_list_and_detail_read_the_fresh_snapshot_without_scanning(self):
+        main._discovery_cache_rows = [{
+            "id": 77,
+            "title": "Snapshot Scholarship",
+            "provider_name": "Example Provider",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "application_status": "open",
+            "status": "unverified",
+            "source_name": "Example Provider",
+            "source_url": "https://example.org/scholarship",
+            "criteria": [],
+            "evidence": [],
+        }]
+        main._discovery_cache_report = {"status": "complete", "partial": False}
+        main._discovery_cache_success_at = monotonic()
+        main._discovery_cache_expires_at = monotonic() + 60
+        transport = httpx.ASGITransport(app=main.app)
+        with patch.object(
+            main, "discover_live_scholarships",
+            new=AsyncMock(side_effect=AssertionError("fresh snapshot must not rescan")),
+        ):
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                list_response = await client.get("/api/scholarships?status=all")
+                detail_response = await client.get("/api/scholarships/77")
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertEqual(list_response.json()[0]["id"], 77)
+        self.assertEqual(detail_response.json()["title"], "Snapshot Scholarship")
+
+    async def test_match_without_a_snapshot_does_not_start_a_source_scan(self):
+        transport = httpx.ASGITransport(app=main.app)
+        profile = {
+            "nationality": "Pakistani",
+            "current_education_level": "intermediate",
+            "target_study_level": "bachelors",
+        }
+        with patch.object(
+            main, "discover_live_scholarships",
+            new=AsyncMock(side_effect=AssertionError("/api/match must not scrape")),
+        ):
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.post("/api/match", json=profile)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("scholarship list", response.json()["detail"])
+        self.assertEqual(response.headers.get("cache-control"), "no-store")
+
 
 if __name__ == "__main__":
     unittest.main()

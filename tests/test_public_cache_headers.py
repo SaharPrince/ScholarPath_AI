@@ -38,7 +38,7 @@ class PublicScholarshipCacheHeaderTests(unittest.IsolatedAsyncioTestCase):
             "current_education_level": "intermediate",
             "target_study_level": "bachelors",
         }
-        with patch.object(main, "_live_results", new=AsyncMock(return_value=[])):
+        with patch.object(main, "_snapshot_for_match", return_value=[]):
             async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
                 response = await client.post("/api/match", json=profile)
 
@@ -54,7 +54,7 @@ class PublicScholarshipCacheHeaderTests(unittest.IsolatedAsyncioTestCase):
             "current_university_name": "Technical University of Berlin",
             "currently_enrolled_at_current_university": True,
         }
-        with patch.object(main, "_live_results", new=AsyncMock(return_value=[])):
+        with patch.object(main, "_snapshot_for_match", return_value=[]):
             async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
                 response = await client.post("/api/match", json=profile)
 

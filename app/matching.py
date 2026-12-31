@@ -1358,6 +1358,8 @@ def match_scholarship(scholarship: dict[str, Any], criteria: list[dict[str, Any]
         "source_scan_age_seconds": scholarship.get("stale_age_seconds"),
         "source_name": scholarship.get("source_name"),
         "source_url": _safe_public_https_url(scholarship.get("source_url")),
+        "source_metadata": scholarship.get("source_metadata") if isinstance(scholarship.get("source_metadata"), dict) else {},
+        "data_quality_warnings": scholarship.get("data_quality_warnings") if isinstance(scholarship.get("data_quality_warnings"), list) else [],
         "application_url": _safe_public_https_url(scholarship.get("application_url")),
         "last_checked_at": last_checked_at,
         "criteria_evidence_status": criteria_evidence_status,

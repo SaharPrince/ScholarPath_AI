@@ -23,7 +23,7 @@ The product is deliberately limited to two jobs:
 - If a fresh scan fails, the service may serve the last successful in-process scan for at most five minutes. During that fallback, previously open/upcoming rounds are downgraded to `unknown`, the API marks records as stale, and the website explains the age and limitation. Older cached data is not served as a substitute for a fresh scan.
 - The source registry is configuration in `app/source_catalog.py`; it is not a stored scholarship catalogue.
 - A URL-derived identifier refers to a result within a response. It is not a database record.
-- Applicant-specific `POST /api/match` responses are never placed in a shared public cache.
+- Applicant-specific `POST /api/match` responses are never placed in a shared public cache. Matching reads the existing in-memory source snapshot and never starts a source scrape; if no snapshot is ready, it returns HTTP 503 and asks the visitor to load the scholarship list first.
 
 After the cache windows expire, the next request fetches the sources again. Results can change when a provider updates a page, blocks automated requests, or publishes a new application cycle.
 
@@ -98,7 +98,7 @@ Matching results keep eligibility and application availability separate. Current
 - `GET /api/discovery-status` — coverage metadata for the latest scan, including completed, failed, and timed-out sources.
 - `GET /api/scholarships` — fetch current opportunities from official sources; supports the available status filter.
 - `GET /api/scholarships/{id}` — resolve a result by its URL-derived identifier using fresh source data.
-- `POST /api/match` — match a student profile against freshly discovered criteria.
+- `POST /api/match` — match a student profile against the cached live-source snapshot; it does not start a new scrape.
 - `GET /api/cron/discover` — retired legacy database-discovery route; returns HTTP 410.
 
 The scholarship list and detail endpoints do not read from a persisted scholarship catalogue.

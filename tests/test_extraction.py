@@ -3651,6 +3651,43 @@ class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
             "unknown",
         )
 
+    def test_structured_application_window_and_microdata_deadline_metadata(self):
+        html = """
+        <html><head>
+          <script type="application/ld+json">
+            {"@context": "https://schema.org", "@graph": [{
+              "@type": "JobPosting",
+              "applicationStartDate": "2099-05-01",
+              "applicationEndDate": "2099-07-15T23:59:00+02:00"
+            }]}
+          </script>
+        </head><body><main>
+          <h1>Example Window Scholarship</h1>
+          <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+          <p>Funding: Monthly stipend.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.org/scholarship")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(_parse_deadline_date(page.fields.get("deadline_text")), "2099-07-15")
+        self.assertIn("Application period: 2099-05-01 to 2099-07-15", page.fields["deadline_text"])
+        self.assertEqual(page.application_status, "upcoming")
+        self.assertTrue(any(name == "deadline_metadata" for name, _ in page.evidence))
+
+        microdata_html = """
+        <html><body><main>
+          <h1>Microdata Scholarship</h1>
+          <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+          <p>Funding: Monthly stipend.</p>
+          <time itemprop="validThrough" datetime="2099-02-01">1 February 2099</time>
+        </main></body></html>
+        """
+        microdata_page = parse_scholarship_page(microdata_html, "https://example.org/scholarship")
+        self.assertIsNotNone(microdata_page)
+        assert microdata_page is not None
+        self.assertEqual(_parse_deadline_date(microdata_page.fields.get("deadline_text")), "2099-02-01")
+
     def test_title_suffix_cleanup_and_generic_title_rejection(self):
         from app.extraction import _clean_title_text
 

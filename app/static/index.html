@@ -903,6 +903,9 @@ else if(systemThemePreference.addListener)systemThemePreference.addListener(sync
 window.addEventListener("storage",event=>{
  if(event.key===THEME_STORAGE_KEY)applyTheme(readStoredTheme()||(systemThemePreference.matches?"dark":"light"));
 });
+function issueReasonLabel(value){
+ return ({blocked:"Access blocked",rate_limited:"Rate limited",not_found:"Page not found",timed_out:"Timed out",cancelled:"Check cancelled",redirect_rejected:"Redirect rejected",unsupported_response:"Unsupported response",response_too_large:"Page too large",temporarily_unavailable:"Temporarily unavailable",unavailable:"Unavailable"})[value]||String(value||"Unavailable").replaceAll("_"," ");
+}
 let detailReturnFocus=null;
 function openDetail(){
  detailReturnFocus=document.activeElement;
@@ -936,7 +939,13 @@ function renderDiscoveryCoverage(report){
   : "Official-source check completed. "+succeeded+" pages checked successfully. Check each scholarship's official page before applying.";
  box.appendChild(summary);
  const seenDiagnostics=new Set();
- const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]].map(([label,items])=>[label,(items||[]).filter(name=>{if(seenDiagnostics.has(name))return false;seenDiagnostics.add(name);return true;})]).filter(([,items])=>items.length);
+ const issueReasons=new Map();
+ for(const issue of (report.source_issues||[])){
+  if(!issue||!issue.source_name||issueReasons.has(issue.source_name))continue;
+  issueReasons.set(issue.source_name,issueReasonLabel(issue.reason)+(issue.http_status?" (HTTP "+issue.http_status+")":""));
+ }
+ const withReason=name=>issueReasons.has(name)?name+" — "+issueReasons.get(name):name;
+ const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]].map(([label,items])=>[label,(items||[]).filter(name=>{if(seenDiagnostics.has(name))return false;seenDiagnostics.add(name);return true;}).map(withReason)]).filter(([,items])=>items.length);
  if(groups.length){
   const disclosure=document.createElement("details");disclosure.style.marginTop="7px";
   const heading=document.createElement("summary");heading.textContent="See which checks had problems";heading.style.cursor="pointer";disclosure.appendChild(heading);
@@ -1270,6 +1279,7 @@ async function showDetail(id){
  }).filter(Boolean).join("");
  $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small>${k==="Funding"&&v?originalSourceText(v):`<strong>${esc(shortText(v))}</strong>`}</div>`).join("")}</div>
  <div class="links">${externalLink(x.source_url,"Official source page ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>
+ ${sourceProvenanceBlock(x)}
  ${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}
  <h3>Eligibility Requirements</h3>
  ${renderRequirements(criteria)}
@@ -1585,6 +1595,21 @@ function criteriaEvidenceLabel(x){
  if(!total)return "No structured eligibility criteria were extracted";
  return linked+" of "+total+" extracted criteria have official evidence links";
 }
+function sourceProvenanceBlock(x){
+ const notes=[];
+ if(x.source_name)notes.push(["Source",String(x.source_name)]);
+ const metadata=x.source_metadata&&typeof x.source_metadata==="object"?x.source_metadata:null;
+ const pages=Array.isArray(metadata?.unavailable_pages)?metadata.unavailable_pages:[];
+ pages.slice(0,5).forEach(page=>{
+  const reason=String(page?.reason||"unavailable");
+  const shortReason=reason.split(":")[0];
+  notes.push(["Unavailable source page",String(page?.url||"Page")+" — "+issueReasonLabel(shortReason)]);
+ });
+ const warnings=Array.isArray(x.data_quality_warnings)?x.data_quality_warnings:[];
+ warnings.slice(0,5).forEach(warning=>notes.push(["Data quality note",String(warning)]));
+ if(!notes.length)return "";
+ return `<details class="provenance"><summary>Source provenance</summary>${notes.map(([k,v])=>`<p><strong>${esc(k)}:</strong> ${esc(v.slice(0,600))}</p>`).join("")}</details>`;
+}
 function showMatchDetail(id,rows){
  const x=rows.find(v=>v.id===id);if(!x)return;openDetail();$("detailTitle").textContent=x.title;$("detailProvider").textContent=x.provider_name||"Provider not stated";
  const labels={pass:"Meets requirement",fail:"Does not meet",unknown:"Needs checking",informational:"Information"};
@@ -1594,7 +1619,7 @@ function showMatchDetail(id,rows){
   const evidenceText=item.field_name==="funding_summary"?originalSourceText(item.evidence_text):'<p>'+esc(item.evidence_text||"Evidence text was not extracted.")+'</p>';
   return `<article class="criterion"><h4>${esc(fieldLabel)}</h4>${evidenceText}${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
  }).join("");
- $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small>${k==="Funding"&&v?originalSourceText(v):`<strong>${esc(shortText(v))}</strong>`}</div>`).join("")}</div><div class="links">${externalLink(x.source_url,"Official source ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}<h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(c.criterion_label)}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(summarizeRequirement(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View original source text</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${externalLink(c.evidence_url,"Official evidence ↗")}</article>`).join("")}<p class="notice">${x.source_scan_stale?"This result comes from a stale source scan. Previously open or upcoming rounds were downgraded to unknown; recheck the provider's current page before acting. ":""}Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
+ $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small>${k==="Funding"&&v?originalSourceText(v):`<strong>${esc(shortText(v))}</strong>`}</div>`).join("")}</div><div class="links">${externalLink(x.source_url,"Official source ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>${sourceProvenanceBlock(x)}${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}<h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(c.criterion_label)}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(summarizeRequirement(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View original source text</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${externalLink(c.evidence_url,"Official evidence ↗")}</article>`).join("")}<p class="notice">${x.source_scan_stale?"This result comes from a stale source scan. Previously open or upcoming rounds were downgraded to unknown; recheck the provider's current page before acting. ":""}Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
 }
 
 /* Build viewport-aware dropdowns while retaining native select values for forms and APIs. */

@@ -1642,35 +1642,69 @@ def _classify_applicant_category(body_text: str) -> str:
 
 _STRUCTURED_DEADLINE_KEYS = frozenset({
     "validthrough", "applicationdeadline", "application_deadline",
-    "applicationclosedate", "closingdate", "closing_date",
+    "applicationclosedate", "application_close_date", "applicationenddate",
+    "application_end_date", "closingdate", "closing_date",
+})
+_STRUCTURED_START_KEYS = frozenset({
+    "applicationstartdate", "application_start_date", "applicationopendate",
+    "application_open_date", "applicationwindowstart", "application_window_start",
 })
 
 
+def _structured_date(value) -> str | None:
+    """Normalize an explicit schema date while preserving the provider's exact day."""
+    if isinstance(value, dict):
+        value = value.get("@value") or value.get("value")
+    if not isinstance(value, str):
+        return None
+    cleaned = _clean(value)
+    if not cleaned:
+        return None
+    iso_match = ISO_DATE_PATTERN.search(cleaned)
+    if iso_match:
+        try:
+            return date.fromisoformat(iso_match.group(0)).isoformat()
+        except ValueError:
+            pass
+    parsed = _parse_deadline_date(cleaned, today=date(1900, 1, 1))
+    if parsed:
+        return parsed
+    if (
+        DATE_PATTERN.search(cleaned)
+        or GERMAN_DATE_PATTERN.search(cleaned)
+        or GERMAN_NUMERIC_DATE_PATTERN.search(cleaned)
+    ):
+        return cleaned
+    return None
+
+
 def _extract_structured_deadlines(soup: BeautifulSoup) -> list[str]:
-    """Read explicit closing dates from schema.org JSON-LD or microdata/meta tags."""
+    """Read explicit closing dates and application windows from schema metadata."""
     found: list[str] = []
 
     def add_value(value) -> None:
-        if isinstance(value, dict):
-            value = value.get("@value") or value.get("value")
-        if not isinstance(value, str):
-            return
-        cleaned = _clean(value)
-        if cleaned and (
-            ISO_DATE_PATTERN.search(cleaned)
-            or DATE_PATTERN.search(cleaned)
-            or GERMAN_DATE_PATTERN.search(cleaned)
-            or GERMAN_NUMERIC_DATE_PATTERN.search(cleaned)
-        ):
-            if cleaned not in found:
-                found.append(cleaned)
+        normalized = _structured_date(value)
+        if normalized and normalized not in found:
+            found.append(normalized)
 
     for tag in soup.find_all("meta"):
         key = (
             tag.get("itemprop") or tag.get("property") or tag.get("name") or ""
         ).strip().casefold()
-        if key in _STRUCTURED_DEADLINE_KEYS:
+        if key in _STRUCTURED_DEADLINE_KEYS or key in _STRUCTURED_START_KEYS:
             add_value(tag.get("content") or tag.get("datetime") or "")
+
+    # Schema.org microdata can also use <time itemprop="validThrough">.
+    for tag in soup.find_all(attrs={"itemprop": True}):
+        if tag.name == "meta":
+            continue
+        key = str(tag.get("itemprop") or "").strip().casefold()
+        if key in _STRUCTURED_DEADLINE_KEYS or key in _STRUCTURED_START_KEYS:
+            add_value(
+                tag.get("content")
+                or tag.get("datetime")
+                or tag.get_text(" ", strip=True)
+            )
 
     def walk(node) -> None:
         if isinstance(node, list):
@@ -1679,12 +1713,22 @@ def _extract_structured_deadlines(soup: BeautifulSoup) -> list[str]:
             return
         if not isinstance(node, dict):
             return
+        start_value = None
+        end_value = None
         for key, value in node.items():
             normalized_key = str(key).rsplit("/", 1)[-1].lstrip("@").casefold()
-            if normalized_key in _STRUCTURED_DEADLINE_KEYS:
-                add_value(value)
+            if normalized_key in _STRUCTURED_START_KEYS:
+                start_value = _structured_date(value) or start_value
+            elif normalized_key in _STRUCTURED_DEADLINE_KEYS:
+                end_value = _structured_date(value) or end_value
             elif isinstance(value, (dict, list)):
                 walk(value)
+        if start_value and end_value:
+            window = f"Application period: {start_value} to {end_value}"
+            if window not in found:
+                found.append(window)
+        elif end_value:
+            add_value(end_value)
 
     for script in soup.find_all("script"):
         script_type = str(script.get("type") or "").casefold()
@@ -1692,6 +1736,12 @@ def _extract_structured_deadlines(soup: BeautifulSoup) -> list[str]:
             continue
         raw = script.string or script.get_text() or ""
         raw = raw.strip()
+        if raw.startswith("<!--"):
+            raw = raw[4:].lstrip()
+        if raw.endswith("-->"):
+            raw = raw[:-3].rstrip()
+        if raw.startswith("<![CDATA[") and raw.endswith("]]>"):
+            raw = raw[9:-3].strip()
         if not raw:
             continue
         try:
@@ -1792,10 +1842,18 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         if "deadline_text" not in fields:
             fields["deadline_text"] = structured_value
             evidence.append(("deadline_text", fields["deadline_text"]))
+            evidence.append((
+                "deadline_metadata",
+                "Deadline details read from schema.org JSON-LD or page metadata.",
+            ))
         elif _parse_deadline_date(fields.get("deadline_text")) is None:
             fields["deadline_text"] = (fields["deadline_text"] + " / " + structured_value)[:1200]
             evidence = [item for item in evidence if item[0] != "deadline_text"]
             evidence.append(("deadline_text", fields["deadline_text"]))
+            evidence.append((
+                "deadline_metadata",
+                "Deadline details read from schema.org JSON-LD or page metadata.",
+            ))
 
     if not _is_opportunity(candidate_title or title, page_title or title, page_url, body_text):
         return None
@@ -2126,8 +2184,11 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     description = _clean(description) if description else None
 
     deadline_date = _parse_deadline_date(fields.get("deadline_text"))
+    status_text = body_text
+    if fields.get("deadline_text") and fields["deadline_text"] not in status_text:
+        status_text = status_text + "\n" + fields["deadline_text"]
     application_status = _classify_application_status(
-        body_text, deadline_date, fields.get("application_status")
+        status_text, deadline_date, fields.get("application_status")
     )
     # Use programme identity and extracted eligibility, not unrelated page-wide text.
     applicant_category = _classify_applicant_category(
