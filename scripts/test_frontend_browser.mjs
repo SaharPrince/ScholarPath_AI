@@ -269,7 +269,38 @@ try {
       })
     }));
 
+    const assertUniqueLandmarks = async phase => {
+      const { counts, duplicateIds } = await page.evaluate(() => {
+        const selectors = {
+          profileForm: "#profileForm",
+          currencyPanel: "#currency-panel",
+          footer: "footer",
+          hero: ".hero",
+          discoveryCoverage: "#discoveryCoverage",
+          germanyGuide: "#germany-guide",
+          guideAccordion: "#guideAccordion",
+          overlay: "#overlay"
+        };
+        const result = {};
+        for (const [name, selector] of Object.entries(selectors)) {
+          result[name] = document.querySelectorAll(selector).length;
+        }
+        const seen = new Map();
+        const duplicates = new Set();
+        for (const element of document.querySelectorAll("[id]")) {
+          const id = element.id;
+          if (seen.has(id)) duplicates.add(id);
+          seen.set(id, true);
+        }
+        return { counts: result, duplicateIds: [...duplicates] };
+      });
+      for (const [name, count] of Object.entries(counts)) {
+        assert.equal(count, 1, phase + ": landmark " + name + " must appear exactly once");
+      }
+      assert.deepEqual(duplicateIds, [], phase + ": page must not contain duplicate element IDs");
+    };
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
+    await assertUniqueLandmarks("initial load");
     const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
@@ -342,6 +373,11 @@ try {
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
+    await assertUniqueLandmarks("after catalogue render");
+    const legendText = await page.locator("#statusLegend").innerText();
+    assert.match(legendText, /Open/, "status legend must explain open opportunities");
+    assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
+    assert.match(legendText, /Unverified/, "status legend must explain why unconfirmed pages stay unverified");
     const catalogueCardText = await page.locator(".card").first().innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
     assert.match(catalogueCardText, /Unverified/, "unverified source status must be visible on the catalogue card");
@@ -575,6 +611,7 @@ try {
     assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
     assert.match(noMatchingResults, /not a provider decision/);
 
+    await assertUniqueLandmarks("after interactions");
     const unexpectedConsoleErrors = consoleErrors.filter(text =>
       !(viewport.name === "mobile" && /Failed to load resource.*503/.test(text))
     );

@@ -177,5 +177,108 @@ class LiveDiscoveryCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["timed_out_sources"], ["Slow provider"])
 
 
+class PartialSnapshotConsistencyRegressionTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        main._discovery_cache_rows = None
+        main._discovery_cache_report = {"status": "unknown", "partial": True}
+        main._discovery_cache_expires_at = 0.0
+        main._discovery_cache_success_at = 0.0
+        main._discovery_cache_empty_retry_until = 0.0
+
+    async def asyncTearDown(self):
+        main._discovery_cache_rows = None
+        main._discovery_cache_report = {"status": "unknown", "partial": True}
+        main._discovery_cache_expires_at = 0.0
+        main._discovery_cache_success_at = 0.0
+        main._discovery_cache_empty_retry_until = 0.0
+
+    async def test_partial_non_empty_scan_preserves_last_good_snapshot_as_stale(self):
+        main._discovery_cache_rows = [
+            {"id": 1, "title": "Last-good one", "application_status": "open", "criteria": []},
+            {"id": 2, "title": "Last-good two", "application_status": "closed", "criteria": []},
+        ]
+        main._discovery_cache_report = {"status": "complete", "partial": False}
+        main._discovery_cache_success_at = monotonic()
+        main._discovery_cache_expires_at = 0.0
+        partial_report = {
+            "status": "partial",
+            "partial": True,
+            "total_sources": 43,
+            "completed_sources": 20,
+            "failed_sources": [],
+            "timed_out_sources": ["Slow provider"],
+            "sources_with_unavailable_pages": [],
+            "pages_attempted": 20,
+            "pages_succeeded": 20,
+            "pages_unavailable": 0,
+            "pages_cancelled": 0,
+        }
+        partial_rows = [{"id": 3, "title": "Partial subset", "criteria": []}]
+        with (
+            patch.object(main, "discover_live_scholarships", new=AsyncMock(return_value=partial_rows)),
+            patch.object(main, "get_last_discovery_report", return_value=partial_report),
+        ):
+            rows = await main._live_results()
+
+        self.assertEqual([row["title"] for row in rows], ["Last-good one", "Last-good two"])
+        self.assertTrue(all(row["is_stale"] for row in rows))
+        self.assertEqual(rows[0]["application_status"], "unknown")
+        self.assertEqual(main._discovery_cache_report["status"], "stale")
+
+    async def test_scholarships_and_match_reuse_one_cached_snapshot(self):
+        rows = [{
+            "id": 51,
+            "title": "Shared Snapshot Scholarship",
+            "provider_name": "Example Provider",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "application_status": "open",
+            "status": "unverified",
+            "source_name": "Example Provider",
+            "source_url": "https://example.org/scholarship",
+            "criteria": [{
+                "id": "51-0",
+                "criterion_type": "nationality",
+                "criterion_label": "Nationality",
+                "requirement_text": "Pakistani nationals may apply.",
+                "is_mandatory": True,
+                "evidence_url": "https://example.org/scholarship",
+            }],
+            "evidence": [],
+        }]
+        complete_report = {
+            "status": "complete",
+            "partial": False,
+            "total_sources": 1,
+            "completed_sources": 1,
+            "failed_sources": [],
+            "timed_out_sources": [],
+            "sources_with_unavailable_pages": [],
+            "pages_attempted": 1,
+            "pages_succeeded": 1,
+            "pages_unavailable": 0,
+            "pages_cancelled": 0,
+        }
+        transport = httpx.ASGITransport(app=main.app)
+        profile = {
+            "nationality": "Pakistani",
+            "current_education_level": "intermediate",
+            "target_study_level": "bachelors",
+        }
+        with (
+            patch.object(main, "discover_live_scholarships", new=AsyncMock(return_value=rows)) as discover,
+            patch.object(main, "get_last_discovery_report", return_value=complete_report),
+        ):
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                list_response = await client.get("/api/scholarships?status=all")
+                match_response = await client.post("/api/match", json=profile)
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertEqual(match_response.status_code, 200)
+        self.assertEqual(discover.await_count, 1)
+        list_id = list_response.json()[0]["id"]
+        self.assertEqual(match_response.json()["results"][0]["id"], list_id)
+
+
 if __name__ == "__main__":
     unittest.main()

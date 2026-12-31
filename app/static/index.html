@@ -203,6 +203,7 @@ main.shell{padding-bottom:78px}
 .section-head p{font-size:13px;line-height:1.6}
 .filters{gap:11px;padding:12px;border-radius:16px;border-color:#e1e9e3;box-shadow:0 8px 24px rgba(20,49,38,.035)}
 .resultsline{font-size:11px;font-weight:600;letter-spacing:.015em;margin:15px 2px}
+.status-legend{margin:0 2px 18px;padding:11px 14px;border:1px solid #e1e9e3;border-radius:12px;background:#f6f9f6;color:#52645c;font-size:11px;line-height:1.6}.status-legend strong{color:var(--ink)}
 .grid{gap:17px}
 .card{position:relative;padding:22px;border-radius:19px;border-color:#e2eae4;box-shadow:0 7px 24px rgba(20,49,38,.045);transition:transform .2s,border-color .2s,box-shadow .2s}
 .card:hover{transform:translateY(-3px);border-color:#b8d4c2;box-shadow:0 15px 34px rgba(20,49,38,.09)}
@@ -843,6 +844,7 @@ html,body{overflow-x:clip}
 </section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
 <div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></div></div>
 <div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
+<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Unverified</strong> means the record was fetched live from the official source but has not been independently reviewed by ScholarPath; confirm details with the provider.</p>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 <details class="guide-accordion" id="guideAccordion">
@@ -1650,6 +1652,7 @@ function showMatchDetail(id,rows){
 const GUIDE_PROGRESS_KEY="scholarpath:germany-guide:completed:v2";
 let germanyGuideData=null;
 let germanyGuideCompleted={};
+let guideChangeHandler=null;
 function readGuideProgress(){
  try{const value=JSON.parse(localStorage.getItem(GUIDE_PROGRESS_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}
  catch{return {};}
@@ -1677,12 +1680,15 @@ function renderGermanyGuide(payload){
   const bullets=(item.bullets||[]).map(bullet=>String(bullet??"").trim()).filter(Boolean);
   return '<details class="guide-section" name="germany-guide-step" '+(index===0?'open':'')+'><summary><span><strong>'+esc(section.title)+'</strong><small>'+esc(section.subtitle||"")+'</small></span></summary><div class="guide-section-body"><article class="guide-topic"><h4>What to do</h4>'+(bullets.length?'<ul>'+bullets.map(bullet=>'<li>'+esc(bullet)+'</li>').join("")+'</ul>':"")+(item.links?.length?'<div class="guide-links">'+item.links.map(link=>externalLink(link.url,link.label+" ↗")).join("")+'</div>':"")+'<label class="guide-task"><input type="checkbox" data-guide-task="'+esc(taskId)+'" '+(checked?'checked':'')+'><span>I have completed this step</span></label></article></div></details>';
  }).join("");
- $("guideSections").addEventListener("change",event=>{
+ const guideSections=$("guideSections");
+ if(guideChangeHandler)guideSections.removeEventListener("change",guideChangeHandler);
+ guideChangeHandler=event=>{
   const box=event.target.closest("[data-guide-task]");
   if(!box)return;
   germanyGuideCompleted[box.dataset.guideTask]=box.checked;
   saveGuideProgress();updateGuideProgress();
- });
+ };
+ guideSections.addEventListener("change",guideChangeHandler);
  updateGuideProgress();
 }
 async function loadGermanyGuide(){

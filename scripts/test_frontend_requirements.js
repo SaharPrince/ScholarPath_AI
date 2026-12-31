@@ -460,4 +460,23 @@ assert.ok(
   "guide bullets must ignore blank entries so no empty list items render"
 );
 
+// Key landmarks must appear once in the static DOM, with no duplicate IDs.
+for (const [label, pattern] of [
+  ["profile form", /id="profileForm"/g],
+  ["currency converter", /id="currency-panel"/g],
+  ["footer", /<footer\b/g],
+  ["hero", /<section class="hero"/g],
+  ["coverage banner", /id="discoveryCoverage"/g],
+  ["Germany guide", /id="germany-guide"/g],
+  ["guide accordion", /id="guideAccordion"/g],
+  ["detail overlay", /id="overlay"/g],
+]) {
+  const matches = html.match(pattern) || [];
+  assert.equal(matches.length, 1, label + " must appear exactly once in the static DOM");
+}
+const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+assert.equal(new Set(allIds).size, allIds.length, "static DOM must not contain duplicate element IDs");
+assert.match(html, /id="statusLegend"/, "page must explain the application and verification status legend");
+assert.match(html, /guideChangeHandler/, "guide renderer must replace its change listener instead of stacking events");
+
 process.stdout.write("Frontend requirement-summary tests passed.\n");

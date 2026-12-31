@@ -328,6 +328,14 @@ async def _live_results() -> list[dict]:
                 "pages_cancelled": 0,
             }
 
+        # A partial scan must not silently replace a recent complete snapshot
+        # with a smaller subset; otherwise repeat requests on different warm
+        # or cold instances can swing between very different catalogues.
+        if rows and report.get("partial"):
+            stale_rows = _stale_discovery_snapshot()
+            if stale_rows is not None:
+                return stale_rows
+
         # An empty partial/unknown scrape is not a successful empty catalogue.
         # Keep the last-good rows and downgrade them to stale when possible;
         # otherwise use a short negative-cache window without storing [] as data.
@@ -347,7 +355,14 @@ async def _live_results() -> list[dict]:
         _discovery_cache_success_at = monotonic()
         _discovery_cache_empty_retry_until = 0.0
         _discovery_cache_report = copy.deepcopy(report)
-        _discovery_cache_expires_at = monotonic() + _DISCOVERY_CACHE_TTL_SECONDS
+        # A partial result with no prior snapshot is still usable, but it is
+        # held only briefly so a later request can recover full coverage.
+        cache_ttl = (
+            min(_DISCOVERY_CACHE_TTL_SECONDS, _DISCOVERY_STALE_RETRY_SECONDS)
+            if report.get("partial")
+            else _DISCOVERY_CACHE_TTL_SECONDS
+        )
+        _discovery_cache_expires_at = monotonic() + cache_ttl
         return copy.deepcopy(_discovery_cache_rows)
 
 

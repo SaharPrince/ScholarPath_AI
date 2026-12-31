@@ -3580,5 +3580,107 @@ class WuerzburgStibetSectionExtractionTests(unittest.TestCase):
         self.assertIsNone(parsed)
 
 
+class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
+    def test_generic_apply_now_cta_does_not_mark_a_record_open(self):
+        self.assertEqual(_classify_application_status("Apply now", None), "unknown")
+        self.assertEqual(
+            _classify_application_status("Apply now for this scholarship", "2099-01-01"),
+            "unknown",
+        )
+        self.assertEqual(
+            _classify_application_status("Apply now. Applications are open for the winter semester.", None),
+            "open",
+        )
+
+    def test_schema_and_meta_iso_deadline_metadata_is_recovered(self):
+        html = """
+        <html><head>
+          <script type="application/ld+json">
+            {"@type": "JobPosting", "validThrough": "2027-01-15T23:59:00+01:00"}
+          </script>
+        </head><body><main>
+          <h1>Example Scholarship</h1>
+          <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+          <p>Funding: Monthly stipend.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.org/scholarship")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(_parse_deadline_date(page.fields.get("deadline_text")), "2027-01-15")
+
+        meta_html = """
+        <html><head><meta itemprop="validThrough" content="2027-02-01"></head>
+        <body><main>
+          <h1>Example Scholarship | Example University</h1>
+          <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+          <p>Funding: Monthly stipend.</p>
+        </main></body></html>
+        """
+        meta_page = parse_scholarship_page(meta_html, "https://example.org/scholarship")
+        self.assertIsNotNone(meta_page)
+        assert meta_page is not None
+        self.assertEqual(meta_page.title, "Example Scholarship")
+        self.assertEqual(_parse_deadline_date(meta_page.fields.get("deadline_text")), "2027-02-01")
+
+    def test_explicit_semester_application_windows_derive_statuses_without_inventing_years(self):
+        window = "Application period: 1 May 2027 – 15 July 2027."
+        self.assertEqual(
+            _classify_application_status(window, "2027-07-15", today=date(2026, 12, 31)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(window, "2027-07-15", today=date(2027, 6, 1)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(window, "2027-07-15", today=date(2027, 8, 1)),
+            "closed",
+        )
+        self.assertEqual(
+            _classify_application_status(
+                "Applications for the summer semester 2027 are open from 1 December 2026 to 15 January 2027.",
+                "2027-01-15",
+                today=date(2026, 12, 31),
+            ),
+            "open",
+        )
+        self.assertEqual(_classify_application_status("Application deadline: 1 January 2099", "2099-01-01"), "unknown")
+        self.assertEqual(
+            _classify_application_status("Application period: 1 May – 15 July.", None, today=date(2026, 12, 31)),
+            "unknown",
+        )
+
+    def test_title_suffix_cleanup_and_generic_title_rejection(self):
+        from app.extraction import _clean_title_text
+
+        self.assertEqual(
+            _clean_title_text("Example Scholarship | Example Provider"),
+            "Example Scholarship",
+        )
+        self.assertTrue(_is_generic_title("Home - Scholarship and Culture"))
+        self.assertTrue(_is_generic_title("Doctoral scholarship"))
+        self.assertTrue(_is_generic_title("Information for scholarship recipients:"))
+        self.assertTrue(_is_generic_title("Become a scholarship holder!"))
+        self.assertFalse(_is_generic_title("Evangelisches Studienwerk Doctoral Scholarship"))
+        html = """
+        <html><head><title>Home - Scholarship and Culture | Example Provider</title></head>
+        <body><main>
+          <h1>Home - Scholarship and Culture</h1>
+          <p>Eligibility: Applicants must be enrolled in a degree programme.</p>
+          <p>Funding: Monthly stipend.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(
+            html,
+            "https://example.org/scholarship",
+            "Example Named Scholarship",
+        )
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(page.title, "Example Named Scholarship")
+        self.assertIsNone(parse_scholarship_page(html, "https://example.org/scholarship"))
+
+
 if __name__ == "__main__":
     unittest.main()

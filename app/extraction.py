@@ -7,6 +7,7 @@ unverified. Every populated fact is accompanied by its source evidence.
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 import ipaddress
+import json
 import re
 from urllib.parse import urljoin, urlparse
 
@@ -41,6 +42,7 @@ GENERIC_PAGE_TERMS = (
     "promoting mutual understanding through exchanges",
     "information for scholarship recipients",
     "become a scholarship holder",
+    "home - scholarship and culture",
 )
 OPPORTUNITY_TERMS = ("scholarship", "fellowship", "grant", "bursary", "bursaries", "studentship", "award", "programme", "program", "ugrad", "fulbright", "humphrey", "flta", "epos")
 DATE_PATTERN = re.compile(
@@ -71,8 +73,17 @@ GERMAN_NUMERIC_DATE_RANGE_PATTERN = re.compile(
 )
 ISO_DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 ROLLING_PATTERN = re.compile(r"(?i)\b(rolling basis|no fixed deadline|applications? accepted throughout the year|open year[- ]round)\b")
-OPEN_PATTERN = re.compile(r"(?i)\b(applications? (?:(?:are )?(?:now )?)open|now accepting applications|currently accepting applications|apply now)\b")
-UPCOMING_PATTERN = re.compile(r"(?i)\b(applications? (?:will|are expected to) open|opens? for applications|(?:online )?application portal (?:will )?open(?:s)?\s+(?:on|from|in)|applications? (?:are )?open(?:s)?\s+(?:on|from|starting|beginning))\b")
+# Generic calls-to-action such as a standalone "Apply now" link are not evidence
+# that an application window is currently open. Require application-window wording.
+OPEN_PATTERN = re.compile(
+    r"(?i)\b(?:applications?\s+(?:for\s+[^.;]{0,60}?\s+)?(?:are\s+|is\s+)?(?:now\s+)?open\b|"
+    r"now accepting applications|currently accepting applications)\b"
+)
+UPCOMING_PATTERN = re.compile(
+    r"(?i)\b(?:applications?\s+(?:for\s+[^.;]{0,60}?\s+)?(?:will|are expected to)\s+open|"
+    r"opens? for applications|(?:online )?application portal (?:will )?open(?:s)?\s+(?:on|from|in)|"
+    r"applications?\s+(?:for\s+[^.;]{0,60}?\s+)?(?:are\s+)?open(?:s)?\s+(?:on|from|starting|beginning))\b"
+)
 DISCONTINUED_PATTERN = re.compile(r"(?i)\b(discontinued|programme has ended|program has ended|no longer offered)\b")
 SHORTLISTED_PATTERN = re.compile(r"(?i)\b(shortlisted candidates|candidates? who (?:have been |were )?shortlisted|only for candidates? shortlisted|shortlist announced|interview shortlist)\b")
 CLOSED_PATTERN = re.compile(r"(?i)\b(application portal (?:is|remains) closed|applications? (?:are )?currently not possible|eine bewerbung ist aktuell nicht möglich|bewerbungsportal ist (?:momentan )?geschlossen)\b")
@@ -681,14 +692,36 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
     return selected.isoformat()
 
 
+def _clean_title_text(value: str) -> str:
+    """Collapse whitespace and drop trailing site-name segments such as " | Provider"."""
+    title = _clean(value)
+    while " | " in title:
+        head, _separator, tail = title.rpartition(" | ")
+        if not head.strip() or not tail.strip():
+            break
+        title = head.strip()
+    return title
+
+
+_GENERIC_TITLE_EXACT = frozenset({
+    "scholarship", "scholarships", "funding", "welcome", "stipendium",
+    "stipendien", "studienwerk", "studienförderung", "doctoral scholarship",
+    "doctoral scholarships", "doctoral studies scholarship",
+})
+
+
 def _is_generic_title(value: str) -> bool:
-    lowered = _clean(value).lower()
-    return not lowered or any(term in lowered for term in GENERIC_PAGE_TERMS)
+    lowered = _clean_title_text(value).lower()
+    if not lowered or lowered in _GENERIC_TITLE_EXACT:
+        return True
+    if re.match(r"^home\s*[-–—|]\s*", lowered):
+        return True
+    return any(term in lowered for term in GENERIC_PAGE_TERMS)
 
 
 def _is_opportunity(candidate_title: str, page_title: str, page_url: str, body_text: str) -> bool:
-    candidate = _clean(candidate_title)
-    title = _clean(page_title)
+    candidate = _clean_title_text(candidate_title)
+    title = _clean_title_text(page_title)
     path = urlparse(page_url).path.lower()
     if _is_generic_title(candidate) or _is_generic_title(title):
         # A specific candidate link title can override generic site-wide H1/title metadata.
@@ -1498,6 +1531,23 @@ def _classify_application_status(
     if ROLLING_PATTERN.search(body_text):
         return "open"
 
+    # An explicit dated application window takes precedence over generic open
+    # wording. For example, "Applications are open from 1 May 2027" is still
+    # upcoming before that start date. A bare future closing date without a
+    # published start date remains unknown.
+    window_start = _application_window_start_date(body_text, today=today)
+    if window_start and deadline_date:
+        try:
+            start_value = datetime.strptime(window_start, "%Y-%m-%d").date()
+            end_value = datetime.strptime(deadline_date, "%Y-%m-%d").date()
+        except ValueError:
+            start_value = end_value = None
+        if start_value is not None and end_value is not None:
+            if today < start_value:
+                return "upcoming"
+            if start_value <= today <= end_value:
+                return "open"
+
     explicit_statuses = {
         "open": "open",
         "currently open": "open",
@@ -1512,6 +1562,42 @@ def _classify_application_status(
     if UPCOMING_PATTERN.search(body_text):
         return "upcoming"
     return "unknown"
+
+
+def _application_window_start_date(body_text: str, *, today: date | None = None) -> str | None:
+    """Return the first explicit start date from a dated application window."""
+    today = today or datetime.now(timezone.utc).date()
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", body_text):
+        if not re.search(
+            r"(?i)\b(?:application|applications|application period|application window|"
+            r"bewerbungszeitraum|bewerbungsfrist|bewerbungsphase|bewerbung)\b",
+            sentence,
+        ):
+            continue
+        if not re.search(
+            r"(?i)\b(?:open|opens?|period|window|from|between|until|through|"
+            r"vom|bis|ab dem|zeitraum|frist|closes?)\b",
+            sentence,
+        ):
+            continue
+        date_matches = sorted(
+            [
+                *DATE_PATTERN.finditer(sentence),
+                *GERMAN_DATE_PATTERN.finditer(sentence),
+                *GERMAN_NUMERIC_DATE_PATTERN.finditer(sentence),
+                *ISO_DATE_PATTERN.finditer(sentence),
+            ],
+            key=lambda item: item.start(),
+        )
+        if len(date_matches) < 2:
+            continue
+        connector = sentence[date_matches[0].end():date_matches[1].start()]
+        if not re.search(r"(?i)(?:[-–—]|\bto\b|\buntil\b|\bthrough\b|\bbis\b|\band\b|\bund\b)", connector):
+            continue
+        start_value = _parse_deadline_date(date_matches[0].group(0).strip(), today=today)
+        if start_value:
+            return start_value
+    return None
 
 
 def _classify_applicant_category(body_text: str) -> str:
@@ -1554,14 +1640,81 @@ def _classify_applicant_category(body_text: str) -> str:
     return "unknown"
 
 
+_STRUCTURED_DEADLINE_KEYS = frozenset({
+    "validthrough", "applicationdeadline", "application_deadline",
+    "applicationclosedate", "closingdate", "closing_date",
+})
+
+
+def _extract_structured_deadlines(soup: BeautifulSoup) -> list[str]:
+    """Read explicit closing dates from schema.org JSON-LD or microdata/meta tags."""
+    found: list[str] = []
+
+    def add_value(value) -> None:
+        if isinstance(value, dict):
+            value = value.get("@value") or value.get("value")
+        if not isinstance(value, str):
+            return
+        cleaned = _clean(value)
+        if cleaned and (
+            ISO_DATE_PATTERN.search(cleaned)
+            or DATE_PATTERN.search(cleaned)
+            or GERMAN_DATE_PATTERN.search(cleaned)
+            or GERMAN_NUMERIC_DATE_PATTERN.search(cleaned)
+        ):
+            if cleaned not in found:
+                found.append(cleaned)
+
+    for tag in soup.find_all("meta"):
+        key = (
+            tag.get("itemprop") or tag.get("property") or tag.get("name") or ""
+        ).strip().casefold()
+        if key in _STRUCTURED_DEADLINE_KEYS:
+            add_value(tag.get("content") or tag.get("datetime") or "")
+
+    def walk(node) -> None:
+        if isinstance(node, list):
+            for item in node:
+                walk(item)
+            return
+        if not isinstance(node, dict):
+            return
+        for key, value in node.items():
+            normalized_key = str(key).rsplit("/", 1)[-1].lstrip("@").casefold()
+            if normalized_key in _STRUCTURED_DEADLINE_KEYS:
+                add_value(value)
+            elif isinstance(value, (dict, list)):
+                walk(value)
+
+    for script in soup.find_all("script"):
+        script_type = str(script.get("type") or "").casefold()
+        if "ld+json" not in script_type:
+            continue
+        raw = script.string or script.get_text() or ""
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            payload = json.loads(raw)
+        except (ValueError, TypeError):
+            continue
+        walk(payload)
+    return found
+
+
 def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None = None) -> ExtractedPage | None:
     soup = BeautifulSoup(html, "html.parser")
+    structured_deadlines = _extract_structured_deadlines(soup)
     content_root = _remove_site_chrome(soup, page_url)
 
     h1 = content_root.find("h1")
-    title_node = h1 or soup.find("title")
-    page_title = _clean(title_node.get_text(" ", strip=True)) if title_node else ""
-    candidate_title = _clean(candidate_title or "")
+    page_title = _clean_title_text(h1.get_text(" ", strip=True)) if h1 else ""
+    if not page_title or _is_generic_title(page_title):
+        title_tag = soup.find("title")
+        tag_title = _clean_title_text(title_tag.get_text(" ", strip=True)) if title_tag else ""
+        if tag_title and not _is_generic_title(tag_title):
+            page_title = tag_title
+    candidate_title = _clean_title_text(candidate_title or "")
     title = candidate_title if candidate_title and _is_generic_title(page_title) else (page_title or candidate_title)
     if not title or _is_generic_title(title):
         return None
@@ -1624,13 +1777,24 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
             has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
             has_window_marker = re.search(
                 r"(?i)\b(?:bis(?:\s+(?:zum|einschließlich(?:\s+zum)?))?|ab dem|vom|zwischen dem|until|application (?:period|window|deadline)|"
-                r"bewerbungs(?:frist|schluss|zeitraum|portal)|einsendeschluss|bewerbung bis|frist für die bewerbung|closing date|applications? close)\b",
+                r"bewerbungs(?:frist|schluss|zeitraum|portal)|einsendeschluss|bewerbung bis|frist für die bewerbung|closing date|applications? close|"
+                r"applications?\s+(?:for\s+[^.]{0,80}\s+)?(?:are\s+|is\s+)?(?:now\s+)?open\s+(?:from|on|until|through))\b",
                 value,
             )
             if has_date and has_window_marker:
                 application_windows.append(value)
         if application_windows:
             fields["deadline_text"] = " / ".join(application_windows)[:1200]
+            evidence.append(("deadline_text", fields["deadline_text"]))
+
+    if structured_deadlines:
+        structured_value = " / ".join(structured_deadlines)[:1200]
+        if "deadline_text" not in fields:
+            fields["deadline_text"] = structured_value
+            evidence.append(("deadline_text", fields["deadline_text"]))
+        elif _parse_deadline_date(fields.get("deadline_text")) is None:
+            fields["deadline_text"] = (fields["deadline_text"] + " / " + structured_value)[:1200]
+            evidence = [item for item in evidence if item[0] != "deadline_text"]
             evidence.append(("deadline_text", fields["deadline_text"]))
 
     if not _is_opportunity(candidate_title or title, page_title or title, page_url, body_text):

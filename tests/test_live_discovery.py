@@ -927,5 +927,60 @@ class LiveDiscoveryPhase2Tests(unittest.IsolatedAsyncioTestCase):
             _safe_redirect_target("https://provider.example/start", "https://www.daad.de/away", "provider.example", 302)
 
 
+class LiveDiscoveryFairnessRegressionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_many_slow_sources_do_not_starve_a_fast_source(self):
+        import asyncio
+        from unittest.mock import AsyncMock, patch
+        from app import live_discovery
+
+        slow_sources = tuple(
+            {
+                "name": f"Slow official source {index}",
+                "official_url": f"https://slow{index}.example/scholarships",
+                "source_type": "official_index",
+                "country": "Germany",
+            }
+            for index in range(60)
+        )
+        fast_source = {
+            "name": "HAW Kiel – Deutschlandstipendium",
+            "official_url": "https://fast.example/scholarships",
+            "source_type": "official_programme",
+            "country": "Germany",
+        }
+        gate = asyncio.Event()
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
+            if "fast.example" in url:
+                return (
+                    "<html><body><main><h1>Fast Scholarship</h1>"
+                    "<p>Eligibility: Students must be enrolled in a degree programme.</p>"
+                    "<p>Funding: Monthly stipend.</p></main></body></html>",
+                    None,
+                )
+            await gate.wait()
+            return None, None
+
+        with (
+            patch.object(live_discovery, "GERMANY_SOURCES", slow_sources + (fast_source,)),
+            patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 2.0),
+            patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
+        ):
+            rows = await live_discovery.discover_live_scholarships()
+            report = live_discovery.get_last_discovery_report()
+
+        self.assertEqual([row["title"] for row in rows], ["Fast Scholarship"])
+        self.assertNotIn("HAW Kiel – Deutschlandstipendium", report["timed_out_sources"])
+
+    def test_home_and_doctoral_generic_titles_are_rejected(self):
+        from app.live_discovery import _is_promotable_source_page
+
+        for title in ("Home - Scholarship and Culture", "Doctoral scholarship"):
+            with self.subTest(title=title):
+                self.assertFalse(
+                    _is_promotable_source_page({"title": title}, {"source_type": "official_programme"})
+                )
+
+
 if __name__ == "__main__":
     unittest.main()

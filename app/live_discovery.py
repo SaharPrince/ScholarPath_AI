@@ -27,6 +27,8 @@ from app.extraction import (
     augment_curated_programme,
     parse_scholarship_page,
     _augment_villigst_doctoral_faq,
+    _clean_title_text,
+    _is_generic_title,
 )
 from app.source_catalog import GERMANY_SOURCES
 
@@ -45,7 +47,15 @@ _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
 _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 MAX_DAAD_INDEX_PAGES = 4
-REQUEST_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20)
+# Keep enough connection and semaphore capacity for every source's first page
+# request to start immediately. A lower shared limit let a few slow sources
+# occupy every slot, starving fast providers such as Kiel and HAW Kiel until
+# the whole scan budget expired.
+MAX_CONCURRENT_REQUESTS = 128
+REQUEST_LIMITS = httpx.Limits(
+    max_connections=MAX_CONCURRENT_REQUESTS,
+    max_keepalive_connections=64,
+)
 DISCOVERY_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
@@ -252,13 +262,15 @@ _GENERIC_SOURCE_TITLE_MARKERS = (
     "how to apply",
     "application process",
     "application procedure",
+    "home - scholarship and culture",
 )
 
 
 def _is_generic_source_title(record: dict) -> bool:
     """Identify broad provider/index titles, regardless of how the page was discovered."""
-    title = " ".join(str(record.get("title") or "").casefold().split())
-    if not title or title in {"scholarship", "scholarships", "funding", "welcome", "stipendium", "stipendien", "studienwerk", "studienförderung"}:
+    raw_title = _clean_title_text(str(record.get("title") or ""))
+    title = " ".join(raw_title.casefold().split())
+    if not title or _is_generic_title(raw_title):
         return True
     return any(marker in title for marker in _GENERIC_SOURCE_TITLE_MARKERS)
 
@@ -612,7 +624,7 @@ def _sanitize_and_deduplicate_live_records(
 
 async def discover_live_scholarships() -> list[dict]:
     """Fetch current official source pages and extract specific opportunities."""
-    semaphore = asyncio.Semaphore(40)
+    semaphore = asyncio.Semaphore(max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES) * 3))
     results: dict[str, dict] = {}
     successful_pages = 0
     pages_attempted = 0

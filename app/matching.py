@@ -1414,12 +1414,19 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
         return None
 
     title = _text(scholarship.get("title")).lower()
-    criteria_text = " ".join(
+    # Classify an award's study level from its title and explicit study-level
+    # criteria only. Loose mentions of a degree inside ordinary eligibility or
+    # language criteria (for example "master's or doctoral degree") describe a
+    # prerequisite or aspiration, not the award's target level.
+    primary_criteria_text = " ".join(
         f"{item.get('criterion_label') or ''} {item.get('requirement_text') or ''}"
         for item in criteria
         if _mandatory_state(item) is True
+        and item.get("criterion_type") in {
+            "study_level", "target_audience", "academic_requirements",
+        }
     ).lower()
-    text = re.sub(r"[^a-z0-9]+", " ", f"{title} {criteria_text}").strip()
+    text = re.sub(r"[^a-z0-9]+", " ", f"{title} {primary_criteria_text}").strip()
     if target_key in {"matric", "intermediate", "bachelors"} and re.search(
         r"\b(?:graduate|postgraduate)\s+(?:students?|applicants?|degree|scholarships?)\b|"
         r"\b(?:graduates?|postgraduates?)\s+and\s+(?:phd|doctoral)\b",
@@ -1439,10 +1446,10 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
     level_patterns = {
         "matric": r"\b(?:matric|ssc|secondary school)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:matric|ssc)\b",
         "intermediate": r"\b(?:intermediate|hssc|higher secondary)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:intermediate|hssc)\b",
-        "bachelors": r"\b(?:bachelor|bachelors|undergraduate)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:bachelor|bachelors|undergraduate)\b",
-        "master": r"\b(?:master|masters|postgraduate|ms|mphil)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:a\s+)?(?:master|masters|postgraduate|ms|mphil)\b",
+        "bachelors": r"\b(?:bachelor(?:s| s)?|undergraduate)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:bachelor(?:s| s)?|undergraduate)\b",
+        "master": r"\b(?:master(?:s| s)?|postgraduate|ms|mphil)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:a\s+)?(?:master(?:s| s)?|postgraduate|ms|mphil)\b",
         "phd": r"\b(?:phd|doctoral|doctorate)\s+(?:scholarship|programme|program|applicants?|admission|study)\b|\bfor\s+(?:a\s+)?(?:phd|doctoral|doctorate)\b",
-        "vocational_training": r"\b(?:ausbildung|auszubildende|apprenticeship|vocational training)\b",
+        "vocational_training": r"\b(?:ausbildung|auszubildende|apprenticeship|vocational training)\s+(?:scholarship|programme|program|applicants?|admission|study|place)\b|\bfor\s+(?:ausbildung|auszubildende|apprenticeship)\b",
     }
     # A named multi-level award must not be narrowed by a later subclause that
     # describes extra conditions for only one of its applicant groups.
@@ -1469,10 +1476,10 @@ def _target_level_mismatch(scholarship: dict[str, Any], criteria: list[dict[str,
                     _text(criterion.get("requirement_text"))
                 )
             )
-    if (re.search(r"\b(?:promotionsstipendium|promotionsförderung|promovierende|doktorand(?:innen|en)?|doctoral|phd)\b", text)
+    if (re.search(r"\b(?:promotionsstipendium|promotionsförderung|promovierende|doktorand(?:innen|en)?|doctoral|phd)\b", title)
             or re.search(r"promotions[-\s]*f[oö]rderung", title)):
         explicit_levels.add("phd")
-    if re.search(r"\b(?:ausbildung|auszubildende|ausbildungsvertrag|apprenticeship)\b", text):
+    if re.search(r"\b(?:ausbildung|auszubildende|ausbildungsvertrag|apprenticeship)\b", title):
         explicit_levels.add("vocational_training")
     if not explicit_levels or target_key in explicit_levels:
         return None

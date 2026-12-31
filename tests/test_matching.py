@@ -1943,5 +1943,49 @@ class AmbiguousAgeThresholdTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(criterion, {"age": 31})["status"], "fail")
 
 
+class PrimaryStudyLevelClassificationRegressionTests(unittest.TestCase):
+    def criterion(self, kind, label, text, mandatory=True):
+        return {
+            "criterion_type": kind,
+            "criterion_label": label,
+            "requirement_text": text,
+            "is_mandatory": mandatory,
+        }
+
+    def test_generic_scholarships_are_not_filtered_by_loose_degree_words_in_criteria(self):
+        cases = (
+            (
+                "Rosa Luxemburg Study Scholarship",
+                [self.criterion("study_level", "Academic qualification", "Bachelor-Studiengang: Förderung möglich. Eine Promotion wird nicht gefördert.")],
+            ),
+            (
+                "Hanns Seidel Journalism Scholarship",
+                [self.criterion("eligibility", "Eligibility", "Journalistische Ausbildung mit Master- oder Doktorstudium möglich.")],
+            ),
+            (
+                "KAAD Scholarship Programme 2",
+                [self.criterion("language_requirements", "Language requirements", "wish to pursue a master’s degree or a doctoral degree at a German university")],
+            ),
+        )
+        for title, criteria in cases:
+            with self.subTest(title=title):
+                results = match_profile_to_scholarships(
+                    [{"id": 1, "title": title}],
+                    {1: criteria},
+                    {"target_study_level": "bachelors", "current_education_level": "intermediate", "nationality": "Pakistani"},
+                )
+                self.assertEqual([item["id"] for item in results], [1])
+
+    def test_explicit_title_level_markers_still_filter_wrong_level(self):
+        for title in ("PhD Scholarship", "Promotionsstipendium", "Master's Scholarship"):
+            with self.subTest(title=title):
+                results = match_profile_to_scholarships(
+                    [{"id": 1, "title": title}],
+                    {1: [self.criterion("study_level", "Study level", "For advertised study level.")]},
+                    {"target_study_level": "bachelors"},
+                )
+                self.assertEqual(results, [])
+
+
 if __name__ == "__main__":
     unittest.main()
