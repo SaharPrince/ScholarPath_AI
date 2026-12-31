@@ -31,10 +31,10 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml",
 }
 TIMEOUT = httpx.Timeout(35.0, connect=15.0)
-CORE_SOURCE_NAMES = {
-    "DAAD Pakistan – Scholarship Programmes for Pakistan",
-    "DAAD Pakistan – Scholarship Database",
-}
+# The DAAD sources were pruned from the registry because they redirect to a
+# temporary maintenance host. No sources are mandatory until a stable core is
+# re-added.
+CORE_SOURCE_NAMES = set()
 DAAD_INTERIM_MAINTENANCE_HOST = "www.daad-interim.de"
 
 

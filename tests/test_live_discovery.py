@@ -53,23 +53,32 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
-    def test_daad_epos_detail_url_is_not_expanded_into_index_pages(self):
-        from app.live_discovery import _priority_sources, _source_candidate_title, _source_page_urls
-        from app.source_catalog import GERMANY_SOURCES
+    def test_detail_query_url_is_not_expanded_into_index_pages(self):
+        from app.live_discovery import _source_candidate_title, _source_page_urls
 
-        source = next(
-            source for source in GERMANY_SOURCES
-            if source["name"] == "DAAD – Development-Related Postgraduate Courses (EPOS)"
-        )
+        source = {
+            "name": "Example programme database entry",
+            "title": "Example Named Scholarship",
+            "official_url": "https://www2.example.de/database?detail=50076777",
+            "source_type": "official_programme",
+        }
         url = source["official_url"]
         self.assertEqual(_source_page_urls(source), [url])
         self.assertEqual(
             _source_candidate_title(source, url),
-            "Development-Related Postgraduate Courses (EPOS)",
+            "Example Named Scholarship",
         )
-        self.assertIn(
-            source["name"],
-            [item["name"] for item in _priority_sources(GERMANY_SOURCES)],
+
+    def test_pruned_sources_are_not_in_the_priority_scan(self):
+        from app.live_discovery import _priority_sources
+        from app.source_catalog import GERMANY_SOURCES
+
+        names = {item["name"] for item in _priority_sources(GERMANY_SOURCES)}
+        self.assertNotIn(
+            "Konrad Adenauer Foundation – International Scholarships", names
+        )
+        self.assertNotIn(
+            "DAAD – Development-Related Postgraduate Courses (EPOS)", names
         )
 
     def test_wuerzburg_stibet_sections_keep_distinct_titles_and_live_ids(self):

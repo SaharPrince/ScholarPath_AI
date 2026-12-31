@@ -253,10 +253,8 @@ GOETTINGEN_PRIORITY_SOURCE_NAMES = frozenset({
 PRIORITY_SOURCE_NAMES = frozenset({
     "Heinrich Böll Foundation – Scholarships",
     "Technical University of Applied Sciences Würzburg-Schweinfurt",
-    "Konrad Adenauer Foundation – International Scholarships",
     "University of Göttingen – Academic Degree Bursaries for International Students",
     "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
-    "DAAD – Development-Related Postgraduate Courses (EPOS)",
 })
 
 

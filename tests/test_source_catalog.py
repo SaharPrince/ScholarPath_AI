@@ -100,22 +100,6 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
     def test_university_funding_directories_are_not_individual_awards(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         self.assertEqual(
-            sources["TU Berlin – Scholarships and Funding for International Students"]["source_type"],
-            "official_index",
-        )
-        self.assertEqual(
-            sources["TU Berlin – Deutschlandstipendium (Application Requirements)"]["official_url"],
-            "https://www.tu.berlin/en/careerservice/d-stipendium/application/basic-principles",
-        )
-        self.assertEqual(
-            sources["TU Berlin – STIBET I Equal Opportunities Scholarship"]["official_url"],
-            "https://www.tu.berlin/en/international/students-1/international-students/international-degree-seeking-students/scholarships-and-other-funding-for-international-students/scholarships-for-promoting-equal-opportunities-stibet-i",
-        )
-        self.assertEqual(
-            sources["TU Berlin – STIBET I Equal Opportunities Scholarship"]["source_type"],
-            "official_programme",
-        )
-        self.assertEqual(
             sources["University of Würzburg – Scholarships by Target Group"]["source_type"],
             "official_index",
         )
@@ -171,7 +155,6 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
     def test_broad_provider_and_research_funding_pages_are_indexes(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         expected_indexes = (
-            "DAAD Pakistan – Scholarship Programmes for Pakistan",
             "German Federal Foreign Office – Scholarship Providers",
             "Friedrich Ebert Foundation – Study Funding",
             "Rosa Luxemburg Foundation – Scholarship Department",
@@ -206,11 +189,8 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         keys = [(source_url, candidate_url) for source_url, candidate_url, _ in OFFICIAL_DISCOVERY_TARGETS]
         self.assertEqual(len(keys), len(set(keys)))
 
-    def test_daad_database_and_research_funding_indexes_are_not_awards(self) -> None:
+    def test_research_funding_indexes_are_not_awards(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
-        daad = sources["DAAD Pakistan – Scholarship Database"]
-        self.assertEqual(daad["source_type"], "official_database")
-        self.assertNotIn("programme_urls", daad)
         humboldt = sources["Alexander von Humboldt Foundation – Funding"]
         dfg = sources["German Research Foundation (DFG) – Research Funding Programmes"]
         self.assertEqual(humboldt["source_type"], "official_index")
@@ -347,21 +327,30 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertEqual(source["country"], "Germany")
 
-    def test_daad_epos_is_a_separate_official_postgraduate_programme(self) -> None:
-        sources = {source["name"]: source for source in GERMANY_SOURCES}
-        epos = sources["DAAD – Development-Related Postgraduate Courses (EPOS)"]
-        self.assertEqual(epos["source_type"], "official_programme")
-        self.assertEqual(
-            epos["official_url"],
-            "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database?detail=50076777",
-        )
-        self.assertEqual(epos["title"], "Development-Related Postgraduate Courses (EPOS)")
-        self.assertEqual(epos["provider_name"], "German Academic Exchange Service (DAAD)")
-        self.assertEqual(epos["country"], "Germany")
-
-    def test_daad_database_source_is_included(self) -> None:
+    def test_blocked_and_interim_redirect_sources_are_pruned(self) -> None:
         urls = [source["official_url"] for source in GERMANY_SOURCES]
-        self.assertTrue(any("daad.pk" in url and "scholarship-database" in url for url in urls))
+        names = {source["name"] for source in GERMANY_SOURCES}
+        for host in ("tu.berlin", "deutschlandstipendium.de", "kas.de", "daad.de", "daad.pk"):
+            with self.subTest(host=host):
+                self.assertFalse(any(host in url for url in urls))
+        self.assertNotIn("Deutschlandstipendium – Federal Scholarship Programme", names)
+        self.assertNotIn("Konrad Adenauer Foundation – International Scholarships", names)
+
+    def test_kaad_programmes_remain_separate_sources(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        kaad = sources["Catholic Academic Exchange Service (KAAD)"]
+        self.assertEqual(kaad["source_type"], "official_index")
+        self.assertEqual(
+            kaad["programme_urls"],
+            (
+                "https://www.kaad.de/en/stipendien/stipendienprogramm-1",
+                "https://www.kaad.de/en/stipendien/stipendienprogramm-2",
+            ),
+        )
+        self.assertNotEqual(
+            kaad["programme_titles"][kaad["programme_urls"][0]],
+            kaad["programme_titles"][kaad["programme_urls"][1]],
+        )
 
 
 if __name__ == "__main__":
