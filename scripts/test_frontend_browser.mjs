@@ -494,6 +494,7 @@ try {
       "Shift+Tab should wrap to the last focusable detail control");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
+    await page.locator("#detailBody .source-notes > summary").click();
     await page.locator("#detailBody .provenance summary").click();
     const provenanceText = await page.locator("#detailBody .provenance").innerText();
     assert.match(provenanceText, /Source provenance/, "provenance details must be available inside the detail view");
