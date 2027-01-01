@@ -53,10 +53,7 @@ MAX_DAAD_INDEX_PAGES = 4
 # those sites from bursts while the global cap keeps the full scan bounded.
 MAX_CONCURRENT_REQUESTS = 48
 MAX_CONCURRENT_REQUESTS_PER_HOST = 2
-REQUEST_LIMITS = httpx.Limits(
-    max_connections=MAX_CONCURRENT_REQUESTS,
-    max_keepalive_connections=24,
-)
+MAX_KEEPALIVE_CONNECTIONS = 24
 DISCOVERY_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
@@ -744,7 +741,15 @@ async def discover_live_scholarships(
     """
     effective_timeout = request_timeout or REQUEST_TIMEOUT
     effective_budget = DISCOVERY_BUDGET_SECONDS if budget_seconds is None else budget_seconds
-    semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+    # Every source gets at least one concurrent first-page slot so a slow
+    # prefix of the registry cannot starve later providers. Additional pages
+    # remain bounded by the per-host semaphore.
+    effective_concurrency = max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES))
+    semaphore = asyncio.Semaphore(effective_concurrency)
+    request_limits = httpx.Limits(
+        max_connections=effective_concurrency,
+        max_keepalive_connections=min(MAX_KEEPALIVE_CONNECTIONS, effective_concurrency),
+    )
     host_semaphores: dict[str, asyncio.Semaphore] = {}
     results: dict[str, dict] = {}
     successful_pages = 0
@@ -763,7 +768,7 @@ async def discover_live_scholarships(
 
     async with httpx.AsyncClient(
         timeout=effective_timeout,
-        limits=REQUEST_LIMITS,
+        limits=request_limits,
         headers=DISCOVERY_HEADERS,
         # Redirects are handled manually by _fetch_discovery_page for each safe hop.
         follow_redirects=False,

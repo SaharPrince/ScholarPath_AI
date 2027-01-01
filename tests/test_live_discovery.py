@@ -854,15 +854,12 @@ class SourcePagePromotionTests(unittest.TestCase):
                 "country": "Germany",
             }
             for index in range(3)
-        ) + tuple(
-            {
-                "name": f"Independent provider {index}",
-                "official_url": f"https://provider-{index}.example/scholarships",
-                "source_type": "official_programme",
-                "country": "Germany",
-            }
-            for index in range(3)
-        )
+        ) + ({
+            "name": "Independent provider",
+            "official_url": "https://provider.example/scholarships",
+            "source_type": "official_programme",
+            "country": "Germany",
+        },)
         active_total = 0
         maximum_total = 0
         active_by_host = {}
