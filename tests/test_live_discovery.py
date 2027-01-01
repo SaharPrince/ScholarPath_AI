@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from app.extraction import ExtractedPage
 from app.live_discovery import _as_record, _opportunity_id, _is_generic_source_title
+from app.source_catalog import GERMANY_SOURCES
 
 
 class LiveDiscoveryRecordTests(unittest.TestCase):
