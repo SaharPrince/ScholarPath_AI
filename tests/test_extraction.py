@@ -42,7 +42,7 @@ from bs4 import BeautifulSoup
 
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
-    _find_labeled_text,
+    _find_labeled_text, _find_provider_statement,
     _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
     _is_hec_knowledge_corridor_overview_url,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
@@ -1447,6 +1447,51 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             _classify_application_status("Applications are open until March 1, 2027.", "2027-03-01"),
             "open",
         )
+
+    def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
+        body = (
+            "The current call is full. The next call will open on March 15, 2027. "
+            "Please wait until the next call for applications."
+        )
+        self.assertEqual(
+            _classify_application_status(
+                body,
+                "2027-03-15",
+                today=date(2027, 1, 1),
+            ),
+            "upcoming",
+        )
+        # An opening date is not a closing deadline.
+        self.assertEqual(
+            _classify_application_status(
+                body,
+                "2027-03-15",
+                today=date(2027, 3, 16),
+            ),
+            "unknown",
+        )
+
+    def test_yearless_next_call_opening_does_not_infer_a_year(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "The next call will open in March.",
+                None,
+                today=date(2027, 1, 1),
+            ),
+            "unknown",
+        )
+
+    def test_provider_extractor_rejects_collaborators_as_the_provider(self) -> None:
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>The fellowship is supported by important collaborative partners
+                 and/or researchers at your own institute as well as other institutes.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertIsNone(_find_provider_statement(soup))
 
     def test_rolling_and_discontinued_statuses(self) -> None:
         self.assertEqual(_classify_application_status("Applications accepted throughout the year", None), "open")

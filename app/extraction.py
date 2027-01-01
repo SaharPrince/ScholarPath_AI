@@ -84,6 +84,11 @@ UPCOMING_PATTERN = re.compile(
     r"opens? for applications|(?:online )?application portal (?:will )?open(?:s)?\s+(?:on|from|in)|"
     r"applications?\s+(?:for\s+[^.;]{0,60}?\s+)?(?:are\s+)?open(?:s)?\s+(?:on|from|starting|beginning))\b"
 )
+NEXT_CALL_OPEN_PATTERN = re.compile(
+    r"(?i)\b(?:the\s+)?(?:next|upcoming|following)\s+"
+    r"(?:application\s+)?(?:call|round|window)"
+    r"(?:\s+for\s+applications?)?\s+(?:will\s+)?open(?:s)?\s+(?:on|from)\b"
+)
 DISCONTINUED_PATTERN = re.compile(r"(?i)\b(discontinued|programme has ended|program has ended|no longer offered)\b")
 SHORTLISTED_PATTERN = re.compile(r"(?i)\b(shortlisted candidates|candidates? who (?:have been |were )?shortlisted|only for candidates? shortlisted|shortlist announced|interview shortlist)\b")
 CLOSED_PATTERN = re.compile(r"(?i)\b(application portal (?:is|remains) closed|applications? (?:are )?currently not possible|eine bewerbung ist aktuell nicht möglich|bewerbungsportal ist (?:momentan )?geschlossen)\b")
@@ -1518,13 +1523,24 @@ def _classify_application_status(
         return "shortlisted_only"
     if normalized == "closed" or CLOSED_PATTERN.search(body_text):
         return "closed"
+
+    # The date after "the next call will open" is a start date, not a deadline.
+    next_call_open_date = _next_application_call_open_date(body_text, today=today)
     if deadline_date:
         try:
-            if datetime.strptime(deadline_date, "%Y-%m-%d").date() < today:
+            deadline_value = datetime.strptime(deadline_date, "%Y-%m-%d").date()
+            if deadline_value < today and deadline_date != next_call_open_date:
                 return "closed"
         except ValueError:
             # An unreadable date must not be used to infer either open or closed.
             pass
+
+    if next_call_open_date:
+        opening_value = datetime.strptime(next_call_open_date, "%Y-%m-%d").date()
+        if today < opening_value:
+            return "upcoming"
+        # Once the stated opening date has arrived, the start date alone cannot
+        # prove that the application window is still open or already closed.
 
     # A generic rolling/annual statement must not revive an explicitly expired
     # application cycle on a page that still contains a stale deadline.
@@ -1562,6 +1578,23 @@ def _classify_application_status(
     if UPCOMING_PATTERN.search(body_text):
         return "upcoming"
     return "unknown"
+
+
+def _next_application_call_open_date(body_text: str, *, today: date | None = None) -> str | None:
+    """Extract a full, explicit opening date for a future application call."""
+    today = today or datetime.now(timezone.utc).date()
+    match = NEXT_CALL_OPEN_PATTERN.search(body_text)
+    if not match:
+        return None
+    date_text = body_text[match.end():match.end() + 80]
+    opening_date = _parse_deadline_date(date_text, today=today)
+    if not opening_date:
+        return None
+    try:
+        datetime.strptime(opening_date, "%Y-%m-%d")
+    except ValueError:
+        return None
+    return opening_date
 
 
 def _application_window_start_date(body_text: str, *, today: date | None = None) -> str | None:
