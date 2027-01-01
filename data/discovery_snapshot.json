@@ -1,23 +1,40 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T15:48:13.075748+00:00",
+  "generated_at": "2027-01-01T15:49:45.174443+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T15:47:36.970037+00:00",
-    "scan_completed_at": "2027-01-01T15:48:13.075748+00:00",
-    "partial": false,
+    "scan_started_at": "2027-01-01T15:49:09.909926+00:00",
+    "scan_completed_at": "2027-01-01T15:49:45.174443+00:00",
+    "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
-    "sources_with_unavailable_pages": [],
+    "sources_with_unavailable_pages": [
+      "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment"
+    ],
     "blocked_sources": [],
     "rate_limited_sources": [],
-    "source_issues": [],
+    "source_issues": [
+      {
+        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
+        "url": "https://uni-goettingen.de/en/646873.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      }
+    ],
     "pages_attempted": 110,
-    "pages_succeeded": 110,
-    "pages_unavailable": 0,
+    "pages_succeeded": 109,
+    "pages_unavailable": 1,
     "pages_cancelled": 0,
-    "failure_diagnostics": [],
+    "failure_diagnostics": [
+      {
+        "url": "https://uni-goettingen.de/en/646873.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      }
+    ],
     "deduplicated_records": 1,
     "quarantined_records": 2,
     "quarantine_diagnostics": [
@@ -36,7 +53,7 @@
         ]
       }
     ],
-    "status": "complete"
+    "status": "partial"
   },
   "scholarships": [
     {
@@ -45,7 +62,7 @@
       "provider_name": "University of Kiel – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": "You will receive €300 per month for a period of one year. Half of the funding comes from donors and half from the Austrian Federal Ministry for Digital and Economic Affairs (BMFTR).",
+      "funding_summary": "€300 per month for 12 months: €150 from private sponsors and €150 from the German federal government through the BMFTR.",
       "application_url": "https://uni-kiel-stipendien.aptecloud.valucon.de/datenabfrage/dstip-2026",
       "deadline_text": "September 9th, 2026",
       "deadline_date": "2026-09-09",
@@ -189,11 +206,6 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "field_name": "funding_summary",
-          "evidence_text": "You will receive €300 per month for a period of one year. Half of the funding comes from donors and half from the Austrian Federal Ministry for Digital and Economic Affairs (BMFTR).",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
           "field_name": "description",
           "evidence_text": "Application process: The application deadline for the Germany Scholarship 2026/2027 has passed. The application deadline for the 2027/2028 scholarship will be published here at the beginning of 2027.",
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
@@ -237,9 +249,14 @@
           "field_name": "eligibility",
           "evidence_text": "Applicants using the Software Challenge route for Computer Science must submit the Software Challenge scholarship certificate and a recommendation letter from a teacher, tutor or the programme's sponsoring association.",
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month for 12 months: €150 from private sponsors and €150 from the German federal government through the BMFTR.",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stifterinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:49.385979+00:00"
+      "last_checked_at": "2027-01-01T15:49:21.715146+00:00"
     },
     {
       "id": 208207089884473,
@@ -287,7 +304,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:42.435424+00:00"
+      "last_checked_at": "2027-01-01T15:49:15.071128+00:00"
     },
     {
       "id": 4404470340073,
@@ -433,7 +450,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:47.399569+00:00"
+      "last_checked_at": "2027-01-01T15:49:18.174705+00:00"
     },
     {
       "id": 137796234402447,
@@ -494,7 +511,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:58.298848+00:00"
+      "last_checked_at": "2027-01-01T15:49:30.978236+00:00"
     },
     {
       "id": 22115638093362,
@@ -862,7 +879,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:54.710696+00:00"
+      "last_checked_at": "2027-01-01T15:49:26.504868+00:00"
     },
     {
       "id": 110708658473706,
@@ -936,7 +953,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:38.670415+00:00"
+      "last_checked_at": "2027-01-01T15:49:10.906441+00:00"
     },
     {
       "id": 235480691462395,
@@ -1064,7 +1081,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:44.291081+00:00"
+      "last_checked_at": "2027-01-01T15:49:16.122961+00:00"
     },
     {
       "id": 244762717886592,
@@ -1192,7 +1209,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:44.008362+00:00"
+      "last_checked_at": "2027-01-01T15:49:15.801999+00:00"
     },
     {
       "id": 133697754692079,
@@ -1259,7 +1276,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:43.583203+00:00"
+      "last_checked_at": "2027-01-01T15:49:15.379788+00:00"
     },
     {
       "id": 16234721855676,
@@ -1344,7 +1361,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:46.037897+00:00"
+      "last_checked_at": "2027-01-01T15:49:21.872179+00:00"
     },
     {
       "id": 152314528669486,
@@ -1453,7 +1470,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:46.197647+00:00"
+      "last_checked_at": "2027-01-01T15:49:23.613712+00:00"
     },
     {
       "id": 183767876204310,
@@ -1540,7 +1557,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:53.857973+00:00"
+      "last_checked_at": "2027-01-01T15:49:25.749502+00:00"
     },
     {
       "id": 246642645314692,
@@ -1580,7 +1597,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:48:10.452993+00:00",
+      "last_checked_at": "2027-01-01T15:49:42.484772+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1815,7 +1832,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:50.616153+00:00"
+      "last_checked_at": "2027-01-01T15:49:23.235831+00:00"
     },
     {
       "id": 272050856768148,
@@ -1897,7 +1914,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:48:03.230084+00:00"
+      "last_checked_at": "2027-01-01T15:49:35.625853+00:00"
     },
     {
       "id": 59045265391284,
@@ -1956,7 +1973,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:48:03.587724+00:00"
+      "last_checked_at": "2027-01-01T15:49:35.112486+00:00"
     },
     {
       "id": 176339083247031,
@@ -2071,7 +2088,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:41.544030+00:00"
+      "last_checked_at": "2027-01-01T15:49:13.942390+00:00"
     },
     {
       "id": 51469758546366,
@@ -2164,7 +2181,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:38.083138+00:00"
+      "last_checked_at": "2027-01-01T15:49:11.211277+00:00"
     },
     {
       "id": 72548574925371,
@@ -2276,7 +2293,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:41.870806+00:00"
+      "last_checked_at": "2027-01-01T15:49:11.355507+00:00"
     },
     {
       "id": 64942442280833,
@@ -2394,7 +2411,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:47.836253+00:00",
+      "last_checked_at": "2027-01-01T15:49:18.601020+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2469,7 +2486,7 @@
           "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:53.476617+00:00"
+      "last_checked_at": "2027-01-01T15:49:23.750068+00:00"
     },
     {
       "id": 26587694336730,
@@ -2541,66 +2558,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:45.384001+00:00"
-    },
-    {
-      "id": 52894102377069,
-      "title": "Doctoral scholarship - Rosa-Luxemburg-Stiftung",
-      "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": null,
-      "application_url": null,
-      "deadline_text": null,
-      "deadline_date": null,
-      "application_schedule_text": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
-      "criteria": [
-        {
-          "id": "52894102377069-0",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        },
-        {
-          "id": "52894102377069-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Foreign doctoral students who are admitted to a doctoral program at a state or state-recognized university in Germany are also eligible to apply.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        },
-        {
-          "id": "52894102377069-2",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Only foreign nationals who have been admitted to a German university for their doctorate or who are in Germany for a research stay as part of their doctorate are eligible to apply for the scholarship for doctoral candidates from abroad.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        },
-        {
-          "id": "52894102377069-3",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "For a doctorate at a German university (doctoral admission in Germany required), the maximum funding period is three years.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "description",
-          "evidence_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship. There are various scholarship programs for doctoral students, each with different requirements. You can only apply for one of them! We expect all applicants to demonstrate a strong commitment to the Rosa Luxemburg Foundation and to have an outstanding academic record.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:47:57.181505+00:00"
+      "last_checked_at": "2027-01-01T15:49:17.976813+00:00"
     },
     {
       "id": 220001241031910,
@@ -2707,7 +2665,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:44.633472+00:00"
+      "last_checked_at": "2027-01-01T15:49:21.355100+00:00"
     },
     {
       "id": 255622511252811,
@@ -2830,7 +2788,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:45.878982+00:00"
+      "last_checked_at": "2027-01-01T15:49:19.293494+00:00"
     },
     {
       "id": 2528515824260,
@@ -2914,7 +2872,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:38.777326+00:00"
+      "last_checked_at": "2027-01-01T15:49:14.912459+00:00"
     },
     {
       "id": 185640604294664,
@@ -3019,7 +2977,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:38.935499+00:00",
+      "last_checked_at": "2027-01-01T15:49:15.529361+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3168,7 +3126,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:48.772730+00:00"
+      "last_checked_at": "2027-01-01T15:49:22.767758+00:00"
     },
     {
       "id": 249843355986752,
@@ -3328,7 +3286,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:52.007750+00:00"
+      "last_checked_at": "2027-01-01T15:49:23.976270+00:00"
     },
     {
       "id": 188255353631479,
@@ -3519,7 +3477,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:52.814972+00:00"
+      "last_checked_at": "2027-01-01T15:49:25.091572+00:00"
     },
     {
       "id": 110106798298312,
@@ -3591,7 +3549,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:53.680358+00:00"
+      "last_checked_at": "2027-01-01T15:49:24.882640+00:00"
     },
     {
       "id": 156641729266737,
@@ -3644,7 +3602,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T15:47:52.934378+00:00"
+      "last_checked_at": "2027-01-01T15:49:24.282676+00:00"
     }
   ]
 }
