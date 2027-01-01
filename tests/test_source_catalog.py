@@ -443,6 +443,10 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
             rosa["exclude_candidate_urls"],
         )
+        self.assertIn(
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
+            rosa["exclude_candidate_urls"],
+        )
         self.assertIn("€992", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][0]])
         self.assertIn("€1,500", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][1]])
 

@@ -57,6 +57,7 @@ GERMANY_SOURCES = (
         "official_url": "https://www.rosalux.de/stiftung/studienwerk",
         "exclude_candidate_urls": (
             "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
         ),
         "programme_urls": (
             "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
