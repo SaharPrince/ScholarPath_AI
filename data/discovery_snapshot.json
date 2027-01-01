@@ -1,122 +1,23 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T15:37:01.794584+00:00",
+  "generated_at": "2027-01-01T15:48:13.075748+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T15:36:09.771129+00:00",
-    "scan_completed_at": "2027-01-01T15:37:01.794584+00:00",
-    "partial": true,
+    "scan_started_at": "2027-01-01T15:47:36.970037+00:00",
+    "scan_completed_at": "2027-01-01T15:48:13.075748+00:00",
+    "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
-    "sources_with_unavailable_pages": [
-      "Catholic Academic Exchange Service (KAAD)",
-      "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-      "University of Göttingen – Deutschlandstipendium",
-      "University of Göttingen – Niedersachsenstipendium",
-      "University of Würzburg – Amend Medical Scholarship"
-    ],
+    "sources_with_unavailable_pages": [],
     "blocked_sources": [],
     "rate_limited_sources": [],
-    "source_issues": [
-      {
-        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "reason": "not_found",
-        "http_status": 404,
-        "message": "HTTP 404"
-      },
-      {
-        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-        "url": "https://uni-goettingen.de/en/697998.html",
-        "reason": "not_found",
-        "http_status": 404,
-        "message": "HTTP 404"
-      },
-      {
-        "source_name": "Catholic Academic Exchange Service (KAAD)",
-        "url": "https://www.kaad.de/en/kaad-network/partners-in-germany",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Würzburg – Amend Medical Scholarship",
-        "url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Niedersachsenstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      }
-    ],
-    "pages_attempted": 115,
-    "pages_succeeded": 108,
-    "pages_unavailable": 7,
+    "source_issues": [],
+    "pages_attempted": 110,
+    "pages_succeeded": 110,
+    "pages_unavailable": 0,
     "pages_cancelled": 0,
-    "failure_diagnostics": [
-      {
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "error_category": "http_error",
-        "http_status": 404,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/697998.html",
-        "error_category": "http_error",
-        "http_status": 404,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.kaad.de/en/kaad-network/partners-in-germany",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      }
-    ],
+    "failure_diagnostics": [],
     "deduplicated_records": 1,
     "quarantined_records": 2,
     "quarantine_diagnostics": [
@@ -135,7 +36,7 @@
         ]
       }
     ],
-    "status": "partial"
+    "status": "complete"
   },
   "scholarships": [
     {
@@ -338,7 +239,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:24.106184+00:00"
+      "last_checked_at": "2027-01-01T15:47:49.385979+00:00"
     },
     {
       "id": 208207089884473,
@@ -386,7 +287,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:16.198677+00:00"
+      "last_checked_at": "2027-01-01T15:47:42.435424+00:00"
     },
     {
       "id": 4404470340073,
@@ -532,7 +433,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:20.684441+00:00"
+      "last_checked_at": "2027-01-01T15:47:47.399569+00:00"
     },
     {
       "id": 137796234402447,
@@ -593,7 +494,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:44.508677+00:00"
+      "last_checked_at": "2027-01-01T15:47:58.298848+00:00"
     },
     {
       "id": 22115638093362,
@@ -961,7 +862,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:33.923821+00:00"
+      "last_checked_at": "2027-01-01T15:47:54.710696+00:00"
     },
     {
       "id": 110708658473706,
@@ -1035,7 +936,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:16.582614+00:00"
+      "last_checked_at": "2027-01-01T15:47:38.670415+00:00"
     },
     {
       "id": 235480691462395,
@@ -1163,7 +1064,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:24.961175+00:00"
+      "last_checked_at": "2027-01-01T15:47:44.291081+00:00"
     },
     {
       "id": 244762717886592,
@@ -1291,7 +1192,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:17.629877+00:00"
+      "last_checked_at": "2027-01-01T15:47:44.008362+00:00"
     },
     {
       "id": 133697754692079,
@@ -1358,7 +1259,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:17.009967+00:00"
+      "last_checked_at": "2027-01-01T15:47:43.583203+00:00"
     },
     {
       "id": 16234721855676,
@@ -1443,7 +1344,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:23.580971+00:00"
+      "last_checked_at": "2027-01-01T15:47:46.037897+00:00"
     },
     {
       "id": 152314528669486,
@@ -1552,7 +1453,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:23.339351+00:00"
+      "last_checked_at": "2027-01-01T15:47:46.197647+00:00"
     },
     {
       "id": 183767876204310,
@@ -1639,7 +1540,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:31.799429+00:00"
+      "last_checked_at": "2027-01-01T15:47:53.857973+00:00"
     },
     {
       "id": 246642645314692,
@@ -1679,7 +1580,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:58.353177+00:00",
+      "last_checked_at": "2027-01-01T15:48:10.452993+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1914,7 +1815,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:27.697369+00:00"
+      "last_checked_at": "2027-01-01T15:47:50.616153+00:00"
     },
     {
       "id": 272050856768148,
@@ -1996,7 +1897,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:53.264996+00:00"
+      "last_checked_at": "2027-01-01T15:48:03.230084+00:00"
     },
     {
       "id": 59045265391284,
@@ -2055,7 +1956,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:45.654109+00:00"
+      "last_checked_at": "2027-01-01T15:48:03.587724+00:00"
     },
     {
       "id": 176339083247031,
@@ -2170,7 +2071,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:14.723921+00:00"
+      "last_checked_at": "2027-01-01T15:47:41.544030+00:00"
     },
     {
       "id": 51469758546366,
@@ -2263,7 +2164,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:15.649523+00:00"
+      "last_checked_at": "2027-01-01T15:47:38.083138+00:00"
     },
     {
       "id": 72548574925371,
@@ -2375,7 +2276,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:15.172739+00:00"
+      "last_checked_at": "2027-01-01T15:47:41.870806+00:00"
     },
     {
       "id": 64942442280833,
@@ -2493,10 +2394,82 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:32.933748+00:00",
+      "last_checked_at": "2027-01-01T15:47:47.836253+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
+    },
+    {
+      "id": 110778418819440,
+      "title": "Stipendien - Faculty of Medicine",
+      "provider_name": "University of Würzburg – Amend Medical Scholarship",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Würzburg – Amend Medical Scholarship",
+      "source_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+      "criteria": [
+        {
+          "id": "110778418819440-0",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "In einem der ersten Schritte sollten sich Interessenten überlegen und überprüfen, welches Land und welche Hochschulen aufgrund der eigenen Sprachkenntnisse für den geplanten Besuch besonders geeignet sind.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        },
+        {
+          "id": "110778418819440-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Auch wenn manche unserer Partneruniversitäten zu Abstrichen bereit sind, sollten Sie bedenken, dass Sie als Medizinstudierende vor Ort mit vor allem in den Kursen der höheren Semester mit Patienten kommunizieren müssen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        },
+        {
+          "id": "110778418819440-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "ERASMUS+ Online Linguistic Support (OLS) Seit 2015 müssen alle bereits ausgewählten ERASMUS-Studierenden einen verpflichtenden Online-Einstufungstest zur Überprüfung ihrer Sprachkenntnisse in der Arbeitssprache absolvieren.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        },
+        {
+          "id": "110778418819440-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Im Anschluss an den Online-Einstufungstest wird ein (an das entsprechende Sprachniveau angepasster) Online-Sprachkurs zur Verfügung gestellt.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        },
+        {
+          "id": "110778418819440-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Seit 2015 müssen alle bereits ausgewählten ERASMUS-Studierenden einen verpflichtenden Online-Einstufungstest zur Überprüfung ihrer Sprachkenntnisse in der Arbeitssprache absolvieren.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "Unter dem folgenden Link finden Sie die Informationsplatfform zu Fördermöglichkeiten für Medizinstudierende und Ärztinnen und Ärzte in Bayern.",
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/"
+        },
+        {
+          "field_name": "additional_eligibility",
+          "evidence_text": "Additional eligibility details scraped from https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
+          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
+        }
+      ],
+      "last_checked_at": "2027-01-01T15:47:53.476617+00:00"
     },
     {
       "id": 26587694336730,
@@ -2568,63 +2541,66 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:18.768914+00:00"
+      "last_checked_at": "2027-01-01T15:47:45.384001+00:00"
     },
     {
-      "id": 237826725430417,
-      "title": "Study scholarship",
+      "id": 52894102377069,
+      "title": "Doctoral scholarship - Rosa-Luxemburg-Stiftung",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": null,
       "application_url": null,
-      "deadline_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
+      "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
       "criteria": [
         {
-          "id": "237826725430417-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "id": "237826725430417-1",
+          "id": "52894102377069-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
-          "requirement_text": "Only foreign nationals can apply for the scholarship for international students.",
+          "requirement_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         },
         {
-          "id": "237826725430417-2",
-          "criterion_type": "nationality",
-          "criterion_label": "Nationality and residence",
-          "requirement_text": "You are also eligible to apply if you are an EU national.",
+          "id": "52894102377069-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Foreign doctoral students who are admitted to a doctoral program at a state or state-recognized university in Germany are also eligible to apply.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Only foreign nationals who have been admitted to a German university for their doctorate or who are in Germany for a research stay as part of their doctorate are eligible to apply for the scholarship for doctoral candidates from abroad.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "For a doctorate at a German university (doctoral admission in Germany required), the maximum funding period is three years.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
           "field_name": "description",
-          "evidence_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ). You must be eligible for BAföG.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship. There are various scholarship programs for doctoral students, each with different requirements. You can only apply for one of them! We expect all applicants to demonstrate a strong commitment to the Rosa Luxemburg Foundation and to have an outstanding academic record.",
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:35.371224+00:00"
+      "last_checked_at": "2027-01-01T15:47:57.181505+00:00"
     },
     {
       "id": 220001241031910,
@@ -2731,7 +2707,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:19.974840+00:00"
+      "last_checked_at": "2027-01-01T15:47:44.633472+00:00"
     },
     {
       "id": 255622511252811,
@@ -2854,7 +2830,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:18.314301+00:00"
+      "last_checked_at": "2027-01-01T15:47:45.878982+00:00"
     },
     {
       "id": 2528515824260,
@@ -2938,7 +2914,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:19.458312+00:00"
+      "last_checked_at": "2027-01-01T15:47:38.777326+00:00"
     },
     {
       "id": 185640604294664,
@@ -3043,7 +3019,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:21.523358+00:00",
+      "last_checked_at": "2027-01-01T15:47:38.935499+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3192,7 +3168,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:20.396929+00:00"
+      "last_checked_at": "2027-01-01T15:47:48.772730+00:00"
     },
     {
       "id": 249843355986752,
@@ -3352,7 +3328,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:31.338782+00:00"
+      "last_checked_at": "2027-01-01T15:47:52.007750+00:00"
     },
     {
       "id": 188255353631479,
@@ -3543,7 +3519,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:31.649177+00:00"
+      "last_checked_at": "2027-01-01T15:47:52.814972+00:00"
     },
     {
       "id": 110106798298312,
@@ -3615,7 +3591,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:30.386986+00:00"
+      "last_checked_at": "2027-01-01T15:47:53.680358+00:00"
     },
     {
       "id": 156641729266737,
@@ -3668,7 +3644,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T15:36:31.978039+00:00"
+      "last_checked_at": "2027-01-01T15:47:52.934378+00:00"
     }
   ]
 }
