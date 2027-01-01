@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T16:06:26.449955+00:00",
+  "generated_at": "2027-01-01T16:15:12.741992+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T16:05:31.990875+00:00",
-    "scan_completed_at": "2027-01-01T16:06:26.449955+00:00",
+    "scan_started_at": "2027-01-01T16:14:28.115061+00:00",
+    "scan_completed_at": "2027-01-01T16:15:12.741992+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -13,8 +13,8 @@
     "blocked_sources": [],
     "rate_limited_sources": [],
     "source_issues": [],
-    "pages_attempted": 111,
-    "pages_succeeded": 111,
+    "pages_attempted": 112,
+    "pages_succeeded": 112,
     "pages_unavailable": 0,
     "pages_cancelled": 0,
     "failure_diagnostics": [],
@@ -130,7 +130,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:44.604531+00:00"
+      "last_checked_at": "2027-01-01T16:14:43.901810+00:00"
     },
     {
       "id": 208207089884473,
@@ -183,7 +183,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:39.451632+00:00"
+      "last_checked_at": "2027-01-01T16:14:30.737986+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +466,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:50.963115+00:00"
+      "last_checked_at": "2027-01-01T16:14:47.712908+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:48.485773+00:00"
+      "last_checked_at": "2027-01-01T16:14:42.395590+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +673,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:06:18.713187+00:00"
+      "last_checked_at": "2027-01-01T16:15:12.007797+00:00"
     },
     {
       "id": 18174920362636,
@@ -878,7 +878,246 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:56.048926+00:00"
+      "last_checked_at": "2027-01-01T16:14:53.178110+00:00"
+    },
+    {
+      "id": 240963514416358,
+      "title": "DAAD STIBET Study Completion Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Study Completion Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171631",
+      "criteria": [
+        {
+          "id": "240963514416358-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "id": "240963514416358-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "id": "240963514416358-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Recommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "id": "240963514416358-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "id": "240963514416358-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis\nRecommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:14:36.966911+00:00"
+    },
+    {
+      "id": 45207014056200,
+      "title": "DAAD STIBET Engagement Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Engagement Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171637",
+      "criteria": [
+        {
+          "id": "45207014056200-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Information on voluntary or social engagement Any additional information you would like to share",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Proof of outstanding engagement in the international context of this university",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Information on voluntary or social engagement Any additional information you would like to share\nProof of outstanding engagement in the international context of this university\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:14:35.630914+00:00"
+    },
+    {
+      "id": 63768589484046,
+      "title": "DAAD STIBET Equal Opportunity Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171646",
+      "criteria": [
+        {
+          "id": "63768589484046-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement)",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Proof of special circumstances which require financial compensation For example: Medical certificate on disability or chronic illness with a description of the associated financial burden (if applicable, also confirmation that these expenses cannot be covered by a third party such as health insurance) Documents for a comprehensible explanation of the necessity of increased expenses due to special circumstances",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-4",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-5",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement)\nProof of special circumstances which require financial compensation For example: Medical certificate on disability or chronic illness with a description of the associated financial burden (if applicable, also confirmation that these expenses cannot be covered by a third party such as health insurance) Documents for a comprehensible explanation of the necessity of increased expenses due to special circumstances\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:14:46.823388+00:00"
     },
     {
       "id": 110708658473706,
@@ -952,7 +1191,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:33.123206+00:00"
+      "last_checked_at": "2027-01-01T16:14:29.977180+00:00"
     },
     {
       "id": 235480691462395,
@@ -1080,7 +1319,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:38.940201+00:00"
+      "last_checked_at": "2027-01-01T16:14:36.105238+00:00"
     },
     {
       "id": 244762717886592,
@@ -1208,7 +1447,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:57.955058+00:00"
+      "last_checked_at": "2027-01-01T16:14:44.267142+00:00"
     },
     {
       "id": 133697754692079,
@@ -1275,7 +1514,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:38.410499+00:00"
+      "last_checked_at": "2027-01-01T16:14:34.316013+00:00"
     },
     {
       "id": 16234721855676,
@@ -1365,7 +1604,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:44.875471+00:00"
+      "last_checked_at": "2027-01-01T16:14:34.719289+00:00"
     },
     {
       "id": 152314528669486,
@@ -1479,7 +1718,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:45.100434+00:00"
+      "last_checked_at": "2027-01-01T16:14:34.515074+00:00"
     },
     {
       "id": 183767876204310,
@@ -1566,7 +1805,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:41.070815+00:00"
+      "last_checked_at": "2027-01-01T16:14:39.950390+00:00"
     },
     {
       "id": 246642645314692,
@@ -1606,7 +1845,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:06:06.047303+00:00",
+      "last_checked_at": "2027-01-01T16:14:57.898392+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1841,7 +2080,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:45.895272+00:00"
+      "last_checked_at": "2027-01-01T16:14:43.081922+00:00"
     },
     {
       "id": 272050856768148,
@@ -1923,7 +2162,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:52.885581+00:00"
+      "last_checked_at": "2027-01-01T16:14:46.417641+00:00"
     },
     {
       "id": 59045265391284,
@@ -1982,7 +2221,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:57.081055+00:00"
+      "last_checked_at": "2027-01-01T16:14:46.165182+00:00"
     },
     {
       "id": 176339083247031,
@@ -2097,7 +2336,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:37.671061+00:00"
+      "last_checked_at": "2027-01-01T16:14:34.021097+00:00"
     },
     {
       "id": 51469758546366,
@@ -2190,7 +2429,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:33.561265+00:00"
+      "last_checked_at": "2027-01-01T16:14:29.469685+00:00"
     },
     {
       "id": 72548574925371,
@@ -2302,7 +2541,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:33.358478+00:00"
+      "last_checked_at": "2027-01-01T16:14:29.291587+00:00"
     },
     {
       "id": 64942442280833,
@@ -2420,7 +2659,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:44.222102+00:00",
+      "last_checked_at": "2027-01-01T16:14:38.211097+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2495,7 +2734,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:49.439838+00:00"
+      "last_checked_at": "2027-01-01T16:14:44.936398+00:00"
     },
     {
       "id": 237826725430417,
@@ -2551,7 +2790,7 @@
           "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:06:08.283897+00:00"
+      "last_checked_at": "2027-01-01T16:14:57.688465+00:00"
     },
     {
       "id": 220001241031910,
@@ -2658,7 +2897,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:40.955718+00:00"
+      "last_checked_at": "2027-01-01T16:14:36.596488+00:00"
     },
     {
       "id": 255622511252811,
@@ -2781,7 +3020,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:40.443977+00:00"
+      "last_checked_at": "2027-01-01T16:14:35.287974+00:00"
     },
     {
       "id": 2528515824260,
@@ -2865,7 +3104,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:38.079565+00:00"
+      "last_checked_at": "2027-01-01T16:14:30.316191+00:00"
     },
     {
       "id": 185640604294664,
@@ -2970,7 +3209,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:37.913951+00:00",
+      "last_checked_at": "2027-01-01T16:14:30.528523+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3119,7 +3358,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:42.655686+00:00"
+      "last_checked_at": "2027-01-01T16:14:40.321724+00:00"
     },
     {
       "id": 249843355986752,
@@ -3279,7 +3518,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:06:13.481085+00:00"
+      "last_checked_at": "2027-01-01T16:14:57.304549+00:00"
     },
     {
       "id": 42537670066505,
@@ -3394,7 +3633,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:59.430935+00:00"
+      "last_checked_at": "2027-01-01T16:14:48.857414+00:00"
     },
     {
       "id": 188255353631479,
@@ -3585,7 +3824,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:06:14.283690+00:00"
+      "last_checked_at": "2027-01-01T16:15:06.590294+00:00"
     },
     {
       "id": 110106798298312,
@@ -3657,7 +3896,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:46.330986+00:00"
+      "last_checked_at": "2027-01-01T16:14:41.014075+00:00"
     },
     {
       "id": 156641729266737,
@@ -3710,7 +3949,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T16:05:46.098460+00:00"
+      "last_checked_at": "2027-01-01T16:14:42.135931+00:00"
     }
   ]
 }
