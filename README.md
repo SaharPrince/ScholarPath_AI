@@ -14,7 +14,7 @@ The product is deliberately limited to two jobs:
 Scholarship opportunities are served from a versioned JSON snapshot in `data/discovery_snapshot.json`; they are not stored in the relational scholarship database.
 
 - The application loads the committed snapshot into process memory and uses it for catalogue, detail, discovery-status, and matching requests. A normal visitor request does not crawl every configured provider page.
-- The repository includes a GitHub Actions workflow that refreshes the snapshot after relevant discovery-code, dependency, snapshot, or workflow pushes to `working`. Its 12-hour schedule and manual-dispatch triggers are also defined, but **GitHub only runs scheduled/manual-dispatch workflow definitions that exist on the repository's default branch**. Because this workflow currently exists only on `working`, push-based refresh is active while scheduled and manual runs remain inactive until it is added to the default branch.
+- The 12-hour cron is active: `.github/workflows/refresh-snapshot.yml` exists on the default branch (`main`) and checks out `working` to build and publish the snapshot. Scheduled executions use the default-branch copy of that workflow; the `working` copy also runs on relevant pushes and manual dispatch, and includes bounded retries when publishing races with newer commits. Keep the two copies aligned when a default-branch update is approved.
 - The refresh job commits the JSON snapshot only when it changes. Its bot-authenticated push does not recursively start another workflow run.
 - Each snapshot records its generation time, configured source coverage, pages attempted, pages succeeded, unavailable pages, and partial/complete status. The website displays the snapshot timestamp and coverage limitations.
 - A snapshot older than 24 hours, missing a trustworthy timestamp, or dated in the future is treated as stale. Open and upcoming rounds are downgraded to `unknown` while stale; closed records remain closed. Verification status is never promoted by age or reachability.
@@ -94,8 +94,8 @@ Matching results keep eligibility and application availability separate. Current
 - `GET /api/currency-rates` — one indicative currency conversion; accepts `amount`, `from_currency`, and `to_currency` query parameters.
 - `GET /api/discovery-status` — coverage metadata for the latest scan, including completed, failed, and timed-out sources.
 - `GET /api/scholarships` — return opportunities from the latest official-source snapshot (or bounded live fallback); supports the available status filter.
-- `GET /api/scholarships/{id}` — resolve a result by its URL-derived identifier using fresh source data.
-- `POST /api/match` — match a student profile against the cached live-source snapshot; it does not start a new scrape.
+- `GET /api/scholarships/{id}` — resolve a result by its numeric identifier in the current in-process snapshot.
+- `POST /api/match` — match a student profile against the prebuilt official-source snapshot; it does not start a scrape.
 - `GET /api/cron/discover` — retired legacy database-discovery route; returns HTTP 410.
 
 The scholarship list and detail endpoints do not read from a persisted scholarship catalogue.
@@ -126,9 +126,7 @@ Run the complete test suite:
 python -m unittest discover -s tests -v
 ```
 
-The tests cover extraction, evidence retention, directory-page filtering, official-source constraints, partial-discovery reporting, adaptive eligibility matching, and desktop/mobile browser interactions. The manual-only GitHub Actions live-source workflow independently checks configured official pages with longer request timeouts.
-
-To run the live-source verification manually, open **Actions → ScholarPath tests → Run workflow**, select the reviewed feature branch, leave **Also run the complete test suite** unchecked if the PR test suite has already passed, and start the workflow. The read-only live check verifies configured official programme pages and reports access restrictions separately; it does not write scholarship data. Enable that input only when you intentionally want to rerun the complete suite.
+The tests cover extraction, evidence retention, directory-page filtering, official-source constraints, partial-discovery reporting, adaptive eligibility matching, snapshot validation, and desktop/mobile browser interactions. The `ScholarPath tests` workflow runs the complete test suite on pull requests and on pushes to `main`. Its optional manual `live-official-sources` job performs a read-only check of configured provider pages; it reports access restrictions separately and does not write scholarship data. The `working-ci` workflow independently runs the full suite on pushes to `working`.
 
 ## Deployment and review
 
@@ -138,7 +136,7 @@ To run the live-source verification manually, open **Actions → ScholarPath tes
 - Vercel installs the dependencies declared in `pyproject.toml` (kept aligned with `requirements.txt` for local development and CI).
 - Use preview deployments for validation after the consolidated branch has passed the full suite. Production is not changed until the pull request is explicitly approved and merged.
 
-Changes are prepared on an isolated hardening branch and consolidated into `feature/germany-scholarship-catalogue` for review through pull request #16. No production deployment or merge is part of the implementation-only phase.
+Implementation and validation are performed on the `working` branch. Changes reach production only through a separately reviewed and explicitly approved pull request to the default branch.
 
 ## Official-source catalogue update — 3 December 2026
 

@@ -143,13 +143,17 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertNotEqual(study_url, equal_url)
 
-    def test_wuerzburg_amend_scholarship_is_a_separate_official_programme(self) -> None:
+    def test_wuerzburg_faculty_of_medicine_scholarship_page_remains_an_index(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
-        amend = sources["University of Würzburg – Amend Medical Scholarship"]
-        self.assertEqual(amend["source_type"], "official_programme")
+        directory = sources["University of Würzburg – Faculty of Medicine Scholarships"]
+        self.assertEqual(directory["source_type"], "official_index")
         self.assertEqual(
-            amend["official_url"],
+            directory["official_url"],
             "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+        )
+        self.assertIn(
+            "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
+            directory["exclude_candidate_urls"],
         )
 
     def test_broad_provider_and_research_funding_pages_are_indexes(self) -> None:
@@ -165,11 +169,19 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertEqual(
             sources["University of Kiel – Deutschlandstipendium"]["official_url"],
-            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+            "https://deutschlandstipendium-cau-kiel.de/en/",
         )
         self.assertEqual(
             sources["University of Kiel – Deutschlandstipendium"]["source_type"],
             "official_programme",
+        )
+        self.assertEqual(
+            sources["University of Kiel – Deutschlandstipendium"]["provider_name"],
+            "Kiel University",
+        )
+        self.assertEqual(
+            sources["University of Kiel – Deutschlandstipendium"]["eligibility_urls"],
+            ("https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",),
         )
         for name in expected_indexes:
             with self.subTest(source=name):
@@ -201,7 +213,10 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         dfg = sources["German Research Foundation (DFG) – Research Funding Programmes"]
         self.assertEqual(humboldt["source_type"], "official_index")
         self.assertEqual(dfg["source_type"], "official_index")
-        self.assertNotIn("programme_urls", humboldt)
+        self.assertEqual(
+            humboldt["programme_urls"],
+            ("https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",),
+        )
         self.assertNotIn("programme_urls", dfg)
 
     def test_haw_kiel_and_fu_berlin_are_separate_official_programmes(self) -> None:
@@ -212,6 +227,22 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         self.assertEqual(fu["source_type"], "official_programme")
         self.assertEqual(haw["official_url"], "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/")
         self.assertEqual(fu["official_url"], "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html")
+
+    def test_tuebingen_short_urls_exclude_legacy_duplicate_paths(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        deutschland = sources["University of Tübingen – Deutschlandstipendium"]
+        stibet = sources["University of Tübingen – DAAD STIBET Grants"]
+
+        self.assertIn(
+            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+            deutschland["exclude_candidate_urls"],
+        )
+        self.assertIn(
+            "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+            stibet["exclude_candidate_urls"],
+        )
+        self.assertEqual(deutschland["official_url"], "https://uni-tuebingen.de/en/21268")
+        self.assertEqual(stibet["official_url"], "https://uni-tuebingen.de/en/273324")
 
     def test_regensburg_and_tuebingen_deutschlandstipendium_are_individual_programmes(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
@@ -225,7 +256,7 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         self.assertEqual(tuebingen["source_type"], "official_programme")
         self.assertEqual(
             tuebingen["official_url"],
-            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+            "https://uni-tuebingen.de/en/21268",
         )
 
     def test_goettingen_deutschlandstipendium_is_a_separate_official_programme(self) -> None:
@@ -246,7 +277,7 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             ),
             "University of Tübingen – DAAD STIBET Grants": (
                 "official_index",
-                "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+                "https://uni-tuebingen.de/en/273324",
             ),
             "University of Göttingen – Scholarships and Funding for International Students": (
                 "official_index",
@@ -357,6 +388,86 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             kaad["programme_titles"][kaad["programme_urls"][0]],
             kaad["programme_titles"][kaad["programme_urls"][1]],
         )
+
+
+    def test_tuebingen_stibet_grants_are_separate_section_targets(self) -> None:
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        base = "https://uni-tuebingen.de/en/273324"
+        expected = {
+            base + "#c2171631": "DAAD STIBET Study Completion Grant",
+            base + "#c2171637": "DAAD STIBET Engagement Grant",
+            base + "#c2171646": "DAAD STIBET Equal Opportunity Grant",
+        }
+        self.assertEqual(source["source_type"], "official_index")
+        self.assertEqual(source["provider_name"], "University of Tübingen")
+        self.assertEqual(source["programme_urls"], tuple(expected))
+        self.assertEqual(source["programme_titles"], expected)
+        self.assertEqual(set(source["programme_provider_names"].values()), {"University of Tübingen"})
+        self.assertEqual(
+            set(source["programme_source_names"].values()),
+            {
+                "University of Tübingen – DAAD STIBET Study Completion Grant",
+                "University of Tübingen – DAAD STIBET Engagement Grant",
+                "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
+            },
+        )
+
+
+
+    def test_curated_funding_overrides_have_official_evidence_and_no_translation_duplicate(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+
+        boell = sources["Heinrich Böll Foundation – Scholarships"]
+        self.assertIn("€992", boell["funding_summary_override"])
+        self.assertIn("€1,500", boell["funding_summary_override"])
+        self.assertEqual(
+            boell["funding_summary_evidence_url"],
+            "https://www.boell.de/en/2025/05/14/financial-support",
+        )
+
+        fes = sources["Friedrich Ebert Foundation – Study Funding"]
+        apprentice_url = "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        self.assertIn("€300", fes["programme_funding_summary_overrides"][apprentice_url])
+
+        naumann = sources["Friedrich Naumann Foundation – Scholarships"]
+        self.assertEqual(
+            set(naumann["programme_funding_summary_overrides"]),
+            set(naumann["programme_urls"]),
+        )
+
+        rosa = sources["Rosa Luxemburg Foundation – Scholarship Department"]
+        self.assertIn(
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+            rosa["exclude_candidate_urls"],
+        )
+        self.assertIn(
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
+            rosa["exclude_candidate_urls"],
+        )
+        self.assertIn("€992", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][0]])
+        self.assertIn("€1,500", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][1]])
+        self.assertIn(
+            "€300",
+            rosa["programme_funding_summary_overrides"]["https://www.rosalux.de/berufliche-bildung"],
+        )
+        self.assertEqual(
+            rosa["programme_funding_summary_evidence_urls"]["https://www.rosalux.de/berufliche-bildung"],
+            "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung",
+        )
+
+        fu = sources["Freie Universität Berlin – Deutschlandstipendium"]
+        self.assertIn("€300", fu["funding_summary_override"])
+
+        tuebingen = sources["University of Tübingen – DAAD STIBET Grants"]
+        self.assertIn("15 February", tuebingen["application_schedule_text"])
+        self.assertEqual(
+            tuebingen["application_schedule_url"],
+            "https://uni-tuebingen.de/en/273324",
+        )
+
 
 
 if __name__ == "__main__":

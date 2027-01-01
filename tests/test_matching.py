@@ -1141,6 +1141,41 @@ class GermanScholarshipMatchingTests(unittest.TestCase):
         self.assertEqual(evaluate_criterion(c, {"german_language_level": "B1"})["status"], "fail")
         self.assertEqual(evaluate_criterion(c, {})["status"], "unknown")
 
+    def test_english_language_requirement_is_not_compared_to_german_level(self):
+        criterion = self.criterion(
+            "language_requirements",
+            "English language",
+            "Applicants must demonstrate English language proficiency of at least B2.",
+        )
+        result = evaluate_criterion(criterion, {"german_language_level": "C2"})
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("language-specific evidence", result["explanation"])
+
+    def test_conditional_german_cefr_thresholds_remain_unknown(self):
+        criterion = self.criterion(
+            "language_requirements",
+            "German language",
+            "German language skills of at least level B1 (or at least A2 in case of English-language degree programmes).",
+        )
+        for level in ("A2", "B1", "C2"):
+            with self.subTest(level=level):
+                result = evaluate_criterion(
+                    criterion,
+                    {"german_language_level": level},
+                )
+                self.assertEqual(result["status"], "unknown")
+                self.assertIn("multiple German proficiency levels", result["explanation"])
+
+    def test_unspecified_cefr_requirement_does_not_assume_german(self):
+        criterion = self.criterion(
+            "language_requirements",
+            "Language",
+            "Applicants must demonstrate language proficiency at level B2.",
+        )
+        result = evaluate_criterion(criterion, {"german_language_level": "C2"})
+        self.assertEqual(result["status"], "unknown")
+        self.assertIn("not an explicitly identifiable German-proficiency rule", result["explanation"])
+
     def test_written_experience_thresholds_are_parsed_without_false_passes(self):
         criterion = self.criterion(
             "academic_requirements",

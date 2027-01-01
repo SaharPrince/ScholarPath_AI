@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from app.extraction import ExtractedPage
 from app.live_discovery import _as_record, _opportunity_id, _is_generic_source_title
+from app.source_catalog import GERMANY_SOURCES
 
 
 class LiveDiscoveryRecordTests(unittest.TestCase):
@@ -52,6 +53,86 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         # official source name rather than returning an empty provider field.
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
+
+    def test_curated_funding_summary_replaces_conflicted_scraped_evidence(self):
+        page = ExtractedPage(
+            title="University of Kiel – Deutschlandstipendium",
+            description="Germany Scholarship at Kiel University.",
+            provider_name="University of Kiel",
+            fields={"funding_summary": "€300 monthly, half from an incorrectly named foreign ministry."},
+            evidence=[("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry.")],
+            evidence_sources={
+                ("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry."):
+                    "https://deutschlandstipendium-cau-kiel.de/en/"
+            },
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Kiel – Deutschlandstipendium"
+        )
+
+        record = _as_record(
+            page,
+            source,
+            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+        )
+
+        self.assertEqual(
+            record["funding_summary"],
+            "€300 per month for 12 months, funded equally by the German Federal "
+            "Ministry for Research, Technology and Space (BMFTR) and by "
+            "foundations, companies, and private donors.",
+        )
+        funding_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "funding_summary"
+        ]
+        self.assertEqual(len(funding_evidence), 1)
+        self.assertEqual(funding_evidence[0]["evidence_text"], record["funding_summary"])
+        self.assertEqual(
+            funding_evidence[0]["evidence_url"],
+            "https://deutschlandstipendium-cau-kiel.de/en/",
+        )
+
+    def test_current_kiel_application_schedule_overrides_stale_round_details(self):
+        from datetime import date
+
+        page = ExtractedPage(
+            title="Germany Scholarship at Kiel University",
+            description="The Germany Scholarship at CAU Kiel.",
+            provider_name="Kiel University",
+            fields={},
+            criteria=[],
+            evidence=[],
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Kiel – Deutschlandstipendium"
+        )
+
+        record = _as_record(
+            page,
+            source,
+            source["official_url"],
+            today=date(2027, 1, 1),
+        )
+
+        self.assertEqual(record["application_status"], "upcoming")
+        self.assertEqual(
+            record["application_schedule_text"],
+            source["application_schedule_text"],
+        )
+        schedule_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "application_schedule_text"
+        ]
+        self.assertEqual(len(schedule_evidence), 1)
+        self.assertEqual(
+            schedule_evidence[0]["evidence_url"],
+            "https://deutschlandstipendium-cau-kiel.de/en/",
+        )
 
     def test_curated_provider_identity_overrides_polluted_index_page_text(self):
         page = ExtractedPage(
@@ -153,6 +234,32 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         )
         self.assertEqual(record["application_status"], "closed")
         self.assertEqual(record["status"], "unverified")
+
+    def test_scientia_record_keeps_its_own_title_provider_source_and_schedule(self):
+        from app.extraction import SCIENTIA_SCHOLARSHIP_URL
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – Romana Schott Scholarship"
+        )
+        page = ExtractedPage(
+            title="SCIENTIA Scholarship Programme",
+            description="SCIENTIA supports junior female scientists.",
+            provider_name="University of Würzburg",
+            fields={"application_schedule_text": "Spring call by 31 March 2027."},
+            application_status="upcoming",
+            applicant_category="professional",
+        )
+        record_source = {
+            **source,
+            "name": source["programme_source_names"][SCIENTIA_SCHOLARSHIP_URL],
+            "provider_name": source["programme_provider_names"][SCIENTIA_SCHOLARSHIP_URL],
+        }
+        record = _as_record(page, record_source, SCIENTIA_SCHOLARSHIP_URL)
+        self.assertEqual(record["title"], "SCIENTIA Scholarship Programme")
+        self.assertEqual(record["provider_name"], "University of Würzburg")
+        self.assertEqual(record["source_name"], "University of Würzburg – SCIENTIA Scholarship Programme")
+        self.assertEqual(record["application_schedule_text"], "Spring call by 31 March 2027.")
 
     def test_detail_query_url_is_not_expanded_into_index_pages(self):
         from app.live_discovery import _source_candidate_title, _source_page_urls
@@ -387,6 +494,62 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(len(quarantined), 1)
         self.assertIn("evidence_outside_configured_origin", quarantined[0]["issues"])
 
+    def test_curated_programme_source_alias_is_recognized_with_its_provider(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        programme_url = (
+            "https://www.uni-wuerzburg.de/en/equity/wro/"
+            "scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        )
+        source = {
+            "name": "University of Würzburg – Romana Schott Scholarship",
+            "official_url": (
+                "https://www.uni-wuerzburg.de/en/equity/wro/"
+                "scholarships-and-funding-opportunities/romana-schott-scholarships/"
+            ),
+            "programme_source_names": {
+                programme_url: "University of Würzburg – SCIENTIA Scholarship Programme",
+            },
+            "programme_provider_names": {programme_url: "University of Würzburg"},
+            "source_type": "official_programme",
+            "country": "Germany",
+        }
+        record = {
+            "title": "SCIENTIA Scholarship Programme",
+            "provider_name": "University of Würzburg",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "professional",
+            "source_name": "University of Würzburg – SCIENTIA Scholarship Programme",
+            "source_url": programme_url,
+            "criteria": [{
+                "criterion_type": "eligibility",
+                "criterion_label": "Research status",
+                "requirement_text": "The programme supports junior female scientists.",
+                "is_mandatory": True,
+                "evidence_url": programme_url,
+            }],
+            "evidence": [],
+        }
+
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(quarantined, [])
+        self.assertEqual(accepted[0]["provider_name"], "University of Würzburg")
+
+    def test_goettingen_www_and_non_www_origins_are_explicitly_equivalent(self):
+        from app.extraction import _is_permitted_official_origin, _safe_official_origin
+
+        allowed = _safe_official_origin("https://uni-goettingen.de/en/218535.html")
+        www_alias = _safe_official_origin(
+            "https://www.uni-goettingen.de/de/document/guidelines.pdf"
+        )
+        unrelated = _safe_official_origin("https://goettingen-mirror.example/document.pdf")
+
+        self.assertTrue(_is_permitted_official_origin(allowed, www_alias))
+        self.assertFalse(_is_permitted_official_origin(allowed, unrelated))
+
     def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
         from app.live_discovery import _deduplicate_live_records
 
@@ -573,6 +736,33 @@ class SourcePagePromotionTests(unittest.TestCase):
             "https://www.uni-goettingen.de/en/707360.html",
         ))
 
+    def test_known_stale_goettingen_links_and_pdf_endpoints_are_excluded(self):
+        from app.live_discovery import _is_excluded_candidate_url
+        from app.source_catalog import GERMANY_SOURCES
+
+        cases = {
+            "University of Göttingen – Deutschlandstipendium": (
+                "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+                "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+            ),
+            "University of Göttingen – Niedersachsenstipendium": (
+                "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
+            ),
+            "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment": (
+                "https://uni-goettingen.de/en/697997.html",
+                "https://uni-goettingen.de/en/697998.html",
+            ),
+        }
+        for source_name, urls in cases.items():
+            source = next(item for item in GERMANY_SOURCES if item["name"] == source_name)
+            for url in urls:
+                with self.subTest(source=source_name, url=url):
+                    self.assertTrue(_is_excluded_candidate_url(source, url))
+                    # The canonical www alias must be excluded too.
+                    self.assertTrue(_is_excluded_candidate_url(source, url.replace(
+                        "https://uni-goettingen.de/", "https://www.uni-goettingen.de/"
+                    )))
+
     def test_application_guides_are_not_promoted_as_scholarships(self):
         from app.live_discovery import _is_promotable_source_page
 
@@ -690,6 +880,118 @@ class SourcePagePromotionTests(unittest.TestCase):
             ["https://www.hss.de/stipendium/wen-suchen-wir/"],
         )
 
+
+    def test_fetch_retries_a_transient_timeout_once(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from app.live_discovery import _fetch_discovery_page
+
+        attempts = 0
+
+        async def handler(request):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise httpx.ReadTimeout("temporary timeout", request=request)
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/html; charset=utf-8"},
+                content=b"<html><body>Recovered provider page</body></html>",
+                request=request,
+            )
+
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with patch("app.live_discovery.RETRY_DELAY_SECONDS", 0):
+                    return await _fetch_discovery_page(
+                        client, "https://provider.example/scholarships"
+                    )
+
+        html, failure = asyncio.run(run())
+        self.assertIsNone(failure)
+        self.assertIn("Recovered provider page", html)
+        self.assertEqual(attempts, 2)
+
+    def test_fetch_stops_after_the_bounded_timeout_retry_budget(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from app.live_discovery import _fetch_discovery_page, MAX_FETCH_ATTEMPTS
+
+        attempts = 0
+
+        async def handler(request):
+            nonlocal attempts
+            attempts += 1
+            raise httpx.ReadTimeout("persistent timeout", request=request)
+
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with patch("app.live_discovery.RETRY_DELAY_SECONDS", 0):
+                    return await _fetch_discovery_page(
+                        client, "https://provider.example/scholarships"
+                    )
+
+        html, failure = asyncio.run(run())
+        self.assertIsNone(html)
+        self.assertIsNotNone(failure)
+        self.assertEqual(attempts, MAX_FETCH_ATTEMPTS)
+
+    def test_live_scan_limits_global_and_per_provider_concurrency(self):
+        from unittest.mock import AsyncMock, patch
+        import asyncio
+        from urllib.parse import urlparse
+        from app import live_discovery
+
+        sources = tuple(
+            {
+                "name": f"Shared provider programme {index}",
+                "official_url": f"https://shared.example/scholarships/{index}",
+                "source_type": "official_programme",
+                "country": "Germany",
+            }
+            for index in range(3)
+        ) + ({
+            "name": "Independent provider",
+            "official_url": "https://provider.example/scholarships",
+            "source_type": "official_programme",
+            "country": "Germany",
+        },)
+        active_total = 0
+        maximum_total = 0
+        active_by_host = {}
+        maximum_by_host = {}
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
+            nonlocal active_total, maximum_total
+            host = urlparse(url).hostname
+            active_total += 1
+            active_by_host[host] = active_by_host.get(host, 0) + 1
+            maximum_total = max(maximum_total, active_total)
+            maximum_by_host[host] = max(
+                maximum_by_host.get(host, 0), active_by_host[host]
+            )
+            await asyncio.sleep(0.03)
+            active_total -= 1
+            active_by_host[host] -= 1
+            return "<html><body><main>No individual awards listed.</main></body></html>", None
+
+        async def run():
+            with (
+                patch.object(live_discovery, "GERMANY_SOURCES", sources),
+                patch.object(live_discovery, "MAX_CONCURRENT_REQUESTS", 4),
+                patch.object(live_discovery, "MAX_CONCURRENT_REQUESTS_PER_HOST", 2),
+                patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 1.0),
+                patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
+                patch.object(live_discovery, "parse_scholarship_page", return_value=None),
+            ):
+                await live_discovery.discover_live_scholarships()
+
+        asyncio.run(run())
+        self.assertLessEqual(maximum_total, 4)
+        self.assertLessEqual(maximum_by_host["shared.example"], 2)
+        self.assertGreaterEqual(maximum_total, 3)
 
     def test_live_scan_report_marks_a_timed_out_source_as_partial(self):
         from unittest.mock import AsyncMock, patch
@@ -1143,6 +1445,111 @@ class LiveDiscoveryFairnessRegressionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(issues["Blocked provider"]["http_status"], 403)
         self.assertEqual(issues["Unavailable provider"]["reason"], "temporarily_unavailable")
         self.assertEqual(issues["Unavailable provider"]["http_status"], 503)
+
+
+    def test_tuebingen_stibet_awards_use_distinct_official_section_fragments(self):
+        from app.live_discovery import _source_candidate_title, _source_page_urls
+
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        urls = source["programme_urls"]
+        self.assertEqual(
+            _source_page_urls(source),
+            [*urls, source["official_url"]],
+        )
+        self.assertEqual(
+            [_source_candidate_title(source, url) for url in urls],
+            [
+                "DAAD STIBET Study Completion Grant",
+                "DAAD STIBET Engagement Grant",
+                "DAAD STIBET Equal Opportunity Grant",
+            ],
+        )
+        self.assertEqual(len({_opportunity_id(url) for url in urls}), 3)
+
+
+
+    def test_programme_specific_funding_override_is_scoped_and_evidenced(self):
+        page = ExtractedPage(
+            title="Example Scholarship",
+            description="Scholarship support for eligible students.",
+            provider_name="Example Foundation",
+            fields={"funding_summary": "Scraped but incomplete amount."},
+            evidence=[("funding_summary", "Scraped but incomplete amount.")],
+            evidence_sources={
+                ("funding_summary", "Scraped but incomplete amount."):
+                    "https://example.org/programme",
+            },
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = {
+            "name": "Example Foundation",
+            "official_url": "https://example.org",
+            "source_type": "official_index",
+            "programme_funding_summary_overrides": {
+                "https://example.org/programme-a": "€300 per month.",
+            },
+            "programme_funding_summary_evidence_urls": {
+                "https://example.org/programme-a": "https://example.org/funding",
+            },
+        }
+
+        overridden = _as_record(page, source, "https://example.org/programme-a")
+        unchanged = _as_record(page, source, "https://example.org/programme-b")
+
+        self.assertEqual(overridden["funding_summary"], "€300 per month.")
+        override_evidence = [
+            item for item in overridden["evidence"]
+            if item["field_name"] == "funding_summary"
+        ]
+        self.assertEqual(len(override_evidence), 1)
+        self.assertEqual(override_evidence[0]["evidence_url"], "https://example.org/funding")
+        self.assertEqual(unchanged["funding_summary"], "Scraped but incomplete amount.")
+        self.assertEqual(
+            unchanged["evidence"][0]["evidence_url"],
+            "https://example.org/programme",
+        )
+
+    def test_tuebingen_recurring_deadline_schedule_is_attached_to_each_award(self):
+        from datetime import date
+
+        page = ExtractedPage(
+            title="DAAD STIBET Study Completion Grant",
+            description="Funding for international students near completion.",
+            provider_name="University of Tübingen",
+            fields={},
+            criteria=[("ineligibility", "Ineligibility", "German citizens are excluded.")],
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        record = _as_record(
+            page,
+            source,
+            source["programme_urls"][0],
+            today=date(2027, 1, 1),
+        )
+
+        self.assertEqual(
+            record["application_schedule_text"],
+            source["application_schedule_text"],
+        )
+        schedule_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "application_schedule_text"
+        ]
+        self.assertEqual(len(schedule_evidence), 1)
+        self.assertEqual(
+            schedule_evidence[0]["evidence_url"],
+            "https://uni-tuebingen.de/en/273324",
+        )
+
 
 
 if __name__ == "__main__":

@@ -67,8 +67,21 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh scholarship discovery snapshot"
-          # A developer push may advance working while source pages are being scanned.
-          # Rebase the data-only snapshot commit onto that new tip before publishing it.
-          git fetch origin working
-          git rebase origin/working
-          git push origin HEAD:working
+          # A developer push can race the fetch/rebase/push window. Retry boundedly
+          # rather than failing the refresh or force-pushing over newer branch work.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin working
+            if ! git rebase origin/working; then
+              git rebase --abort || true
+              echo "Snapshot conflicts with newer working-branch changes; leaving the branch unchanged." >&2
+              exit 1
+            fi
+            if git push origin HEAD:working; then
+              echo "Published the refreshed snapshot."
+              exit 0
+            fi
+            echo "working advanced during snapshot publication (attempt ${attempt}/5); retrying."
+            sleep $((attempt * 2))
+          done
+          echo "Could not publish the snapshot after five concurrent-update retries." >&2
+          exit 1

@@ -27,6 +27,7 @@ from app.live_discovery import (  # noqa: E402
     clear_last_discovery_report,
     discover_live_scholarships,
     get_last_discovery_report,
+    GERMANY_SOURCES,
 )
 
 
@@ -69,12 +70,60 @@ def _rejection_reason(records: list[dict], report: dict, output: Path) -> str | 
     existing = load_prebuilt_discovery_snapshot(output)
     if existing is None:
         return None
-    previous_records, _previous_report = existing
-    if partial and previous_records and len(records) < max(1, len(previous_records) // 2):
-        return (
-            "Refusing to replace a snapshot of "
-            f"{len(previous_records)} records with a partial scan of {len(records)} records."
+    previous_records, previous_report = existing
+    if partial and previous_records:
+        attempted = int(report.get("pages_attempted") or 0)
+        succeeded = int(report.get("pages_succeeded") or 0)
+        coverage = succeeded / attempted if attempted > 0 else 0.0
+        previous_attempted = int(previous_report.get("pages_attempted") or 0)
+        previous_succeeded = int(previous_report.get("pages_succeeded") or 0)
+        previous_coverage = (
+            previous_succeeded / previous_attempted
+            if previous_attempted > 0 else 0.0
         )
+        previous_is_complete = (
+            previous_report.get("status") == "complete"
+            or previous_report.get("partial") is False
+        )
+        configured_source_names = set()
+        for configured_source in GERMANY_SOURCES:
+            configured_names = [
+                configured_source.get("name"),
+                *(configured_source.get("programme_source_names") or {}).values(),
+            ]
+            configured_source_names.update(
+                " ".join(str(name or "").split()).casefold()
+                for name in configured_names
+                if str(name or "").strip()
+            )
+        intentionally_removed_records = sum(
+            1
+            for previous_record in previous_records
+            if (
+                " ".join(str(previous_record.get("source_name") or "").split()).casefold()
+                and " ".join(str(previous_record.get("source_name") or "").split()).casefold()
+                not in configured_source_names
+            )
+        )
+        expected_previous_records = len(previous_records) - intentionally_removed_records
+        if previous_is_complete and (
+            coverage < 0.95 or len(records) < expected_previous_records
+        ):
+            return (
+                "Refusing to replace a complete snapshot of "
+                f"{len(previous_records)} records (including "
+                f"{intentionally_removed_records} records from removed source entries) "
+                f"with a partial scan of {len(records)} records at {coverage:.1%} page coverage."
+            )
+        if not previous_is_complete and (
+            coverage < previous_coverage and len(records) <= len(previous_records)
+        ):
+            return (
+                "Refusing to replace a partial snapshot of "
+                f"{len(previous_records)} records at {previous_coverage:.1%} coverage "
+                f"with a weaker partial scan of {len(records)} records "
+                f"at {coverage:.1%} coverage."
+            )
     return None
 
 

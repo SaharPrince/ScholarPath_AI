@@ -451,6 +451,7 @@ try {
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
     await assertUniqueLandmarks("after catalogue render");
+    await page.locator(".status-explainer > summary").click();
     const legendText = await page.locator("#statusLegend").innerText();
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
     assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
@@ -489,9 +490,11 @@ try {
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     await page.keyboard.press("Shift+Tab");
-    assert.match(await page.evaluate(() => document.activeElement?.getAttribute("href") || ""), /^https:\/\//, "Shift+Tab should remain inside the detail dialog");
+    assert.equal(await page.evaluate(() => document.querySelector("#overlay .drawer")?.contains(document.activeElement)), true,
+      "Shift+Tab should wrap to the last focusable detail control");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
+    await page.locator("#detailBody .source-notes > summary").click();
     await page.locator("#detailBody .provenance summary").click();
     const provenanceText = await page.locator("#detailBody .provenance").innerText();
     assert.match(provenanceText, /Source provenance/, "provenance details must be available inside the detail view");
@@ -567,7 +570,7 @@ try {
     assert.ok(catalogueTop < guideTop, "the scholarship catalogue must appear above the preparation guide");
     assert.equal(await page.locator("#guideAccordion").getAttribute("open"), null,
       "the 29-task preparation guide must be collapsed by default");
-    assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
+    assert.match(await page.locator("#guideAccordion > summary").innerText(), /Germany checklist/);
     await page.locator("#guideAccordion > summary").click();
     await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
     await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step heading");
@@ -585,15 +588,60 @@ try {
     assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 steps completed/);
     await guideTask.check();
     assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
+    const cardEnglishFunding = page.locator(".card .english-source-copy");
+    assert.equal(await cardEnglishFunding.count(), 1, "scholarship cards must show an English funding summary");
+    assert.match(await cardEnglishFunding.innerText(), /Monthly financial support/);
     const cardFundingSource = page.locator(".card .original-wording");
     assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
+    assert.equal(await cardFundingSource.getAttribute("open"), null, "original funding wording must stay collapsed by default");
     assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
     await cardFundingSource.locator("summary").click();
     assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
 
+    const englishDisplayExamples = await page.evaluate(() => ({
+      title: displayScholarshipTitle(
+        "Deutschlandstipendium – University of Göttingen",
+        "University of Göttingen – Deutschlandstipendium"
+      ),
+      funding: englishSourceText(
+        "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
+        "Funding"
+      ),
+      deadline: englishSourceText(
+        "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+        "Application deadline"
+      ),
+      trainingRule: englishSourceText(
+        "einen staatlich anerkannten Ausbildungsberuf erlernen - als Orientierung dient das aktuelle Lexikon der Ausbildungsberufe",
+        "Training"
+      ),
+      legalStatus: englishSourceText(
+        "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
+        "Eligibility"
+      ),
+      followUpRule: englishSourceText(
+        "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
+        "Eligibility"
+      ),
+      rosaTiming: englishSourceText(
+        "Sie befinden sich zum Zeitpunkt der Bewerbung nicht länger als 15 Monate in Deutschland. Ausnahme: Sie haben bereits in Deutschland studiert – z. B. Bachelorabschluss - oder sich gezielt auf das Studium vorbereitet.",
+        "Study timing"
+      )
+    }));
+    assert.match(englishDisplayExamples.title, /^Germany Scholarship at University of Göttingen/);
+    assert.match(englishDisplayExamples.funding, /€992 per month/);
+    assert.match(englishDisplayExamples.deadline, /15 April to 15 June 2026/);
+    assert.match(englishDisplayExamples.trainingRule, /occupation officially recognised/);
+    assert.match(englishDisplayExamples.legalStatus, /Section 8 of Germany's student-aid law/);
+    assert.match(englishDisplayExamples.followUpRule, /not limited to applicants undertaking their first vocational training programme/);
+    assert.match(englishDisplayExamples.rosaTiming, /must not have been in Germany for more than 15 months/);
+
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
 
+    assert.equal(await page.locator("#detailBody .all-requirements").getAttribute("open"), null, "eligibility details should be collapsed by default");
+    await page.locator("#detailBody .all-requirements > summary").click();
+    assert.notEqual(await page.locator("#detailBody .all-requirements").getAttribute("open"), null, "all requirements should remain available on demand");
     assert.equal(await page.locator(".criterion-copy").first().innerText(), expectedSummary);
     const groupHeadings = await page.locator(".requirement-group h4").allInnerTexts();
     assert.deepEqual(groupHeadings, ["Mandatory requirements", "Other information"]);
@@ -603,8 +651,13 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
+    assert.equal(await page.locator("#detailBody .source-notes").getAttribute("open"), null, "source diagnostics should stay out of the default view");
+    const detailEnglishFunding = page.locator("#detailBody .fact .english-source-copy");
+    assert.equal(await detailEnglishFunding.count(), 1, "detail panels must show English funding before original wording");
+    assert.match(await detailEnglishFunding.innerText(), /Monthly financial support/);
     const detailFundingSource = page.locator("#detailBody .fact .original-wording");
     assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
+    assert.equal(await detailFundingSource.getAttribute("open"), null, "detail original wording must remain collapsed by default");
     const original = page.locator("#detailBody .requirement-group .original-wording");
     assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
     const originalChecks = [
@@ -638,6 +691,7 @@ try {
     assert.equal(await page.locator('#profileForm label[for="profile-nationality"]').count(), 1, "profile inputs should have associated labels");
     assert.equal(await page.locator('#profileForm label[for="profile-current_education_level"]').count(), 1, "study-level select should have an associated label");
     const fieldWrapper = name => page.locator('#profileForm [name="' + name + '"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
+    assert.equal(await page.locator(".advanced-profile").getAttribute("open"), null, "optional fields should be collapsed on first visit");
     for (const name of ["education_field", "german_language_level", "professional_experience_years", "residence_country", "admission_confirmed", "current_university_name", "domicile_region"]) {
       assert.equal(await fieldWrapper(name).isVisible(), false, name + " should start hidden until its prerequisites are met");
     }
@@ -646,7 +700,9 @@ try {
     assert.equal(await page.locator('#profileForm [name="target_study_level"]').isVisible(), true, "target study level should remain in the short starter form");
     assert.equal(await page.locator('#profileForm [name="age"]').isVisible(), true, "age should appear below the required starter fields");
     assert.equal(await page.locator('#profileForm [name="current_education_level"]').getAttribute("required"), "", "highest education must be required");
-    assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
+    await page.locator(".advanced-profile > summary").click();
+    assert.notEqual(await page.locator(".advanced-profile").getAttribute("open"), null, "optional details should expand on request");
+    assert.match(await page.locator(".privacy-note").innerText(), /never ask for sensitive personal details/i);
     await page.locator('#profileForm [name="nationality"]').focus();
     await assertTextContrast(page, "#profileForm .profile-field:focus-within label", "dark-mode focused field label");
     const education = page.locator('#profileForm [name="current_education_level"]');
@@ -689,6 +745,7 @@ try {
     assert.equal(await page.locator("#explore-section").isVisible(), true,
       "the full scholarship catalogue must remain available after matching results render");
     assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
+    await page.locator(".match-breakdown > summary").click();
     const matchResultsText = await page.locator("#matchResults").innerText();
     assert.match(matchResultsText, /Adaptive Test Scholarship/);
     assert.match(matchResultsText, /Closed — published criteria appear to fit/, "closed rounds must not be presented as actionable");
@@ -702,8 +759,8 @@ try {
       renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
       return target.innerText;
     });
-    assert.match(staleCoverage, /last successful scan from about 2 mins ago/);
-    assert.match(staleCoverage, /changed to unknown/);
+    assert.match(staleCoverage, /last updated about 2 mins ago/i);
+    assert.match(staleCoverage, /application dates need a fresh check/);
     const dedupedCoverage = await page.evaluate(() => {
       const target = document.getElementById("discoveryCoverage");
       target.textContent = "";

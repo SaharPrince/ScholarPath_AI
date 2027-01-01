@@ -31,6 +31,7 @@ class ScholarshipSummary(BaseModel):
     application_url: str | None = None
     deadline_text: str | None = None
     deadline_date: str | None = None
+    application_schedule_text: str | None = None
     status: str
     application_status: str = "unknown"
     applicant_category: str = "unknown"

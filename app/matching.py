@@ -674,21 +674,49 @@ def evaluate_criterion(criterion: dict[str, Any], profile: dict[str, Any]) -> di
         return _result("unknown", "This nationality rule needs a specific check against the official wording.")
 
     if kind == "language_requirements":
-        language = _text(profile.get("german_language_level")).upper()
+        # The profile currently captures German CEFR proficiency only. Never
+        # compare an English (or otherwise unspecified) language requirement
+        # against that field merely because both use CEFR labels.
+        german_language_requirement = re.search(
+            r"\b(?:german\s+(?:language|skills?|proficiency|knowledge|level|fluency)|"
+            r"(?:language|skills?|proficiency|knowledge|level|fluency)\s+(?:in\s+)?german|"
+            r"deutschkenntnisse|deutsche?n?\s+sprachkenntnisse|"
+            r"(?:sprachkenntnisse|sprachniveau)\s+(?:in\s+)?deutsch|"
+            r"kenntnisse\s+der\s+deutschen\s+sprache|"
+            r"deutsch\s+(?:auf|level|niveau)\b)",
+            lower,
+        )
+        if not german_language_requirement:
+            return _result(
+                "unknown",
+                "This language condition is not an explicitly identifiable German-proficiency rule. The profile does not yet collect the required language-specific evidence; review it with the provider.",
+            )
+
         levels = {"NONE": 0, "A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
-        required = re.search(r"\b(A1|A2|B1|B2|C1|C2)\b", text, re.IGNORECASE)
+        required_levels = {
+            value.upper()
+            for value in re.findall(r"\b(A1|A2|B1|B2|C1|C2)\b", text, re.IGNORECASE)
+        }
+        if len(required_levels) > 1:
+            return _result(
+                "unknown",
+                "The source lists multiple German proficiency levels, which may be conditional on the programme language or applicant route. The current profile cannot determine which threshold applies.",
+            )
+        if not required_levels:
+            return _result(
+                "unknown",
+                "The source requires German skills but does not state one unambiguous CEFR minimum; confirm the provider's standard.",
+            )
+
+        language = _text(profile.get("german_language_level")).upper()
         if not language or language not in levels:
             return _result("unknown", "Select your German language level to check this requirement.")
-        if not required:
-            if any(term in lower for term in (
-                "german language", "german-language", "deutschkenntnisse",
-                "deutsche sprachkenntnisse", "gute deutsche sprachkenntnisse",
-            )):
-                return _result("unknown", "The source requires German skills but does not state a measurable minimum level; confirm the provider's standard.")
-            return _result("unknown", "The required language or proficiency level needs manual review.")
-        minimum = levels[required.group(1).upper()]
-        return _result("pass" if levels[language] >= minimum else "fail",
-                       f"Your German level ({language}) {'meets' if levels[language] >= minimum else 'is below'} the published minimum ({required.group(1).upper()}).")
+        required_level = next(iter(required_levels))
+        minimum = levels[required_level]
+        return _result(
+            "pass" if levels[language] >= minimum else "fail",
+            f"Your German level ({language}) {'meets' if levels[language] >= minimum else 'is below'} the published minimum ({required_level}).",
+        )
 
     if kind == "age_limit":
         if "no upper age limit" in lower or "no age limit" in lower:

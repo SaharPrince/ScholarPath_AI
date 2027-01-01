@@ -1,4 +1,7 @@
+"""Tests for discovery cache and prebuilt snapshot behaviour."""
+
 import asyncio
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -427,6 +430,50 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
         self.snapshot_path.write_text('{"scholarships": "not-a-list", "report": {}}', encoding="utf-8")
         clear_prebuilt_snapshot_cache()
         self.assertIsNone(load_prebuilt_discovery_snapshot(self.snapshot_path))
+
+    async def test_loader_rejects_unknown_schema_versions(self):
+        self.write_test_snapshot(partial=False)
+        payload = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+        for version in (None, True, 0, 2, "1"):
+            with self.subTest(schema_version=version):
+                candidate = dict(payload)
+                if version is None:
+                    candidate.pop("schema_version", None)
+                else:
+                    candidate["schema_version"] = version
+                self.snapshot_path.write_text(
+                    json.dumps(candidate), encoding="utf-8"
+                )
+                clear_prebuilt_snapshot_cache()
+                self.assertIsNone(load_prebuilt_discovery_snapshot(self.snapshot_path))
+
+    async def test_loader_rejects_malformed_records_before_api_use(self):
+        self.write_test_snapshot(partial=False)
+        payload = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
+        invalid_records = []
+        missing_id = dict(payload["scholarships"][0])
+        missing_id.pop("id")
+        invalid_records.append([missing_id])
+        invalid_criteria = dict(payload["scholarships"][0])
+        invalid_criteria["criteria"] = {"not": "a list"}
+        invalid_records.append([invalid_criteria])
+        invalid_requirement = dict(payload["scholarships"][0])
+        invalid_requirement["criteria"] = [{"requirement_text": ""}]
+        invalid_records.append([invalid_requirement])
+        invalid_evidence = dict(payload["scholarships"][0])
+        invalid_evidence["evidence"] = [None]
+        invalid_records.append([invalid_evidence])
+
+        for records in invalid_records:
+            with self.subTest(records=records):
+                candidate = dict(payload)
+                candidate["scholarships"] = records
+                self.snapshot_path.write_text(
+                    json.dumps(candidate), encoding="utf-8"
+                )
+                clear_prebuilt_snapshot_cache()
+                self.assertIsNone(load_prebuilt_discovery_snapshot(self.snapshot_path))
+
 
     async def test_list_detail_status_and_match_use_prebuilt_snapshot_without_live_scan(self):
         self.write_test_snapshot(partial=True)

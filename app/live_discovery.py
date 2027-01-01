@@ -48,15 +48,12 @@ _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
 _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 MAX_DAAD_INDEX_PAGES = 4
-# Keep enough connection and semaphore capacity for every source's first page
-# request to start immediately. A lower shared limit let a few slow sources
-# occupy every slot, starving fast providers such as Kiel and HAW Kiel until
-# the whole scan budget expired.
-MAX_CONCURRENT_REQUESTS = 128
-REQUEST_LIMITS = httpx.Limits(
-    max_connections=MAX_CONCURRENT_REQUESTS,
-    max_keepalive_connections=64,
-)
+# Start each configured provider's first page promptly, but avoid flooding
+# providers that own several configured programmes. The per-host cap protects
+# those sites from bursts while the global cap keeps the full scan bounded.
+MAX_CONCURRENT_REQUESTS = 48
+MAX_CONCURRENT_REQUESTS_PER_HOST = 2
+MAX_KEEPALIVE_CONNECTIONS = 24
 DISCOVERY_HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
@@ -234,6 +231,10 @@ async def _fetch_discovery_page(
                     decoded = body.decode("utf-8", errors="replace")
                 return decoded, None
         except httpx.TimeoutException:
+            if attempts + 1 < MAX_FETCH_ATTEMPTS:
+                attempts += 1
+                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                continue
             return None, _page_failure(url, "request_timeout", "Request timed out.")
         except httpx.HTTPError as exc:
             if attempts + 1 < MAX_FETCH_ATTEMPTS and isinstance(exc, httpx.TransportError):
@@ -502,9 +503,48 @@ def _as_record(
         }
         for name, value in parsed.evidence
     ]
+    programme_funding_overrides = source.get("programme_funding_summary_overrides", {})
+    programme_funding_override = (
+        programme_funding_overrides.get(url)
+        if isinstance(programme_funding_overrides, dict)
+        else None
+    )
+    funding_summary_override = str(
+        programme_funding_override or source.get("funding_summary_override") or ""
+    ).strip()
+    funding_summary = funding_summary_override or fields.get("funding_summary")
+    if funding_summary_override:
+        # A curated correction is allowed only with a separate official evidence
+        # URL. Remove the contradicted scraped value so it cannot remain visible
+        # as competing evidence beside the corrected summary.
+        evidence = [item for item in evidence if item["field_name"] != "funding_summary"]
+        evidence.append({
+            "field_name": "funding_summary",
+            "evidence_text": funding_summary_override,
+            "evidence_url": str(
+                (
+                    source.get("programme_funding_summary_evidence_urls", {}).get(url)
+                    if isinstance(source.get("programme_funding_summary_evidence_urls", {}), dict)
+                    else None
+                )
+                or source.get("funding_summary_evidence_url")
+                or source["official_url"]
+            ),
+        })
     deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
     application_status = parsed.application_status
-    schedule_text = str(source.get("application_schedule_text") or "").strip()
+    schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
+    schedule_url = str(source.get("application_schedule_url") or url)
+    if schedule_text:
+        evidence = [
+            item for item in evidence
+            if item["field_name"] != "application_schedule_text"
+        ]
+        evidence.append({
+            "field_name": "application_schedule_text",
+            "evidence_text": schedule_text,
+            "evidence_url": schedule_url,
+        })
     if application_status == "unknown" and schedule_text:
         schedule_status = _classify_application_status(
             schedule_text,
@@ -513,7 +553,6 @@ def _as_record(
         )
         if schedule_status in {"open", "upcoming"}:
             application_status = schedule_status
-            schedule_url = str(source.get("application_schedule_url") or source["official_url"])
             evidence.append({
                 "field_name": "application_status",
                 "evidence_text": schedule_text,
@@ -529,10 +568,11 @@ def _as_record(
         ),
         "country": str(source.get("country") or "Germany"),
         "study_destination": fields.get("study_destination") or "Germany",
-        "funding_summary": fields.get("funding_summary"),
+        "funding_summary": funding_summary,
         "application_url": fields.get("application_url"),
         "deadline_text": fields.get("deadline_text"),
         "deadline_date": deadline_date,
+        "application_schedule_text": schedule_text or None,
         "status": "unverified",
         "application_status": application_status,
         "applicant_category": parsed.applicant_category,
@@ -606,10 +646,22 @@ def _sanitize_and_deduplicate_live_records(
 ) -> tuple[list[dict], list[dict]]:
     """Quarantine records with broken source/country/provenance and flag provider-copy conflicts."""
     configured_sources = sources if sources is not None else GERMANY_SOURCES
-    source_by_name = {
-        " ".join(str(source.get("name") or "").split()).casefold(): source
-        for source in configured_sources
-    }
+    source_by_name: dict[str, dict] = {}
+    ambiguous_source_names: set[str] = set()
+    for configured_source in configured_sources:
+        source_names = [
+            configured_source.get("name"),
+            *(configured_source.get("programme_source_names") or {}).values(),
+        ]
+        for configured_name in source_names:
+            normalized_name = " ".join(str(configured_name or "").split()).casefold()
+            if not normalized_name:
+                continue
+            existing = source_by_name.get(normalized_name)
+            if existing is not None and existing is not configured_source:
+                ambiguous_source_names.add(normalized_name)
+            else:
+                source_by_name[normalized_name] = configured_source
     accepted: list[dict] = []
     quarantined: list[dict] = []
 
@@ -618,7 +670,10 @@ def _sanitize_and_deduplicate_live_records(
         record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
         record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
         source_name = " ".join(str(record.get("source_name") or "").split()).casefold()
-        source = source_by_name.get(source_name)
+        source = (
+            None if source_name in ambiguous_source_names
+            else source_by_name.get(source_name)
+        )
         issues: list[str] = []
         if source is None:
             issues.append("unknown_configured_source")
@@ -643,8 +698,11 @@ def _sanitize_and_deduplicate_live_records(
                     issues.append("evidence_outside_configured_origin")
                     break
 
+            curated_programme_provider = (
+                source.get("programme_provider_names", {}).get(record.get("source_url"))
+            )
             expected_provider = " ".join(
-                str(source.get("provider_name") or source.get("name") or "").split()
+                str(curated_programme_provider or source.get("provider_name") or source.get("name") or "").split()
             ).casefold()
             actual_provider = " ".join(str(record.get("provider_name") or "").split()).casefold()
             curated_provider = source.get("source_type") in {"official_programme", "government", "university"}
@@ -711,7 +769,16 @@ async def discover_live_scholarships(
     """
     effective_timeout = request_timeout or REQUEST_TIMEOUT
     effective_budget = DISCOVERY_BUDGET_SECONDS if budget_seconds is None else budget_seconds
-    semaphore = asyncio.Semaphore(max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES) * 3))
+    # Every source gets at least one concurrent first-page slot so a slow
+    # prefix of the registry cannot starve later providers. Additional pages
+    # remain bounded by the per-host semaphore.
+    effective_concurrency = max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES))
+    semaphore = asyncio.Semaphore(effective_concurrency)
+    request_limits = httpx.Limits(
+        max_connections=effective_concurrency,
+        max_keepalive_connections=min(MAX_KEEPALIVE_CONNECTIONS, effective_concurrency),
+    )
+    host_semaphores: dict[str, asyncio.Semaphore] = {}
     results: dict[str, dict] = {}
     successful_pages = 0
     pages_attempted = 0
@@ -729,7 +796,7 @@ async def discover_live_scholarships(
 
     async with httpx.AsyncClient(
         timeout=effective_timeout,
-        limits=REQUEST_LIMITS,
+        limits=request_limits,
         headers=DISCOVERY_HEADERS,
         # Redirects are handled manually by _fetch_discovery_page for each safe hop.
         follow_redirects=False,
@@ -765,27 +832,36 @@ async def discover_live_scholarships(
             allowed_source_url: str | None = None,
         ):
             nonlocal pages_attempted, successful_pages, pages_unavailable, pages_cancelled
-            async with semaphore:
-                pages_attempted += 1
-                try:
-                    html, failure = await _fetch_discovery_page(
-                        client, url, allowed_source_url=allowed_source_url or url,
-                    )
-                except asyncio.CancelledError:
-                    pages_cancelled += 1
-                    sources_with_unavailable_pages.add(source_name)
-                    record_failure(url, _page_failure(
-                        url, "cancelled", "Page request was cancelled by the scan budget.",
-                    ), source_name)
-                    raise
-                if failure:
-                    record_failure(url, failure, source_name)
-                if html:
-                    successful_pages += 1
-                else:
-                    pages_unavailable += 1
-                    sources_with_unavailable_pages.add(source_name)
-                return html, _failure_summary(failure) if failure else None
+            normalized_host = _normalized_host(url) or url
+            host_key = normalized_host.removeprefix("www.")
+            host_semaphore = host_semaphores.setdefault(
+                host_key,
+                asyncio.Semaphore(MAX_CONCURRENT_REQUESTS_PER_HOST),
+            )
+            # Acquire the host slot first so same-provider waiters do not occupy
+            # global slots needed by unrelated providers.
+            async with host_semaphore:
+                async with semaphore:
+                    pages_attempted += 1
+                    try:
+                        html, failure = await _fetch_discovery_page(
+                            client, url, allowed_source_url=allowed_source_url or url,
+                        )
+                    except asyncio.CancelledError:
+                        pages_cancelled += 1
+                        sources_with_unavailable_pages.add(source_name)
+                        record_failure(url, _page_failure(
+                            url, "cancelled", "Page request was cancelled by the scan budget.",
+                        ), source_name)
+                        raise
+                    if failure:
+                        record_failure(url, failure, source_name)
+                    if html:
+                        successful_pages += 1
+                    else:
+                        pages_unavailable += 1
+                        sources_with_unavailable_pages.add(source_name)
+                    return html, _failure_summary(failure) if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
             html, error = await fetch(url, source["name"], source["official_url"])
@@ -797,13 +873,16 @@ async def discover_live_scholarships(
                     error or "no response body",
                 )
                 return None, [], None
-            parsed = parse_scholarship_page(html, url, candidate_title)
+            programme_title = source.get("programme_titles", {}).get(url) or candidate_title
+            programme_provider = source.get("programme_provider_names", {}).get(url) or source.get("provider_name") or source.get("name")
+            programme_source_name = source.get("programme_source_names", {}).get(url) or source["name"]
+            parsed = parse_scholarship_page(html, url, programme_title)
             parsed = augment_curated_programme(
                 parsed,
                 html,
                 url,
-                candidate_title,
-                source.get("provider_name") or source.get("name"),
+                programme_title,
+                programme_provider,
             )
             programme_followups = source.get("programme_eligibility_urls", {}).get(url, ())
             if parsed and isinstance(programme_followups, str):
@@ -820,7 +899,10 @@ async def discover_live_scholarships(
                         )
             host = _normalized_host(url)
             links = _candidate_links(html, url, host) if host else []
-            return (_as_record(parsed, source, url) if parsed else None), links, html
+            record_source = source
+            if programme_source_name != source["name"] or programme_provider != source.get("provider_name"):
+                record_source = {**source, "name": programme_source_name, "provider_name": programme_provider}
+            return (_as_record(parsed, record_source, url) if parsed else None), links, html
 
         async def inspect_source(source: dict):
             source_url = source["official_url"]

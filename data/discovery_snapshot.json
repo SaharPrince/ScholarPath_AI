@@ -1,180 +1,48 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:01:04.152201+00:00",
+  "generated_at": "2027-01-01T16:36:33.421041+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T13:00:31.701041+00:00",
-    "scan_completed_at": "2027-01-01T13:01:04.152201+00:00",
-    "partial": true,
+    "scan_started_at": "2027-01-01T16:35:34.281443+00:00",
+    "scan_completed_at": "2027-01-01T16:36:33.421041+00:00",
+    "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
-    "sources_with_unavailable_pages": [
-      "Alexander von Humboldt Foundation – Funding",
-      "German Research Foundation (DFG) – Research Funding Programmes",
-      "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-      "University of Göttingen – Deutschlandstipendium",
-      "University of Göttingen – Niedersachsenstipendium"
-    ],
+    "sources_with_unavailable_pages": [],
     "blocked_sources": [],
     "rate_limited_sources": [],
-    "source_issues": [
-      {
-        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-        "url": "https://uni-goettingen.de/en/697998.html",
-        "reason": "not_found",
-        "http_status": 404,
-        "message": "HTTP 404"
-      },
-      {
-        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "reason": "not_found",
-        "http_status": 404,
-        "message": "HTTP 404"
-      },
-      {
-        "source_name": "Alexander von Humboldt Foundation – Funding",
-        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "German Research Foundation (DFG) – Research Funding Programmes",
-        "url": "https://www.dfg.de/en/research-funding/funding-opportunities",
-        "reason": "temporarily_unavailable",
-        "http_status": null,
-        "message": "HTTP request failed: ConnectError"
-      },
-      {
-        "source_name": "German Research Foundation (DFG) – Research Funding Programmes",
-        "url": "https://www.dfg.de/en/research-funding/funding-opportunities/programmes",
-        "reason": "temporarily_unavailable",
-        "http_status": null,
-        "message": "HTTP request failed: ConnectError"
-      },
-      {
-        "source_name": "Alexander von Humboldt Foundation – Funding",
-        "url": "https://www.humboldt-foundation.de/en/global-minds-initiative-germany-humboldt-foundation-sponsorship-opportunities",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Niedersachsenstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      }
-    ],
-    "pages_attempted": 117,
-    "pages_succeeded": 108,
-    "pages_unavailable": 9,
+    "source_issues": [],
+    "pages_attempted": 112,
+    "pages_succeeded": 112,
+    "pages_unavailable": 0,
     "pages_cancelled": 0,
-    "failure_diagnostics": [
-      {
-        "url": "https://uni-goettingen.de/en/697998.html",
-        "error_category": "http_error",
-        "http_status": 404,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "error_category": "http_error",
-        "http_status": 404,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.dfg.de/en/research-funding/funding-opportunities",
-        "error_category": "transport_error",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.dfg.de/en/research-funding/funding-opportunities/programmes",
-        "error_category": "transport_error",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.humboldt-foundation.de/en/global-minds-initiative-germany-humboldt-foundation-sponsorship-opportunities",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      }
-    ],
-    "deduplicated_records": 1,
-    "quarantined_records": 1,
-    "quarantine_diagnostics": [
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "source_url": "https://uni-goettingen.de/en/218535.html",
-        "issues": [
-          "evidence_outside_configured_origin"
-        ]
-      }
-    ],
-    "status": "partial"
+    "failure_diagnostics": [],
+    "deduplicated_records": 0,
+    "quarantined_records": 0,
+    "quarantine_diagnostics": [],
+    "status": "complete"
   },
   "scholarships": [
     {
-      "id": 220929035778491,
-      "title": "University of Kiel – Deutschlandstipendium",
-      "provider_name": "University of Kiel – Deutschlandstipendium",
+      "id": 219054521420573,
+      "title": "Germany Scholarship at Kiel University",
+      "provider_name": "Kiel University",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": "You will receive €300 per month for a period of one year. Half of the funding comes from donors and half from the Austrian Federal Ministry for Digital and Economic Affairs (BMFTR).",
+      "funding_summary": "€300 per month for 12 months, funded equally by the German Federal Ministry for Research, Technology and Space (BMFTR) and by foundations, companies, and private donors.",
       "application_url": "https://uni-kiel-stipendien.aptecloud.valucon.de/datenabfrage/dstip-2026",
-      "deadline_text": "September 9th, 2026",
-      "deadline_date": "2026-09-09",
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": "The next application window opens on July 1, 2027 and closes on August 1, 2027. This is the 2027/2028 Germany Scholarship application period at CAU Kiel.",
       "status": "unverified",
-      "application_status": "closed",
+      "application_status": "upcoming",
       "applicant_category": "unknown",
       "source_name": "University of Kiel – Deutschlandstipendium",
-      "source_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+      "source_url": "https://deutschlandstipendium-cau-kiel.de/en/",
       "criteria": [
         {
-          "id": "220929035778491-0",
+          "id": "219054521420573-0",
           "criterion_type": "work_experience",
           "criterion_label": "Work experience",
           "requirement_text": "If claimed, evidence of special achievements, awards, prizes from the last two years, internships or voluntary service lasting at least two months, current extracurricular or non-academic engagement such as voluntary work in the social, university policy, political or religious field or in associations and clubs.",
@@ -182,7 +50,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-1",
+          "id": "219054521420573-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Applicants who have successfully participated in a software challenge and who are applying to CAU for computer science must also submit the scholarship certificate from the software challenge as well as a letter of recommendation from a teacher/tutor or the sponsoring association of the software challenge.",
@@ -190,7 +58,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-2",
+          "id": "219054521420573-2",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "All prospective students of Kiel University as well as students of all subjects who are already enrolled at Kiel University are eligible to apply.",
@@ -198,7 +66,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-3",
+          "id": "219054521420573-3",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Applicants who have successfully participated in a Software Challenge and who are applying to CAU for the subject of Computer Science must also submit the scholarship certificate from the Software Challenge as well as a letter of recommendation from a teacher/tutor or the sponsoring association of the Software Challenge.",
@@ -206,7 +74,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-4",
+          "id": "219054521420573-4",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "The scholarship must be repaid if it turns out that false information was provided and therefore the requirements for funding were not met, or if another scholarship for gifted students is retrospectively awarded which the scholarship recipient then chooses.",
@@ -214,7 +82,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-5",
+          "id": "219054521420573-5",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "In addition to a first degree, second or supplementary degree programs as well as Master's degree programs are generally eligible for funding.",
@@ -222,141 +90,47 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         },
         {
-          "id": "220929035778491-6",
+          "id": "219054521420573-6",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Are students with foreign university entrance qualifications also eligible for funding?",
           "is_mandatory": true,
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-7",
-          "criterion_type": "eligibility",
-          "criterion_label": "Study at Kiel University",
-          "requirement_text": "Applicants must meet Kiel University's admission requirements and either be preparing to start a programme at Kiel University or already be enrolled there. The scholarship is linked to studying at Kiel University.",
-          "is_mandatory": true,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-8",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Foreign qualifications",
-          "requirement_text": "A foreign university entrance qualification is acceptable when it is recognized for university study at Kiel University.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-9",
-          "criterion_type": "target_audience",
-          "criterion_label": "Eligible study routes",
-          "requirement_text": "First degrees, second degrees, supplementary degree programmes and Master's programmes are generally eligible.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-10",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Other merit-based funding",
-          "requirement_text": "Applicants who already receive merit-based financial support exceeding €30 per month are not eligible for this funding period. The provider says this depends on the amount and type of funding.",
-          "is_mandatory": true,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-11",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Application period",
-          "requirement_text": "The 2026/2027 application deadline has passed. The provider says the 2027/2028 deadline will be published at the beginning of 2027; no exact future deadline is confirmed yet.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-12",
-          "criterion_type": "required_documents",
-          "criterion_label": "Application documents",
-          "requirement_text": "Prepare a curriculum vitae and a motivation letter. The provider also requests a university entrance qualification certificate; additional certificates and evidence are submitted when applicable.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-13",
-          "criterion_type": "selection_criteria",
-          "criterion_label": "Additional selection factors",
-          "requirement_text": "The selection process also views recent achievements, awards or prizes, vocational training, internships or voluntary service lasting at least two months, and current extracurricular or non-academic involvement favorably. These are selection factors, not universal mandatory eligibility requirements.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "id": "220929035778491-14",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Software Challenge route",
-          "requirement_text": "Applicants using the Software Challenge route for Computer Science must submit the Software Challenge scholarship certificate and a recommendation letter from a teacher, tutor or the programme's sponsoring association.",
-          "is_mandatory": false,
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "September 9th, 2026",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
           "field_name": "application_url",
           "evidence_text": "https://uni-kiel-stipendien.aptecloud.valucon.de/datenabfrage/dstip-2026",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "You will receive €300 per month for a period of one year. Half of the funding comes from donors and half from the Austrian Federal Ministry for Digital and Economic Affairs (BMFTR).",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
           "field_name": "description",
-          "evidence_text": "Application process: The application deadline for the Germany Scholarship 2026/2027 has passed. The application deadline for the 2027/2028 scholarship will be published here at the beginning of 2027.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+          "evidence_text": "The application period for the Germany Scholarship 2027/2028 at CAU Kiel",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants must meet Kiel University's admission requirements and either be preparing to start a programme at Kiel University or already be enrolled there. The scholarship is linked to studying at Kiel University.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month for 12 months, funded equally by the German Federal Ministry for Research, Technology and Space (BMFTR) and by foundations, companies, and private donors.",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "A foreign university entrance qualification is acceptable when it is recognized for university study at Kiel University.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+          "field_name": "application_schedule_text",
+          "evidence_text": "The next application window opens on July 1, 2027 and closes on August 1, 2027. This is the 2027/2028 Germany Scholarship application period at CAU Kiel.",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "First degrees, second degrees, supplementary degree programmes and Master's programmes are generally eligible.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+          "field_name": "application_status",
+          "evidence_text": "The next application window opens on July 1, 2027 and closes on August 1, 2027. This is the 2027/2028 Germany Scholarship application period at CAU Kiel.",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants who already receive merit-based financial support exceeding €30 per month are not eligible for this funding period. The provider says this depends on the amount and type of funding.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The 2026/2027 application deadline has passed. The provider says the 2027/2028 deadline will be published at the beginning of 2027; no exact future deadline is confirmed yet.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Prepare a curriculum vitae and a motivation letter. The provider also requests a university entrance qualification certificate; additional certificates and evidence are submitted when applicable.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The selection process also views recent achievements, awards or prizes, vocational training, internships or voluntary service lasting at least two months, and current extracurricular or non-academic involvement favorably. These are selection factors, not universal mandatory eligibility requirements.",
-          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants using the Software Challenge route for Computer Science must submit the Software Challenge scholarship certificate and a recommendation letter from a teacher, tutor or the programme's sponsoring association.",
+          "field_name": "additional_eligibility",
+          "evidence_text": "Additional eligibility details scraped from https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:42.452250+00:00"
+      "last_checked_at": "2027-01-01T16:35:43.244006+00:00"
     },
     {
       "id": 208207089884473,
@@ -368,6 +142,7 @@
       "application_url": null,
       "deadline_text": "Application period in a winter semester is from 1st October till 5th of November.",
       "deadline_date": null,
+      "application_schedule_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -401,9 +176,297 @@
           "field_name": "description",
           "evidence_text": "International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS. The scholarship is available for a period of one or two months. Selection criteria include excellent academic performance, social engagement at THWS, financial need, and the expectation of successful completion within one year. Details about the application process and selection criteria can be obtained by contacting welcome[at]thws.de.",
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:33.890387+00:00"
+      "last_checked_at": "2027-01-01T16:35:41.985534+00:00"
+    },
+    {
+      "id": 215097604191481,
+      "title": "Deutschlandstipendium – University of Göttingen",
+      "provider_name": "University of Göttingen – Deutschlandstipendium",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "€300 per month as a non-repayable grant for one year.",
+      "application_url": "https://ecampus.uni-goettingen.de/",
+      "deadline_text": "1–30 September 2027 for the winter semester 2027/28; the 2026–27 application round has ended.",
+      "deadline_date": "2027-09-30",
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "upcoming",
+      "applicant_category": "student",
+      "source_name": "University of Göttingen – Deutschlandstipendium",
+      "source_url": "https://uni-goettingen.de/en/218535.html",
+      "criteria": [
+        {
+          "id": "215097604191481-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "University of Göttingen study and admission",
+          "requirement_text": "Applicants must meet the admission requirements for their intended degree programme and be about to start studying at the University of Göttingen or already be enrolled there. Enrolment and a Göttingen student account are required before the application is submitted.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligible subject areas",
+          "requirement_text": "The scholarship is open to students of any subject at the University of Göttingen. Awards may be allocated separately by faculty, degree programme or subject area.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Study duration",
+          "requirement_text": "At the time of application, applicants must not have exceeded the standard period of study for the degree programme. The guideline permits an extension of up to two subject semesters for specified important reasons, subject to provider review and supporting evidence.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-3",
+          "criterion_type": "eligibility",
+          "criterion_label": "Enrolment at the start of funding",
+          "requirement_text": "Applicants must not be on a leave of absence at the beginning of the funding period. Payment also requires continued enrolment at the University of Göttingen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-4",
+          "criterion_type": "ineligibility",
+          "criterion_label": "Doctoral and exchange students",
+          "requirement_text": "Doctoral students and exchange students are not eligible for the Göttingen Deutschlandstipendium.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-5",
+          "criterion_type": "other_information",
+          "criterion_label": "Nationality and income",
+          "requirement_text": "Applicants of all nationalities may apply. The scholarship is awarded irrespective of income; financial need is not an eligibility requirement.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-6",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Academic performance",
+          "requirement_text": "Selection combines talent and academic performance. The initial academic score is calculated according to the applicant's degree type and study stage using the applicable entrance-qualification grades, degree grades and/or completed coursework. The university guideline contains separate rules by programme and semester; there is no single universal GPA cutoff for every applicant.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-7",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Achievements and engagement",
+          "requirement_text": "Additional selection factors include awards and prizes, previous professional activity or internships, and extracurricular voluntary, social, university, political or community engagement. Motivation and readiness to accept responsibility may also be considered.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-8",
+          "criterion_type": "selection_criteria",
+          "criterion_label": "Special personal circumstances",
+          "requirement_text": "The university may consider documented special personal or family circumstances as part of selection. These circumstances are sensitive and are reviewed by the provider; Scholar Path does not request or infer them for automatic matching.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-9",
+          "criterion_type": "required_documents",
+          "criterion_label": "Academic records",
+          "requirement_text": "Applicants may need to provide their university entrance qualification, passed coursework and examination records, and completed degree certificates relevant to their degree type and current study stage.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-10",
+          "criterion_type": "required_documents",
+          "criterion_label": "Achievements and engagement evidence",
+          "requirement_text": "Applicants should provide supporting evidence for any awards, prizes, previous professional activity, internships or extracurricular engagement claimed in the application. Only documented criteria can be considered.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-11",
+          "criterion_type": "required_documents",
+          "criterion_label": "Document language",
+          "requirement_text": "Documents in a language other than German or English must be submitted with a certified German translation. The university may request original evidence.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-12",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Online application and signed cover sheet",
+          "requirement_text": "Applications are submitted through the university's e Campus application portal. After submitting the online form, applicants must upload the generated signed cover sheet and all required supporting documents to the university's upload portal by the deadline. Incomplete or late applications are excluded.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-13",
+          "criterion_type": "other_information",
+          "criterion_label": "Motivation and recommendation letters",
+          "requirement_text": "The university states that a CV, motivation letter and recommendation letter are not required and are not positively considered when submitted.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-14",
+          "criterion_type": "other_information",
+          "criterion_label": "Other funding",
+          "requirement_text": "The Deutschlandstipendium can generally be received alongside BAföG. Other talent- and performance-related material funding may be restricted under the scholarship rules and must be checked with the university.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "id": "215097604191481-15",
+          "criterion_type": "other_information",
+          "criterion_label": "Funding period",
+          "requirement_text": "The scholarship is normally paid for one year, from 1 October of the award year to 30 September of the following year.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "id": "215097604191481-16",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Next application round",
+          "requirement_text": "The university's current German-language programme information gives 1–30 September 2027 as the next application period for the winter semester 2027/28. The 2026–27 round has ended; applicants should recheck the university announcement before the next call opens.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "September 30, 2026",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The Germany Scholarships at university of Göttingen, are intended to provide financial support to gifted students and applicants from all nations (irrespective of their income). The scholarship unites scholarship holders of all faculties, alumni and sponsors of the University of Göttingen. Please make sure to read the scholarship guidelines and the FAQ! Current information The 2026–2027 application round for the Deutschlandstipendium has ended. The next application period with a complete digital application process will be held from 1st September 2026 to 30th September 2027. Who can apply? All students regularly enrolled at the University of Göttingen can apply. However, doctoral students and exchange students are excluded. Applicants who are not yet enrolled at the University of Göttingen must be enrolled and have a student account before applying for a Deutschlandstipendium. BAföG recipients can also be supported by the Deutschlandstipendium, since BAföG and the Deutschlandstipendium can generally be claimed simultaneously without deductions. Previous scholarship holders can reapply for a Deutschlandstipendium at the end of the one-year award period. Doctoral/phd students and exc",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The Germany Scholarships at university of Göttingen, are intended to provide financial support to gifted students and applicants from all nations (irrespective of their income). The scholarship unites scholarship holders of all faculties, alumni and sponsors of the University of Göttingen. Please make sure to read the scholarship guidelines and the FAQ! Current information The 2026–2027 application round for the Deutschlandstipendium has ended. The next application period with a complete digital application process will be held from 1st September 2026 to 30th September 2027. Who can apply? All students regularly enrolled at the University of Göttingen can apply. However, doctoral students and exchange students are excluded. Applicants who are not yet enrolled at the University of Göttingen must be enrolled and have a student account before applying for a Deutschlandstipendium. BAföG recipients can also be supported by the Deutschlandstipendium, since BAföG and the Deutschlandstipendium can generally be claimed simultaneously without deductions. Previous scholarship holders can reapply for a Deutschlandstipendium at the end of the one-year award period. Doctoral/phd students and exc",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants must meet the admission requirements for their intended degree programme and be about to start studying at the University of Göttingen or already be enrolled there. Enrolment and a Göttingen student account are required before the application is submitted.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The scholarship is open to students of any subject at the University of Göttingen. Awards may be allocated separately by faculty, degree programme or subject area.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "At the time of application, applicants must not have exceeded the standard period of study for the degree programme. The guideline permits an extension of up to two subject semesters for specified important reasons, subject to provider review and supporting evidence.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants must not be on a leave of absence at the beginning of the funding period. Payment also requires continued enrolment at the University of Göttingen.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Doctoral students and exchange students are not eligible for the Göttingen Deutschlandstipendium.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants of all nationalities may apply. The scholarship is awarded irrespective of income; financial need is not an eligibility requirement.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Selection combines talent and academic performance. The initial academic score is calculated according to the applicant's degree type and study stage using the applicable entrance-qualification grades, degree grades and/or completed coursework. The university guideline contains separate rules by programme and semester; there is no single universal GPA cutoff for every applicant.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Additional selection factors include awards and prizes, previous professional activity or internships, and extracurricular voluntary, social, university, political or community engagement. Motivation and readiness to accept responsibility may also be considered.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The university may consider documented special personal or family circumstances as part of selection. These circumstances are sensitive and are reviewed by the provider; Scholar Path does not request or infer them for automatic matching.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants may need to provide their university entrance qualification, passed coursework and examination records, and completed degree certificates relevant to their degree type and current study stage.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants should provide supporting evidence for any awards, prizes, previous professional activity, internships or extracurricular engagement claimed in the application. Only documented criteria can be considered.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Documents in a language other than German or English must be submitted with a certified German translation. The university may request original evidence.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applications are submitted through the university's e Campus application portal. After submitting the online form, applicants must upload the generated signed cover sheet and all required supporting documents to the university's upload portal by the deadline. Incomplete or late applications are excluded.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The university states that a CV, motivation letter and recommendation letter are not required and are not positively considered when submitted.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The Deutschlandstipendium can generally be received alongside BAföG. Other talent- and performance-related material funding may be restricted under the scholarship rules and must be checked with the university.",
+          "evidence_url": "https://www.uni-goettingen.de/de/document/download/b65629c7b10e4a6216bc47550a07878f-en.pdf/Richtlinie%20zum%20Deutschlandstipendium_Fassung%20vom%2020.08.2025%20-%20EN.pdf"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month as a non-repayable grant for one year.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "1–30 September 2027 for the winter semester 2027/28; the 2026–27 application round has ended.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "deadline_date",
+          "evidence_text": "2027-09-30",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "application_url",
+          "evidence_text": "https://ecampus.uni-goettingen.de/",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "application_status",
+          "evidence_text": "upcoming",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The scholarship is normally paid for one year, from 1 October of the award year to 30 September of the following year.",
+          "evidence_url": "https://uni-goettingen.de/en/218535.html"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The university's current German-language programme information gives 1–30 September 2027 as the next application period for the winter semester 2027/28. The 2026–27 round has ended; applicants should recheck the university announcement before the next call opens.",
+          "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:36:05.785146+00:00"
     },
     {
       "id": 4404470340073,
@@ -415,6 +478,7 @@
       "application_url": null,
       "deadline_text": "1–30 September 2026 (the 2026 application window has closed).",
       "deadline_date": "2026-09-30",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "student",
@@ -548,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:39.963667+00:00"
+      "last_checked_at": "2027-01-01T16:35:54.487302+00:00"
     },
     {
       "id": 137796234402447,
@@ -560,6 +624,7 @@
       "application_url": null,
       "deadline_text": "We are pleased to offer, for the first time, scholarships for exceptional commitment alongside the prestigious DAAD Award for outstanding achievements by international students. These two funding opportunities showcase the diversity of our international student community. They also honor your valuable contributions to both academic and social life at our university. DAAD-Award 2026 for international students Objectives and Selection Criteria The DAAD Award aims to recognize and promote outstanding academic performance and exceptional social engagement by international students at our university. The award is given to students who: have demonstrated remarkable societal or intercultural engagement, preferably in Göttingen and at our university. have excelled in their studies. have shown a strong commitment to the university and the community. are enrolled in a regular degree program at the University of Göttingen (not as a guest or exchange student). are in an advanced stage of their studies, at least in their 2nd or 3rd year of undergraduate studies, or at least in the 2nd semester of a master's program, and are still enrolled by the end of December 2026. The award may also be given",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -608,374 +673,466 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:57.403756+00:00"
+      "last_checked_at": "2027-01-01T16:36:31.209808+00:00"
     },
     {
-      "id": 22115638093362,
+      "id": 18174920362636,
       "title": "Deutschlandstipendium Scholarships",
       "provider_name": "University of Tübingen – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": "€300 per month for one year.",
+      "funding_summary": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
       "application_url": null,
-      "deadline_text": "1–30 November 2026 (applications close on 30 November 2026).",
+      "deadline_text": "30.11.2026",
       "deadline_date": "2026-11-30",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
       "source_name": "University of Tübingen – Deutschlandstipendium",
-      "source_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+      "source_url": "https://uni-tuebingen.de/en/21268",
       "criteria": [
         {
-          "id": "22115638093362-0",
+          "id": "18174920362636-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Students in their second semester (Start So Se 2026 or earlier) who have obtained outstanding results during their studies (average grade of studies to date 1.40 or better, in Law: at least 9 points).",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-1",
+          "id": "18174920362636-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "You must document your performance with a current transcript of records from the examinations office (showing the calculated grade point average and the ECTS credits earned, as well as a stamp and signature) for the major with which you are applying.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-2",
+          "id": "18174920362636-2",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "For the Bachelor of Education program, the Transcript of Records must also include the grade point average and ECTS credits earned for the additional major.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-3",
+          "id": "18174920362636-3",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "As a student of Law , you must hand in a current transcript of records with a calculated average grade, but without stamp or signature of the examinations office.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-4",
+          "id": "18174920362636-4",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Students doing higher degrees (Master): You must show an average grade of 1.40 or better in your first degree (e.g. Bachelor).",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-5",
+          "id": "18174920362636-5",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "If you have already completed coursework in higher semesters, you must also submit a current Transcript of Records from the relevant examinations office showing the calculated grade point average and the ECTS credits earned, along with an official stamp and signature, for the major in which you are applying.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-6",
+          "id": "18174920362636-6",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "For the Master of Education program, the average grade and ECTS credits earned for the other major must also be listed on the Transcript of Records as additional academic achievements.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-7",
+          "id": "18174920362636-7",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Special case 1: Students of the medicine program submit the following proofs: Preclinical student: in the first semester a university entrance qualification (Abitur) in an advanced semester a grade overview of the preclinical study section (without grades) and Abitur The grade overview for preclinical students is available upon request from the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: irene.haag spam prevention @med.uni-tuebingen.de Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better) Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better) The grade overview for clinicians can be obtained by submitting a request to the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre): studienabschnitt.klinik spam prevention @med.uni-tuebingen.de",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-8",
+          "id": "18174920362636-8",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-9",
+          "id": "18174920362636-9",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-10",
+          "id": "18174920362636-10",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Special case 2: Students of the dentistry program submit the following proofs: According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0) According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-11",
+          "id": "18174920362636-11",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-12",
+          "id": "18174920362636-12",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-13",
+          "id": "18174920362636-13",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-14",
+          "id": "18174920362636-14",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-15",
+          "id": "18174920362636-15",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-16",
+          "id": "18174920362636-16",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-17",
+          "id": "18174920362636-17",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 2nd semester on: pre-Physicum (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-18",
+          "id": "18174920362636-18",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 5th semester on: Physicum (must have the grade 1.0)",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-19",
+          "id": "18174920362636-19",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "The transcript must not be older than October 15 of the current year and must bear a grade point average (Zählkonto) , a stamp and a signature from the examination office.",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "22115638093362-20",
+          "id": "18174920362636-20",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Applicants with a foreign high school diploma (university entrance qualification) or a foreign bachelor's degree must submit their certificate for conversion to the German grading system to the following email address: study spam prevention @uni-tuebingen.de .",
           "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-21",
-          "criterion_type": "category_i_eligibility",
-          "criterion_label": "First-semester applicants",
-          "requirement_text": "Students beginning their first semester in winter semester 2026/27 must be enrolled in their major degree programme at the University of Tübingen and have a German university-entrance qualification average of 1.40 or better.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-22",
-          "criterion_type": "category_ii_eligibility",
-          "criterion_label": "Continuing students",
-          "requirement_text": "Students from their second semester onward must have a current average grade of 1.40 or better in their studies to date; Law students may qualify with at least 9 points. The required transcript must show the calculated average and earned ECTS credits.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-23",
-          "criterion_type": "category_iii_eligibility",
-          "criterion_label": "Master's applicants",
-          "requirement_text": "Master's applicants must have achieved an average grade of 1.40 or better in their first degree. Applicants who have already completed coursework in the Master's programme must also provide a current official transcript showing the grade average and ECTS credits.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-24",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Foreign qualifications",
-          "requirement_text": "Applicants with foreign university-entrance or Bachelor's qualifications must have their grades converted to the German grading system. The university states that applications using an unconverted foreign average grade will not be considered.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-25",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Excluded study categories",
-          "requirement_text": "The scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at Leibniz Kolleg, guest students.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-26",
-          "criterion_type": "other_information",
-          "criterion_label": "Funding amount and duration",
-          "requirement_text": "The scholarship provides €300 per month for one year at a time. Funding is independent of income and can be combined with BAföG; the maximum funding period is generally tied to the standard period of study.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-27",
-          "criterion_type": "application_requirements",
-          "criterion_label": "2027 funding round",
-          "requirement_text": "The application period for summer semester 2027 and winter semester 2027/28 is 1–30 November 2026. Applications are submitted through the university's online portal.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-28",
-          "criterion_type": "selection_criteria",
-          "criterion_label": "Additional selection factors",
-          "requirement_text": "Awards, special achievements, long-term extracurricular activity and voluntary work may strengthen an application. Personal or family circumstances may also be considered by the university, but are not universal mandatory requirements and are not collected by the matcher.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-29",
-          "criterion_type": "required_documents",
-          "criterion_label": "Transcript validity",
-          "requirement_text": "The current transcript must show the calculated grade average and ECTS credits and carry the examination office's stamp and signature. The university says it must not be older than 15 October of the application year.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-30",
-          "criterion_type": "other_information",
-          "criterion_label": "Medicine and dentistry evidence routes",
-          "requirement_text": "Medicine and dentistry applicants have programme-stage-specific evidence rules. Medicine applicants submit the relevant preclinical grade overview or a Physikum/clinical-section grade average of 1.40 or better. Dentistry applicants follow separate evidence rules under the applicable examination regulations, including grade 1.0 thresholds at specified examination stages. Applicants should check the current university instructions for the exact stage-specific document.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "id": "22115638093362-31",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Application administration",
-          "requirement_text": "The university asks applicants to provide a tax identification number in the online application. This is an application-administration detail and is not collected in the Scholar Path profile.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
       "evidence": [
         {
           "field_name": "deadline_text",
           "evidence_text": "30.11.2026",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
           "field_name": "funding_summary",
           "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
           "field_name": "description",
           "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:36:09.827677+00:00"
+    },
+    {
+      "id": 240963514416358,
+      "title": "DAAD STIBET Study Completion Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Study Completion Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171631",
+      "criteria": [
+        {
+          "id": "240963514416358-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Students beginning their first semester in winter semester 2026/27 must be enrolled in their major degree programme at the University of Tübingen and have a German university-entrance qualification average of 1.40 or better.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "id": "240963514416358-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Students from their second semester onward must have a current average grade of 1.40 or better in their studies to date; Law students may qualify with at least 9 points. The required transcript must show the calculated average and earned ECTS credits.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "id": "240963514416358-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Recommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Master's applicants must have achieved an average grade of 1.40 or better in their first degree. Applicants who have already completed coursework in the Master's programme must also provide a current official transcript showing the grade average and ECTS credits.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "id": "240963514416358-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants with foreign university-entrance or Bachelor's qualifications must have their grades converted to the German grading system. The university states that applications using an unconverted foreign average grade will not be considered.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
+          "id": "240963514416358-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        }
+      ],
+      "evidence": [
         {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at Leibniz Kolleg, guest students.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis\nRecommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
           "field_name": "funding_summary",
-          "evidence_text": "€300 per month for one year.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship provides €300 per month for one year at a time. Funding is independent of income and can be combined with BAföG; the maximum funding period is generally tied to the standard period of study.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "field_name": "description",
+          "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "field_name": "deadline_text",
-          "evidence_text": "1–30 November 2026 (applications close on 30 November 2026).",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "deadline_date",
-          "evidence_text": "2026-11-30",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "application_status",
-          "evidence_text": "closed",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The application period for summer semester 2027 and winter semester 2027/28 is 1–30 November 2026. Applications are submitted through the university's online portal.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Awards, special achievements, long-term extracurricular activity and voluntary work may strengthen an application. Personal or family circumstances may also be considered by the university, but are not universal mandatory requirements and are not collected by the matcher.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The current transcript must show the calculated grade average and ECTS credits and carry the examination office's stamp and signature. The university says it must not be older than 15 October of the application year.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Medicine and dentistry applicants have programme-stage-specific evidence rules. Medicine applicants submit the relevant preclinical grade overview or a Physikum/clinical-section grade average of 1.40 or better. Dentistry applicants follow separate evidence rules under the applicable examination regulations, including grade 1.0 thresholds at specified examination stages. Applicants should check the current university instructions for the exact stage-specific document.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The university asks applicants to provide a tax identification number in the online application. This is an application-administration detail and is not collected in the Scholar Path profile.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:50.912116+00:00"
+      "last_checked_at": "2027-01-01T16:35:48.409953+00:00"
+    },
+    {
+      "id": 45207014056200,
+      "title": "DAAD STIBET Engagement Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Engagement Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171637",
+      "criteria": [
+        {
+          "id": "45207014056200-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Information on voluntary or social engagement Any additional information you would like to share",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Proof of outstanding engagement in the international context of this university",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "id": "45207014056200-4",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Information on voluntary or social engagement Any additional information you would like to share\nProof of outstanding engagement in the international context of this university\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:35:47.606833+00:00"
+    },
+    {
+      "id": 63768589484046,
+      "title": "DAAD STIBET Equal Opportunity Grant",
+      "provider_name": "University of Tübingen",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
+      "source_url": "https://uni-tuebingen.de/en/273324#c2171646",
+      "criteria": [
+        {
+          "id": "63768589484046-0",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Current enrollment certificate",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-1",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement)",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-2",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Proof of special circumstances which require financial compensation For example: Medical certificate on disability or chronic illness with a description of the associated financial burden (if applicable, also confirmation that these expenses cannot be covered by a third party such as health insurance) Documents for a comprehensible explanation of the necessity of increased expenses due to special circumstances",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-3",
+          "criterion_type": "required_documents",
+          "criterion_label": "Required Documents",
+          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-4",
+          "criterion_type": "target_audience",
+          "criterion_label": "Target audience",
+          "requirement_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses.",
+          "is_mandatory": false,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "id": "63768589484046-5",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
+          "is_mandatory": true,
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "required_documents",
+          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement)\nProof of special circumstances which require financial compensation For example: Medical certificate on disability or chronic illness with a description of the associated financial burden (if applicable, also confirmation that these expenses cannot be covered by a third party such as health insurance) Documents for a comprehensible explanation of the necessity of increased expenses due to special circumstances\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:36:02.892183+00:00"
     },
     {
       "id": 110708658473706,
@@ -983,10 +1140,11 @@
       "provider_name": "Heinrich Böll Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "International graduate scholarships: €992 per month base stipend, with a health-insurance allowance of up to €100 per month and other eligible supplements. International doctoral scholarships: €1,500 per month, with possible mobility, health-insurance and family allowances.",
       "application_url": null,
       "deadline_text": "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027\nThe online application portal opens on January 15, 2027, and closes on March 1, 2027.",
       "deadline_date": "2027-03-01",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "student",
@@ -1046,9 +1204,14 @@
           "field_name": "description",
           "evidence_text": "Heinrich Böll Foundation Scholarship Department Schumannstraße 8, 10117 Berlin, Germany T +49 (0) 30 285 34-400 F +49 (0) 30 285 34-409 E studienwerk@boell.de www.boell.de/studienwerk",
           "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "International graduate scholarships: €992 per month base stipend, with a health-insurance allowance of up to €100 per month and other eligible supplements. International doctoral scholarships: €1,500 per month, with possible mobility, health-insurance and family allowances.",
+          "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:32.790468+00:00"
+      "last_checked_at": "2027-01-01T16:35:40.798816+00:00"
     },
     {
       "id": 235480691462395,
@@ -1060,6 +1223,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1175,7 +1339,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:35.174067+00:00"
+      "last_checked_at": "2027-01-01T16:35:50.127483+00:00"
     },
     {
       "id": 244762717886592,
@@ -1187,6 +1351,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1302,7 +1467,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:37.166669+00:00"
+      "last_checked_at": "2027-01-01T16:36:00.608039+00:00"
     },
     {
       "id": 133697754692079,
@@ -1310,10 +1475,11 @@
       "provider_name": "Friedrich Ebert Foundation – Study Funding",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "€300 per month education allowance. School-based trainees without training pay may also qualify for additional BAföG-based support.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1366,20 +1532,26 @@
           "field_name": "description",
           "evidence_text": "Wir beteiligen uns an dem Projekt „Begabte Auszubildende und Fachkräfte in der Förderung der Begabtenförderungswerke ( BAFF )“ des Bundesministeriums für Forschung, Technologie und Raumfahrt ( BMFTR ). Damit öffnen wir die Begabtenförderung der FES für Auszubildende - hier geht es zu unserem Flyer .",
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month education allowance. School-based trainees without training pay may also qualify for additional BAföG-based support.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:34.360601+00:00"
+      "last_checked_at": "2027-01-01T16:35:49.630026+00:00"
     },
     {
-      "id": 16234721855676,
-      "title": "Scholarships for doctoral students",
+      "id": 230811351145759,
+      "title": "Friedrich Naumann Foundation Doctoral Scholarship",
       "provider_name": "Friedrich Naumann Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Doctoral support is up to €1,200 per month, with a €100 monthly research-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -1387,7 +1559,7 @@
       "source_url": "https://www.freiheit.org/scholarships-for-doctoral-students",
       "criteria": [
         {
-          "id": "16234721855676-0",
+          "id": "230811351145759-0",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates in human medicine and dentistry",
@@ -1395,7 +1567,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-1",
+          "id": "230811351145759-1",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postdoctoral programmes",
@@ -1403,7 +1575,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-2",
+          "id": "230811351145759-2",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postgraduate courses",
@@ -1411,7 +1583,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-3",
+          "id": "230811351145759-3",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates during the final phase",
@@ -1419,7 +1591,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-4",
+          "id": "230811351145759-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Projects (printing subsidies, travel subsidies, etc.).",
@@ -1427,7 +1599,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-5",
+          "id": "230811351145759-5",
           "criterion_type": "eligibility",
           "criterion_label": "Eligible applicant group",
           "requirement_text": "around 150 doctoral students from all disciplines annually who are working on a convincing and innovative research project and have been admitted to a doctoral programme at a university",
@@ -1447,23 +1619,34 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
+          "field_name": "funding_summary",
+          "evidence_text": "Doctoral support is up to €1,200 per month, with a €100 monthly research-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
+          "evidence_url": "https://www.freiheit.org/faq"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
+          "evidence_url": "https://www.freiheit.org/selection-process-0"
+        },
+        {
           "field_name": "application_status",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:36.110826+00:00"
+      "last_checked_at": "2027-01-01T16:35:46.787552+00:00"
     },
     {
-      "id": 152314528669486,
-      "title": "Student scholarships",
+      "id": 53999156797771,
+      "title": "Friedrich Naumann Foundation Student Scholarship",
       "provider_name": "Friedrich Naumann Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Student support is up to €934 per month, plus a €300 monthly study-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -1471,7 +1654,7 @@
       "source_url": "https://www.freiheit.org/student-scholarships",
       "criteria": [
         {
-          "id": "152314528669486-0",
+          "id": "53999156797771-0",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Second degrees",
@@ -1479,7 +1662,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-1",
+          "id": "53999156797771-1",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Part-time degrees",
@@ -1487,7 +1670,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-2",
+          "id": "53999156797771-2",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Distance learning courses that are not completed full-time",
@@ -1495,7 +1678,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-3",
+          "id": "53999156797771-3",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Advanced and supplementary degree courses",
@@ -1503,7 +1686,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-4",
+          "id": "53999156797771-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Bachelor programmes for foreign, non-EU students",
@@ -1511,7 +1694,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-5",
+          "id": "53999156797771-5",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Studies during their final phase (the minimum funding period is 2 semesters when starting the scholarship)",
@@ -1519,7 +1702,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-6",
+          "id": "53999156797771-6",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Any type of project (internships, language courses, travel subsidies, etc.)",
@@ -1527,7 +1710,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-7",
+          "id": "53999156797771-7",
           "criterion_type": "eligibility",
           "criterion_label": "Eligible applicant group",
           "requirement_text": "German and foreign students who study full-time at state or state-recognized universities and technical colleges",
@@ -1535,7 +1718,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-8",
+          "id": "53999156797771-8",
           "criterion_type": "selection_criteria",
           "criterion_label": "Selection preferences",
           "requirement_text": "good to very good grades or academic achievements, are you interested in politics, are you committed and have a liberal, cosmopolitan attitude?",
@@ -1555,12 +1738,22 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
+          "field_name": "funding_summary",
+          "evidence_text": "Student support is up to €934 per month, plus a €300 monthly study-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
+          "evidence_url": "https://www.freiheit.org/faq"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
+          "evidence_url": "https://www.freiheit.org/selection-process-0"
+        },
+        {
           "field_name": "application_status",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:35.949732+00:00"
+      "last_checked_at": "2027-01-01T16:35:47.070747+00:00"
     },
     {
       "id": 183767876204310,
@@ -1568,10 +1761,11 @@
       "provider_name": "Freie Universität Berlin – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "€300 per month for at least two semesters, with funding normally starting in October. Half is provided by the Federal Government and half by a private sponsor.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -1644,9 +1838,14 @@
           "field_name": "eligibility",
           "evidence_text": "The scholarship provides €300 per month. The programme page states a minimum funding period of two semesters starting in October; extensions are possible.",
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month for at least two semesters, with funding normally starting in October. Half is provided by the Federal Government and half by a private sponsor.",
+          "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:49.911264+00:00"
+      "last_checked_at": "2027-01-01T16:35:51.804058+00:00"
     },
     {
       "id": 246642645314692,
@@ -1658,6 +1857,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1685,7 +1885,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:01:02.519817+00:00",
+      "last_checked_at": "2027-01-01T16:36:07.585617+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1700,6 +1900,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1919,7 +2120,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:49.830641+00:00"
+      "last_checked_at": "2027-01-01T16:35:51.448176+00:00"
     },
     {
       "id": 272050856768148,
@@ -1931,6 +2132,7 @@
       "application_url": null,
       "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
       "deadline_date": "2026-06-15",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
@@ -2000,7 +2202,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:49.448601+00:00"
+      "last_checked_at": "2027-01-01T16:35:55.928842+00:00"
     },
     {
       "id": 59045265391284,
@@ -2012,6 +2214,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2058,7 +2261,122 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:50.261764+00:00"
+      "last_checked_at": "2027-01-01T16:35:56.520271+00:00"
+    },
+    {
+      "id": 176339083247031,
+      "title": "Humboldt Research Fellowship",
+      "provider_name": "Alexander von Humboldt Foundation",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Postdoctoral researchers: €3,000 per month plus additional benefits for 6–24 months. Experienced researchers: €3,600 per month plus additional benefits for 6–18 months.",
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": "The next application call opens on 15 March 2027. This is an opening date, not a closing deadline. The Foundation expects to publish the updated application procedure and timeline in February 2027.",
+      "status": "unverified",
+      "application_status": "upcoming",
+      "applicant_category": "professional",
+      "source_name": "Alexander von Humboldt Foundation – Funding",
+      "source_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+      "criteria": [
+        {
+          "id": "176339083247031-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "Career stage and nationality",
+          "requirement_text": "The programme is for postdoctoral and experienced researchers from all countries excluding Germany.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Postdoctoral career window",
+          "requirement_text": "Postdoctoral applicants should have completed their doctorate within the last four years, or be completing it before the selection meeting and be able to provide a written summary of their findings.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Postdoctoral publications",
+          "requirement_text": "Postdoctoral applicants must have publications in academic journals and by publishing houses that are reviewed according to international standards.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-3",
+          "criterion_type": "study_level",
+          "criterion_label": "Experienced researcher career window",
+          "requirement_text": "Experienced researcher applicants should have completed their doctorate within the last twelve years.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-4",
+          "criterion_type": "eligibility",
+          "criterion_label": "Experienced researcher profile",
+          "requirement_text": "Experienced researchers need an extensive publication record, including important papers in which they acted as thematic lead, and a leadership role commensurate with their career level.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-5",
+          "criterion_type": "other_information",
+          "criterion_label": "Research stay",
+          "requirement_text": "The fellowship supports a 6–24 month research stay in Germany for postdoctoral researchers. The experienced-researcher route publishes a 6–18 month duration.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "The Humboldt Research Fellowship supports postdoctoral and experienced researchers from countries other than Germany to conduct a research stay in Germany.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The programme is for postdoctoral and experienced researchers from all countries excluding Germany.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Postdoctoral applicants should have completed their doctorate within the last four years, or be completing it before the selection meeting and be able to provide a written summary of their findings.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Postdoctoral applicants must have publications in academic journals and by publishing houses that are reviewed according to international standards.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Experienced researcher applicants should have completed their doctorate within the last twelve years.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Experienced researchers need an extensive publication record, including important papers in which they acted as thematic lead, and a leadership role commensurate with their career level.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The fellowship supports a 6–24 month research stay in Germany for postdoctoral researchers. The experienced-researcher route publishes a 6–18 month duration.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Postdoctoral researchers: €3,000 per month plus additional benefits for 6–24 months. Experienced researchers: €3,600 per month plus additional benefits for 6–18 months.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The next application call opens on 15 March 2027. This is an opening date, not a closing deadline. The Foundation expects to publish the updated application procedure and timeline in February 2027.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        }
+      ],
+      "last_checked_at": "2027-01-01T16:35:39.869364+00:00"
     },
     {
       "id": 51469758546366,
@@ -2070,6 +2388,7 @@
       "application_url": "https://www.kaad.de/en/scholarship-application",
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -2150,7 +2469,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:33.065112+00:00"
+      "last_checked_at": "2027-01-01T16:35:40.098545+00:00"
     },
     {
       "id": 72548574925371,
@@ -2162,6 +2481,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2261,7 +2581,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:32.931511+00:00"
+      "last_checked_at": "2027-01-01T16:35:40.350167+00:00"
     },
     {
       "id": 64942442280833,
@@ -2273,6 +2593,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2378,81 +2699,10 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:43.361902+00:00",
+      "last_checked_at": "2027-01-01T16:35:50.888114+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
-    },
-    {
-      "id": 110778418819440,
-      "title": "Stipendien - Faculty of Medicine",
-      "provider_name": "University of Würzburg – Amend Medical Scholarship",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": null,
-      "application_url": null,
-      "deadline_text": null,
-      "deadline_date": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "University of Würzburg – Amend Medical Scholarship",
-      "source_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
-      "criteria": [
-        {
-          "id": "110778418819440-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "In einem der ersten Schritte sollten sich Interessenten überlegen und überprüfen, welches Land und welche Hochschulen aufgrund der eigenen Sprachkenntnisse für den geplanten Besuch besonders geeignet sind.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        },
-        {
-          "id": "110778418819440-1",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Auch wenn manche unserer Partneruniversitäten zu Abstrichen bereit sind, sollten Sie bedenken, dass Sie als Medizinstudierende vor Ort mit vor allem in den Kursen der höheren Semester mit Patienten kommunizieren müssen.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        },
-        {
-          "id": "110778418819440-2",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "ERASMUS+ Online Linguistic Support (OLS) Seit 2015 müssen alle bereits ausgewählten ERASMUS-Studierenden einen verpflichtenden Online-Einstufungstest zur Überprüfung ihrer Sprachkenntnisse in der Arbeitssprache absolvieren.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        },
-        {
-          "id": "110778418819440-3",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Im Anschluss an den Online-Einstufungstest wird ein (an das entsprechende Sprachniveau angepasster) Online-Sprachkurs zur Verfügung gestellt.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        },
-        {
-          "id": "110778418819440-4",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Seit 2015 müssen alle bereits ausgewählten ERASMUS-Studierenden einen verpflichtenden Online-Einstufungstest zur Überprüfung ihrer Sprachkenntnisse in der Arbeitssprache absolvieren.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "description",
-          "evidence_text": "Unter dem folgenden Link finden Sie die Informationsplatfform zu Fördermöglichkeiten für Medizinstudierende und Ärztinnen und Ärzte in Bayern.",
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/"
-        },
-        {
-          "field_name": "additional_eligibility",
-          "evidence_text": "Additional eligibility details scraped from https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
-          "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T13:00:47.810527+00:00"
     },
     {
       "id": 26587694336730,
@@ -2460,10 +2710,11 @@
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "All Lux like Ausbildung scholarship holders receive a €300 per month education-cost allowance. Eligible school-based trainees may also apply for additional substitute benefits calculated using current BAföG rates.",
       "application_url": null,
       "deadline_text": "Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
       "deadline_date": "2026-04-01",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
@@ -2521,9 +2772,14 @@
           "field_name": "description",
           "evidence_text": "Finanzielle Förderung + starkes Begleitprogramm für Auszubildende. Für Azubis mit sozialem/politischem Engagement. Jetzt über Stipendien für die berufliche Ausbildung informieren und online bewerben!",
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "All Lux like Ausbildung scholarship holders receive a €300 per month education-cost allowance. Eligible school-based trainees may also apply for additional substitute benefits calculated using current BAföG rates.",
+          "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:34.663889+00:00"
+      "last_checked_at": "2027-01-01T16:35:58.685803+00:00"
     },
     {
       "id": 220001241031910,
@@ -2531,10 +2787,11 @@
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "For international doctoral candidates, the current base scholarship is €1,500 per month, plus a €100 mobility allowance and €20 flat-rate additional benefit. Domestic doctoral funding is currently €1,650 per month; a €100 research-cost allowance and other supplements may apply.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2627,9 +2884,14 @@
           "field_name": "description",
           "evidence_text": "Um ein Promotionsstipendium können sich in- und ausländische Promovierende aller Fachrichtungen mit Ausnahme der medizinische Fachrichtungen - bewerben. Es existieren für Doktorand*innen unterschiedliche Stipendienprogramme, die sich in den Voraussetzungen unterscheiden. Sie können sich nur für ein Stipendienprogramm bewerben! Wir erwarten von allen Bewerber*innen ein ausgeprägtes Engagement im Sinne der Rosa-Luxemburg-Stiftung sowie einen hervorragenden Studienabschluss.",
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "For international doctoral candidates, the current base scholarship is €1,500 per month, plus a €100 mobility allowance and €20 flat-rate additional benefit. Domestic doctoral funding is currently €1,650 per month; a €100 research-cost allowance and other supplements may apply.",
+          "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:35.498134+00:00"
+      "last_checked_at": "2027-01-01T16:35:43.834536+00:00"
     },
     {
       "id": 255622511252811,
@@ -2637,10 +2899,11 @@
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "For international students, the current base scholarship is €992 per month, with possible supplements. Domestic study funding is income-dependent and BAföG-based; a €300 monthly study-cost allowance may also be available.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2749,9 +3012,14 @@
           "field_name": "description",
           "evidence_text": "Um ein Studienstipendium der Rosa-Luxemburg-Stiftung können sich inländische und ausländische Studierende aller Fächer bewerben. Es gibt unterschiedliche Stipendienprogramme für Studierende, die sich ihren Voraussetzungen unterscheiden. Sie können sich jedoch nur für ein Stipendien bewerben! Wir erwarten von allen Bewerber*innen ein ausgeprägtes Engagement im Sinne der Rosa-Luxemburg-Stiftung sowie sehr gute fachliche Leistungen.",
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "For international students, the current base scholarship is €992 per month, with possible supplements. Domestic study funding is income-dependent and BAföG-based; a €300 monthly study-cost allowance may also be available.",
+          "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:36.549319+00:00"
+      "last_checked_at": "2027-01-01T16:35:42.786429+00:00"
     },
     {
       "id": 2528515824260,
@@ -2763,6 +3031,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2834,7 +3103,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:33.990309+00:00"
+      "last_checked_at": "2027-01-01T16:35:41.260988+00:00"
     },
     {
       "id": 185640604294664,
@@ -2846,6 +3115,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2938,7 +3208,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:34.154762+00:00",
+      "last_checked_at": "2027-01-01T16:35:41.081888+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2953,6 +3223,7 @@
       "application_url": null,
       "deadline_text": "2–15 November 2026 (applications close on 15 November 2026).",
       "deadline_date": "2026-11-15",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "student",
@@ -3086,7 +3357,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:41.815352+00:00"
+      "last_checked_at": "2027-01-01T16:35:46.506739+00:00"
     },
     {
       "id": 249843355986752,
@@ -3098,6 +3369,7 @@
       "application_url": null,
       "deadline_text": "The funds of the Romana Schott Fund are awarded within the framework of an award procedure that takes place twice a year . The application deadline for discussion of the application at the next Equal Opportunities Commission meeting is March 31 and September 30 of each year.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3245,46 +3517,122 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:46.674342+00:00"
+      "last_checked_at": "2027-01-01T16:36:07.355012+00:00"
     },
     {
-      "id": 165630787850636,
+      "id": 42537670066505,
       "title": "SCIENTIA Scholarship Programme",
-      "provider_name": "University of Würzburg – Romana Schott Scholarship",
+      "provider_name": "University of Würzburg",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
       "application_url": null,
-      "deadline_text": "in autumn until 30 September",
-      "deadline_date": null,
+      "deadline_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
+      "deadline_date": "2027-03-31",
+      "application_schedule_text": null,
       "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "University of Würzburg – Romana Schott Scholarship",
+      "application_status": "upcoming",
+      "applicant_category": "professional",
+      "source_name": "University of Würzburg – SCIENTIA Scholarship Programme",
       "source_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
       "criteria": [
         {
-          "id": "165630787850636-0",
-          "criterion_type": "work_experience",
-          "criterion_label": "Work experience",
-          "requirement_text": "All doctoral junior researchers who can prove a close connection to JMU from the time of application until the end of the funding period (e.g. work/lab space) as well as doctoral researchers in difficult situations are eligible to apply.",
+          "id": "42537670066505-0",
+          "criterion_type": "other_information",
+          "criterion_label": "Programme purpose and applicant group",
+          "requirement_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "42537670066505-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "JMU connection for doctoral researchers",
+          "requirement_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
           "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "42537670066505-2",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Mandatory information session",
+          "requirement_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "42537670066505-3",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Additional consultation for doctoral applicants",
+          "requirement_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "42537670066505-4",
+          "criterion_type": "other_information",
+          "criterion_label": "Funding duration and amount",
+          "requirement_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "42537670066505-5",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Recurring application deadlines",
+          "requirement_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
+          "is_mandatory": false,
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "in autumn until 30 September",
+          "field_name": "description",
+          "evidence_text": "SCIENTIA supports junior female scientists at the University of Würzburg during transitional phases between career steps, including the completion of postdoctoral projects and preparation for further research funding.",
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         },
         {
-          "field_name": "description",
-          "evidence_text": "Excellent junior female scientists at JMU can apply for the SCIENTIA scholarship programme: It supports women in a transitional phase between two career steps, to initiate third-party funding, to be able to complete a post-doctoral project, etc.",
+          "field_name": "eligibility",
+          "evidence_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:58.702186+00:00"
+      "last_checked_at": "2027-01-01T16:36:04.241352+00:00"
     },
     {
       "id": 188255353631479,
@@ -3296,6 +3644,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -3474,7 +3823,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:42.655152+00:00"
+      "last_checked_at": "2027-01-01T16:36:23.532672+00:00"
     },
     {
       "id": 110106798298312,
@@ -3486,6 +3835,7 @@
       "application_url": null,
       "deadline_text": "Applications that proof the special need of a student in a higher semester (3rd semester Master, state exam or doctoral degee) may be handed in until 04 September at the Service Center Inter National Transfer.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3545,7 +3895,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:51.356266+00:00"
+      "last_checked_at": "2027-01-01T16:35:52.363146+00:00"
     },
     {
       "id": 156641729266737,
@@ -3557,6 +3907,7 @@
       "application_url": null,
       "deadline_text": "30 June for students completing their studies until 31 March (winter semester). / 15 January for students completing their studies until 30 September (summer semester).",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3597,7 +3948,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T13:00:42.767658+00:00"
+      "last_checked_at": "2027-01-01T16:35:51.670626+00:00"
     }
   ]
 }
