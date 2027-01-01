@@ -1089,8 +1089,16 @@ body{background:var(--paper);color:var(--ink)}
 :root[data-theme="dark"] .detailbtn:hover{background:#2b3b69}
 :root[data-theme="dark"] .match-stat{background:#1b2943;border-color:rgba(191,204,240,.12);color:#c4cde2}
 :root[data-theme="dark"] .match-button{background:linear-gradient(110deg,#5268df,#7485f4);color:#fff}
-:root[data-theme="dark"] .select-trigger{background:#17233d!important;border-color:rgba(191,204,240,.16)!important;color:#e9edfa}
-:root[data-theme="dark"] .select-trigger:hover{background:#263a67!important}
+:root[data-theme="dark"] button.select-trigger,
+:root[data-theme="dark"] .select-control > button.select-trigger{
+ background-color:#17233d!important;background-image:none!important;border-color:rgba(191,204,240,.16)!important;color:#e9edfa!important
+}
+:root[data-theme="dark"] button.select-trigger:hover,
+:root[data-theme="dark"] .select-control > button.select-trigger:hover,
+:root[data-theme="dark"] button.select-trigger:focus-visible,
+:root[data-theme="dark"] .select-control > button.select-trigger:focus-visible{
+ background-color:#263a67!important;border-color:#7587e2!important;color:#fff!important
+}
 :root[data-theme="dark"] .select-menu{background:#151f33;border-color:rgba(191,204,240,.15)}
 :root[data-theme="dark"] .select-option{color:#e9edfa}
 :root[data-theme="dark"] .select-option[aria-selected="true"],:root[data-theme="dark"] .select-option:hover{background:#263a67;color:#e5eaff}
