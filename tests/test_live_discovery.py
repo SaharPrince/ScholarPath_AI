@@ -840,6 +840,64 @@ class SourcePagePromotionTests(unittest.TestCase):
         )
 
 
+    def test_live_scan_limits_global_and_per_provider_concurrency(self):
+        from unittest.mock import AsyncMock, patch
+        import asyncio
+        from urllib.parse import urlparse
+        from app import live_discovery
+
+        sources = tuple(
+            {
+                "name": f"Shared provider programme {index}",
+                "official_url": f"https://shared.example/scholarships/{index}",
+                "source_type": "official_programme",
+                "country": "Germany",
+            }
+            for index in range(3)
+        ) + tuple(
+            {
+                "name": f"Independent provider {index}",
+                "official_url": f"https://provider-{index}.example/scholarships",
+                "source_type": "official_programme",
+                "country": "Germany",
+            }
+            for index in range(3)
+        )
+        active_total = 0
+        maximum_total = 0
+        active_by_host = {}
+        maximum_by_host = {}
+
+        async def fake_fetch(_client, url, allowed_source_url=None):
+            nonlocal active_total, maximum_total
+            host = urlparse(url).hostname
+            active_total += 1
+            active_by_host[host] = active_by_host.get(host, 0) + 1
+            maximum_total = max(maximum_total, active_total)
+            maximum_by_host[host] = max(
+                maximum_by_host.get(host, 0), active_by_host[host]
+            )
+            await asyncio.sleep(0.03)
+            active_total -= 1
+            active_by_host[host] -= 1
+            return "<html><body><main>No individual awards listed.</main></body></html>", None
+
+        async def run():
+            with (
+                patch.object(live_discovery, "GERMANY_SOURCES", sources),
+                patch.object(live_discovery, "MAX_CONCURRENT_REQUESTS", 4),
+                patch.object(live_discovery, "MAX_CONCURRENT_REQUESTS_PER_HOST", 2),
+                patch.object(live_discovery, "DISCOVERY_BUDGET_SECONDS", 1.0),
+                patch.object(live_discovery, "_fetch_discovery_page", new=AsyncMock(side_effect=fake_fetch)),
+                patch.object(live_discovery, "parse_scholarship_page", return_value=None),
+            ):
+                await live_discovery.discover_live_scholarships()
+
+        asyncio.run(run())
+        self.assertLessEqual(maximum_total, 4)
+        self.assertLessEqual(maximum_by_host["shared.example"], 2)
+        self.assertGreaterEqual(maximum_total, 3)
+
     def test_live_scan_report_marks_a_timed_out_source_as_partial(self):
         from unittest.mock import AsyncMock, patch
         import asyncio

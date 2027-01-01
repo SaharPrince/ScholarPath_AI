@@ -48,14 +48,14 @@ _REDIRECT_STATUSES = frozenset({300, 301, 302, 303, 307, 308})
 _RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 MAX_DAAD_INDEX_PAGES = 4
-# Keep enough connection and semaphore capacity for every source's first page
-# request to start immediately. A lower shared limit let a few slow sources
-# occupy every slot, starving fast providers such as Kiel and HAW Kiel until
-# the whole scan budget expired.
-MAX_CONCURRENT_REQUESTS = 128
+# Start each configured provider's first page promptly, but avoid flooding
+# providers that own several configured programmes. The per-host cap protects
+# those sites from bursts while the global cap keeps the full scan bounded.
+MAX_CONCURRENT_REQUESTS = 48
+MAX_CONCURRENT_REQUESTS_PER_HOST = 2
 REQUEST_LIMITS = httpx.Limits(
     max_connections=MAX_CONCURRENT_REQUESTS,
-    max_keepalive_connections=64,
+    max_keepalive_connections=24,
 )
 DISCOVERY_HEADERS = {
     "User-Agent": USER_AGENT,
@@ -744,7 +744,8 @@ async def discover_live_scholarships(
     """
     effective_timeout = request_timeout or REQUEST_TIMEOUT
     effective_budget = DISCOVERY_BUDGET_SECONDS if budget_seconds is None else budget_seconds
-    semaphore = asyncio.Semaphore(max(MAX_CONCURRENT_REQUESTS, len(GERMANY_SOURCES) * 3))
+    semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+    host_semaphores: dict[str, asyncio.Semaphore] = {}
     results: dict[str, dict] = {}
     successful_pages = 0
     pages_attempted = 0
@@ -798,27 +799,36 @@ async def discover_live_scholarships(
             allowed_source_url: str | None = None,
         ):
             nonlocal pages_attempted, successful_pages, pages_unavailable, pages_cancelled
-            async with semaphore:
-                pages_attempted += 1
-                try:
-                    html, failure = await _fetch_discovery_page(
-                        client, url, allowed_source_url=allowed_source_url or url,
-                    )
-                except asyncio.CancelledError:
-                    pages_cancelled += 1
-                    sources_with_unavailable_pages.add(source_name)
-                    record_failure(url, _page_failure(
-                        url, "cancelled", "Page request was cancelled by the scan budget.",
-                    ), source_name)
-                    raise
-                if failure:
-                    record_failure(url, failure, source_name)
-                if html:
-                    successful_pages += 1
-                else:
-                    pages_unavailable += 1
-                    sources_with_unavailable_pages.add(source_name)
-                return html, _failure_summary(failure) if failure else None
+            normalized_host = _normalized_host(url) or url
+            host_key = normalized_host.removeprefix("www.")
+            host_semaphore = host_semaphores.setdefault(
+                host_key,
+                asyncio.Semaphore(MAX_CONCURRENT_REQUESTS_PER_HOST),
+            )
+            # Acquire the host slot first so same-provider waiters do not occupy
+            # global slots needed by unrelated providers.
+            async with host_semaphore:
+                async with semaphore:
+                    pages_attempted += 1
+                    try:
+                        html, failure = await _fetch_discovery_page(
+                            client, url, allowed_source_url=allowed_source_url or url,
+                        )
+                    except asyncio.CancelledError:
+                        pages_cancelled += 1
+                        sources_with_unavailable_pages.add(source_name)
+                        record_failure(url, _page_failure(
+                            url, "cancelled", "Page request was cancelled by the scan budget.",
+                        ), source_name)
+                        raise
+                    if failure:
+                        record_failure(url, failure, source_name)
+                    if html:
+                        successful_pages += 1
+                    else:
+                        pages_unavailable += 1
+                        sources_with_unavailable_pages.add(source_name)
+                    return html, _failure_summary(failure) if failure else None
 
         async def inspect_page(source: dict, url: str, candidate_title: str | None = None):
             html, error = await fetch(url, source["name"], source["official_url"])
