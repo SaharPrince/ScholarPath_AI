@@ -1558,6 +1558,7 @@ async function showDetail(id){
  const criteria=x.criteria||[];
  const facts=[
   ["Application",nice(x.application_status)],
+  ["Source verification",sourceVerificationLabel(x.status)],
   ["Deadline",englishSourceText(x.deadline_text||x.application_schedule_text,"Application deadline")],
   ["Funding",x.funding_summary],
   ["Location",x.study_destination||x.country||"Germany"]
