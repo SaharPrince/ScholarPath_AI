@@ -81,12 +81,19 @@ GERMANY_SOURCES = (
                 "benefit. Domestic doctoral funding is currently €1,650 per month; a €100 "
                 "research-cost allowance and other supplements may apply."
             ),
+            "https://www.rosalux.de/berufliche-bildung": (
+                "All Lux like Ausbildung scholarship holders receive a €300 per month "
+                "education-cost allowance. Eligible school-based trainees may also apply "
+                "for additional substitute benefits calculated using current BAföG rates."
+            ),
         },
         "programme_funding_summary_evidence_urls": {
             "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium":
                 "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm",
             "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium":
                 "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm",
+            "https://www.rosalux.de/berufliche-bildung":
+                "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung",
         },
         "source_type": "official_index",
         "country": "Germany",

@@ -449,6 +449,14 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertIn("€992", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][0]])
         self.assertIn("€1,500", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][1]])
+        self.assertIn(
+            "€300",
+            rosa["programme_funding_summary_overrides"]["https://www.rosalux.de/berufliche-bildung"],
+        )
+        self.assertEqual(
+            rosa["programme_funding_summary_evidence_urls"]["https://www.rosalux.de/berufliche-bildung"],
+            "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung",
+        )
 
         fu = sources["Freie Universität Berlin – Deutschlandstipendium"]
         self.assertIn("€300", fu["funding_summary_override"])
