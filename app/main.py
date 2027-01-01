@@ -24,6 +24,12 @@ from app.live_discovery import (
 )
 from app.matching import match_profile_to_scholarships
 from app.source_catalog import GERMANY_SOURCES
+from app.verification import (
+    DEFAULT_VERIFICATION_REVIEW_PATH,
+    apply_verification_reviews,
+    build_review_queue,
+    load_review_ledger,
+)
 
 
 MAX_MATCH_REQUEST_BYTES = 16 * 1024
@@ -135,8 +141,11 @@ async def cache_public_scholarship_reads(request, call_next):
     is_source_registry = path == "/api/sources"
     is_germany_guide = path == "/api/germany-guide"
     is_currency_rates = path == "/api/currency-rates"
+    is_verification_review_queue = path == "/api/verification/review-queue"
     if request.method == "GET" and response.status_code == 200:
-        if is_currency_rates:
+        if is_verification_review_queue:
+            response.headers["Cache-Control"] = "no-store"
+        elif is_currency_rates:
             # Rates are public and update daily; edge caching reduces repeat source fetches.
             response.headers["Cache-Control"] = "public, s-maxage=1800, stale-while-revalidate=3600"
         elif is_scholarship_read or is_discovery_status:
@@ -373,6 +382,12 @@ def _load_prebuilt_snapshot_into_cache() -> list[dict] | None:
     rows, report = loaded
     rows = _deduplicate_live_records(rows)
     rows, report = _apply_snapshot_freshness(rows, report)
+    ledger, ledger_error = load_review_ledger(DEFAULT_VERIFICATION_REVIEW_PATH)
+    rows = apply_verification_reviews(rows, ledger)
+    if ledger_error:
+        report["verification_review_ledger_error"] = ledger_error
+    else:
+        report.pop("verification_review_ledger_error", None)
     report["snapshot_source"] = "prebuilt"
     _discovery_cache_rows = copy.deepcopy(rows)
     _discovery_cache_report = report
@@ -466,6 +481,12 @@ async def _live_results() -> list[dict]:
             _discovery_cache_report = copy.deepcopy(report)
             return []
 
+        ledger, ledger_error = load_review_ledger(DEFAULT_VERIFICATION_REVIEW_PATH)
+        rows = apply_verification_reviews(rows, ledger)
+        if ledger_error:
+            report["verification_review_ledger_error"] = ledger_error
+        else:
+            report.pop("verification_review_ledger_error", None)
         _discovery_cache_rows = copy.deepcopy(rows)
         _discovery_cache_success_at = monotonic()
         _discovery_cache_empty_retry_until = 0.0
@@ -485,14 +506,14 @@ def _snapshot_for_match() -> list[dict]:
     """Read only the cached or prebuilt source snapshot; never scan here."""
     now = monotonic()
     if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
-        return copy.deepcopy(_discovery_cache_rows)
+        return [row for row in copy.deepcopy(_discovery_cache_rows) if row.get("review_status") != "rejected"]
     if _discovery_cache_rows is not None:
         stale_rows = _stale_discovery_snapshot()
         if stale_rows is not None:
-            return stale_rows
+            return [row for row in stale_rows if row.get("review_status") != "rejected"]
     prebuilt_rows = _load_prebuilt_snapshot_into_cache()
     if prebuilt_rows is not None:
-        return prebuilt_rows
+        return [row for row in prebuilt_rows if row.get("review_status") != "rejected"]
     raise HTTPException(
         status_code=503,
         detail=(
@@ -509,6 +530,16 @@ async def discovery_status() -> dict:
     await _live_results()
     return copy.deepcopy(_discovery_cache_report)
 
+@app.get("/api/verification/review-queue", tags=["verification"])
+async def verification_review_queue() -> dict:
+    """Return a maintainer review queue; this route cannot approve or alter records."""
+    rows = await _live_results()
+    ledger, ledger_error = load_review_ledger(DEFAULT_VERIFICATION_REVIEW_PATH)
+    queue = build_review_queue(rows, ledger)
+    queue["ledger_error"] = ledger_error
+    return queue
+
+
 @app.get("/api/scholarships", tags=["scholarships"])
 async def list_scholarships(
     country: str | None = Query(default=None, min_length=2, max_length=100),
@@ -520,6 +551,7 @@ async def list_scholarships(
     if status not in (None, "all", "unverified", "verified", "expired", "candidate", "rejected"):
         raise HTTPException(status_code=422, detail="Unsupported scholarship status")
     rows = await _live_results()
+    rows = [row for row in rows if row.get("review_status") != "rejected"]
     if country and country.strip().casefold() not in {"germany", "de"}:
         return []
     if status not in (None, "all"):
@@ -532,7 +564,7 @@ async def get_scholarship(scholarship_id: int) -> dict:
     """Resolve an opportunity from the current in-process catalogue snapshot."""
     rows = await _live_results()
     for row in rows:
-        if row["id"] == scholarship_id:
+        if row["id"] == scholarship_id and row.get("review_status") != "rejected":
             return row
     raise HTTPException(status_code=404, detail="This opportunity was not found in the current live source scan.")
 
