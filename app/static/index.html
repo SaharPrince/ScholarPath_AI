@@ -1172,6 +1172,9 @@ function summarizeRequirement(text,label){
  const lower=raw.toLowerCase();
  if(!raw)return "Check the official provider page for the full condition.";
  const exactGerman=[
+  [/^monatliche finanzielle unterstützung\.?$/i,"Monthly financial support is provided; the extracted source text does not state an amount."],
+  [/^der zugang zu unserem bewerbungsportal ist zwischen dem 15\.04\.-15\.06\.2026 geöffnet\.?$/i,"The application portal is open from 15 April to 15 June 2026."],
+  [/^stipendiat:innen der promotionsförderung für ausländer:innen erhalten monatlich 1\.500 euro und einen zuschuss zur gesetzlichen krankenversicherung\.?$/i,"International doctoral scholarship recipients receive €1,500 per month plus a contribution towards statutory health insurance."],
   [/^die finanzielle förderung beträgt 992 euro\. die kosten für die krankenversicherung werden übernommen\. stipendiat:innen mit kind erhalten zusätzlich 255 euro im monat\.?$/i,"The scholarship provides €992 per month. Health-insurance costs are covered. Recipients with a child receive an additional €255 per month."],
   [/^die grundförderung für ausländer:innen richtet sich an passende internationale studierende an einer deutschen hochschule\.?$/i,"The basic funding programme is intended for eligible international students at a German university."],
   [/^die grundförderung für ausländer:innen schließt bachelor-, master- und diplomstudiengänge ein,\s*sowie studiengänge, die das staatsexamen zum ziel haben\.?$/i,"The basic funding programme covers Bachelor's, Master's and Diplom degree programmes, as well as programmes leading to a State Examination."],
