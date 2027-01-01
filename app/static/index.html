@@ -957,7 +957,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 
 /* Primary hero action: keep the emerald accent consistent in both themes. */
 #heroSearch{background-color:#168653!important;background-image:none!important;color:#fff!important}
-</style>
+.detail-verification{margin:0 0 13px;font-size:11px;line-height:1.5;color:var(--muted);text-transform:none}.detail-verification strong{color:var(--ink);font-weight:750}</style>
 </head>
 <body>
 <header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Official-source snapshot</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
@@ -1558,7 +1558,6 @@ async function showDetail(id){
  const criteria=x.criteria||[];
  const facts=[
   ["Application",nice(x.application_status)],
-  ["Source verification",sourceVerificationLabel(x.status)],
   ["Deadline",englishSourceText(x.deadline_text||x.application_schedule_text,"Application deadline")],
   ["Funding",x.funding_summary],
   ["Location",x.study_destination||x.country||"Germany"]
@@ -1577,6 +1576,7 @@ async function showDetail(id){
    '<div class="fact"><small>'+esc(key)+'</small>'+
    (key==="Funding"&&value?originalSourceText(value,"Funding"):'<strong>'+esc(shortText(value))+'</strong>')+
    '</div>').join("")+'</div>'+
+  '<p class="detail-verification"><strong>Source verification</strong> · '+esc(sourceVerificationLabel(x.status))+'</p>'+
   '<div class="links">'+externalLink(x.source_url,"Official scholarship page ↗")+externalLink(x.application_url,"Apply on provider site ↗")+'</div>'+
   '<h3>Eligibility</h3>'+
   renderRequirementDisclosure(criteria,"View all eligibility requirements")+
