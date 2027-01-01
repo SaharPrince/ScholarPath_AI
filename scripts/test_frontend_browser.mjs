@@ -464,7 +464,8 @@ try {
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)"
+      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
+      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
     );
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
