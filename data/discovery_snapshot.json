@@ -1,20 +1,22 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T15:27:02.604129+00:00",
+  "generated_at": "2027-01-01T15:34:51.571776+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T15:26:22.707997+00:00",
-    "scan_completed_at": "2027-01-01T15:27:02.604129+00:00",
+    "scan_started_at": "2027-01-01T15:34:11.570217+00:00",
+    "scan_completed_at": "2027-01-01T15:34:51.571776+00:00",
     "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
     "sources_with_unavailable_pages": [
-      "Heinrich Böll Foundation – Scholarships",
+      "Alexander von Humboldt Foundation – Funding",
       "Kühne Logistics University – Deutschlandstipendium",
       "Kühne Logistics University – Scholarships and Financial Aid",
+      "Technical University of Applied Sciences Würzburg-Schweinfurt",
       "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
       "University of Göttingen – Deutschlandstipendium",
+      "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
       "University of Göttingen – Niedersachsenstipendium"
     ],
     "blocked_sources": [],
@@ -35,25 +37,39 @@
         "message": "Request timed out."
       },
       {
-        "source_name": "Heinrich Böll Foundation – Scholarships",
-        "url": "https://www.boell.de/en/2025/05/14/financial-support",
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
         "reason": "timed_out",
         "http_status": null,
         "message": "Request timed out."
       },
       {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
       },
       {
-        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "reason": "not_found",
-        "http_status": 404,
-        "message": "HTTP 404"
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Alexander von Humboldt Foundation – Funding",
+        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/programmes-a-to-z",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
+        "url": "https://www.uni-goettingen.de/en/scholarships+and+funding+for+international+students/575849.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
       },
       {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
@@ -63,11 +79,11 @@
         "message": "HTTP 404"
       },
       {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
+        "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
+        "url": "https://uni-goettingen.de/en/697997.html",
+        "reason": "not_found",
+        "http_status": 404,
+        "message": "HTTP 404"
       },
       {
         "source_name": "University of Göttingen – Niedersachsenstipendium",
@@ -75,11 +91,25 @@
         "reason": "unsupported_response",
         "http_status": 200,
         "message": "Page did not return HTML."
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "reason": "unsupported_response",
+        "http_status": 200,
+        "message": "Page did not return HTML."
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+        "reason": "unsupported_response",
+        "http_status": 200,
+        "message": "Page did not return HTML."
       }
     ],
     "pages_attempted": 109,
-    "pages_succeeded": 101,
-    "pages_unavailable": 8,
+    "pages_succeeded": 97,
+    "pages_unavailable": 12,
     "pages_cancelled": 0,
     "failure_diagnostics": [
       {
@@ -95,21 +125,33 @@
         "redirect_target": null
       },
       {
-        "url": "https://www.boell.de/en/2025/05/14/financial-support",
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
         "error_category": "request_timeout",
         "http_status": null,
         "redirect_target": null
       },
       {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
+        "error_category": "request_timeout",
+        "http_status": null,
         "redirect_target": null
       },
       {
-        "url": "https://uni-goettingen.de/en/697997.html",
-        "error_category": "http_error",
-        "http_status": 404,
+        "url": "https://international.thws.de/en/thws-international/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/programmes-a-to-z",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.uni-goettingen.de/en/scholarships+and+funding+for+international+students/575849.html",
+        "error_category": "request_timeout",
+        "http_status": null,
         "redirect_target": null
       },
       {
@@ -119,9 +161,9 @@
         "redirect_target": null
       },
       {
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
+        "url": "https://uni-goettingen.de/en/697997.html",
+        "error_category": "http_error",
+        "http_status": 404,
         "redirect_target": null
       },
       {
@@ -129,11 +171,30 @@
         "error_category": "non_html_response",
         "http_status": 200,
         "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "error_category": "non_html_response",
+        "http_status": 200,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+        "error_category": "non_html_response",
+        "http_status": 200,
+        "redirect_target": null
       }
     ],
     "deduplicated_records": 1,
-    "quarantined_records": 1,
+    "quarantined_records": 2,
     "quarantine_diagnostics": [
+      {
+        "source_name": "University of Würzburg – SCIENTIA Scholarship Programme",
+        "source_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
+        "issues": [
+          "unknown_configured_source"
+        ]
+      },
       {
         "source_name": "University of Göttingen – Deutschlandstipendium",
         "source_url": "https://uni-goettingen.de/en/218535.html",
@@ -345,7 +406,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:32.891445+00:00"
+      "last_checked_at": "2027-01-01T15:34:25.498140+00:00"
     },
     {
       "id": 208207089884473,
@@ -393,7 +454,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:29.459910+00:00"
+      "last_checked_at": "2027-01-01T15:34:17.643778+00:00"
     },
     {
       "id": 4404470340073,
@@ -539,7 +600,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:43.013407+00:00"
+      "last_checked_at": "2027-01-01T15:34:30.293817+00:00"
     },
     {
       "id": 137796234402447,
@@ -600,7 +661,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:57.406635+00:00"
+      "last_checked_at": "2027-01-01T15:34:39.784940+00:00"
     },
     {
       "id": 22115638093362,
@@ -968,7 +1029,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:37.226690+00:00"
+      "last_checked_at": "2027-01-01T15:34:31.888940+00:00"
     },
     {
       "id": 110708658473706,
@@ -1042,7 +1103,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:29.059337+00:00"
+      "last_checked_at": "2027-01-01T15:34:13.590364+00:00"
     },
     {
       "id": 235480691462395,
@@ -1170,7 +1231,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:35.231492+00:00"
+      "last_checked_at": "2027-01-01T15:34:18.005492+00:00"
     },
     {
       "id": 244762717886592,
@@ -1298,7 +1359,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:42.718989+00:00"
+      "last_checked_at": "2027-01-01T15:34:18.422627+00:00"
     },
     {
       "id": 133697754692079,
@@ -1365,7 +1426,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:35.526366+00:00"
+      "last_checked_at": "2027-01-01T15:34:19.103975+00:00"
     },
     {
       "id": 16234721855676,
@@ -1450,7 +1511,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:29.661159+00:00"
+      "last_checked_at": "2027-01-01T15:34:21.414045+00:00"
     },
     {
       "id": 152314528669486,
@@ -1559,7 +1620,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:29.257157+00:00"
+      "last_checked_at": "2027-01-01T15:34:21.611800+00:00"
     },
     {
       "id": 183767876204310,
@@ -1646,7 +1707,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:41.788514+00:00"
+      "last_checked_at": "2027-01-01T15:34:35.015993+00:00"
     },
     {
       "id": 246642645314692,
@@ -1686,7 +1747,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:59.760656+00:00",
+      "last_checked_at": "2027-01-01T15:34:49.280345+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1921,7 +1982,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:42.200309+00:00"
+      "last_checked_at": "2027-01-01T15:34:34.441600+00:00"
     },
     {
       "id": 272050856768148,
@@ -2003,7 +2064,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:49.170772+00:00"
+      "last_checked_at": "2027-01-01T15:34:36.107533+00:00"
     },
     {
       "id": 59045265391284,
@@ -2062,7 +2123,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:50.927486+00:00"
+      "last_checked_at": "2027-01-01T15:34:37.077684+00:00"
     },
     {
       "id": 176339083247031,
@@ -2177,7 +2238,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:28.590817+00:00"
+      "last_checked_at": "2027-01-01T15:34:17.251382+00:00"
     },
     {
       "id": 51469758546366,
@@ -2270,7 +2331,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:23.885833+00:00"
+      "last_checked_at": "2027-01-01T15:34:12.893524+00:00"
     },
     {
       "id": 72548574925371,
@@ -2382,7 +2443,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:24.279368+00:00"
+      "last_checked_at": "2027-01-01T15:34:12.723331+00:00"
     },
     {
       "id": 110778418819440,
@@ -2454,7 +2515,7 @@
           "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:42.360773+00:00"
+      "last_checked_at": "2027-01-01T15:34:33.399418+00:00"
     },
     {
       "id": 26587694336730,
@@ -2526,63 +2587,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:36.045856+00:00"
-    },
-    {
-      "id": 237826725430417,
-      "title": "Study scholarship",
-      "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": null,
-      "application_url": null,
-      "deadline_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
-      "deadline_date": null,
-      "application_schedule_text": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
-      "criteria": [
-        {
-          "id": "237826725430417-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "id": "237826725430417-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Only foreign nationals can apply for the scholarship for international students.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "id": "237826725430417-2",
-          "criterion_type": "nationality",
-          "criterion_label": "Nationality and residence",
-          "requirement_text": "You are also eligible to apply if you are an EU national.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ). You must be eligible for BAföG.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:26:43.688935+00:00"
+      "last_checked_at": "2027-01-01T15:34:19.725602+00:00"
     },
     {
       "id": 220001241031910,
@@ -2689,7 +2694,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:31.712563+00:00"
+      "last_checked_at": "2027-01-01T15:34:20.169921+00:00"
     },
     {
       "id": 255622511252811,
@@ -2812,7 +2817,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:30.253346+00:00"
+      "last_checked_at": "2027-01-01T15:34:20.735895+00:00"
     },
     {
       "id": 2528515824260,
@@ -2896,7 +2901,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:24.566033+00:00"
+      "last_checked_at": "2027-01-01T15:34:18.762046+00:00"
     },
     {
       "id": 185640604294664,
@@ -3001,7 +3006,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:24.782133+00:00",
+      "last_checked_at": "2027-01-01T15:34:18.626756+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3150,7 +3155,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:41.522509+00:00"
+      "last_checked_at": "2027-01-01T15:34:30.638919+00:00"
     },
     {
       "id": 249843355986752,
@@ -3310,122 +3315,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:36.335321+00:00"
-    },
-    {
-      "id": 16794131204062,
-      "title": "SCIENTIA Scholarship Programme",
-      "provider_name": "University of Würzburg – Romana Schott Scholarship",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
-      "application_url": null,
-      "deadline_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
-      "deadline_date": "2027-03-31",
-      "application_schedule_text": null,
-      "status": "unverified",
-      "application_status": "upcoming",
-      "applicant_category": "professional",
-      "source_name": "University of Würzburg – Romana Schott Scholarship",
-      "source_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
-      "criteria": [
-        {
-          "id": "16794131204062-0",
-          "criterion_type": "other_information",
-          "criterion_label": "Programme purpose and applicant group",
-          "requirement_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "id": "16794131204062-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "JMU connection for doctoral researchers",
-          "requirement_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "id": "16794131204062-2",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Mandatory information session",
-          "requirement_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "id": "16794131204062-3",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Additional consultation for doctoral applicants",
-          "requirement_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "id": "16794131204062-4",
-          "criterion_type": "other_information",
-          "criterion_label": "Funding duration and amount",
-          "requirement_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "id": "16794131204062-5",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Recurring application deadlines",
-          "requirement_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "description",
-          "evidence_text": "SCIENTIA supports junior female scientists at the University of Würzburg during transitional phases between career steps, including the completion of postdoctoral projects and preparation for further research funding.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
-          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:26:33.907677+00:00"
+      "last_checked_at": "2027-01-01T15:34:22.159632+00:00"
     },
     {
       "id": 188255353631479,
@@ -3616,7 +3506,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:33.153297+00:00"
+      "last_checked_at": "2027-01-01T15:34:26.976646+00:00"
     },
     {
       "id": 110106798298312,
@@ -3688,7 +3578,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:34.866468+00:00"
+      "last_checked_at": "2027-01-01T15:34:23.143351+00:00"
     },
     {
       "id": 156641729266737,
@@ -3741,7 +3631,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T15:26:36.481731+00:00"
+      "last_checked_at": "2027-01-01T15:34:25.646465+00:00"
     }
   ]
 }
