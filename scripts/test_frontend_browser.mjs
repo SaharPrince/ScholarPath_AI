@@ -455,6 +455,7 @@ try {
       ["#statusLegend", "dark-mode status legend"],
       [".search-icon", "dark-mode search icon"],
       [".select-trigger .select-chevron", "dark-mode dropdown chevron"],
+      [".select-trigger", "dark-mode dropdown trigger"],
       ['#profileForm .profile-field label span[style*="#7b8983"]', "dark-mode optional-field label"],
       ['#profileForm .profile-field label span[style*="#a34a3c"]', "dark-mode required-field label"],
       [".guide-accordion > summary", "dark-mode preparation-guide heading"]
@@ -462,6 +463,11 @@ try {
       await assertTextContrast(page, selector, label);
     }
     await assertTextContrast(page, ".guide-accordion > summary", "dark-mode guide expand indicator", "::after");
+    await page.locator(".select-trigger").first().click();
+    await page.locator(".select-menu").waitFor({ state: "visible" });
+    await assertTextContrast(page, ".select-menu .select-option", "dark-mode dropdown option");
+    await page.keyboard.press("Escape");
+    await page.locator(".select-menu").waitFor({ state: "detached" });
     await assertTextContrast(page, "#detailBody .requirements-intro", "dark-mode detail introduction");
     await assertTextContrast(page, "#detailBody .requirement-group > h4", "dark-mode requirement group heading");
     await assertTextContrast(page, "#detailBody .criterion a", "dark-mode official evidence link");
