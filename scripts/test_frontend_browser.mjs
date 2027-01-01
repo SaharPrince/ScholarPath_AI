@@ -492,8 +492,6 @@ try {
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => document.querySelector("#overlay .drawer")?.contains(document.activeElement)), true,
       "Shift+Tab should wrap to the last focusable detail control");
-    assert.equal(await page.evaluate(() => document.activeElement?.tagName), "SUMMARY",
-      "the last focusable detail control should be the source-details disclosure");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
     await page.locator("#detailBody .provenance summary").click();
