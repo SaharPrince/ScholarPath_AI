@@ -84,8 +84,18 @@ async function assertTextContrast(page, selector, label, pseudo = null, minimum 
       ];
     };
     const layers = [];
+    const layerDetails = [];
     for (let node = element; node; node = node.parentElement) {
-      const color = parse(getComputedStyle(node).backgroundColor);
+      const style = getComputedStyle(node);
+      const rawBackground = style.backgroundColor;
+      const color = parse(rawBackground);
+      layerDetails.push({
+        tag: node.tagName,
+        className: typeof node.className === "string" ? node.className : "",
+        background: rawBackground,
+        inlineBackground: node.style?.getPropertyValue("background-color") || "",
+        inlinePriority: node.style?.getPropertyPriority("background-color") || ""
+      });
       if (color && color[3] > 0) layers.push(color);
     }
     let background = [11, 17, 16];
@@ -104,6 +114,7 @@ async function assertTextContrast(page, selector, label, pseudo = null, minimum 
     return {
       foreground: foreground.map(Math.round),
       background: background.map(Math.round),
+      layerDetails,
       ratio: (light + 0.05) / (dark + 0.05)
     };
   }, pseudo);
@@ -112,7 +123,8 @@ async function assertTextContrast(page, selector, label, pseudo = null, minimum 
     label + " must meet " + minimum + ":1 contrast; got " +
       measurement.ratio.toFixed(2) + ":1 (" +
       measurement.foreground.join(",") + " on " +
-      measurement.background.join(",") + ")"
+      measurement.background.join(",") + "); layers=" +
+      JSON.stringify(measurement.layerDetails)
   );
 }
 
