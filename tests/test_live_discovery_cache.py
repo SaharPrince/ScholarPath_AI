@@ -1,5 +1,7 @@
-import json
+"""Tests for discovery cache and prebuilt snapshot behaviour."""
+
 import asyncio
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
