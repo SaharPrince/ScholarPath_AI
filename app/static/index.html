@@ -1566,7 +1566,7 @@ async function showDetail(id){
   return '<article class="criterion"><h4>'+esc(fieldLabel)+'</h4>'+evidenceText+externalLink(item.evidence_url,"Official evidence ↗")+'</article>';
  }).filter(Boolean).join("");
  const sourceNotes=sourceProvenanceBlock(x)+
-  (sourceEvidence?'<h4>Extracted provider notes</h4>'+sourceEvidence:"")+
+  (sourceEvidence?'<h4>Extracted source notes</h4>'+sourceEvidence:"")+
   '<p class="source-updated">Last checked: '+esc(sourceCheckedLabel(x))+' · '+esc(sourceVerificationLabel(x.status))+'.</p>';
  $("detailBody").innerHTML=
   '<div class="detailfacts">'+facts.map(([key,value])=>
