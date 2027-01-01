@@ -69,12 +69,38 @@ def _rejection_reason(records: list[dict], report: dict, output: Path) -> str | 
     existing = load_prebuilt_discovery_snapshot(output)
     if existing is None:
         return None
-    previous_records, _previous_report = existing
-    if partial and previous_records and len(records) < max(1, len(previous_records) // 2):
-        return (
-            "Refusing to replace a snapshot of "
-            f"{len(previous_records)} records with a partial scan of {len(records)} records."
+    previous_records, previous_report = existing
+    if partial and previous_records:
+        attempted = int(report.get("pages_attempted") or 0)
+        succeeded = int(report.get("pages_succeeded") or 0)
+        coverage = succeeded / attempted if attempted > 0 else 0.0
+        previous_attempted = int(previous_report.get("pages_attempted") or 0)
+        previous_succeeded = int(previous_report.get("pages_succeeded") or 0)
+        previous_coverage = (
+            previous_succeeded / previous_attempted
+            if previous_attempted > 0 else 0.0
         )
+        previous_is_complete = (
+            previous_report.get("status") == "complete"
+            or previous_report.get("partial") is False
+        )
+        if previous_is_complete and (
+            coverage < 0.95 or len(records) < len(previous_records)
+        ):
+            return (
+                "Refusing to replace a complete snapshot of "
+                f"{len(previous_records)} records with a partial scan of "
+                f"{len(records)} records at {coverage:.1%} page coverage."
+            )
+        if not previous_is_complete and (
+            coverage < previous_coverage and len(records) <= len(previous_records)
+        ):
+            return (
+                "Refusing to replace a partial snapshot of "
+                f"{len(previous_records)} records at {previous_coverage:.1%} coverage "
+                f"with a weaker partial scan of {len(records)} records "
+                f"at {coverage:.1%} coverage."
+            )
     return None
 
 
