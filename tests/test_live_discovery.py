@@ -79,8 +79,9 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
 
         self.assertEqual(
             record["funding_summary"],
-            "€300 per month for 12 months: €150 from private sponsors and €150 "
-            "from the German federal government through the BMFTR.",
+            "€300 per month for 12 months, funded equally by the German Federal "
+            "Ministry for Research, Technology and Space (BMFTR) and by "
+            "foundations, companies, and private donors.",
         )
         funding_evidence = [
             item for item in record["evidence"]
