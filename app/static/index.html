@@ -1876,7 +1876,7 @@ function adaptiveRenderResults(p){
   '</span></article>'
  ).join("");
  const empty=Number(p.total||0)===0
-  ?"<p>No opportunities were found for this study level. This does not rule out your eligibility overall.</p>"
+  ?"<p>No opportunities were found for this study level. This is not a decision about your overall eligibility.</p>"
   :"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review other opportunities.</p>";
  box.innerHTML='<h3>Your scholarship matches</h3>'+
   '<p>We checked '+Number(p.total||0)+' opportunities from the latest official-source snapshot.</p>'+
