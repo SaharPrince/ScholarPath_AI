@@ -490,7 +490,10 @@ try {
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     await page.keyboard.press("Shift+Tab");
-    assert.match(await page.evaluate(() => document.activeElement?.getAttribute("href") || ""), /^https:\/\//, "Shift+Tab should remain inside the detail dialog");
+    assert.equal(await page.evaluate(() => document.querySelector("#overlay .drawer")?.contains(document.activeElement)), true,
+      "Shift+Tab should wrap to the last focusable detail control");
+    assert.equal(await page.evaluate(() => document.activeElement?.tagName), "SUMMARY",
+      "the last focusable detail control should be the source-details disclosure");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "Tab should wrap to the first dialog control");
     await page.locator("#detailBody .provenance summary").click();
