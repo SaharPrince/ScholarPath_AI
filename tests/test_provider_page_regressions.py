@@ -323,10 +323,12 @@ class ProviderPageRegressionTests(unittest.TestCase):
           <div id="c2171637">
             <h2>Target group</h2>
             <p>The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.</p>
+            <p>Excluded are individuals who have completed their education in Germany and individuals with German citizenship.</p>
           </div>
           <div id="c2171646">
             <h2>Target group</h2>
             <p>The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.</p>
+            <p>Excluded are individuals who have completed their education in Germany and individuals with German citizenship.</p>
           </div>
         </main></body></html>
         """
@@ -366,9 +368,10 @@ class ProviderPageRegressionTests(unittest.TestCase):
                 self.assertIsNotNone(parsed)
                 self.assertIn(amount, parsed.fields.get("funding_summary", ""))
                 self.assertNotIn(other_amount, parsed.fields.get("funding_summary", ""))
-                criteria_text = " ".join(item[2] for item in parsed.criteria)
-                self.assertIn(expected, criteria_text)
-                self.assertNotIn(excluded, criteria_text)
+                description = parsed.description or ""
+                self.assertIn(expected, description)
+                self.assertNotIn(excluded, description)
+                self.assertTrue(parsed.criteria)
 
 
 
