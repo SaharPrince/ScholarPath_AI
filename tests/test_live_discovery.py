@@ -600,6 +600,33 @@ class SourcePagePromotionTests(unittest.TestCase):
             "https://www.uni-goettingen.de/en/707360.html",
         ))
 
+    def test_known_stale_goettingen_links_and_pdf_endpoints_are_excluded(self):
+        from app.live_discovery import _is_excluded_candidate_url
+        from app.source_catalog import GERMANY_SOURCES
+
+        cases = {
+            "University of Göttingen – Deutschlandstipendium": (
+                "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+                "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+            ),
+            "University of Göttingen – Niedersachsenstipendium": (
+                "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
+            ),
+            "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment": (
+                "https://uni-goettingen.de/en/697997.html",
+                "https://uni-goettingen.de/en/697998.html",
+            ),
+        }
+        for source_name, urls in cases.items():
+            source = next(item for item in GERMANY_SOURCES if item["name"] == source_name)
+            for url in urls:
+                with self.subTest(source=source_name, url=url):
+                    self.assertTrue(_is_excluded_candidate_url(source, url))
+                    # The canonical www alias must be excluded too.
+                    self.assertTrue(_is_excluded_candidate_url(source, url.replace(
+                        "https://uni-goettingen.de/", "https://www.uni-goettingen.de/"
+                    )))
+
     def test_application_guides_are_not_promoted_as_scholarships(self):
         from app.live_discovery import _is_promotable_source_page
 
