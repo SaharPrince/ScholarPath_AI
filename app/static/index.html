@@ -855,13 +855,112 @@ html,body{overflow-x:clip}
 .funding .english-source-copy{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 5px}
 .funding .original-wording{font-size:11px}
 .english-source-copy{margin:0 0 5px}
+
+/* ScholarPath refresh · simple hierarchy, calm surfaces and accessible motion */
+:root{--ink:#172b25;--muted:#687a71;--line:#e4ece6;--paper:#f5f8f5;--white:#fff;--green:#176b55;--green2:#e3f3e9;--gold:#e8b65d;--shadow:0 18px 48px rgba(18,48,35,.08);--ease:cubic-bezier(.22,.8,.24,1)}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e8f1eb;--muted:#a7b7ad;--line:#2b3b32;--paper:#111b17;--white:#19251f;--green:#8bd1a7;--green2:#213a2d;--gold:#e5bd73;--shadow:0 18px 50px rgba(0,0,0,.25)}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:radial-gradient(ellipse at 90% 5%,rgba(93,165,119,.09),transparent 28%),var(--paper);color:var(--ink)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(13,43,34,.94);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+.nav{min-height:68px}.brand{font-size:18px}.brandmark{border-radius:11px}.navlinks a{color:#d7e8dd;text-decoration:none;font-size:13px;font-weight:650}.navlinks a:hover{color:#fff}.navnote{font-size:11px;letter-spacing:.02em}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:76px 0 91px;background:linear-gradient(118deg,#0e3027 0%,#145440 64%,#1b6549 100%)}
+.hero:after{content:"";position:absolute;z-index:-1;width:520px;height:520px;right:-100px;top:-270px;border:1px solid rgba(219,245,228,.15);border-radius:50%;box-shadow:0 0 0 55px rgba(219,245,228,.035),0 0 0 110px rgba(219,245,228,.025)}
+.hero .eyebrow{font-size:10px;letter-spacing:.18em}.hero h1{max-width:760px;font-size:clamp(42px,6vw,68px);line-height:1.02;letter-spacing:-.065em;margin:20px 0 17px}.hero h1 em{font-style:normal;color:#aee0bc}
+.hero p{max-width:570px;font-size:16px;line-height:1.7;color:#d4e6da}
+.searchbox{max-width:690px;margin-top:30px;padding:8px 9px 8px 17px;border:1px solid rgba(255,255,255,.22);border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 18px 55px rgba(0,0,0,.16);gap:12px}
+.searchbox input{height:48px;color:#18352a;font-size:14px}
+.searchbox .primary{min-height:46px;border-radius:11px;padding:0 20px;background:#176b55;color:#fff;font-size:13px;font-weight:750;box-shadow:0 5px 15px rgba(23,107,85,.2);transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.searchbox .primary:hover{background:#10553f;transform:translateY(-1px);box-shadow:0 9px 20px rgba(23,107,85,.24)}
+.trustline{margin-top:20px;gap:10px 22px;font-size:12px;color:#d9e9df}.trustline span{display:inline-flex;align-items:center;gap:7px}.trustline .check{color:#b8e7c3}
+main{padding-bottom:72px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px;gap:12px;margin-top:-30px}
+.stat{border:1px solid var(--line);border-radius:17px;padding:16px 19px;box-shadow:var(--shadow);transition:transform .2s var(--ease)}.stat strong{font-size:27px;color:var(--ink)}.stat span{font-size:12px;color:var(--muted)}.stats .stat:nth-child(3){display:none}
+.coverage-notice{margin:16px 0 28px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--muted);font-size:11px;line-height:1.55}
+.coverage-notice.partial{border-color:#e7d5a7;background:#fff9ec;color:#785f2d}:root[data-theme="dark"] .coverage-notice.partial{background:#352e1e;color:#e5cd96}
+.coverage-notice.unknown{background:var(--white);border-color:var(--line);color:var(--muted)}
+.coverage-details summary,.status-explainer summary{cursor:pointer;font-size:11px;font-weight:750;color:var(--green)}
+.coverage-details p,.status-explainer p{margin:8px 0 0;overflow-wrap:anywhere}
+.section-head{margin:43px 0 17px}.section-head h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.045em}.section-head p{font-size:13px;color:var(--muted)}
+.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;background:transparent;border:0;margin:0 0 9px}
+.field select{height:45px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);padding:0 13px;box-shadow:0 3px 12px rgba(24,54,44,.025)}
+.field select:focus,.profile-field input:focus,.profile-field select:focus{border-color:#6baa86;box-shadow:0 0 0 3px rgba(105,171,133,.16);outline:none}
+.resultsline{font-size:11px;color:var(--muted);margin:15px 1px 7px}
+.status-explainer{margin:8px 0 17px;padding:0 1px}.status-explainer summary{list-style:none;display:inline-flex;align-items:center;gap:7px}.status-explainer summary::-webkit-details-marker{display:none}.status-explainer summary:after{content:"＋";font-size:13px}.status-explainer[open] summary:after{content:"−"}
+.status-explainer .status-legend{margin:8px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--white);font-size:12px;line-height:1.8;color:var(--muted)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{position:relative;overflow:hidden;padding:23px 23px 19px;border:1px solid var(--line);border-radius:20px;background:var(--white);box-shadow:0 8px 25px rgba(22,54,37,.045);animation:sp-soft-enter .48s var(--ease) both;animation-delay:calc(var(--card-index,0)*45ms);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2a9167,#a4d4a7);opacity:0;transition:opacity .22s}
+.card h3{font-size:20px;line-height:1.25;letter-spacing:-.04em;margin:15px 0 6px;color:var(--ink)}.provider{font-size:12px;color:var(--muted)}
+.pill{font-size:10px;letter-spacing:.01em;padding:5px 9px}.card .meta{display:flex;flex-direction:column;gap:6px;margin:15px 0 13px;color:var(--muted);font-size:11px}
+.funding{padding:12px 13px;border:1px solid rgba(110,155,122,.12);border-radius:12px;background:rgba(225,241,229,.38);color:#334c3c;font-size:12px;line-height:1.6}
+:root[data-theme="dark"] .funding{background:#20332a;color:#d7e7db;border-color:#30483a}
+.funding .english-source-copy{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 5px}.funding .original-wording{margin-top:6px;padding-top:6px}
+.cardfoot{margin-top:15px;justify-content:flex-end}.cardfoot .source{display:none}
+.detailbtn{border:1px solid rgba(23,107,85,.1);border-radius:10px;padding:9px 13px;background:var(--green2);color:var(--green);font-weight:750;font-size:11px;transition:transform .18s var(--ease),background .18s}
+.detailbtn:hover{background:#d3ebdc;transform:translateY(-1px)}
+.empty,.loading{background:var(--white);border:1px dashed var(--line);border-radius:18px}
+.profile-panel{margin:31px 0 10px;padding:27px 28px 25px;background:var(--white);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}
+.profile-panel h2{margin:7px 0;font-size:clamp(23px,3vw,29px);letter-spacing:-.045em}.profile-panel>p{max-width:630px;margin:7px 0 18px;color:var(--muted);font-size:13px;line-height:1.65}
+.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:19px 0}.profile-field label{font-size:11px;color:var(--ink);margin-bottom:6px}
+.profile-field input,.profile-field select{height:46px;border:1px solid var(--line);border-radius:11px;background:var(--white);color:var(--ink);padding:0 12px;font-size:14px;transition:border-color .18s,box-shadow .18s}.profile-field input::placeholder{color:#9aa79f}
+.advanced-profile{grid-column:1/-1;margin:4px 0 0;border:1px solid var(--line);border-radius:14px;background:rgba(245,249,246,.7);overflow:hidden}:root[data-theme="dark"] .advanced-profile{background:#1b2922}
+.advanced-profile>summary{display:flex;align-items:center;gap:11px;padding:13px 15px;cursor:pointer;list-style:none}.advanced-profile>summary::-webkit-details-marker{display:none}
+.advanced-profile>summary>span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}.advanced-profile>summary strong{font-size:12px;color:var(--ink)}.advanced-profile>summary small{font-size:11px;color:var(--muted)}
+.advanced-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:var(--green2);color:var(--green);font-size:16px;font-weight:750;transition:transform .22s}.advanced-profile[open] .advanced-icon{transform:rotate(45deg)}
+.advanced-count{margin-left:auto!important;display:inline-flex!important;flex-direction:row!important;padding:4px 8px;border-radius:30px;background:var(--green2);color:var(--green)!important;font-size:9px!important;font-weight:800}
+.advanced-grid{padding:0 15px 15px;margin:0}
+.match-button{min-height:46px;border:0;border-radius:12px;padding:0 19px;background:linear-gradient(110deg,#176b55,#23815b);color:#fff;font-size:13px;font-weight:800;box-shadow:0 7px 18px rgba(23,107,85,.16);transition:transform .2s var(--ease),box-shadow .2s}
+.match-button:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(23,107,85,.22)}
+.privacy-note{display:block;margin-top:12px;font-size:10px;line-height:1.6;color:var(--muted)}
+.match-results{margin-top:19px;padding-top:18px;border-top:1px solid var(--line)}.match-results>h3{font-size:20px;letter-spacing:-.04em;margin:0 0 5px}.match-results>p{font-size:12px;color:var(--muted);line-height:1.65}
+.match-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.match-stat{border:1px solid var(--line);background:var(--paper);padding:12px 13px;border-radius:13px}.match-stat strong{font-size:22px;color:var(--ink)}.match-stat span{font-size:10px;line-height:1.4;color:var(--muted)}
+.match-result{margin:10px 0;padding:14px 15px;border:1px solid var(--line);border-radius:14px;background:var(--white)}.match-result h4{font-size:14px;color:var(--ink)}.match-result p{font-size:11px;color:var(--muted);line-height:1.55;margin:5px 0}.match-result button[data-match]{padding:5px 0!important;color:var(--green)!important;font-size:11px!important}
+.match-state{white-space:normal;line-height:1.4;font-size:10px}
+.match-breakdown{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.match-breakdown summary{cursor:pointer;font-size:11px;font-weight:750;color:var(--green)}.match-breakdown p{margin:7px 0 0;font-size:11px;color:var(--muted)}
+.guide-accordion{margin:29px 0 12px;border-radius:17px;background:var(--white);border:1px solid var(--line);box-shadow:0 7px 24px rgba(22,54,37,.04)}.guide-accordion>summary{padding:16px 19px}.guide-accordion>summary strong{font-size:13px;color:var(--ink)}.guide-accordion>summary span span{font-size:11px;color:var(--muted)}.guide-accordion[open]{border-color:#bddbc6}
+.germany-guide{padding:22px}.guide-heading h2{font-size:23px;letter-spacing:-.04em}.guide-heading p,.guide-footnote{font-size:12px;color:var(--muted);line-height:1.6}
+.guide-section{border:1px solid var(--line);border-radius:13px;margin:8px 0;overflow:hidden}.guide-section>summary{padding:13px 15px}.guide-section>summary strong{font-size:12px;color:var(--ink)}.guide-section>summary small{font-size:11px;color:var(--muted)}.guide-section-body{padding:13px 15px}
+.footer{margin-top:27px;border-color:var(--line);font-size:11px}
+.overlay{background:rgba(10,28,21,.58);backdrop-filter:blur(7px);z-index:30}
+.drawer{width:min(590px,100%);padding:27px;background:var(--paper);color:var(--ink)}
+.drawerhead{position:sticky;top:-27px;z-index:2;padding:0 0 13px;background:var(--paper);border-bottom:1px solid var(--line)}
+.drawer h2{font-size:25px;letter-spacing:-.05em;color:var(--ink);margin:11px 0 5px}.drawer h3{font-size:16px;letter-spacing:-.025em;margin:22px 0 10px;color:var(--ink)}
+.drawer p{color:var(--muted)}.close{background:var(--white);color:var(--ink);border:1px solid var(--line);transition:background .18s,transform .18s}.close:hover{background:var(--green2);transform:rotate(5deg)}
+.detailfacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}.fact{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:12px 13px}.fact small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.fact strong{font-size:12px;color:var(--ink);line-height:1.55}
+.links{gap:9px;margin:15px 0 19px}.links a{display:inline-flex;padding:9px 12px;border-radius:10px;background:var(--green2);color:var(--green);text-decoration:none;font-size:11px}
+.all-requirements{margin:12px 0;border:1px solid var(--line);border-radius:13px;background:var(--white);overflow:hidden}.all-requirements>summary,.source-notes>summary{padding:13px 15px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:var(--green)}.all-requirements>summary::-webkit-details-marker,.source-notes>summary::-webkit-details-marker{display:none}.all-requirements[open]>summary,.source-notes[open]>summary{border-bottom:1px solid var(--line)}
+.all-requirements .requirements-inner{padding:0 14px 12px}
+.source-notes{margin:13px 0;border:1px solid var(--line);border-radius:13px;background:var(--white);overflow:hidden}.source-notes>div{padding:0 14px 12px}.source-notes .provenance{margin:9px 0}
+.drawer .notice{padding:12px 14px;border:1px solid var(--line);background:var(--white);font-size:11px;line-height:1.6}
+:root[data-theme="dark"] .stat,:root[data-theme="dark"] .profile-panel,:root[data-theme="dark"] .card,:root[data-theme="dark"] .fact,:root[data-theme="dark"] .criterion,:root[data-theme="dark"] .match-result,:root[data-theme="dark"] .loading,:root[data-theme="dark"] .empty,:root[data-theme="dark"] .source-notes{background:var(--white);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .field select,:root[data-theme="dark"] .profile-field input,:root[data-theme="dark"] .profile-field select,:root[data-theme="dark"] .drawer,:root[data-theme="dark"] .drawerhead{background:var(--white);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .coverage-notice,:root[data-theme="dark"] .status-explainer .status-legend,:root[data-theme="dark"] .match-stat{background:var(--white);border-color:var(--line);color:var(--muted)}
+:root[data-theme="dark"] .criterion-copy,:root[data-theme="dark"] .criterion p{color:var(--ink)}
+:root[data-theme="dark"] .original-wording p{background:#202e26;color:#c0d0c5}
+:root[data-theme="dark"] .card .funding{background:#20332a}
+:root[data-theme="dark"] .links a{background:#244032;color:#9ed7b2}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(89,166,119,.48);outline-offset:3px}
+@keyframes sp-soft-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(19,54,35,.10);border-color:#b6d6c1}.card:hover:before{opacity:1}}
+@media(max-width:760px){.hero{padding:58px 0 70px}.stats{max-width:100%}.grid{grid-template-columns:1fr}.profile-panel{padding:21px}.drawer{padding:22px 18px}}
+@media(max-width:600px){
+ .nav{min-height:62px;height:auto}.hero{padding:44px 0 58px}.hero h1{font-size:clamp(36px,10vw,48px)}.hero p{font-size:14px}
+ .searchbox{display:flex;flex-wrap:nowrap;padding:7px 7px 7px 13px}.searchbox input{min-width:0;flex:1;font-size:13px}.searchbox .primary{width:auto;flex:0 0 auto;min-height:42px;padding:0 12px;font-size:11px}
+ .trustline{font-size:10px;gap:8px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px 13px}.stat strong{font-size:22px}.stat span{font-size:10px}
+ .profile-panel{margin-top:22px;padding:18px 16px;border-radius:17px}.profile-grid,.advanced-grid{grid-template-columns:1fr;gap:10px}.advanced-profile>summary{padding:12px}.advanced-count{display:none!important}
+ .match-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.match-stat{padding:10px 8px}.match-stat strong{font-size:19px}.match-stat span{font-size:9px}
+ .filters{grid-template-columns:1fr;gap:8px}.card{padding:18px;border-radius:17px}.card h3{font-size:19px}.detailfacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guide-accordion>summary{padding:14px}.germany-guide{padding:15px}.all-requirements>summary,.source-notes>summary{padding:12px}
+}
+@media(max-width:380px){.searchbox{flex-wrap:wrap}.searchbox input{flex-basis:100%}.searchbox .primary{width:100%}.match-summary{grid-template-columns:1fr}.detailfacts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Official-source snapshot</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
-<section class="hero"><div class="pattern" aria-hidden="true"></div><div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div><div class="shell hero-inner"><div class="eyebrow"><span class="pulse"></span> A clearer path to your future</div><h1>Find scholarships.<br><em>Know where you stand.</em></h1><p>Explore opportunities published by German scholarship providers, compare their stated eligibility rules, and see when the source information was last checked.</p><div class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search by scholarship, provider or destination…" aria-label="Search scholarships"><button class="primary" id="heroSearch">Explore opportunities <span aria-hidden="true">→</span></button></div><div class="trustline"><span><b class="check">✓</b> Official-source links</span><span><b class="check">✓</b> Clear eligibility criteria</span><span><b class="check">✓</b> Verification status shown</span></div></div></section>
+<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Built on official sources</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
+<section class="hero"><div class="pattern" aria-hidden="true"></div><div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div><div class="shell hero-inner"><div class="eyebrow"><span class="pulse"></span> A clearer path to your future</div><h1>Find scholarships.<br><em>Make your next move.</em></h1><p>Discover funding in Germany, understand the key requirements, and see which opportunities may fit your plans.</p><div class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search scholarships, providers or subjects…" aria-label="Search scholarships"><button class="primary" id="heroSearch">Search scholarships <span aria-hidden="true">→</span></button></div><div class="trustline"><span><b class="check">✓</b> Official-source links</span><span><b class="check">✓</b> Clear eligibility criteria</span><span><b class="check">✓</b> Verification status shown</span></div></div></section>
 <main class="shell">
-<div class="stats"><div class="stat"><strong id="totalCount">—</strong><span>Matching opportunities</span></div><div class="stat"><strong id="openCount">—</strong><span>Open in current results</span></div><div class="stat"><strong id="sourceCount">—</strong><span>Official sources configured</span></div></div>
+<div class="stats"><div class="stat"><strong id="totalCount">—</strong><span>Scholarships found</span></div><div class="stat"><strong id="openCount">—</strong><span>Open now</span></div><div class="stat"><strong id="sourceCount">—</strong><span>Official sources configured</span></div></div>
 <div id="discoveryCoverage" class="coverage-notice unknown" role="status" aria-live="polite">Checking how many official sources are reachable…</div>
 <section class="currency-panel" id="currency-panel" aria-labelledby="currency-title" hidden>
  <div class="currency-heading"><div><div class="eyebrow" style="color:#397d60">Plan your study costs</div><h2 id="currency-title">Currency converter</h2><p>Convert money between PKR, EUR, USD and other major currencies.</p></div><span class="currency-badge">Daily reference rates</span></div>
@@ -882,15 +981,16 @@ html,body{overflow-x:clip}
 
 
 <section class="profile-panel" id="profilePanel">
- <div class="eyebrow" style="color:#397d60">Your personal scholarship finder</div>
- <h2>Find scholarships in Germany that fit you</h2>
- <p>Tell us your nationality and study plans. Add language level, experience or admission details when you know them; missing facts stay marked for review.</p>
+ <div class="eyebrow" style="color:#397d60">Personal scholarship finder</div>
+ <h2>Start with four quick details</h2>
+ <p>We’ll use these basics to find relevant opportunities. You can add more information later.</p>
  <form id="profileForm" data-profile-ready="false"><div class="profile-grid">
   <div class="profile-field" data-core-field><label for="profile-nationality">Nationality <span style="color:#a34a3c">required</span></label><input id="profile-nationality" name="nationality" type="text" required maxlength="80" placeholder="e.g. Pakistani, Indian, Afghan"></div>
   <div class="profile-field" data-core-field><label for="profile-current_education_level">Highest education completed <span style="color:#a34a3c">required</span></label><select id="profile-current_education_level" name="current_education_level" required><option value="">Choose</option><option value="below_matric">Below Matric</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / HSSC</option><option value="bachelors">Bachelor's</option><option value="masters">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
   <div class="profile-field" data-core-field><label for="profile-target-level">What do you want to study next? <span style="color:#a34a3c">required</span></label><select id="profile-target-level" name="target_study_level" required><option value="">Choose</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / FA / FSc / ICS / ICom</option><option value="bachelors">Bachelor's / Undergraduate</option><option value="master">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
   <div class="profile-field" data-core-field><label for="profile-age">Age</label><input id="profile-age" name="age" type="number" min="13" max="100" step="1" placeholder="Your age"></div>
-  <div class="profile-field"><label>Marks in your latest completed class (%) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="academic_percentage" type="number" min="0" max="100" step="0.01" placeholder="e.g. 82.5"></div>
+  <details class="advanced-profile"><summary><span class="advanced-icon" aria-hidden="true">＋</span><span><strong>More details</strong><small>Optional · helps us check more specific scholarships</small></span><span class="advanced-count">Optional</span></summary><div class="profile-grid advanced-grid">
+  <div class="profile-field"><label>Marks in your latest completed class (%)  <div class="profile-field"><label>Marks in your latest completed class (%) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="academic_percentage" type="number" min="0" max="100" step="0.01" placeholder="e.g. 82.5"></div>
   <div class="profile-field" data-cgpa-field hidden><label>CGPA (out of 4.0) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="cgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.45" disabled></div>
   <div class="profile-field"><label>Study group / subject <span style="font-weight:400;color:#7b8983">optional</span></label><input name="education_field" type="text" maxlength="120" placeholder="e.g. Pre-medical, ICS, Computer Science"></div>
   <div class="profile-field"><label>German language level <span style="font-weight:400;color:#7b8983">optional</span></label><select name="german_language_level"><option value="">Not assessed / choose later</option><option value="NONE">No German yet</option><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option><option value="C2">C2</option></select></div>
@@ -915,22 +1015,22 @@ html,body{overflow-x:clip}
   <div class="profile-field"><label>If you are in the second apprenticeship year, are you at its beginning? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="apprenticeship_second_year_stage"><option value="">Not applicable / unsure</option><option value="beginning">Yes, at the beginning</option><option value="later">No, later in the second year</option></select></div>
   <div class="profile-field"><label>Is your apprenticeship state-recognized? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="recognized_apprenticeship"><option value="">Not sure / not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
   <div class="profile-field"><label>Do you have an apprenticeship contract or written offer? <span style="font-weight:400;color:#7b8983">optional</span></label><select name="has_training_contract"><option value="">Not applicable</option><option value="true">Yes</option><option value="false">No</option></select></div>
-  </div><div class="profile-field"><label>Province / domicile <span style="font-weight:400;color:#7b8983">optional</span></label><select name="domicile_region"><option value="">Choose if applicable</option><option value="Punjab">Punjab</option><option value="Sindh">Sindh</option><option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option><option value="Balochistan">Balochistan</option><option value="Islamabad Capital Territory">Islamabad Capital Territory</option><option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option><option value="Gilgit-Baltistan">Gilgit-Baltistan</option></select></div><button class="match-button" id="matchButton">Find my scholarships →</button> <span class="privacy-note">🔒 Your answers are used for this matching request only and are not saved. We do not ask you to disclose sensitive personal, health, family, political, religious or financial circumstances; review any such provider requirements privately.</span>
+  <div class="profile-field"><label>Province / domicile <span style="font-weight:400;color:#7b8983">optional</span></label><select name="domicile_region"><option value="">Choose if applicable</option><option value="Punjab">Punjab</option><option value="Sindh">Sindh</option><option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option><option value="Balochistan">Balochistan</option><option value="Islamabad Capital Territory">Islamabad Capital Territory</option><option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option><option value="Gilgit-Baltistan">Gilgit-Baltistan</option></select></div></div></details></div><button class="match-button" id="matchButton">Find my scholarships</button> <span class="privacy-note">🔒 Your answers are used for this matching request only and are not saved. We never ask for sensitive personal details.</span>
   </form>
  <div class="match-results" id="matchResults" aria-live="polite"></div>
-</section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
+</section><section id="explore-section"><div class="section-head"><div><h2>Explore scholarships</h2><p>Clear funding, deadlines and eligibility at a glance.</p></div></div>
 <div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Review pending</option></select></div></div>
 <div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
-<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Review pending</strong> means the page was fetched from an official source, but its eligibility and application details have not yet been independently reviewed by ScholarPath. Confirm details with the provider.</p>
+<details class="status-explainer"><summary>What do the labels mean?</summary><p class="status-legend" id="statusLegend"><strong>Open</strong> means the provider lists an active application window. <strong>Upcoming</strong> means a future window is announced. <strong>Closed</strong> means the deadline has passed. <strong>Unknown</strong> means no current window is confirmed. <strong>Review pending</strong> means the official page is available but its details still need review.</p></details>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 <details class="guide-accordion" id="guideAccordion">
-  <summary><span><strong>Germany preparation guide</strong><span>Open the 29-task practical roadmap when you need it</span></span></summary>
+  <summary><span><strong>Germany checklist</strong><span>A simple step-by-step guide for your move</span></span></summary>
   <section class="germany-guide" id="germany-guide" aria-labelledby="germanyGuideTitle">
  <div class="guide-heading">
   <div><div class="eyebrow" style="color:#397d60">Pakistan to Germany · practical roadmap</div>
    <h2 id="germanyGuideTitle">Your Germany preparation guide</h2>
-   <p>A simple checklist for students coming from Pakistan. Start with Step 1 and complete one step at a time.</p>
+   <p>Follow one step at a time. Your progress stays in this browser.</p>
   </div>
   <span class="guide-source-badge">Official-source linked</span>
  </div>
@@ -944,7 +1044,7 @@ html,body{overflow-x:clip}
 </section>
  </details>
 </main>
-<footer class="footer"><div class="shell"><span>© <span id="copyrightYear"></span> ScholarPath AI · Scholarship discovery and eligibility</span><span>Always confirm details on the official provider page before applying.</span></div></footer>
+<footer class="footer"><div class="shell"><span>© <span id="copyrightYear"></span> ScholarPath AI</span><span>Always confirm final details with the scholarship provider.</span></div></footer>
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 <script>
 const $=id=>document.getElementById(id);
