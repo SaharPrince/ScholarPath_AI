@@ -1,27 +1,44 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T16:16:26.870554+00:00",
+  "generated_at": "2027-01-01T16:19:02.614831+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T16:15:55.054074+00:00",
-    "scan_completed_at": "2027-01-01T16:16:26.870554+00:00",
-    "partial": false,
+    "scan_started_at": "2027-01-01T16:18:05.384521+00:00",
+    "scan_completed_at": "2027-01-01T16:19:02.614831+00:00",
+    "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
-    "sources_with_unavailable_pages": [],
+    "sources_with_unavailable_pages": [
+      "German Research Foundation (DFG) – Research Funding Programmes"
+    ],
     "blocked_sources": [],
     "rate_limited_sources": [],
-    "source_issues": [],
-    "pages_attempted": 112,
-    "pages_succeeded": 112,
-    "pages_unavailable": 0,
+    "source_issues": [
+      {
+        "source_name": "German Research Foundation (DFG) – Research Funding Programmes",
+        "url": "https://www.dfg.de/en/research-funding",
+        "reason": "temporarily_unavailable",
+        "http_status": null,
+        "message": "HTTP request failed: ConnectError"
+      }
+    ],
+    "pages_attempted": 109,
+    "pages_succeeded": 108,
+    "pages_unavailable": 1,
     "pages_cancelled": 0,
-    "failure_diagnostics": [],
+    "failure_diagnostics": [
+      {
+        "url": "https://www.dfg.de/en/research-funding",
+        "error_category": "transport_error",
+        "http_status": null,
+        "redirect_target": null
+      }
+    ],
     "deduplicated_records": 0,
     "quarantined_records": 0,
     "quarantine_diagnostics": [],
-    "status": "complete"
+    "status": "partial"
   },
   "scholarships": [
     {
@@ -130,7 +147,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:04.628498+00:00"
+      "last_checked_at": "2027-01-01T16:18:24.490228+00:00"
     },
     {
       "id": 208207089884473,
@@ -183,7 +200,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:00.912602+00:00"
+      "last_checked_at": "2027-01-01T16:18:07.697763+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +483,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:11.524248+00:00"
+      "last_checked_at": "2027-01-01T16:18:33.774736+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +629,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:06.496374+00:00"
+      "last_checked_at": "2027-01-01T16:18:21.830543+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +690,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:26.442487+00:00"
+      "last_checked_at": "2027-01-01T16:18:58.986380+00:00"
     },
     {
       "id": 18174920362636,
@@ -878,7 +895,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:16.391472+00:00"
+      "last_checked_at": "2027-01-01T16:18:44.627566+00:00"
     },
     {
       "id": 240963514416358,
@@ -890,7 +907,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
-      "application_schedule_text": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -953,9 +970,14 @@
           "field_name": "description",
           "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:03.249395+00:00"
+      "last_checked_at": "2027-01-01T16:18:23.263548+00:00"
     },
     {
       "id": 45207014056200,
@@ -967,7 +989,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
-      "application_schedule_text": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1030,9 +1052,14 @@
           "field_name": "description",
           "evidence_text": "The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:00.682069+00:00"
+      "last_checked_at": "2027-01-01T16:18:23.791055+00:00"
     },
     {
       "id": 63768589484046,
@@ -1044,7 +1071,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
-      "application_schedule_text": null,
+      "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1115,9 +1142,14 @@
           "field_name": "description",
           "evidence_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.",
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
+          "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:07.658424+00:00"
+      "last_checked_at": "2027-01-01T16:18:35.793502+00:00"
     },
     {
       "id": 110708658473706,
@@ -1125,7 +1157,7 @@
       "provider_name": "Heinrich Böll Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "International graduate scholarships: €992 per month base stipend, with a health-insurance allowance of up to €100 per month and other eligible supplements. International doctoral scholarships: €1,500 per month, with possible mobility, health-insurance and family allowances.",
       "application_url": null,
       "deadline_text": "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027\nThe online application portal opens on January 15, 2027, and closes on March 1, 2027.",
       "deadline_date": "2027-03-01",
@@ -1189,9 +1221,14 @@
           "field_name": "description",
           "evidence_text": "Heinrich Böll Foundation Scholarship Department Schumannstraße 8, 10117 Berlin, Germany T +49 (0) 30 285 34-400 F +49 (0) 30 285 34-409 E studienwerk@boell.de www.boell.de/studienwerk",
           "evidence_url": "https://www.boell.de/en/scholarships"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "International graduate scholarships: €992 per month base stipend, with a health-insurance allowance of up to €100 per month and other eligible supplements. International doctoral scholarships: €1,500 per month, with possible mobility, health-insurance and family allowances.",
+          "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:55.982531+00:00"
+      "last_checked_at": "2027-01-01T16:18:13.384229+00:00"
     },
     {
       "id": 235480691462395,
@@ -1319,7 +1356,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:04.136566+00:00"
+      "last_checked_at": "2027-01-01T16:18:12.935521+00:00"
     },
     {
       "id": 244762717886592,
@@ -1447,7 +1484,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:11.804748+00:00"
+      "last_checked_at": "2027-01-01T16:18:26.728412+00:00"
     },
     {
       "id": 133697754692079,
@@ -1455,7 +1492,7 @@
       "provider_name": "Friedrich Ebert Foundation – Study Funding",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "€300 per month education allowance. School-based trainees without training pay may also qualify for additional BAföG-based support.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -1512,17 +1549,22 @@
           "field_name": "description",
           "evidence_text": "Wir beteiligen uns an dem Projekt „Begabte Auszubildende und Fachkräfte in der Förderung der Begabtenförderungswerke ( BAFF )“ des Bundesministeriums für Forschung, Technologie und Raumfahrt ( BMFTR ). Damit öffnen wir die Begabtenförderung der FES für Auszubildende - hier geht es zu unserem Flyer .",
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month education allowance. School-based trainees without training pay may also qualify for additional BAföG-based support.",
+          "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:03.882735+00:00"
+      "last_checked_at": "2027-01-01T16:18:13.754005+00:00"
     },
     {
-      "id": 16234721855676,
-      "title": "Scholarships for doctoral students",
+      "id": 230811351145759,
+      "title": "Friedrich Naumann Foundation Doctoral Scholarship",
       "provider_name": "Friedrich Naumann Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Doctoral support is up to €1,200 per month, with a €100 monthly research-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -1534,7 +1576,7 @@
       "source_url": "https://www.freiheit.org/scholarships-for-doctoral-students",
       "criteria": [
         {
-          "id": "16234721855676-0",
+          "id": "230811351145759-0",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates in human medicine and dentistry",
@@ -1542,7 +1584,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-1",
+          "id": "230811351145759-1",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postdoctoral programmes",
@@ -1550,7 +1592,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-2",
+          "id": "230811351145759-2",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postgraduate courses",
@@ -1558,7 +1600,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-3",
+          "id": "230811351145759-3",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates during the final phase",
@@ -1566,7 +1608,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-4",
+          "id": "230811351145759-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Projects (printing subsidies, travel subsidies, etc.).",
@@ -1574,7 +1616,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "16234721855676-5",
+          "id": "230811351145759-5",
           "criterion_type": "eligibility",
           "criterion_label": "Eligible applicant group",
           "requirement_text": "around 150 doctoral students from all disciplines annually who are working on a convincing and innovative research project and have been admitted to a doctoral programme at a university",
@@ -1594,6 +1636,11 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
+          "field_name": "funding_summary",
+          "evidence_text": "Doctoral support is up to €1,200 per month, with a €100 monthly research-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
+          "evidence_url": "https://www.freiheit.org/faq"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
@@ -1604,15 +1651,15 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:59.230870+00:00"
+      "last_checked_at": "2027-01-01T16:18:22.111564+00:00"
     },
     {
-      "id": 152314528669486,
-      "title": "Student scholarships",
+      "id": 53999156797771,
+      "title": "Friedrich Naumann Foundation Student Scholarship",
       "provider_name": "Friedrich Naumann Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Student support is up to €934 per month, plus a €300 monthly study-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -1624,7 +1671,7 @@
       "source_url": "https://www.freiheit.org/student-scholarships",
       "criteria": [
         {
-          "id": "152314528669486-0",
+          "id": "53999156797771-0",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Second degrees",
@@ -1632,7 +1679,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-1",
+          "id": "53999156797771-1",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Part-time degrees",
@@ -1640,7 +1687,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-2",
+          "id": "53999156797771-2",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Distance learning courses that are not completed full-time",
@@ -1648,7 +1695,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-3",
+          "id": "53999156797771-3",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Advanced and supplementary degree courses",
@@ -1656,7 +1703,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-4",
+          "id": "53999156797771-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Bachelor programmes for foreign, non-EU students",
@@ -1664,7 +1711,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-5",
+          "id": "53999156797771-5",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Studies during their final phase (the minimum funding period is 2 semesters when starting the scholarship)",
@@ -1672,7 +1719,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-6",
+          "id": "53999156797771-6",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Any type of project (internships, language courses, travel subsidies, etc.)",
@@ -1680,7 +1727,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-7",
+          "id": "53999156797771-7",
           "criterion_type": "eligibility",
           "criterion_label": "Eligible applicant group",
           "requirement_text": "German and foreign students who study full-time at state or state-recognized universities and technical colleges",
@@ -1688,7 +1735,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
-          "id": "152314528669486-8",
+          "id": "53999156797771-8",
           "criterion_type": "selection_criteria",
           "criterion_label": "Selection preferences",
           "requirement_text": "good to very good grades or academic achievements, are you interested in politics, are you committed and have a liberal, cosmopolitan attitude?",
@@ -1708,6 +1755,11 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         },
         {
+          "field_name": "funding_summary",
+          "evidence_text": "Student support is up to €934 per month, plus a €300 monthly study-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
+          "evidence_url": "https://www.freiheit.org/faq"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
@@ -1718,7 +1770,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:00.411474+00:00"
+      "last_checked_at": "2027-01-01T16:18:22.397110+00:00"
     },
     {
       "id": 183767876204310,
@@ -1726,7 +1778,7 @@
       "provider_name": "Freie Universität Berlin – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "€300 per month for at least two semesters, with funding normally starting in October. Half is provided by the Federal Government and half by a private sponsor.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -1803,9 +1855,14 @@
           "field_name": "eligibility",
           "evidence_text": "The scholarship provides €300 per month. The programme page states a minimum funding period of two semesters starting in October; extensions are possible.",
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "€300 per month for at least two semesters, with funding normally starting in October. Half is provided by the Federal Government and half by a private sponsor.",
+          "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:00.149519+00:00"
+      "last_checked_at": "2027-01-01T16:18:25.062178+00:00"
     },
     {
       "id": 246642645314692,
@@ -1845,7 +1902,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:19.591087+00:00",
+      "last_checked_at": "2027-01-01T16:18:41.961314+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2080,7 +2137,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:03.547776+00:00"
+      "last_checked_at": "2027-01-01T16:18:20.976110+00:00"
     },
     {
       "id": 272050856768148,
@@ -2162,7 +2219,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:07.389874+00:00"
+      "last_checked_at": "2027-01-01T16:18:25.403695+00:00"
     },
     {
       "id": 59045265391284,
@@ -2221,7 +2278,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:07.211063+00:00"
+      "last_checked_at": "2027-01-01T16:18:25.996735+00:00"
     },
     {
       "id": 176339083247031,
@@ -2336,7 +2393,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:58.467500+00:00"
+      "last_checked_at": "2027-01-01T16:18:12.307416+00:00"
     },
     {
       "id": 51469758546366,
@@ -2429,7 +2486,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:58.734639+00:00"
+      "last_checked_at": "2027-01-01T16:18:06.495427+00:00"
     },
     {
       "id": 72548574925371,
@@ -2541,7 +2598,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:56.121168+00:00"
+      "last_checked_at": "2027-01-01T16:18:06.762055+00:00"
     },
     {
       "id": 64942442280833,
@@ -2659,7 +2716,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:02.226203+00:00",
+      "last_checked_at": "2027-01-01T16:18:27.735916+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2734,63 +2791,66 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:15.301355+00:00"
+      "last_checked_at": "2027-01-01T16:18:20.366033+00:00"
     },
     {
-      "id": 237826725430417,
-      "title": "Study scholarship",
+      "id": 52894102377069,
+      "title": "Doctoral scholarship - Rosa-Luxemburg-Stiftung",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": null,
       "application_url": null,
-      "deadline_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
+      "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
       "criteria": [
         {
-          "id": "237826725430417-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "id": "237826725430417-1",
+          "id": "52894102377069-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
-          "requirement_text": "Only foreign nationals can apply for the scholarship for international students.",
+          "requirement_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         },
         {
-          "id": "237826725430417-2",
-          "criterion_type": "nationality",
-          "criterion_label": "Nationality and residence",
-          "requirement_text": "You are also eligible to apply if you are an EU national.",
+          "id": "52894102377069-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Foreign doctoral students who are admitted to a doctoral program at a state or state-recognized university in Germany are also eligible to apply.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Only foreign nationals who have been admitted to a German university for their doctorate or who are in Germany for a research stay as part of their doctorate are eligible to apply for the scholarship for doctoral candidates from abroad.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "For a doctorate at a German university (doctoral admission in Germany required), the maximum funding period is three years.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
           "field_name": "description",
-          "evidence_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ). You must be eligible for BAföG.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship. There are various scholarship programs for doctoral students, each with different requirements. You can only apply for one of them! We expect all applicants to demonstrate a strong commitment to the Rosa Luxemburg Foundation and to have an outstanding academic record.",
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:22.336751+00:00"
+      "last_checked_at": "2027-01-01T16:18:35.222630+00:00"
     },
     {
       "id": 220001241031910,
@@ -2798,7 +2858,7 @@
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "For international doctoral candidates, the current base scholarship is €1,500 per month, plus a €100 mobility allowance and €20 flat-rate additional benefit. Domestic doctoral funding is currently €1,650 per month; a €100 research-cost allowance and other supplements may apply.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -2895,9 +2955,14 @@
           "field_name": "description",
           "evidence_text": "Um ein Promotionsstipendium können sich in- und ausländische Promovierende aller Fachrichtungen mit Ausnahme der medizinische Fachrichtungen - bewerben. Es existieren für Doktorand*innen unterschiedliche Stipendienprogramme, die sich in den Voraussetzungen unterscheiden. Sie können sich nur für ein Stipendienprogramm bewerben! Wir erwarten von allen Bewerber*innen ein ausgeprägtes Engagement im Sinne der Rosa-Luxemburg-Stiftung sowie einen hervorragenden Studienabschluss.",
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "For international doctoral candidates, the current base scholarship is €1,500 per month, plus a €100 mobility allowance and €20 flat-rate additional benefit. Domestic doctoral funding is currently €1,650 per month; a €100 research-cost allowance and other supplements may apply.",
+          "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:01.828984+00:00"
+      "last_checked_at": "2027-01-01T16:18:14.348568+00:00"
     },
     {
       "id": 255622511252811,
@@ -2905,7 +2970,7 @@
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "For international students, the current base scholarship is €992 per month, with possible supplements. Domestic study funding is income-dependent and BAföG-based; a €300 monthly study-cost allowance may also be available.",
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
@@ -3018,9 +3083,14 @@
           "field_name": "description",
           "evidence_text": "Um ein Studienstipendium der Rosa-Luxemburg-Stiftung können sich inländische und ausländische Studierende aller Fächer bewerben. Es gibt unterschiedliche Stipendienprogramme für Studierende, die sich ihren Voraussetzungen unterscheiden. Sie können sich jedoch nur für ein Stipendien bewerben! Wir erwarten von allen Bewerber*innen ein ausgeprägtes Engagement im Sinne der Rosa-Luxemburg-Stiftung sowie sehr gute fachliche Leistungen.",
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "For international students, the current base scholarship is €992 per month, with possible supplements. Domestic study funding is income-dependent and BAföG-based; a €300 monthly study-cost allowance may also be available.",
+          "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:01.518702+00:00"
+      "last_checked_at": "2027-01-01T16:18:15.163574+00:00"
     },
     {
       "id": 2528515824260,
@@ -3104,7 +3174,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:59.336298+00:00"
+      "last_checked_at": "2027-01-01T16:18:07.406279+00:00"
     },
     {
       "id": 185640604294664,
@@ -3209,7 +3279,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:00.079541+00:00",
+      "last_checked_at": "2027-01-01T16:18:07.208230+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3358,7 +3428,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T16:15:59.585363+00:00"
+      "last_checked_at": "2027-01-01T16:18:21.496799+00:00"
     },
     {
       "id": 249843355986752,
@@ -3518,7 +3588,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:19.152544+00:00"
+      "last_checked_at": "2027-01-01T16:18:49.674200+00:00"
     },
     {
       "id": 42537670066505,
@@ -3633,7 +3703,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:07.853081+00:00"
+      "last_checked_at": "2027-01-01T16:18:37.563187+00:00"
     },
     {
       "id": 188255353631479,
@@ -3824,7 +3894,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:22.090772+00:00"
+      "last_checked_at": "2027-01-01T16:18:57.600254+00:00"
     },
     {
       "id": 110106798298312,
@@ -3896,7 +3966,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:03.692574+00:00"
+      "last_checked_at": "2027-01-01T16:18:17.048997+00:00"
     },
     {
       "id": 156641729266737,
@@ -3949,7 +4019,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T16:16:04.265127+00:00"
+      "last_checked_at": "2027-01-01T16:18:24.007328+00:00"
     }
   ]
 }
