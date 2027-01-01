@@ -201,7 +201,10 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         dfg = sources["German Research Foundation (DFG) – Research Funding Programmes"]
         self.assertEqual(humboldt["source_type"], "official_index")
         self.assertEqual(dfg["source_type"], "official_index")
-        self.assertNotIn("programme_urls", humboldt)
+        self.assertEqual(
+            humboldt["programme_urls"],
+            ("https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",),
+        )
         self.assertNotIn("programme_urls", dfg)
 
     def test_haw_kiel_and_fu_berlin_are_separate_official_programmes(self) -> None:

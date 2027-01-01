@@ -44,7 +44,7 @@ GERMANY_SOURCES = (
             "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
         ),
         "programme_titles": {
-            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship": "Humboldt Research Fellowship",
+            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship/": "Humboldt Research Fellowship",
         },
         "source_type": "official_index",
         "country": "Germany",
@@ -74,13 +74,13 @@ GERMANY_SOURCES = (
             "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
         ),
         "programme_titles": {
-            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "SCIENTIA Scholarship Programme",
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/": "SCIENTIA Scholarship Programme",
         },
         "programme_provider_names": {
-            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "University of Würzburg",
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/": "University of Würzburg",
         },
         "programme_source_names": {
-            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "University of Würzburg – SCIENTIA Scholarship Programme",
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/": "University of Würzburg – SCIENTIA Scholarship Programme",
         },
         "source_type": "official_programme",
         "country": "Germany",
