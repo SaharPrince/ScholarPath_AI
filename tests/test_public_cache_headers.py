@@ -89,7 +89,6 @@ class PublicScholarshipCacheHeaderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rejected_detail.status_code, 404)
 
     async def test_successful_profile_matching_post_is_never_publicly_cached(self):
-    async def test_successful_profile_matching_post_is_never_publicly_cached(self):
         transport = httpx.ASGITransport(app=main.app)
         profile = {
             "nationality": "Pakistani",
