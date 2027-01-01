@@ -484,6 +484,7 @@ for (const [label, pattern] of [
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(allIds).size, allIds.length, "static DOM must not contain duplicate element IDs");
 assert.match(html, /id="statusLegend"/, "page must explain the application and verification status legend");
+assert.ok(html.includes("Review pending"), "unreviewed extracted records must be labelled Review pending, not implied to be verified");
 assert.ok(html.includes("Official-source snapshot"), "navigation must not claim per-request live discovery");
 assert.ok(html.includes("Matching opportunities"), "the first statistic must describe filter-aware results");
 assert.ok(html.includes("Official sources configured"), "the source statistic must describe configuration, not reachability");

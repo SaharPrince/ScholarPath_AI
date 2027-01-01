@@ -784,6 +784,32 @@ html,body{overflow-x:clip}
 #profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}
 .profile-field[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.live-dot,.pulse{animation:none!important}}
+/* Dark-mode contrast corrections for components with fixed light-theme colours. */
+:root[data-theme="dark"] .status-legend{
+ background:#17231e;
+ border-color:#34483d;
+ color:#c5d3ca;
+}
+:root[data-theme="dark"] .status-legend strong{color:#edf5ef}
+:root[data-theme="dark"] .requirements-intro{color:#c0cec5}
+:root[data-theme="dark"] .requirement-group>h4{color:#e0ebe4}
+:root[data-theme="dark"] .criterion>a{color:#a8e3be}
+:root[data-theme="dark"] .criterion>a:hover{color:#d0f3db}
+:root[data-theme="dark"] .currency-stale{color:#efd49d!important}
+:root[data-theme="dark"] .guide-accordion>summary:after,
+:root[data-theme="dark"] .guide-section summary:after{color:#a8e3be}
+:root[data-theme="dark"] .profile-field:focus-within label{color:#a8e3be}
+:root[data-theme="dark"] .profile-field label span[style*="#7b8983"]{color:#b9c9c0!important}
+:root[data-theme="dark"] .profile-field label span[style*="#a34a3c"]{color:#f0aaa2!important}
+:root[data-theme="dark"] .search-icon{color:#b7c8bf}
+:root[data-theme="dark"] .select-trigger .select-chevron{color:#b7c8bf}
+:root[data-theme="dark"] #detailBody details summary{color:#a8e3be!important}
+:root[data-theme="dark"] .mandatory{background:#19382a;color:#a8e3be;border-color:#285b3e}
+:root[data-theme="dark"] .info{background:#202b26;color:#c6d8cd;border-color:#3b4b42}
+:root[data-theme="dark"] .likely_eligible{background:#19382a;color:#a8e3be}
+:root[data-theme="dark"] .needs_more_information{background:#352b19;color:#efd49d}
+:root[data-theme="dark"] .not_eligible{background:#38221f;color:#efb2a7}
+:root[data-theme="dark"] .match-state.application-not-open{background:#202b26;color:#c6d8cd}
 </style>
 </head>
 <body>
@@ -848,9 +874,9 @@ html,body{overflow-x:clip}
   </form>
  <div class="match-results" id="matchResults" aria-live="polite"></div>
 </section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
-<div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></div></div>
+<div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Review pending</option></select></div></div>
 <div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
-<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Unverified</strong> means the record was extracted from an official source but has not been independently reviewed by ScholarPath; confirm details with the provider.</p>
+<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Review pending</strong> means the page was fetched from an official source, but its eligibility and application details have not yet been independently reviewed by ScholarPath. Confirm details with the provider.</p>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 <details class="guide-accordion" id="guideAccordion">
@@ -1046,8 +1072,8 @@ initCurrencyConverter();
 
 const nice=v=>String(v||"unknown").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const statusClass=v=>["open","closed","upcoming"].includes(v)?v:"unknown";
-const sourceVerificationLabel=v=>v==="verified"?"Verified":"Not independently verified ("+nice(v)+")";
-const sourceVerificationBadgeLabel=v=>v==="verified"?"Verified":"Unverified";
+const sourceVerificationLabel=v=>v==="verified"?"Verified":"Not independently verified (review pending)";
+const sourceVerificationBadgeLabel=v=>v==="verified"?"Verified":"Review pending";
 const shortText=v=>v?String(v):"Not stated by the source";
 function hasMultipleClauses(value){
  return /[;,]|\b(?:and|or|but|unless|except|as well as|whereas|while|und|oder|aber|außer|ausgenommen|sowie|während|auch wenn)\b/i.test(String(value||""));
