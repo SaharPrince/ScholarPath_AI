@@ -628,7 +628,7 @@ try {
     assert.match(englishDisplayExamples.title, /^Germany Scholarship at University of Göttingen/);
     assert.match(englishDisplayExamples.funding, /€992 per month/);
     assert.match(englishDisplayExamples.deadline, /15 April to 15 June 2026/);
-    assert.match(englishDisplayExamples.trainingRule, /officially recognised occupation/);
+    assert.match(englishDisplayExamples.trainingRule, /occupation officially recognised/);
     assert.match(englishDisplayExamples.legalStatus, /Section 8 of the German BAföG Act/);
     assert.match(englishDisplayExamples.followUpRule, /not limited to applicants undertaking their first vocational training programme/);
     assert.match(englishDisplayExamples.rosaTiming, /must not have been in Germany for more than 15 months/);
