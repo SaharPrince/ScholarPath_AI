@@ -914,8 +914,17 @@ def _find_provider_statement(content_root: BeautifulSoup) -> str | None:
         match = pattern.search(value)
         if match:
             provider = re.sub(r"^the\s+", "", _clean(match.group(1)), flags=re.I).strip(" ,:;")
-            if 3 <= len(provider) <= 240:
-                return provider
+            if not 3 <= len(provider) <= 240:
+                continue
+            # "Provided by important collaborative partners and/or researchers..."
+            # describes supporting people, not the organisation operating the award.
+            if re.search(
+                r"(?i)\b(?:collaborative\s+partners?|partners?\s+and/or|"
+                r"researchers?\s+at\s+your\s+own|academics?\s+at\s+your\s+own)\b",
+                provider,
+            ):
+                continue
+            return provider
     return None
 
 

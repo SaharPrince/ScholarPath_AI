@@ -3,7 +3,7 @@ from datetime import datetime
 from dataclasses import replace
 
 from app.extraction import ExtractedPage
-from app.live_discovery import _as_record, _opportunity_id
+from app.live_discovery import _as_record, _opportunity_id, _is_generic_source_title
 
 
 class LiveDiscoveryRecordTests(unittest.TestCase):
@@ -52,6 +52,37 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         # official source name rather than returning an empty provider field.
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
+
+    def test_curated_provider_identity_overrides_polluted_index_page_text(self):
+        page = ExtractedPage(
+            title="Humboldt Research Fellowship",
+            description="Research fellowship for qualified researchers.",
+            provider_name="important collaborative partners and/or researchers at your own institute",
+            application_status="upcoming",
+            applicant_category="professional",
+        )
+        source = {
+            "name": "Alexander von Humboldt Foundation – Funding",
+            "provider_name": "Alexander von Humboldt Foundation",
+            "country": "Germany",
+            "official_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes",
+            "source_type": "official_index",
+        }
+        record = _as_record(
+            page,
+            source,
+            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+        )
+        self.assertEqual(record["provider_name"], "Alexander von Humboldt Foundation")
+        self.assertEqual(record["application_status"], "upcoming")
+        self.assertEqual(record["status"], "unverified")
+
+    def test_generic_regensburg_research_funding_page_is_not_a_scholarship_title(self):
+        self.assertTrue(
+            _is_generic_source_title({
+                "title": "Funding programs for science and research",
+            })
+        )
 
     def test_detail_query_url_is_not_expanded_into_index_pages(self):
         from app.live_discovery import _source_candidate_title, _source_page_urls

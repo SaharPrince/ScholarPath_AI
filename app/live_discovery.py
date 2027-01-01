@@ -289,6 +289,8 @@ _GENERIC_SOURCE_TITLE_MARKERS = (
     "scholarships - an overview",
     "overview of scholarships",
     "overview of funding opportunities",
+    "funding programs for science and research",
+    "funding programmes for science and research",
     "most important domestic scholarship programmes",
     "domestic scholarship programmes",
     "scholarship programmes by target group",
@@ -496,7 +498,11 @@ def _as_record(parsed, source: dict, url: str) -> dict:
     return {
         "id": _opportunity_id(url),
         "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
-        "provider_name": (source.get("provider_name") or source["name"]) if source.get("source_type") in {"official_programme", "government", "university"} else (parsed.provider_name or source.get("provider_name") or source["name"]),
+        "provider_name": source.get("provider_name") or (
+            source["name"]
+            if source.get("source_type") in {"official_programme", "government", "university"}
+            else (parsed.provider_name or source["name"])
+        ),
         "country": str(source.get("country") or "Germany"),
         "study_destination": fields.get("study_destination") or "Germany",
         "funding_summary": fields.get("funding_summary"),
