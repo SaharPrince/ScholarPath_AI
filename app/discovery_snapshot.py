@@ -75,12 +75,54 @@ def write_snapshot(path: str | Path, records: list[dict], report: dict) -> dict:
 def _validate_snapshot(payload: Any) -> tuple[list[dict], dict] | None:
     if not isinstance(payload, dict):
         return None
+    # Never interpret an unknown or malformed payload as the current schema.
+    # In particular, bool is an int subclass in Python, so require the exact
+    # integer type rather than accepting True as schema version 1.
+    if type(payload.get("schema_version")) is not int:
+        return None
+    if payload["schema_version"] != SNAPSHOT_SCHEMA_VERSION:
+        return None
+
     records = payload.get("scholarships")
     report = payload.get("report")
     if not isinstance(records, list) or not isinstance(report, dict):
         return None
-    if not all(isinstance(record, dict) for record in records):
-        return None
+
+    required_text_fields = (
+        "title", "provider_name", "country", "source_name", "source_url",
+    )
+    for record in records:
+        if not isinstance(record, dict):
+            return None
+        record_id = record.get("id")
+        if (
+            isinstance(record_id, bool)
+            or not isinstance(record_id, (int, str))
+            or record_id == ""
+            or (isinstance(record_id, int) and record_id <= 0)
+        ):
+            return None
+        if any(
+            not isinstance(record.get(field), str) or not record[field].strip()
+            for field in required_text_fields
+        ):
+            return None
+        criteria = record.get("criteria")
+        evidence = record.get("evidence")
+        if (
+            not isinstance(criteria, list)
+            or not all(isinstance(item, dict) for item in criteria)
+            or not isinstance(evidence, list)
+            or not all(isinstance(item, dict) for item in evidence)
+        ):
+            return None
+        if any(
+            not isinstance(item.get("requirement_text"), str)
+            or not item["requirement_text"].strip()
+            for item in criteria
+        ):
+            return None
+
     normalized_report = copy.deepcopy(report)
     normalized_report["partial"] = bool(normalized_report.get("partial"))
     normalized_report["status"] = (
