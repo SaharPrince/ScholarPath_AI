@@ -451,6 +451,9 @@ try {
     assert.match(catalogueDetailText, /Source checked/, "detail view must expose when ScholarPath last fetched the official page");
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForFunction(() =>
+      document.querySelector(".select-trigger")?.style.backgroundColor === "rgb(23, 35, 30)"
+    );
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
       [".search-icon", "dark-mode search icon"],

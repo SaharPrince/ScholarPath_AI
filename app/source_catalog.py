@@ -24,8 +24,8 @@ GERMANY_SOURCES = (
             "https://www.freiheit.org/scholarships-for-doctoral-students",
         ),
         "application_schedule_text": (
-            "The official application portal is open from 1 to 30 April and "
-            "from 1 to 31 October each year."
+            "The official application portal is open from 1 - 30 April and "
+            "from 1 - 31 October each year."
         ),
         "application_schedule_url": "https://www.freiheit.org/selection-process-0",
         "source_type": "official_index",

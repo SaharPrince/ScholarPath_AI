@@ -1601,7 +1601,6 @@ def _recurring_application_window_status(
 
 
 def _classify_application_status(
-def _classify_application_status(
     body_text: str,
     deadline_date: str | None,
     source_status: str | None = None,
