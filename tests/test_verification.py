@@ -148,7 +148,6 @@ class VerificationReviewTests(unittest.TestCase):
         self.assertIn("source_record_changed", rows[0]["review_issues"])
 
     def test_expired_review_is_downgraded(self):
-    def test_expired_review_is_downgraded(self):
         review = self.valid_review()
         review["reviewed_at"] = (self.now - timedelta(days=31)).isoformat()
         for check in review["checks"].values():

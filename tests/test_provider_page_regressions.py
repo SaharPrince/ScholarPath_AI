@@ -302,7 +302,6 @@ class ProviderPageRegressionTests(unittest.TestCase):
         self.assertEqual(romant["programme_source_names"][scientia_url], "University of Würzburg – SCIENTIA Scholarship Programme")
 
     def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
-    def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
         source = next(
             source for source in GERMANY_SOURCES
             if source["name"].startswith("Evangelisches Studienwerk")

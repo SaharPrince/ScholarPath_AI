@@ -182,7 +182,6 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(record["application_schedule_text"], "Spring call by 31 March 2027.")
 
     def test_detail_query_url_is_not_expanded_into_index_pages(self):
-    def test_detail_query_url_is_not_expanded_into_index_pages(self):
         from app.live_discovery import _source_candidate_title, _source_page_urls
 
         source = {
