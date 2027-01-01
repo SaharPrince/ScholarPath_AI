@@ -1136,7 +1136,7 @@ function renderDiscoveryCoverage(report){
   box.classList.add("partial");
   const disclosure=document.createElement("details");disclosure.className="coverage-details";
   const summary=document.createElement("summary");
-  summary.textContent="Checked "+succeeded+" of "+attempted+" official pages · some sources need another check.";
+  summary.textContent=updatedLabel+" · "+succeeded+" of "+attempted+" pages checked successfully. Some official pages could not be reached.";
   disclosure.appendChild(summary);
   for(const [label,items] of groups){
    const line=document.createElement("p");line.textContent=label+": "+items.join(", ");disclosure.appendChild(line);
