@@ -807,6 +807,25 @@ html,body{overflow-x:clip}
  border-color:#3d5145;
  color:#e4eee8;
 }
+:root[data-theme="dark"] button.select-trigger,
+:root[data-theme="dark"] .select-control > button.select-trigger{
+ background-color:#17231e!important;
+ background-image:none!important;
+ border-color:#3d5145!important;
+ color:#e4eee8!important;
+}
+:root[data-theme="dark"] button.select-trigger:hover,
+:root[data-theme="dark"] .select-control > button.select-trigger:hover,
+:root[data-theme="dark"] button.select-trigger:focus-visible,
+:root[data-theme="dark"] .select-control > button.select-trigger:focus-visible{
+ background-color:#20372b!important;
+ border-color:#4b8060!important;
+ color:#f0f7f2!important;
+}
+:root[data-theme="dark"] button.select-trigger .select-value,
+:root[data-theme="dark"] button.select-trigger .select-chevron{
+ color:#d6e3da!important;
+}
 :root[data-theme="dark"] .select-trigger .select-chevron{color:#b7c8bf}
 :root[data-theme="dark"] .select-menu{
  background:#121b18;

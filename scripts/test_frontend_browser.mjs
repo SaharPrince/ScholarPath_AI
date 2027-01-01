@@ -455,6 +455,7 @@ try {
       ["#statusLegend", "dark-mode status legend"],
       [".search-icon", "dark-mode search icon"],
       [".select-trigger .select-chevron", "dark-mode dropdown chevron"],
+      [".select-trigger .select-value", "dark-mode dropdown selected value"],
       [".select-trigger", "dark-mode dropdown trigger"],
       ['#profileForm .profile-field label span[style*="#7b8983"]', "dark-mode optional-field label"],
       ['#profileForm .profile-field label span[style*="#a34a3c"]', "dark-mode required-field label"],
@@ -463,6 +464,8 @@ try {
       await assertTextContrast(page, selector, label);
     }
     await assertTextContrast(page, ".guide-accordion > summary", "dark-mode guide expand indicator", "::after");
+    await page.locator(".select-trigger").first().hover();
+    await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
     await page.locator(".select-trigger").first().click();
     await page.locator(".select-menu").waitFor({ state: "visible" });
     await assertTextContrast(page, ".select-menu .select-option", "dark-mode dropdown option");
