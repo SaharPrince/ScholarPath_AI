@@ -67,4 +67,8 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh scholarship discovery snapshot"
+          # A developer push may advance working while source pages are being scanned.
+          # Rebase the data-only snapshot commit onto that new tip before publishing it.
+          git fetch origin working
+          git rebase origin/working
           git push origin HEAD:working
