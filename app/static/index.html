@@ -1045,9 +1045,42 @@ const safeExternalUrl=value=>{
  }catch{return "";}
 };
 const externalLink=(value,label,style="")=>{const url=safeExternalUrl(value);return url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"${style?` style="${style}"`:""}>${esc(label)}</a>`:"";};
-function originalSourceText(value){
+function translateScholarshipTerms(value){
+ return String(value||"")
+  .replace(/Niedersachsenstipendium/gi,"Lower Saxony Scholarship (Niedersachsenstipendium)")
+  .replace(/Deutschlandstipendium/gi,"Germany Scholarship (Deutschlandstipendium)")
+  .replace(/Rosa-Luxemburg-Stiftung/gi,"Rosa Luxemburg Foundation")
+  .replace(/Hanns-Seidel-Stiftung/gi,"Hanns Seidel Foundation")
+  .replace(/Heinrich-Böll-Stiftung/gi,"Heinrich Böll Foundation")
+  .replace(/Lux Like Ausbildung/gi,"Lux Like Apprenticeship")
+  .replace(/Bayerischen Hochschulpersonalgesetz/gi,"Bavarian Higher Education Personnel Act")
+  .replace(/Studium und Lehre/gi,"Studies and Teaching")
+  .replace(/Zählkonto/gi,"calculated grade-point average")
+  .replace(/Approbationsordnung/gi,"Medical Licensing Regulations")
+  .replace(/\bAbitur\b/g,"German university entrance qualification (Abitur)")
+  .replace(/\bBAföG\b/g,"BAföG (German student-aid system)");
+}
+function displayScholarshipTitle(value,provider){
+ const raw=String(value||"Scholarship").trim();
+ if(/deutschlandstipendium/i.test(raw)){
+  let institution=String(provider||"").replace(/\s*[–—-]\s*Deutschlandstipendium\s*$/i,"").trim();
+  if(!institution)institution=raw.replace(/^Deutschlandstipendium(?:\s+Scholarships?)?\s*[–—-]\s*/i,"").trim();
+  return institution?"Germany Scholarship at "+translateScholarshipTerms(institution)+" (Deutschlandstipendium)":"Germany Scholarship (Deutschlandstipendium)";
+ }
+ if(/niedersachsenstipendium/i.test(raw))return "Lower Saxony Scholarship (Niedersachsenstipendium)";
+ if(/lux like ausbildung/i.test(raw))return "Lux Like Apprenticeship Scholarship";
+ return translateScholarshipTerms(raw);
+}
+function displayProviderName(value){return translateScholarshipTerms(value)||"Provider not stated";}
+function englishSourceText(value,label){
+ const raw=String(value||"").replace(/\s+/g," ").trim();
+ if(!raw)return "Not stated by the provider";
+ return translateScholarshipTerms(summarizeRequirement(raw,label||""));
+}
+function originalSourceText(value,label){
  const sourceText=String(value||"").trim();
- return sourceText?'<details class="original-wording"><summary>View original source text</summary><p>'+esc(sourceText)+'</p></details>':"";
+ if(!sourceText)return "";
+ return '<p class="english-source-copy">'+esc(englishSourceText(sourceText,label))+'</p><details class="original-wording"><summary>View original source text</summary><p>'+esc(sourceText)+'</p></details>';
 }
 const currencyNames={PKR:"Pakistani Rupee",EUR:"Euro",USD:"US Dollar",GBP:"British Pound",CAD:"Canadian Dollar",AUD:"Australian Dollar",AED:"UAE Dirham",SAR:"Saudi Riyal",CHF:"Swiss Franc",CNY:"Chinese Yuan",JPY:"Japanese Yen",INR:"Indian Rupee",TRY:"Turkish Lira",NZD:"New Zealand Dollar",SGD:"Singapore Dollar",SEK:"Swedish Krona",NOK:"Norwegian Krone",DKK:"Danish Krone",PLN:"Polish Zloty",CZK:"Czech Koruna",HUF:"Hungarian Forint",RON:"Romanian Leu",ZAR:"South African Rand",BRL:"Brazilian Real",MXN:"Mexican Peso",KRW:"South Korean Won",IDR:"Indonesian Rupiah",THB:"Thai Baht",PHP:"Philippine Peso",HKD:"Hong Kong Dollar",ILS:"Israeli Shekel",ISK:"Icelandic Krona"};
 const currencyCodes=Object.keys(currencyNames);
