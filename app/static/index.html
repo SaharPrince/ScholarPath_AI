@@ -1710,21 +1710,8 @@ function showMatchDetail(id,rows){
  function closeMenu(){if(activeMenu)activeMenu.remove();if(activeTrigger)activeTrigger.setAttribute("aria-expanded","false");activeMenu=null;activeTrigger=null;}
  function syncSelectTheme(){
   const dark=document.documentElement.getAttribute("data-theme")==="dark";
-  document.querySelectorAll(".select-trigger").forEach(trigger=>{
-   const chevron=trigger.querySelector(".select-chevron");
-   const value=trigger.querySelector(".select-value");
-   if(dark){
-    trigger.style.setProperty("background-color","#17231e","important");
-    trigger.style.setProperty("border-color","#3d5145","important");
-    trigger.style.setProperty("color","#e4eee8","important");
-    if(chevron)chevron.style.setProperty("color","#d6e3da","important");
-    if(value)value.style.setProperty("color","#d6e3da","important");
-   }else{
-    ["background-color","border-color","color"].forEach(name=>trigger.style.removeProperty(name));
-    if(chevron)chevron.style.removeProperty("color");
-    if(value)value.style.removeProperty("color");
-   }
-  });
+  // Trigger, value and chevron colours are owned by the theme CSS. Avoid inline
+  // !important styles here so hover/focus states can still change their palette.
   if(activeMenu){
    activeMenu.style.setProperty("background-color",dark?"#121b18":"#ffffff","important");
    activeMenu.style.setProperty("border-color",dark?"#34483d":"#dce7e0","important");
