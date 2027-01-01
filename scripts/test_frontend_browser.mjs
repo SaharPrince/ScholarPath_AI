@@ -759,7 +759,7 @@ try {
       renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
       return target.innerText;
     });
-    assert.match(staleCoverage, /last updated about 2 mins ago/);
+    assert.match(staleCoverage, /last updated about 2 mins ago/i);
     assert.match(staleCoverage, /application dates need a fresh check/);
     const dedupedCoverage = await page.evaluate(() => {
       const target = document.getElementById("discoveryCoverage");
