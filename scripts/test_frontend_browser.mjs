@@ -607,11 +607,31 @@ try {
       deadline: englishSourceText(
         "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
         "Application deadline"
+      ),
+      trainingRule: englishSourceText(
+        "einen staatlich anerkannten Ausbildungsberuf erlernen - als Orientierung dient das aktuelle Lexikon der Ausbildungsberufe",
+        "Training"
+      ),
+      legalStatus: englishSourceText(
+        "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
+        "Eligibility"
+      ),
+      followUpRule: englishSourceText(
+        "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
+        "Eligibility"
+      ),
+      rosaTiming: englishSourceText(
+        "Sie befinden sich zum Zeitpunkt der Bewerbung nicht länger als 15 Monate in Deutschland. Ausnahme: Sie haben bereits in Deutschland studiert – z. B. Bachelorabschluss - oder sich gezielt auf das Studium vorbereitet.",
+        "Study timing"
       )
     }));
     assert.match(englishDisplayExamples.title, /^Germany Scholarship at University of Göttingen/);
     assert.match(englishDisplayExamples.funding, /€992 per month/);
     assert.match(englishDisplayExamples.deadline, /15 April to 15 June 2026/);
+    assert.match(englishDisplayExamples.trainingRule, /officially recognised occupation/);
+    assert.match(englishDisplayExamples.legalStatus, /Section 8 of the German BAföG Act/);
+    assert.match(englishDisplayExamples.followUpRule, /not limited to applicants undertaking their first vocational training programme/);
+    assert.match(englishDisplayExamples.rosaTiming, /must not have been in Germany for more than 15 months/);
 
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
