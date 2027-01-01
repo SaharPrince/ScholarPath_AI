@@ -147,11 +147,35 @@ GERMANY_SOURCES = (
     {"name": "University of Regensburg – International Office Study Grant and Funding", "official_url": "https://www.uni-regensburg.de/en/international/coming-to-regensburg/pursuing-a-degree-program/funding", "source_type": "official_index", "country": "Germany"},
     {
         "name": "University of Tübingen – DAAD STIBET Grants",
+        "provider_name": "University of Tübingen",
         "official_url": "https://uni-tuebingen.de/en/273324",
         "exclude_candidate_urls": (
             "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
             "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants",
         ),
+        # The official page publishes three distinct grants inside separate
+        # TYPO3 accordion groups. The fragments scope extraction to each award,
+        # preventing one grant's eligibility/funding facts leaking into another.
+        "programme_urls": (
+            "https://uni-tuebingen.de/en/273324#c2171631",
+            "https://uni-tuebingen.de/en/273324#c2171637",
+            "https://uni-tuebingen.de/en/273324#c2171646",
+        ),
+        "programme_titles": {
+            "https://uni-tuebingen.de/en/273324#c2171631": "DAAD STIBET Study Completion Grant",
+            "https://uni-tuebingen.de/en/273324#c2171637": "DAAD STIBET Engagement Grant",
+            "https://uni-tuebingen.de/en/273324#c2171646": "DAAD STIBET Equal Opportunity Grant",
+        },
+        "programme_provider_names": {
+            "https://uni-tuebingen.de/en/273324#c2171631": "University of Tübingen",
+            "https://uni-tuebingen.de/en/273324#c2171637": "University of Tübingen",
+            "https://uni-tuebingen.de/en/273324#c2171646": "University of Tübingen",
+        },
+        "programme_source_names": {
+            "https://uni-tuebingen.de/en/273324#c2171631": "University of Tübingen – DAAD STIBET Study Completion Grant",
+            "https://uni-tuebingen.de/en/273324#c2171637": "University of Tübingen – DAAD STIBET Engagement Grant",
+            "https://uni-tuebingen.de/en/273324#c2171646": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
+        },
         "source_type": "official_index",
         "country": "Germany",
     },

@@ -312,5 +312,65 @@ class ProviderPageRegressionTests(unittest.TestCase):
         )
 
 
+    def test_tuebingen_stibet_fragments_keep_each_grants_facts_separate(self):
+        html = """
+        <html><head><title>DAAD STIBET Grants</title></head><body><main>
+          <div id="c2171631">
+            <h2>Target group</h2>
+            <p>The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.</p>
+            <p>Excluded are individuals who have completed their education in Germany and individuals with German citizenship.</p>
+          </div>
+          <div id="c2171637">
+            <h2>Target group</h2>
+            <p>The scholarship is only offered to students and doctoral candidates who have demonstrated outstanding commitment to the international context of their university and who encounter unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.</p>
+          </div>
+          <div id="c2171646">
+            <h2>Target group</h2>
+            <p>The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses. It usually amounts to €300 with a maximum funding period of 5 months.</p>
+          </div>
+        </main></body></html>
+        """
+        cases = (
+            (
+                "c2171631",
+                "DAAD STIBET Study Completion Grant",
+                "nearing completion",
+                "outstanding commitment",
+                "€550",
+                "€300",
+            ),
+            (
+                "c2171637",
+                "DAAD STIBET Engagement Grant",
+                "outstanding commitment",
+                "nearing completion",
+                "€550",
+                "€300",
+            ),
+            (
+                "c2171646",
+                "DAAD STIBET Equal Opportunity Grant",
+                "increased expenses",
+                "nearing completion",
+                "€300",
+                "€550",
+            ),
+        )
+        for fragment, title, expected, excluded, amount, other_amount in cases:
+            with self.subTest(grant=title):
+                parsed = parse_scholarship_page(
+                    html,
+                    f"https://uni-tuebingen.de/en/273324#{fragment}",
+                    title,
+                )
+                self.assertIsNotNone(parsed)
+                self.assertIn(amount, parsed.fields.get("funding_summary", ""))
+                self.assertNotIn(other_amount, parsed.fields.get("funding_summary", ""))
+                criteria_text = " ".join(item[2] for item in parsed.criteria)
+                self.assertIn(expected, criteria_text)
+                self.assertNotIn(excluded, criteria_text)
+
+
+
 if __name__ == "__main__":
     unittest.main()

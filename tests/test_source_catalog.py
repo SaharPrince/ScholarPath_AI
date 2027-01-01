@@ -390,5 +390,32 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
 
 
+    def test_tuebingen_stibet_grants_are_separate_section_targets(self) -> None:
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        base = "https://uni-tuebingen.de/en/273324"
+        expected = {
+            base + "#c2171631": "DAAD STIBET Study Completion Grant",
+            base + "#c2171637": "DAAD STIBET Engagement Grant",
+            base + "#c2171646": "DAAD STIBET Equal Opportunity Grant",
+        }
+        self.assertEqual(source["source_type"], "official_index")
+        self.assertEqual(source["provider_name"], "University of Tübingen")
+        self.assertEqual(source["programme_urls"], tuple(expected))
+        self.assertEqual(source["programme_titles"], expected)
+        self.assertEqual(set(source["programme_provider_names"].values()), {"University of Tübingen"})
+        self.assertEqual(
+            set(source["programme_source_names"].values()),
+            {
+                "University of Tübingen – DAAD STIBET Study Completion Grant",
+                "University of Tübingen – DAAD STIBET Engagement Grant",
+                "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
+            },
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()

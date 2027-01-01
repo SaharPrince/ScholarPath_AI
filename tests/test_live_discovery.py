@@ -1447,5 +1447,29 @@ class LiveDiscoveryFairnessRegressionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(issues["Unavailable provider"]["http_status"], 503)
 
 
+    def test_tuebingen_stibet_awards_use_distinct_official_section_fragments(self):
+        from app.live_discovery import _source_candidate_title, _source_page_urls
+
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        urls = source["programme_urls"]
+        self.assertEqual(
+            _source_page_urls(source),
+            [*urls, source["official_url"]],
+        )
+        self.assertEqual(
+            [_source_candidate_title(source, url) for url in urls],
+            [
+                "DAAD STIBET Study Completion Grant",
+                "DAAD STIBET Engagement Grant",
+                "DAAD STIBET Equal Opportunity Grant",
+            ],
+        )
+        self.assertEqual(len({_opportunity_id(url) for url in urls}), 3)
+
+
+
 if __name__ == "__main__":
     unittest.main()
