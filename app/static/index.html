@@ -1101,18 +1101,18 @@ function renderDiscoveryCoverage(report){
  const rawUpdatedAt=report&&(report.snapshot_generated_at||report.generated_at||report.scan_completed_at);
  const parsedUpdatedAt=rawUpdatedAt?Date.parse(rawUpdatedAt):NaN;
  const updatedLabel=Number.isFinite(parsedUpdatedAt)
-  ?"Last snapshot: "+new Date(parsedUpdatedAt).toLocaleString()
-  :"Snapshot update time unavailable";
+  ?"Updated "+new Date(parsedUpdatedAt).toLocaleDateString()
+  :"Update time unavailable";
  if(!report||report.status==="unknown"){
   box.classList.add("unknown");
-  box.textContent="We could not check all official sources. This list may be incomplete.";
+  box.textContent="Source status unavailable · check each provider’s page before applying.";
   return;
  }
  if(report.status==="stale"){
   box.classList.add("partial");
   const hasAge=report.stale_age_seconds!==null&&report.stale_age_seconds!==undefined&&Number.isFinite(Number(report.stale_age_seconds));
-  const age=hasAge?"about "+elapsedAgeLabel(report.stale_age_seconds)+" ago":"an unknown length of time ago";
-  box.textContent="The official-source snapshot is overdue for refresh. "+updatedLabel+". Showing the last successful scan from "+age+". Open and upcoming rounds have been changed to unknown until sources are refreshed.";
+  const age=hasAge?"about "+elapsedAgeLabel(report.stale_age_seconds)+" ago":"an unknown time ago";
+  box.textContent="Last updated "+age+" · application dates need a fresh check.";
   return;
  }
  const succeeded=Number(report.pages_succeeded||0),attempted=Number(report.pages_attempted||0);
@@ -1124,20 +1124,24 @@ function renderDiscoveryCoverage(report){
   issueReasons.set(issue.source_name,issueReasonLabel(issue.reason)+(issue.http_status?" (HTTP "+issue.http_status+")":""));
  }
  const withReason=name=>issueReasons.has(name)?name+" — "+issueReasons.get(name):name;
- const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]].map(([label,items])=>[label,(items||[]).filter(name=>{if(seenDiagnostics.has(name))return false;seenDiagnostics.add(name);return true;}).map(withReason)]).filter(([,items])=>items.length);
+ const groups=[["Timed out",timedOut],["Failed checks",failed],["Pages unavailable",unavailable]]
+  .map(([label,items])=>[label,(items||[]).filter(name=>{
+   if(seenDiagnostics.has(name))return false;
+   seenDiagnostics.add(name);return true;
+  }).map(withReason)]).filter(([,items])=>items.length);
  if(report.partial){
   box.classList.add("partial");
   const disclosure=document.createElement("details");disclosure.className="coverage-details";
   const summary=document.createElement("summary");
-  summary.textContent=updatedLabel+". Some official pages could not be reached. "+succeeded+" of "+attempted+" pages checked successfully. This list may be incomplete.";
+  summary.textContent="Checked "+succeeded+" of "+attempted+" official pages · some sources need another check.";
   disclosure.appendChild(summary);
-  for(const [label,items] of groups){const line=document.createElement("p");line.textContent=label+": "+items.join(", ");disclosure.appendChild(line);}
+  for(const [label,items] of groups){
+   const line=document.createElement("p");line.textContent=label+": "+items.join(", ");disclosure.appendChild(line);
+  }
   box.appendChild(disclosure);
   return;
  }
- const summary=document.createElement("span");
- summary.textContent=updatedLabel+". Official-source check completed. "+succeeded+" pages checked successfully. Check each scholarship's official page before applying.";
- box.appendChild(summary);
+ box.textContent=updatedLabel+" · "+succeeded+" official pages checked.";
 }
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeExternalUrl=value=>{
@@ -1477,7 +1481,13 @@ function renderRequirements(criteria){
  const section=(title,rows)=>!rows.length?"":'<section class="requirement-group"><h4>'+title+'</h4>'+rows.map(r=>'<article class="criterion"><div class="criteriontop"><span class="criterion-label">'+esc(r.key)+':</span><span class="criterion-copy">'+esc(r.value)+'</span></div>'+(r.raw&&r.raw.trim()!==r.value.trim()?'<details class="original-wording"><summary>View original source text</summary><p>'+esc(r.raw)+'</p></details>':'')+(externalLink(r.evidence,"Check this rule on the official source ↗")||'<span class="trust">Source page</span>')+'</article>').join("")+'</section>';
  const total=groups["Must meet"].length+groups["Other information"].length;
  if(!total)return '<p>No clear requirements were found on the live source page. Check the official source before applying.</p>';
- return '<p class="requirements-intro">Each condition is explained in plain language. Open the original wording to compare the provider’s exact rule.</p>'+section("Mandatory requirements",groups["Must meet"])+section("Other information",groups["Other information"]);
+ return '<p class="requirements-intro">Rules published by the scholarship provider.</p>'+section("Mandatory requirements",groups["Must meet"])+section("Other information",groups["Other information"]);
+}
+function renderRequirementDisclosure(criteria,label){
+ const items=Array.isArray(criteria)?criteria:[];
+ if(!items.length)return '<p class="requirements-empty">No structured requirements were extracted. Check the provider’s official page.</p>';
+ const title=label||"View eligibility requirements";
+ return '<details class="all-requirements"><summary>'+esc(title)+" · "+items.length+'</summary><div class="requirements-inner">'+renderRequirements(items)+'</div></details>';
 }
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("status").value,t=$("trust").value;
@@ -1540,23 +1550,34 @@ async function showDetail(id){
  const x=allScholarships.find(item=>Number(item.id)===Number(id));
  if(!x)return;
  openDetail();
- $("detailTitle").textContent=displayScholarshipTitle(x.title,x.provider_name);$("detailProvider").textContent=displayProviderName(x.provider_name);
- const facts=[["Application status",nice(x.application_status)],["Source verification",sourceVerificationLabel(x.status)],["Source checked",sourceCheckedLabel(x)],["Study destination",x.study_destination||x.country],["Deadline",englishSourceText(x.deadline_text,"Application deadline")],["Application schedule",englishSourceText(x.application_schedule_text,"Application schedule")],["Funding",x.funding_summary],["Applicant category",nice(x.applicant_category)]];
+ $("detailTitle").textContent=displayScholarshipTitle(x.title,x.provider_name);
+ $("detailProvider").textContent=displayProviderName(x.provider_name);
  const criteria=x.criteria||[];
- const sourceEvidence=(x.evidence||[]).slice(0,20).map(item=>{
+ const facts=[
+  ["Application",nice(x.application_status)],
+  ["Deadline",englishSourceText(x.deadline_text||x.application_schedule_text,"Application deadline")],
+  ["Funding",x.funding_summary],
+  ["Location",x.study_destination||x.country||"Germany"]
+ ];
+ const sourceEvidence=(x.evidence||[]).slice(0,12).map(item=>{
   if(!item||typeof item!=="object")return "";
   const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
   const evidenceText=originalSourceText(item.evidence_text,fieldLabel)||'<p>Evidence text was not extracted.</p>';
-  return `<article class="criterion"><h4>${esc(fieldLabel)}</h4>${evidenceText}${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
+  return '<article class="criterion"><h4>'+esc(fieldLabel)+'</h4>'+evidenceText+externalLink(item.evidence_url,"Official evidence ↗")+'</article>';
  }).filter(Boolean).join("");
- $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small>${k==="Funding"&&v?originalSourceText(v):`<strong>${esc(shortText(v))}</strong>`}</div>`).join("")}</div>
- <div class="links">${externalLink(x.source_url,"Official source page ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>
- ${sourceProvenanceBlock(x)}
- ${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}
- <h3>Eligibility Requirements</h3>
- ${renderRequirements(criteria)}
- <p class="notice">${x.status==="verified"?"This source record has passed ScholarPath's source review.":"These details were fetched from the official source during this search and have not been independently verified."} The information is not stored by ScholarPath; confirm all requirements and deadlines with the provider.</p>`;
- 
+ const sourceNotes=sourceProvenanceBlock(x)+
+  (sourceEvidence?'<h4>Extracted provider notes</h4>'+sourceEvidence:"")+
+  '<p class="source-updated">Last checked: '+esc(sourceCheckedLabel(x))+' · '+esc(sourceVerificationLabel(x.status))+'.</p>';
+ $("detailBody").innerHTML=
+  '<div class="detailfacts">'+facts.map(([key,value])=>
+   '<div class="fact"><small>'+esc(key)+'</small>'+
+   (key==="Funding"&&value?originalSourceText(value,"Funding"):'<strong>'+esc(shortText(value))+'</strong>')+
+   '</div>').join("")+'</div>'+
+  '<div class="links">'+externalLink(x.source_url,"Official scholarship page ↗")+externalLink(x.application_url,"Apply on provider site ↗")+'</div>'+
+  '<h3>Eligibility</h3>'+
+  renderRequirementDisclosure(criteria,"View all eligibility requirements")+
+  '<details class="source-notes"><summary>Source and verification details</summary><div>'+sourceNotes+'</div></details>'+
+  '<p class="notice">Use this as a guide, not a final decision. Confirm the latest rules and deadline with the provider.</p>';
 }
 function closeDetail(){
  $("overlay").classList.remove("show");
@@ -1823,8 +1844,36 @@ function matchResultLabel(x){
 }
 function adaptiveRenderResults(p){
  const box=$("matchResults"),results=p.results||[];
- box.innerHTML=`<h3>Your scholarship matches</h3><p>We compared your answers with ${p.total} opportunities in the latest official-source snapshot.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Criteria appear to fit</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Mandatory criteria not met</span></div><div class="match-stat"><strong>${Number(p.open_opportunities||0)}</strong><span>Open according to source</span></div><div class="match-stat"><strong>${Number(p.closed_opportunities||0)}</strong><span>Closed rounds</span></div><div class="match-stat"><strong>${Number(p.upcoming_opportunities||0)} upcoming · ${Number(p.unknown_application_status||0)} unknown</strong><span>Upcoming and unknown</span></div><div class="match-stat"><strong>${Number(p.shortlisted_only_opportunities||0)} shortlisted · ${Number(p.discontinued_opportunities||0)} discontinued</strong><span>Restricted or ended rounds</span></div></div>${results.map(x=>`<article class="match-result"><div><h4>${esc(displayScholarshipTitle(x.title,x.provider_name))}</h4><p>${esc(displayProviderName(x.provider_name))} · ${esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))} · ${x.checks_passed} passed · ${x.checks_unknown} to check · ${esc(criteriaEvidenceLabel(x))}</p>${externalLink(x.source_url,"Official source ↗","font-size:11px;color:#176b55")} · <button type="button" data-match="${esc(x.id)}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status} ${x.application_status==="open"?"":"application-not-open"}">${esc(matchResultLabel(x))} · ${esc(x.verification_status==="verified"?"source verified":"source unverified")}</span></article>`).join("")||(Number(p.total||0)===0?"<p>No opportunities were found for this study level in the latest source scan. This is not a decision about your eligibility overall; the source list may be incomplete. Browse the full catalogue or try again later.</p>":"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review the official requirements and consider other opportunities.</p>")}<p class="notice">${esc(p.notice)} Eligibility matching is preliminary and separate from application availability. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the provider.</p>`;
- box.querySelectorAll("[data-match]").forEach(button=>button.addEventListener("click",()=>showMatchDetail(Number(button.dataset.match),results)));
+ const breakdown=
+  '<details class="match-breakdown"><summary>Application-round status</summary>'+
+  '<p>'+Number(p.open_opportunities||0)+' open · '+Number(p.upcoming_opportunities||0)+' upcoming · '+Number(p.unknown_application_status||0)+' unknown</p>'+
+  '<p>'+Number(p.closed_opportunities||0)+' Closed rounds · '+Number(p.shortlisted_only_opportunities||0)+' shortlisted · '+Number(p.discontinued_opportunities||0)+' discontinued</p>'+
+  '</details>';
+ const metrics=
+  '<div class="match-summary">'+
+   '<div class="match-stat"><strong>'+Number(p.likely_eligible||0)+'</strong><span>Likely fit</span></div>'+
+   '<div class="match-stat"><strong>'+Number(p.needs_more_information||0)+'</strong><span>Needs a closer look</span></div>'+
+   '<div class="match-stat"><strong>'+Number(p.not_eligible||0)+'</strong><span>Mandatory criteria not met</span></div>'+
+  '</div>';
+ const resultCards=results.map(x=>
+  '<article class="match-result"><div>'+
+   '<h4>'+esc(displayScholarshipTitle(x.title,x.provider_name))+'</h4>'+
+   '<p>'+esc(displayProviderName(x.provider_name))+' · '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</p>'+
+   '<button type="button" data-match="'+esc(x.id)+'">Why this match?</button>'+
+  '</div><span class="match-state '+x.match_status+' '+(x.application_status==="open"?"":"application-not-open")+'">'+
+   esc(matchResultLabel(x))+' · '+esc(x.verification_status==="verified"?"source verified":"source unverified")+
+  '</span></article>'
+ ).join("");
+ const empty=Number(p.total||0)===0
+  ?"<p>No opportunities were found for this study level. This does not rule out your eligibility overall.</p>"
+  :"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review other opportunities.</p>";
+ box.innerHTML='<h3>Your scholarship matches</h3>'+
+  '<p>We checked '+Number(p.total||0)+' opportunities against your answers.</p>'+
+  metrics+breakdown+(resultCards||empty)+
+  '<p class="notice">Preliminary guidance only. Check the official provider page before applying.</p>';
+ box.querySelectorAll("[data-match]").forEach(button=>
+  button.addEventListener("click",()=>showMatchDetail(Number(button.dataset.match),results))
+ );
 }
 async function adaptiveRun(){
  const button=$("matchButton"),box=$("matchResults");button.disabled=true;button.textContent="Checking your matches…";box.classList.add("show");box.innerHTML="<p>Comparing your answers with official criteria…</p>";
@@ -1884,17 +1933,44 @@ function sourceProvenanceBlock(x){
  return `<details class="provenance"><summary>Source provenance</summary>${notes.map(([k,v])=>`<p><strong>${esc(k)}:</strong> ${esc(v.slice(0,600))}</p>`).join("")}</details>`;
 }
 function showMatchDetail(id,rows){
- const x=rows.find(v=>v.id===id);if(!x)return;openDetail();$("detailTitle").textContent=displayScholarshipTitle(x.title,x.provider_name);$("detailProvider").textContent=displayProviderName(x.provider_name);
+ const x=rows.find(v=>v.id===id);if(!x)return;
+ openDetail();
+ $("detailTitle").textContent=displayScholarshipTitle(x.title,x.provider_name);
+ $("detailProvider").textContent=displayProviderName(x.provider_name);
  const labels={pass:"Meets requirement",fail:"Does not meet",unknown:"Needs checking",informational:"Information"};
- const facts=[["Application status",matchResultLabel(x)],["Source verification",sourceVerificationLabel(x.verification_status)],["Source checked",sourceCheckedLabel(x)],["Eligibility evidence",criteriaEvidenceLabel(x)],["Deadline",englishSourceText(x.deadline_text||"Not stated","Application deadline")],["Application schedule",englishSourceText(x.application_schedule_text||"Not stated","Application schedule")],["Funding",x.funding_summary||"Not stated"],["Study destination",x.study_destination||"Germany"]];
+ const facts=[
+  ["Application status",matchResultLabel(x)],
+  ["Source verification",sourceVerificationLabel(x.verification_status)],
+  ["Deadline",englishSourceText(x.deadline_text||x.application_schedule_text||"Not stated","Application deadline")],
+  ["Funding",x.funding_summary||"Not stated"]
+ ];
+ const checks=(x.checks||[]).map(c=>
+  '<article class="criterion"><div class="criteriontop"><h4>'+
+  esc(translateScholarshipTerms(c.criterion_label||requirementKey(c.criterion_type,c.criterion_label,c.requirement_text)))+
+  '</h4><span class="mandatory info">'+esc(labels[c.status]||c.status)+'</span></div>'+
+  '<p><strong>'+esc(englishSourceText(c.requirement_text,c.criterion_label))+'</strong></p>'+
+  (summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()
+   ?'<details class="original-wording"><summary>View original source text</summary><p>'+esc(c.requirement_text)+'</p></details>':"")+
+  '<p>'+esc(c.explanation)+'</p>'+externalLink(c.evidence_url,"Official evidence ↗")+'</article>'
+ ).join("");
  const sourceEvidence=(x.source_evidence||[]).map(item=>{
   const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
   const evidenceText=originalSourceText(item.evidence_text,fieldLabel)||'<p>Evidence text was not extracted.</p>';
-  return `<article class="criterion"><h4>${esc(fieldLabel)}</h4>${evidenceText}${externalLink(item.evidence_url,"Official evidence ↗")}</article>`;
+  return '<article class="criterion"><h4>'+esc(fieldLabel)+'</h4>'+evidenceText+externalLink(item.evidence_url,"Official evidence ↗")+'</article>';
  }).join("");
- $("detailBody").innerHTML=`<div class="detailfacts">${facts.map(([k,v])=>`<div class="fact"><small>${esc(k)}</small>${k==="Funding"&&v?originalSourceText(v):`<strong>${esc(shortText(v))}</strong>`}</div>`).join("")}</div><div class="links">${externalLink(x.source_url,"Official source ↗")}${externalLink(x.application_url,"Application portal ↗")}</div>${sourceProvenanceBlock(x)}${sourceEvidence?`<h3>Extracted source notes</h3>${sourceEvidence}`:""}<h3>Why this result?</h3>${x.checks.map(c=>`<article class="criterion"><div class="criteriontop"><h4>${esc(translateScholarshipTerms(c.criterion_label||requirementKey(c.criterion_type,c.criterion_label,c.requirement_text)))}</h4><span class="mandatory info">${labels[c.status]||c.status}</span></div><p><strong>${esc(englishSourceText(c.requirement_text,c.criterion_label))}</strong></p>${summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()?`<details><summary style="cursor:pointer;color:#64766d;font-size:11px">View original source text</summary><p>${esc(c.requirement_text)}</p></details>`:""}<p>${esc(c.explanation)}</p>${externalLink(c.evidence_url,"Official evidence ↗")}</article>`).join("")}<p class="notice">${x.source_scan_stale?"This result comes from a stale source scan. Previously open or upcoming rounds were downgraded to unknown; recheck the provider's current page before acting. ":""}Preliminary matching only. This is not an official decision by the scholarship provider.</p>`;
+ const notes=sourceProvenanceBlock(x)+(sourceEvidence?'<h4>Provider notes</h4>'+sourceEvidence:"");
+ $("detailBody").innerHTML='<div class="detailfacts">'+facts.map(([key,value])=>
+  '<div class="fact"><small>'+esc(key)+'</small>'+
+  (key==="Funding"&&value?originalSourceText(value,"Funding"):'<strong>'+esc(shortText(value))+'</strong>')+
+  '</div>').join("")+'</div>'+
+  '<div class="links">'+externalLink(x.source_url,"Official scholarship page ↗")+externalLink(x.application_url,"Apply on provider site ↗")+'</div>'+
+  '<h3>Why this match?</h3>'+
+  '<details class="all-requirements"><summary>View '+(x.checks||[]).length+' eligibility checks</summary><div class="requirements-inner">'+(checks||'<p>No detailed checks were returned.</p>')+'</div></details>'+
+  '<details class="source-notes"><summary>Source and verification details</summary><div>'+notes+
+  '<p class="source-updated">Last checked: '+esc(sourceCheckedLabel(x))+'</p></div></details>'+
+  '<p class="notice">'+(x.source_scan_stale?"This result uses an older source scan. Recheck the provider’s current page. ":"")+
+  'Matching is preliminary and is not a decision by the scholarship provider.</p>';
 }
-
 /* Build viewport-aware dropdowns while retaining native select values for forms and APIs. */
 (function enhanceSelectMenus(){
  const selects=Array.from(document.querySelectorAll("select"));
