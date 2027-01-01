@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T16:04:33.983939+00:00",
+  "generated_at": "2027-01-01T16:06:26.449955+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T16:03:34.547231+00:00",
-    "scan_completed_at": "2027-01-01T16:04:33.983939+00:00",
+    "scan_started_at": "2027-01-01T16:05:31.990875+00:00",
+    "scan_completed_at": "2027-01-01T16:06:26.449955+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -130,7 +130,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:53.482145+00:00"
+      "last_checked_at": "2027-01-01T16:05:44.604531+00:00"
     },
     {
       "id": 208207089884473,
@@ -183,7 +183,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:42.807494+00:00"
+      "last_checked_at": "2027-01-01T16:05:39.451632+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +466,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:09.222212+00:00"
+      "last_checked_at": "2027-01-01T16:05:50.963115+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:55.521446+00:00"
+      "last_checked_at": "2027-01-01T16:05:48.485773+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +673,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:32.650645+00:00"
+      "last_checked_at": "2027-01-01T16:06:18.713187+00:00"
     },
     {
       "id": 18174920362636,
@@ -878,460 +878,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:50.392929+00:00"
-    },
-    {
-      "id": 55141696450103,
-      "title": "STIBET Grants",
-      "provider_name": "University of Tübingen – DAAD STIBET Grants",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
-      "application_url": null,
-      "deadline_text": null,
-      "deadline_date": null,
-      "application_schedule_text": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "University of Tübingen – DAAD STIBET Grants",
-      "source_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
-      "criteria": [
-        {
-          "id": "55141696450103-0",
-          "criterion_type": "required_documents",
-          "criterion_label": "Required Documents",
-          "requirement_text": "Current enrollment certificate",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "id": "55141696450103-1",
-          "criterion_type": "required_documents",
-          "criterion_label": "Required Documents",
-          "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "id": "55141696450103-2",
-          "criterion_type": "required_documents",
-          "criterion_label": "Required Documents",
-          "requirement_text": "Recommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "id": "55141696450103-3",
-          "criterion_type": "required_documents",
-          "criterion_label": "Required Documents",
-          "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "id": "55141696450103-4",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "id": "55141696450103-5",
-          "criterion_type": "target_audience",
-          "criterion_label": "Target audience",
-          "requirement_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "required_documents",
-          "evidence_text": "Current enrollment certificate\nMotivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis\nRecommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "The grant is only offered to international students and doctoral candidates who are nearing completion of their studies and encountering unexpected financial difficulties. It is usually €550 with a maximum funding period of 3 months.",
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "The German Academic Exchange Service (DAAD) supports the combined scholarship and mentoring program STIBET with funds from the Federal Foreign Office (AA). The programme serves to improve support for international students and doctoral candidates and at the same time provides scholarships for international students and doctoral candidates, which can be used by universities as part of their internationalization strategies.",
-          "evidence_url": "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T16:04:01.150449+00:00"
-    },
-    {
-      "id": 22115638093362,
-      "title": "Deutschlandstipendium Scholarships",
-      "provider_name": "University of Tübingen – Deutschlandstipendium",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": "€300 per month for one year.",
-      "application_url": null,
-      "deadline_text": "1–30 November 2026 (applications close on 30 November 2026).",
-      "deadline_date": "2026-11-30",
-      "application_schedule_text": null,
-      "status": "unverified",
-      "application_status": "closed",
-      "applicant_category": "unknown",
-      "source_name": "University of Tübingen – Deutschlandstipendium",
-      "source_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
-      "criteria": [
-        {
-          "id": "22115638093362-0",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Students in their second semester (Start So Se 2026 or earlier) who have obtained outstanding results during their studies (average grade of studies to date 1.40 or better, in Law: at least 9 points).",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "You must document your performance with a current transcript of records from the examinations office (showing the calculated grade point average and the ECTS credits earned, as well as a stamp and signature) for the major with which you are applying.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-2",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "For the Bachelor of Education program, the Transcript of Records must also include the grade point average and ECTS credits earned for the additional major.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-3",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "As a student of Law , you must hand in a current transcript of records with a calculated average grade, but without stamp or signature of the examinations office.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-4",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Students doing higher degrees (Master): You must show an average grade of 1.40 or better in your first degree (e.g. Bachelor).",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-5",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "If you have already completed coursework in higher semesters, you must also submit a current Transcript of Records from the relevant examinations office showing the calculated grade point average and the ECTS credits earned, along with an official stamp and signature, for the major in which you are applying.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-6",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "For the Master of Education program, the average grade and ECTS credits earned for the other major must also be listed on the Transcript of Records as additional academic achievements.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-7",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Special case 1: Students of the medicine program submit the following proofs: Preclinical student: in the first semester a university entrance qualification (Abitur) in an advanced semester a grade overview of the preclinical study section (without grades) and Abitur The grade overview for preclinical students is available upon request from the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: irene.haag spam prevention @med.uni-tuebingen.de Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better) Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better) The grade overview for clinicians can be obtained by submitting a request to the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre): studienabschnitt.klinik spam prevention @med.uni-tuebingen.de",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-8",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-9",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-10",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Special case 2: Students of the dentistry program submit the following proofs: According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0) According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-11",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-12",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-13",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-14",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-15",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-16",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-17",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "from the 2nd semester on: pre-Physicum (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-18",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "from the 5th semester on: Physicum (must have the grade 1.0)",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-19",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Ineligibility",
-          "requirement_text": "The transcript must not be older than October 15 of the current year and must bear a grade point average (Zählkonto) , a stamp and a signature from the examination office.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-20",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Applicants with a foreign high school diploma (university entrance qualification) or a foreign bachelor's degree must submit their certificate for conversion to the German grading system to the following email address: study spam prevention @uni-tuebingen.de .",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-21",
-          "criterion_type": "category_i_eligibility",
-          "criterion_label": "First-semester applicants",
-          "requirement_text": "Students beginning their first semester in winter semester 2026/27 must be enrolled in their major degree programme at the University of Tübingen and have a German university-entrance qualification average of 1.40 or better.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-22",
-          "criterion_type": "category_ii_eligibility",
-          "criterion_label": "Continuing students",
-          "requirement_text": "Students from their second semester onward must have a current average grade of 1.40 or better in their studies to date; Law students may qualify with at least 9 points. The required transcript must show the calculated average and earned ECTS credits.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-23",
-          "criterion_type": "category_iii_eligibility",
-          "criterion_label": "Master's applicants",
-          "requirement_text": "Master's applicants must have achieved an average grade of 1.40 or better in their first degree. Applicants who have already completed coursework in the Master's programme must also provide a current official transcript showing the grade average and ECTS credits.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-24",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Foreign qualifications",
-          "requirement_text": "Applicants with foreign university-entrance or Bachelor's qualifications must have their grades converted to the German grading system. The university states that applications using an unconverted foreign average grade will not be considered.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-25",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Excluded study categories",
-          "requirement_text": "The scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at Leibniz Kolleg, guest students.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-26",
-          "criterion_type": "other_information",
-          "criterion_label": "Funding amount and duration",
-          "requirement_text": "The scholarship provides €300 per month for one year at a time. Funding is independent of income and can be combined with BAföG; the maximum funding period is generally tied to the standard period of study.",
-          "is_mandatory": true,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-27",
-          "criterion_type": "application_requirements",
-          "criterion_label": "2027 funding round",
-          "requirement_text": "The application period for summer semester 2027 and winter semester 2027/28 is 1–30 November 2026. Applications are submitted through the university's online portal.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-28",
-          "criterion_type": "selection_criteria",
-          "criterion_label": "Additional selection factors",
-          "requirement_text": "Awards, special achievements, long-term extracurricular activity and voluntary work may strengthen an application. Personal or family circumstances may also be considered by the university, but are not universal mandatory requirements and are not collected by the matcher.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-29",
-          "criterion_type": "required_documents",
-          "criterion_label": "Transcript validity",
-          "requirement_text": "The current transcript must show the calculated grade average and ECTS credits and carry the examination office's stamp and signature. The university says it must not be older than 15 October of the application year.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-30",
-          "criterion_type": "other_information",
-          "criterion_label": "Medicine and dentistry evidence routes",
-          "requirement_text": "Medicine and dentistry applicants have programme-stage-specific evidence rules. Medicine applicants submit the relevant preclinical grade overview or a Physikum/clinical-section grade average of 1.40 or better. Dentistry applicants follow separate evidence rules under the applicable examination regulations, including grade 1.0 thresholds at specified examination stages. Applicants should check the current university instructions for the exact stage-specific document.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "id": "22115638093362-31",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Application administration",
-          "requirement_text": "The university asks applicants to provide a tax identification number in the online application. This is an application-administration detail and is not collected in the Scholar Path profile.",
-          "is_mandatory": false,
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "30.11.2026",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Students beginning their first semester in winter semester 2026/27 must be enrolled in their major degree programme at the University of Tübingen and have a German university-entrance qualification average of 1.40 or better.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Students from their second semester onward must have a current average grade of 1.40 or better in their studies to date; Law students may qualify with at least 9 points. The required transcript must show the calculated average and earned ECTS credits.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Master's applicants must have achieved an average grade of 1.40 or better in their first degree. Applicants who have already completed coursework in the Master's programme must also provide a current official transcript showing the grade average and ECTS credits.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants with foreign university-entrance or Bachelor's qualifications must have their grades converted to the German grading system. The university states that applications using an unconverted foreign average grade will not be considered.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at Leibniz Kolleg, guest students.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "€300 per month for one year.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship provides €300 per month for one year at a time. Funding is independent of income and can be combined with BAföG; the maximum funding period is generally tied to the standard period of study.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "1–30 November 2026 (applications close on 30 November 2026).",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "deadline_date",
-          "evidence_text": "2026-11-30",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "application_status",
-          "evidence_text": "closed",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The application period for summer semester 2027 and winter semester 2027/28 is 1–30 November 2026. Applications are submitted through the university's online portal.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Awards, special achievements, long-term extracurricular activity and voluntary work may strengthen an application. Personal or family circumstances may also be considered by the university, but are not universal mandatory requirements and are not collected by the matcher.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The current transcript must show the calculated grade average and ECTS credits and carry the examination office's stamp and signature. The university says it must not be older than 15 October of the application year.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Medicine and dentistry applicants have programme-stage-specific evidence rules. Medicine applicants submit the relevant preclinical grade overview or a Physikum/clinical-section grade average of 1.40 or better. Dentistry applicants follow separate evidence rules under the applicable examination regulations, including grade 1.0 thresholds at specified examination stages. Applicants should check the current university instructions for the exact stage-specific document.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The university asks applicants to provide a tax identification number in the online application. This is an application-administration detail and is not collected in the Scholar Path profile.",
-          "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T16:04:13.064232+00:00"
+      "last_checked_at": "2027-01-01T16:05:56.048926+00:00"
     },
     {
       "id": 110708658473706,
@@ -1405,7 +952,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:41.125704+00:00"
+      "last_checked_at": "2027-01-01T16:05:33.123206+00:00"
     },
     {
       "id": 235480691462395,
@@ -1533,7 +1080,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:42.099508+00:00"
+      "last_checked_at": "2027-01-01T16:05:38.940201+00:00"
     },
     {
       "id": 244762717886592,
@@ -1661,7 +1208,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:57.084205+00:00"
+      "last_checked_at": "2027-01-01T16:05:57.955058+00:00"
     },
     {
       "id": 133697754692079,
@@ -1728,7 +1275,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:42.500741+00:00"
+      "last_checked_at": "2027-01-01T16:05:38.410499+00:00"
     },
     {
       "id": 16234721855676,
@@ -1818,7 +1365,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:43.294640+00:00"
+      "last_checked_at": "2027-01-01T16:05:44.875471+00:00"
     },
     {
       "id": 152314528669486,
@@ -1932,7 +1479,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:43.576769+00:00"
+      "last_checked_at": "2027-01-01T16:05:45.100434+00:00"
     },
     {
       "id": 183767876204310,
@@ -2019,7 +1566,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:53.615191+00:00"
+      "last_checked_at": "2027-01-01T16:05:41.070815+00:00"
     },
     {
       "id": 246642645314692,
@@ -2059,7 +1606,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:13.649045+00:00",
+      "last_checked_at": "2027-01-01T16:06:06.047303+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2294,7 +1841,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:51.355372+00:00"
+      "last_checked_at": "2027-01-01T16:05:45.895272+00:00"
     },
     {
       "id": 272050856768148,
@@ -2376,7 +1923,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:03.756291+00:00"
+      "last_checked_at": "2027-01-01T16:05:52.885581+00:00"
     },
     {
       "id": 59045265391284,
@@ -2435,7 +1982,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:59.467259+00:00"
+      "last_checked_at": "2027-01-01T16:05:57.081055+00:00"
     },
     {
       "id": 176339083247031,
@@ -2550,7 +2097,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:40.672316+00:00"
+      "last_checked_at": "2027-01-01T16:05:37.671061+00:00"
     },
     {
       "id": 51469758546366,
@@ -2643,7 +2190,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:35.765583+00:00"
+      "last_checked_at": "2027-01-01T16:05:33.561265+00:00"
     },
     {
       "id": 72548574925371,
@@ -2755,7 +2302,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:36.025430+00:00"
+      "last_checked_at": "2027-01-01T16:05:33.358478+00:00"
     },
     {
       "id": 64942442280833,
@@ -2873,7 +2420,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:47.896893+00:00",
+      "last_checked_at": "2027-01-01T16:05:44.222102+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2948,7 +2495,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:58.209263+00:00"
+      "last_checked_at": "2027-01-01T16:05:49.439838+00:00"
     },
     {
       "id": 237826725430417,
@@ -3004,7 +2551,7 @@
           "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:16.191521+00:00"
+      "last_checked_at": "2027-01-01T16:06:08.283897+00:00"
     },
     {
       "id": 220001241031910,
@@ -3111,7 +2658,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:44.987289+00:00"
+      "last_checked_at": "2027-01-01T16:05:40.955718+00:00"
     },
     {
       "id": 255622511252811,
@@ -3234,7 +2781,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:44.386172+00:00"
+      "last_checked_at": "2027-01-01T16:05:40.443977+00:00"
     },
     {
       "id": 2528515824260,
@@ -3318,7 +2865,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:41.322225+00:00"
+      "last_checked_at": "2027-01-01T16:05:38.079565+00:00"
     },
     {
       "id": 185640604294664,
@@ -3423,7 +2970,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:41.602108+00:00",
+      "last_checked_at": "2027-01-01T16:05:37.913951+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3572,7 +3119,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:52.514475+00:00"
+      "last_checked_at": "2027-01-01T16:05:42.655686+00:00"
     },
     {
       "id": 249843355986752,
@@ -3732,7 +3279,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:22.166438+00:00"
+      "last_checked_at": "2027-01-01T16:06:13.481085+00:00"
     },
     {
       "id": 42537670066505,
@@ -3847,7 +3394,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:05.408232+00:00"
+      "last_checked_at": "2027-01-01T16:05:59.430935+00:00"
     },
     {
       "id": 188255353631479,
@@ -4038,7 +3585,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:04:29.263293+00:00"
+      "last_checked_at": "2027-01-01T16:06:14.283690+00:00"
     },
     {
       "id": 110106798298312,
@@ -4110,7 +3657,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:45.528795+00:00"
+      "last_checked_at": "2027-01-01T16:05:46.330986+00:00"
     },
     {
       "id": 156641729266737,
@@ -4163,7 +3710,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T16:03:45.239186+00:00"
+      "last_checked_at": "2027-01-01T16:05:46.098460+00:00"
     }
   ]
 }
