@@ -63,6 +63,59 @@ const scholarship = [{
   ]
 }];
 
+async function assertTextContrast(page, selector, label, pseudo = null, minimum = 4.5) {
+  const measurement = await page.locator(selector).first().evaluate((element, pseudoSelector) => {
+    const parse = value => {
+      const parts = String(value || "").match(/[\d.]+/g);
+      if (!parts || parts.length < 3) return null;
+      return [
+        Number(parts[0]),
+        Number(parts[1]),
+        Number(parts[2]),
+        parts.length > 3 ? Number(parts[3]) : 1
+      ];
+    };
+    const blend = (foreground, background) => {
+      const alpha = foreground[3];
+      return [
+        foreground[0] * alpha + background[0] * (1 - alpha),
+        foreground[1] * alpha + background[1] * (1 - alpha),
+        foreground[2] * alpha + background[2] * (1 - alpha)
+      ];
+    };
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) {
+      const color = parse(getComputedStyle(node).backgroundColor);
+      if (color && color[3] > 0) layers.push(color);
+    }
+    let background = [11, 17, 16];
+    for (let index = layers.length - 1; index >= 0; index -= 1) {
+      background = blend(layers[index], background);
+    }
+    const foreground = parse(getComputedStyle(element, pseudoSelector || null).color);
+    const luminance = color => {
+      const channels = color.map(value => value / 255).map(value =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const light = Math.max(luminance(foreground), luminance(background));
+    const dark = Math.min(luminance(foreground), luminance(background));
+    return {
+      foreground: foreground.map(Math.round),
+      background: background.map(Math.round),
+      ratio: (light + 0.05) / (dark + 0.05)
+    };
+  }, pseudo);
+  assert.ok(
+    measurement.ratio >= minimum,
+    label + " must meet " + minimum + ":1 contrast; got " +
+      measurement.ratio.toFixed(2) + ":1 (" +
+      measurement.foreground.join(",") + " on " +
+      measurement.background.join(",") + ")"
+  );
+}
+
 const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 try {
   for (const viewport of [
@@ -387,14 +440,32 @@ try {
     const legendText = await page.locator("#statusLegend").innerText();
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
     assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
-    assert.match(legendText, /Unverified/, "status legend must explain why unconfirmed pages stay unverified");
+    assert.match(legendText, /Review pending/, "status legend must explain why extracted records still need independent review");
     const catalogueCardText = await page.locator(".card").first().innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
-    assert.match(catalogueCardText, /Unverified/, "unverified source status must be visible on the catalogue card");
+    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible on the catalogue card");
     await page.locator(".detailbtn").first().click();
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
-    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain that extracted records are still awaiting independent review");
+    assert.match(catalogueDetailText, /Source checked/, "detail view must expose when ScholarPath last fetched the official page");
+
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    for (const [selector, label] of [
+      ["#statusLegend", "dark-mode status legend"],
+      [".search-icon", "dark-mode search icon"],
+      [".select-trigger .select-chevron", "dark-mode dropdown chevron"],
+      ['#profileForm .profile-field label span[style*="#7b8983"]', "dark-mode optional-field label"],
+      ['#profileForm .profile-field label span[style*="#a34a3c"]', "dark-mode required-field label"],
+      [".guide-accordion > summary", "dark-mode preparation-guide heading"]
+    ]) {
+      await assertTextContrast(page, selector, label);
+    }
+    await assertTextContrast(page, ".guide-accordion > summary", "dark-mode guide expand indicator", "::after");
+    await assertTextContrast(page, "#detailBody .requirements-intro", "dark-mode detail introduction");
+    await assertTextContrast(page, "#detailBody .requirement-group > h4", "dark-mode requirement group heading");
+    await assertTextContrast(page, "#detailBody .criterion a", "dark-mode official evidence link");
+    await assertTextContrast(page, "#detailBody details summary", "dark-mode original-source toggle");
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     await page.keyboard.press("Shift+Tab");
@@ -438,6 +509,9 @@ try {
       await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
       assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
       assert.match(await page.locator("#currencyAsOf").innerText(), /Last successful rates:/);
+      if (await page.locator(".currency-stale").count()) {
+        await assertTextContrast(page, ".currency-stale", "dark-mode stale exchange-rate notice");
+      }
       assert.match(await page.locator("#currencySourceText").innerText(), /Last successful update/);
       assert.match(await page.locator("#currencyNote").innerText(), /last successful rate snapshot/);
       await page.locator("#currencySwap").click();
@@ -462,6 +536,8 @@ try {
     assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
     await page.locator("#guideAccordion > summary").click();
     await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
+    await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step heading");
+    await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step expand indicator", "::after");
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
     assert.equal(await page.locator(".guide-topic li").count(), 1, "blank guide bullets must not render empty list items");
@@ -537,6 +613,8 @@ try {
     assert.equal(await page.locator('#profileForm [name="age"]').isVisible(), true, "age should appear below the required starter fields");
     assert.equal(await page.locator('#profileForm [name="current_education_level"]').getAttribute("required"), "", "highest education must be required");
     assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
+    await page.locator('#profileForm [name="nationality"]').focus();
+    await assertTextContrast(page, "#profileForm .profile-field:focus-within label", "dark-mode focused field label");
     const education = page.locator('#profileForm [name="current_education_level"]');
     const marksField = fieldWrapper("academic_percentage");
     const cgpaField = fieldWrapper("cgpa");
