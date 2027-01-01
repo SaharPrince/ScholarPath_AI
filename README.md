@@ -94,7 +94,7 @@ Matching results keep eligibility and application availability separate. Current
 - `GET /api/currency-rates` — one indicative currency conversion; accepts `amount`, `from_currency`, and `to_currency` query parameters.
 - `GET /api/discovery-status` — coverage metadata for the latest scan, including completed, failed, and timed-out sources.
 - `GET /api/scholarships` — return opportunities from the latest official-source snapshot (or bounded live fallback); supports the available status filter.
-- `GET /api/scholarships/{id}` — resolve a result by its URL-derived identifier in the current in-process snapshot.
+- `GET /api/scholarships/{id}` — resolve a result by its numeric identifier in the current in-process snapshot.
 - `POST /api/match` — match a student profile against the prebuilt official-source snapshot; it does not start a scrape.
 - `GET /api/cron/discover` — retired legacy database-discovery route; returns HTTP 410.
 
@@ -126,7 +126,7 @@ Run the complete test suite:
 python -m unittest discover -s tests -v
 ```
 
-The tests cover extraction, evidence retention, directory-page filtering, official-source constraints, partial-discovery reporting, adaptive eligibility matching, snapshot validation, and desktop/mobile browser interactions. The `ScholarPath tests` workflow runs the complete test suite on pull requests and on pushes to `main`. Its optional manual `live-official-sources` job performs a read-only check of configured provider pages; it reports access restrictions separately and does not write scholarship data. The `working-ci` workflow independently runs the full suite on pushes to `working.
+The tests cover extraction, evidence retention, directory-page filtering, official-source constraints, partial-discovery reporting, adaptive eligibility matching, snapshot validation, and desktop/mobile browser interactions. The `ScholarPath tests` workflow runs the complete test suite on pull requests and on pushes to `main`. Its optional manual `live-official-sources` job performs a read-only check of configured provider pages; it reports access restrictions separately and does not write scholarship data. The `working-ci` workflow independently runs the full suite on pushes to `working`.
 
 ## Deployment and review
 
