@@ -500,6 +500,19 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(status_response.json()["snapshot_stale"])
         self.assertEqual(status_response.json()["snapshot_age_seconds"], 25 * 60 * 60)
 
+    async def test_prebuilt_cache_ttl_does_not_make_a_fresh_snapshot_stale(self):
+        self.write_test_snapshot(partial=False)
+        loaded = main._load_prebuilt_snapshot_into_cache()
+        self.assertIsNotNone(loaded)
+        main._discovery_cache_expires_at = 0.0
+
+        rows = main._snapshot_for_match()
+
+        self.assertEqual(rows[0]["application_status"], "open")
+        self.assertNotIn("is_stale", rows[0])
+        self.assertFalse(main._discovery_cache_report["snapshot_stale"])
+        self.assertEqual(main._discovery_cache_report["snapshot_source"], "prebuilt")
+
     async def test_prebuilt_snapshot_is_not_reloaded_while_process_cache_is_fresh(self):
         self.write_test_snapshot(partial=False)
         transport = httpx.ASGITransport(app=main.app)

@@ -253,6 +253,17 @@ def _stale_discovery_snapshot() -> list[dict] | None:
     global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
     if _discovery_cache_rows is None or _discovery_cache_success_at <= 0:
         return None
+    if _discovery_cache_report.get("snapshot_source") == "prebuilt":
+        # A process-cache timeout is not evidence that the committed source snapshot
+        # is stale. Re-evaluate its absolute generation time instead.
+        rows, report = _apply_snapshot_freshness(
+            _discovery_cache_rows,
+            _discovery_cache_report,
+        )
+        _discovery_cache_rows = copy.deepcopy(rows)
+        _discovery_cache_report = report
+        _discovery_cache_expires_at = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
+        return copy.deepcopy(rows)
     age = monotonic() - _discovery_cache_success_at
     if age < 0 or age > _DISCOVERY_STALE_MAX_AGE_SECONDS:
         return None

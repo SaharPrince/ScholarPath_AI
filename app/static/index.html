@@ -1376,6 +1376,7 @@ function updateProfileFields(){
  if(hasRequiredCore){
   ["german_language_level","professional_experience_years","admission_confirmed"].forEach(name=>setProfileField(name,true));
  }
+ profileForm.dataset.profileReady = "true";
 }
 function buildProfilePayload(){
  const payload={};
@@ -1393,7 +1394,6 @@ function buildProfilePayload(){
  if(el.tagName==="INPUT")el.addEventListener("input",updateProfileFields);
 });
 updateProfileFields();
-profileForm.dataset.profileReady = "true";
 
 // The capture-phase adaptive handler below is the only profile submission path.
 
