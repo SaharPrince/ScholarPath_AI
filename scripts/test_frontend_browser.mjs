@@ -384,8 +384,8 @@ try {
       const style = getComputedStyle(element);
       return { background: style.backgroundColor, color: style.color };
     });
-    assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
-      "dark-theme Explore CTA must use a clear emerald primary background");
+    assert.equal(darkHeroCta.background, "rgb(70, 91, 216)",
+      "dark-theme search CTA must use the new indigo primary background");
     assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
       "dark-theme Explore CTA must retain white foreground contrast");
     await page.evaluate(theme => {
@@ -451,6 +451,21 @@ try {
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
     await assertUniqueLandmarks("after catalogue render");
+    assert.equal(await page.locator(".stats .stat").count(), 4, "the homepage must retain all four catalogue health metrics");
+    assert.equal(await page.locator("#totalCount").innerText(), "1", "the headline catalogue count must show all loaded scholarship listings");
+    assert.equal(await page.locator("#openCount").innerText(), "0", "the open count must be independent of the current search filters");
+    assert.equal(await page.locator("#sourceCount").innerText(), "1", "the homepage must show connected official websites");
+    assert.equal(await page.locator("#pageCount").innerText(), "6 / 8", "the homepage must show official-page scan coverage");
+    assert.match(await page.locator(".stat").nth(2).innerText(), /Official websites connected/);
+    const cardGridColumns = await page.locator("#cards").evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
+    );
+    assert.equal(cardGridColumns, viewport.name === "desktop" ? 2 : 1,
+      "scholarship cards must use a wide two-column desktop layout and a single mobile column");
+    if (viewport.name === "desktop") {
+      const cardWidth = await page.locator(".card").first().evaluate(element => element.getBoundingClientRect().width);
+      assert.ok(cardWidth >= 560, "desktop scholarship cards must be wide enough to read without cramped columns");
+    }
     await page.locator(".status-explainer > summary").click();
     const legendText = await page.locator("#statusLegend").innerText();
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
@@ -467,8 +482,8 @@ try {
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
-      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
+      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 61)" &&
+      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(21, 31, 51)"
     );
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
@@ -507,7 +522,7 @@ try {
     if (await visibleDropdownTrigger.count()) {
       await visibleDropdownTrigger.hover();
       await page.waitForFunction(() =>
-        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
+        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(38, 58, 103)"
       );
       await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
       await visibleDropdownTrigger.click();
