@@ -1,18 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T10:42:58.603271+00:00",
+  "generated_at": "2027-01-01T12:52:25.739406+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T10:42:22.401294+00:00",
-    "scan_completed_at": "2027-01-01T10:42:58.603271+00:00",
+    "scan_started_at": "2027-01-01T12:51:46.428163+00:00",
+    "scan_completed_at": "2027-01-01T12:52:25.739406+00:00",
     "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
     "sources_with_unavailable_pages": [
-      "Avicenna Studienwerk – International Scholarship Programme",
-      "Avicenna Studienwerk – Scholarships and Funding Overview",
-      "Kühne Logistics University – Scholarships and Financial Aid",
+      "Evangelisches Studienwerk – Scholarships",
       "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
       "University of Göttingen – Deutschlandstipendium",
       "University of Göttingen – Niedersachsenstipendium"
@@ -21,53 +19,32 @@
     "rate_limited_sources": [],
     "source_issues": [
       {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/",
+        "reason": "temporarily_unavailable",
+        "http_status": null,
+        "message": "HTTP request failed: ConnectError"
+      },
+      {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/our-mission-statement/",
+        "reason": "temporarily_unavailable",
+        "http_status": null,
+        "message": "HTTP request failed: ConnectError"
+      },
+      {
+        "source_name": "Evangelisches Studienwerk – Scholarships",
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-students/",
+        "reason": "temporarily_unavailable",
+        "http_status": null,
+        "message": "HTTP request failed: ConnectError"
+      },
+      {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
         "url": "https://uni-goettingen.de/en/697998.html",
         "reason": "not_found",
         "http_status": 404,
         "message": "HTTP 404"
-      },
-      {
-        "source_name": "Avicenna Studienwerk – Scholarships and Funding Overview",
-        "url": "https://www.avicenna-studienwerk.de/scholarship",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Avicenna Studienwerk – International Scholarship Programme",
-        "url": "https://www.avicenna-studienwerk.de/scholarship",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Kühne Logistics University – Scholarships and Financial Aid",
-        "url": "https://www.klu.org/student-life/studying-at-klu-means",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Kühne Logistics University – Scholarships and Financial Aid",
-        "url": "https://www.klu.org/student-life/student-stories-campus-life",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Kühne Logistics University – Scholarships and Financial Aid",
-        "url": "https://www.klu.org/student-life/student-stories-campus-life/blog-news",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Göttingen – Niedersachsenstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
       },
       {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
@@ -79,6 +56,13 @@
       {
         "source_name": "University of Göttingen – Deutschlandstipendium",
         "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "reason": "unsupported_response",
+        "http_status": 200,
+        "message": "Page did not return HTML."
+      },
+      {
+        "source_name": "University of Göttingen – Niedersachsenstipendium",
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
         "reason": "unsupported_response",
         "http_status": 200,
         "message": "Page did not return HTML."
@@ -91,51 +75,33 @@
         "message": "Page did not return HTML."
       }
     ],
-    "pages_attempted": 117,
-    "pages_succeeded": 107,
-    "pages_unavailable": 10,
+    "pages_attempted": 116,
+    "pages_succeeded": 108,
+    "pages_unavailable": 8,
     "pages_cancelled": 0,
     "failure_diagnostics": [
+      {
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/",
+        "error_category": "transport_error",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.evstudienwerk.de/english/our-mission-statement/",
+        "error_category": "transport_error",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.evstudienwerk.de/english/scholarship-for-students/",
+        "error_category": "transport_error",
+        "http_status": null,
+        "redirect_target": null
+      },
       {
         "url": "https://uni-goettingen.de/en/697998.html",
         "error_category": "http_error",
         "http_status": 404,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.avicenna-studienwerk.de/scholarship",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.avicenna-studienwerk.de/scholarship",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.klu.org/student-life/studying-at-klu-means",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.klu.org/student-life/student-stories-campus-life",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://www.klu.org/student-life/student-stories-campus-life/blog-news",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
         "redirect_target": null
       },
       {
@@ -146,6 +112,12 @@
       },
       {
         "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "error_category": "non_html_response",
+        "http_status": 200,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university+/410786.html",
         "error_category": "non_html_response",
         "http_status": 200,
         "redirect_target": null
@@ -370,7 +342,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:29.465972+00:00"
+      "last_checked_at": "2027-01-01T12:51:58.131197+00:00"
     },
     {
       "id": 208207089884473,
@@ -417,7 +389,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:24.632662+00:00"
+      "last_checked_at": "2027-01-01T12:51:48.365441+00:00"
     },
     {
       "id": 4404470340073,
@@ -562,7 +534,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:32.118317+00:00"
+      "last_checked_at": "2027-01-01T12:51:59.131650+00:00"
     },
     {
       "id": 137796234402447,
@@ -622,7 +594,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:52.497779+00:00"
+      "last_checked_at": "2027-01-01T12:52:11.076709+00:00"
     },
     {
       "id": 22115638093362,
@@ -989,7 +961,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:30.731615+00:00"
+      "last_checked_at": "2027-01-01T12:51:58.916923+00:00"
     },
     {
       "id": 110708658473706,
@@ -1062,7 +1034,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:23.985208+00:00"
+      "last_checked_at": "2027-01-01T12:51:47.887160+00:00"
     },
     {
       "id": 235480691462395,
@@ -1189,7 +1161,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:31.102260+00:00"
+      "last_checked_at": "2027-01-01T12:51:50.524495+00:00"
     },
     {
       "id": 244762717886592,
@@ -1316,7 +1288,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:27.523208+00:00"
+      "last_checked_at": "2027-01-01T12:51:50.832520+00:00"
     },
     {
       "id": 133697754692079,
@@ -1382,7 +1354,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:26.645056+00:00"
+      "last_checked_at": "2027-01-01T12:51:51.191297+00:00"
     },
     {
       "id": 16234721855676,
@@ -1461,7 +1433,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:27.239766+00:00"
+      "last_checked_at": "2027-01-01T12:51:48.548284+00:00"
     },
     {
       "id": 152314528669486,
@@ -1564,7 +1536,7 @@
           "evidence_url": "https://www.freiheit.org/student-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:27.080052+00:00"
+      "last_checked_at": "2027-01-01T12:51:48.723923+00:00"
     },
     {
       "id": 183767876204310,
@@ -1650,7 +1622,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:36.447375+00:00"
+      "last_checked_at": "2027-01-01T12:52:01.529599+00:00"
     },
     {
       "id": 246642645314692,
@@ -1689,7 +1661,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:55.786605+00:00",
+      "last_checked_at": "2027-01-01T12:52:22.961875+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1923,7 +1895,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:36.370197+00:00"
+      "last_checked_at": "2027-01-01T12:52:06.467607+00:00"
     },
     {
       "id": 272050856768148,
@@ -2004,7 +1976,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:39.149287+00:00"
+      "last_checked_at": "2027-01-01T12:52:07.179241+00:00"
     },
     {
       "id": 59045265391284,
@@ -2062,12 +2034,12 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:38.954741+00:00"
+      "last_checked_at": "2027-01-01T12:52:07.564600+00:00"
     },
     {
-      "id": 171061582338834,
+      "id": 168213997213762,
       "title": "Humboldt Research Fellowship",
-      "provider_name": "important collaborative partners and/or researchers at your own institute as well as other institutes – outside your country of origin, if possible",
+      "provider_name": "Alexander von Humboldt Foundation",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": null,
@@ -2075,13 +2047,13 @@
       "deadline_text": "We have received the maximum number of applications for the last call in November 2026. Therefore, unfortunately, no new applications can be created at present. The next call will open on March 15, 2027 . If you do not yet have an account with us, please wait until the next call for applications opens before registering.",
       "deadline_date": "2027-03-15",
       "status": "unverified",
-      "application_status": "unknown",
+      "application_status": "upcoming",
       "applicant_category": "unknown",
       "source_name": "Alexander von Humboldt Foundation – Funding",
       "source_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
       "criteria": [
         {
-          "id": "171061582338834-0",
+          "id": "168213997213762-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "If so, and if you fulfil the criteria under the “What is required of you” section, apply for the Humboldt Research Fellowship for postdocs.",
@@ -2089,7 +2061,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-1",
+          "id": "168213997213762-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "If so, and if you fulfil the criteria under the “What is required of you” section, apply for the Humboldt Research Fellowship for experienced researchers.",
@@ -2097,7 +2069,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-2",
+          "id": "168213997213762-2",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "If you are a German national, or if you obtained your university entrance qualification and university degree, or your university degree and your doctorate, in Germany, you can apply if you have lived and worked abroad for more than ten years and intend to continue doing so long-term.",
@@ -2105,7 +2077,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-3",
+          "id": "168213997213762-3",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "German language certificate, if required",
@@ -2113,7 +2085,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-4",
+          "id": "168213997213762-4",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Start of fellowship no less than two and no more than twelve months after selection meeting (preceded by language course if required)",
@@ -2121,7 +2093,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-5",
+          "id": "168213997213762-5",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "No, an English language certificate is not required.",
@@ -2129,7 +2101,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-6",
+          "id": "168213997213762-6",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "You can apply if you can prove that your academic performance is equivalent to a Ph.D., e.g. by academic publications in internationally reviewed journals and for publishing houses.",
@@ -2137,7 +2109,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-7",
+          "id": "168213997213762-7",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Should this be the case, you may apply to the programme for experienced researchers, however, only until up to 16 years after you obtained your first university degree (Master's degree, Diploma, etc.).",
@@ -2145,7 +2117,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-8",
+          "id": "168213997213762-8",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "You may apply if you will complete your doctorate before the envisaged selection meeting.",
@@ -2153,7 +2125,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-9",
+          "id": "168213997213762-9",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "If selected, you must complete your doctorate before commencing the research fellowship.",
@@ -2161,7 +2133,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-10",
+          "id": "168213997213762-10",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "In case you have a clearly recognisable own research profile and are already working at the level of at least assistant professor, lecturer or head of an independent research group, and have publications in thematic leadership, you can apply for a fellowship for experienced researchers.",
@@ -2169,7 +2141,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-11",
+          "id": "168213997213762-11",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "In general, postdocs may apply up to four years, and experienced researchers up to twelve years after completing their doctorates.",
@@ -2177,7 +2149,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-12",
+          "id": "168213997213762-12",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Scholars in the humanities and social sciences: should have knowledge of German if it is necessary to carry out their research successfully.",
@@ -2185,7 +2157,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-13",
+          "id": "168213997213762-13",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "In this case, a German language certificate confirming proficiency must be submitted.",
@@ -2193,7 +2165,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-14",
+          "id": "168213997213762-14",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Physicians: if the research involves work with patients, the candidate must have a good knowledge of German (language certificate required).",
@@ -2201,7 +2173,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-15",
+          "id": "168213997213762-15",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "No, a language certificate is not required.",
@@ -2209,7 +2181,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-16",
+          "id": "168213997213762-16",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "You are eligible to apply if you hold a research doctorate or a comparable academic degree.",
@@ -2217,7 +2189,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-17",
+          "id": "168213997213762-17",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "In the 18-month period prior to the submission of the application, eligible applicants must not have stayed in Germany for more than a total of 90 accumulated days.",
@@ -2225,7 +2197,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-18",
+          "id": "168213997213762-18",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Individuals who in the last 18 months have earned their living with funding from German institutions or who have worked on a doctoral project at an institution in Germany for more than 90 days, are not eligible to apply, regardless of their place of residence.",
@@ -2233,7 +2205,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-19",
+          "id": "168213997213762-19",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "German citizens and/or educational residents* (see following FAQ) are generally ineligible to apply if they have been in Germany within the last 18 months prior to receipt of their application or are already in Germany at the time of applying.",
@@ -2241,7 +2213,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-20",
+          "id": "168213997213762-20",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "If in doubt, please contact us before submitting your application so we can advise you ( info[at]avh.de ). * Educational residents are individuals who have completed their school education and a university degree, or a university degree and their doctorate in Germany.",
@@ -2249,7 +2221,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-21",
+          "id": "168213997213762-21",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "German citizens and/or educational residents* are generally ineligible to apply if they have been in Germany within the last 18 months prior to receipt of their application or are already in Germany at the time of applying.",
@@ -2257,7 +2229,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-22",
+          "id": "168213997213762-22",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Please state which criterion applies to you ( info[at]avh.de ). * Educational residents are individuals who have completed their school education and a university degree, or a university degree and their doctorate in Germany.",
@@ -2265,7 +2237,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-23",
+          "id": "168213997213762-23",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Applicants must apply for a stay of at least six months, which can, however, be divided up into two blocks of three months.",
@@ -2273,7 +2245,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-24",
+          "id": "168213997213762-24",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Postdocs must submit expert reviews from their doctoral supervisor and one other academic, preferably from outside their own institute.",
@@ -2281,7 +2253,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-25",
+          "id": "168213997213762-25",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Experienced researchers must submit expert reviews from important collaborative partners and/or academics from their own institute and further institutes, if possible, from abroad.",
@@ -2289,7 +2261,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "171061582338834-26",
+          "id": "168213997213762-26",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "As soon as you complete your doctorate, we need at least official confirmation from your university.",
@@ -2304,17 +2276,12 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "field_name": "provider_name",
-          "evidence_text": "important collaborative partners and/or researchers at your own institute as well as other institutes – outside your country of origin, if possible",
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
           "field_name": "description",
           "evidence_text": "Research funding organisations are facing major challenges: available funding is declining worldwide, increasing use of AI is leading to a rise in applications, and pressure on both applicants and organisations is growing. Applications to the Foundation’s research fellowship programmes have increased significantly in recent years, leading the Foundation to introduce a call procedure designed to ensure that applications could again be reliably processed within the timeframes set out in our Selection Procedure .",
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:45.124249+00:00"
+      "last_checked_at": "2027-01-01T12:52:17.099168+00:00"
     },
     {
       "id": 51469758546366,
@@ -2406,7 +2373,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:23.410126+00:00"
+      "last_checked_at": "2027-01-01T12:51:47.381949+00:00"
     },
     {
       "id": 72548574925371,
@@ -2517,7 +2484,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:23.724594+00:00"
+      "last_checked_at": "2027-01-01T12:51:47.234984+00:00"
     },
     {
       "id": 64942442280833,
@@ -2634,7 +2601,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:42.818297+00:00",
+      "last_checked_at": "2027-01-01T12:51:55.809973+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2708,7 +2675,7 @@
           "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:31.909842+00:00"
+      "last_checked_at": "2027-01-01T12:52:01.691486+00:00"
     },
     {
       "id": 26587694336730,
@@ -2779,7 +2746,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:26.315819+00:00"
+      "last_checked_at": "2027-01-01T12:51:49.579745+00:00"
     },
     {
       "id": 237826725430417,
@@ -2834,7 +2801,7 @@
           "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:49.999689+00:00"
+      "last_checked_at": "2027-01-01T12:51:52.638873+00:00"
     },
     {
       "id": 220001241031910,
@@ -2940,7 +2907,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:26.016163+00:00"
+      "last_checked_at": "2027-01-01T12:51:49.950390+00:00"
     },
     {
       "id": 255622511252811,
@@ -3062,7 +3029,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:25.672122+00:00"
+      "last_checked_at": "2027-01-01T12:51:49.232998+00:00"
     },
     {
       "id": 2528515824260,
@@ -3145,7 +3112,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:24.934359+00:00"
+      "last_checked_at": "2027-01-01T12:51:48.002160+00:00"
     },
     {
       "id": 185640604294664,
@@ -3249,57 +3216,10 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:24.802139+00:00",
+      "last_checked_at": "2027-01-01T12:51:48.182500+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
-    },
-    {
-      "id": 208847669869987,
-      "title": "Funding programs for science and research",
-      "provider_name": "University of Regensburg – Deutschlandstipendium",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": null,
-      "application_url": null,
-      "deadline_text": "December 16, 2025",
-      "deadline_date": "2025-12-16",
-      "status": "unverified",
-      "application_status": "closed",
-      "applicant_category": "unknown",
-      "source_name": "University of Regensburg – Deutschlandstipendium",
-      "source_url": "https://www.uni-regensburg.de/en/research/funding-programs",
-      "criteria": [
-        {
-          "id": "208847669869987-0",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Early career researchers who have completed their doctorate and form a project group of a maximum of four researchers from at least two different disciplines",
-          "is_mandatory": true,
-          "evidence_url": "https://www.uni-regensburg.de/en/research/funding-programs"
-        },
-        {
-          "id": "208847669869987-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Professors at the University of Regensburg who form a project group of a maximum of four academics from at least two different disciplines with the participation of at least one early career researcher and who are endeavouring to",
-          "is_mandatory": true,
-          "evidence_url": "https://www.uni-regensburg.de/en/research/funding-programs"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "December 16, 2025",
-          "evidence_url": "https://www.uni-regensburg.de/en/research/funding-programs"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "With the Academic Research Sabbatical Program (ARSP), the University of Regensburg promotes the academic qualification of academics in the postdoctoral phase, in particular for positions as \"temporary senior lecturer\" with the aim of sustainably improving their chances of appointment.",
-          "evidence_url": "https://www.uni-regensburg.de/en/research/funding-programs"
-        }
-      ],
-      "last_checked_at": "2027-01-01T10:42:49.535155+00:00"
     },
     {
       "id": 250673124637773,
@@ -3444,7 +3364,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:34.188739+00:00"
+      "last_checked_at": "2027-01-01T12:51:56.217100+00:00"
     },
     {
       "id": 249843355986752,
@@ -3603,7 +3523,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:27.747807+00:00"
+      "last_checked_at": "2027-01-01T12:52:00.443546+00:00"
     },
     {
       "id": 165630787850636,
@@ -3642,7 +3562,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:41.195986+00:00"
+      "last_checked_at": "2027-01-01T12:52:21.478673+00:00"
     },
     {
       "id": 188255353631479,
@@ -3832,7 +3752,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:28.367779+00:00"
+      "last_checked_at": "2027-01-01T12:52:00.670942+00:00"
     },
     {
       "id": 110106798298312,
@@ -3903,7 +3823,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:29.638583+00:00"
+      "last_checked_at": "2027-01-01T12:52:01.445654+00:00"
     },
     {
       "id": 156641729266737,
@@ -3955,7 +3875,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T10:42:29.122300+00:00"
+      "last_checked_at": "2027-01-01T12:52:01.267817+00:00"
     }
   ]
 }
