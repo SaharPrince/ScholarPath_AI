@@ -752,8 +752,9 @@ async def match_profile(profile: dict) -> dict:
         )
     elif snapshot_stale:
         notice = (
-            "The latest official-source snapshot has no trustworthy timestamp. Open and upcoming "
-            "rounds were downgraded to unknown. Recheck each provider's current application status."
+            "The latest official-source snapshot has no trustworthy timestamp. This match uses the "
+            "last successful scan; open and upcoming rounds were downgraded to unknown. Recheck each "
+            "provider's current application status."
         )
     else:
         notice = (

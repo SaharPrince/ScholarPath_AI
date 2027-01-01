@@ -489,9 +489,17 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
             status_response = await client.get("/api/discovery-status")
 
         self.assertEqual(response.status_code, 200)
+        status_by_title = {
+            row["title"]: row["application_status"]
+            for row in response.json()
+        }
         self.assertEqual(
-            [row["application_status"] for row in response.json()],
-            ["unknown", "unknown", "closed"],
+            status_by_title,
+            {
+                "Open Snapshot Scholarship": "unknown",
+                "Upcoming Snapshot Scholarship": "unknown",
+                "Closed Snapshot Scholarship": "closed",
+            },
         )
         self.assertTrue(all(row["status"] == "unverified" for row in response.json()))
         self.assertTrue(all(row["is_stale"] for row in response.json()))
