@@ -13,9 +13,83 @@ LEGACY_KIEL_DEUTSCHLANDSTIPENDIUM_PDF_URL = "https://www.uni-kiel.de/gf-praesidi
 
 GERMANY_SOURCES = (
     {"name": "German Federal Foreign Office – Scholarship Providers", "official_url": "https://www.auswaertiges-amt.de/en/visa-service/buergerservice/faq/01-stipendien/606688", "source_type": "official_index", "country": "Germany"},
-    {"name": "Heinrich Böll Foundation – Scholarships", "official_url": "https://www.boell.de/en/scholarships", "source_type": "official_programme", "country": "Germany"},
-    {"name": "Friedrich Ebert Foundation – Study Funding", "official_url": "https://www.fes.de/studienfoerderung", "programme_urls": ("https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende", "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen", "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"), "programme_titles": {"https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende": "FES Scholarship for Apprentices", "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen": "FES Scholarship for International Students", "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen": "FES Scholarship for International Doctoral Candidates"}, "source_type": "official_index", "country": "Germany"},
-    {"name": "Rosa Luxemburg Foundation – Scholarship Department", "official_url": "https://www.rosalux.de/stiftung/studienwerk", "programme_urls": ("https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium", "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium", "https://www.rosalux.de/berufliche-bildung"), "programme_titles": {"https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium": "Rosa Luxemburg Study Scholarship", "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium": "Rosa Luxemburg Doctoral Scholarship", "https://www.rosalux.de/berufliche-bildung": "Lux Like Ausbildung – Apprenticeship Scholarship"}, "source_type": "official_index", "country": "Germany"},
+    {
+        "name": "Heinrich Böll Foundation – Scholarships",
+        "official_url": "https://www.boell.de/en/scholarships",
+        "funding_summary_override": (
+            "International graduate scholarships: €992 per month base stipend, "
+            "with a health-insurance allowance of up to €100 per month and other "
+            "eligible supplements. International doctoral scholarships: €1,500 "
+            "per month, with possible mobility, health-insurance and family allowances."
+        ),
+        "funding_summary_evidence_url": "https://www.boell.de/en/2025/05/14/financial-support",
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
+    {
+        "name": "Friedrich Ebert Foundation – Study Funding",
+        "official_url": "https://www.fes.de/studienfoerderung",
+        "programme_urls": (
+            "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende",
+            "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen",
+            "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen",
+        ),
+        "programme_titles": {
+            "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende": "FES Scholarship for Apprentices",
+            "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen": "FES Scholarship for International Students",
+            "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen": "FES Scholarship for International Doctoral Candidates",
+        },
+        "programme_funding_summary_overrides": {
+            "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende": (
+                "€300 per month education allowance. School-based trainees without "
+                "training pay may also qualify for additional BAföG-based support."
+            ),
+        },
+        "programme_funding_summary_evidence_urls": {
+            "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende":
+                "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung",
+        },
+        "source_type": "official_index",
+        "country": "Germany",
+    },
+    {
+        "name": "Rosa Luxemburg Foundation – Scholarship Department",
+        "official_url": "https://www.rosalux.de/stiftung/studienwerk",
+        "exclude_candidate_urls": (
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+        ),
+        "programme_urls": (
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium",
+            "https://www.rosalux.de/berufliche-bildung",
+        ),
+        "programme_titles": {
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium": "Rosa Luxemburg Study Scholarship",
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium": "Rosa Luxemburg Doctoral Scholarship",
+            "https://www.rosalux.de/berufliche-bildung": "Lux Like Ausbildung – Apprenticeship Scholarship",
+        },
+        "programme_funding_summary_overrides": {
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium": (
+                "For international students, the current base scholarship is €992 per month, "
+                "with possible supplements. Domestic study funding is income-dependent and "
+                "BAföG-based; a €300 monthly study-cost allowance may also be available."
+            ),
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium": (
+                "For international doctoral candidates, the current base scholarship is "
+                "€1,500 per month, plus a €100 mobility allowance and €20 flat-rate additional "
+                "benefit. Domestic doctoral funding is currently €1,650 per month; a €100 "
+                "research-cost allowance and other supplements may apply."
+            ),
+        },
+        "programme_funding_summary_evidence_urls": {
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium":
+                "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm",
+            "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium":
+                "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm",
+        },
+        "source_type": "official_index",
+        "country": "Germany",
+    },
     {
         "name": "Friedrich Naumann Foundation – Scholarships",
         "official_url": "https://www.freiheit.org/scholarships",
@@ -23,6 +97,28 @@ GERMANY_SOURCES = (
             "https://www.freiheit.org/student-scholarships",
             "https://www.freiheit.org/scholarships-for-doctoral-students",
         ),
+        "programme_titles": {
+            "https://www.freiheit.org/student-scholarships":
+                "Friedrich Naumann Foundation Student Scholarship",
+            "https://www.freiheit.org/scholarships-for-doctoral-students":
+                "Friedrich Naumann Foundation Doctoral Scholarship",
+        },
+        "programme_funding_summary_overrides": {
+            "https://www.freiheit.org/student-scholarships": (
+                "Student support is up to €934 per month, plus a €300 monthly "
+                "study-cost allowance. Health-insurance and long-term-care "
+                "insurance contributions may also be covered."
+            ),
+            "https://www.freiheit.org/scholarships-for-doctoral-students": (
+                "Doctoral support is up to €1,200 per month, with a €100 monthly "
+                "research-cost allowance. Health-insurance and long-term-care "
+                "insurance contributions may also be covered."
+            ),
+        },
+        "programme_funding_summary_evidence_urls": {
+            "https://www.freiheit.org/student-scholarships": "https://www.freiheit.org/faq",
+            "https://www.freiheit.org/scholarships-for-doctoral-students": "https://www.freiheit.org/faq",
+        },
         "application_schedule_text": (
             "The official application portal is open from 1 - 30 April and "
             "from 1 - 31 October each year."
@@ -132,7 +228,18 @@ GERMANY_SOURCES = (
         "country": "Germany",
     },
     {"name": "HAW Kiel – Deutschlandstipendium", "official_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/", "source_type": "official_programme", "country": "Germany"},
-    {"name": "Freie Universität Berlin – Deutschlandstipendium", "official_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "Freie Universität Berlin – Deutschlandstipendium",
+        "official_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html",
+        "funding_summary_override": (
+            "€300 per month for at least two semesters, with funding normally "
+            "starting in October. Half is provided by the Federal Government "
+            "and half by a private sponsor."
+        ),
+        "funding_summary_evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html",
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "University of Regensburg – Deutschlandstipendium", "official_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students", "source_type": "official_programme", "country": "Germany"},
     {
         "name": "University of Tübingen – Deutschlandstipendium",
@@ -176,6 +283,11 @@ GERMANY_SOURCES = (
             "https://uni-tuebingen.de/en/273324#c2171637": "University of Tübingen – DAAD STIBET Engagement Grant",
             "https://uni-tuebingen.de/en/273324#c2171646": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
         },
+        "application_schedule_text": (
+            "The official page lists application deadlines of 15 November, "
+            "15 February, 15 May and 15 August."
+        ),
+        "application_schedule_url": "https://uni-tuebingen.de/en/273324",
         "source_type": "official_index",
         "country": "Germany",
     },

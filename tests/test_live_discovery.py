@@ -1471,5 +1471,86 @@ class LiveDiscoveryFairnessRegressionTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    def test_programme_specific_funding_override_is_scoped_and_evidenced(self):
+        page = ExtractedPage(
+            title="Example Scholarship",
+            description="Scholarship support for eligible students.",
+            provider_name="Example Foundation",
+            fields={"funding_summary": "Scraped but incomplete amount."},
+            evidence=[("funding_summary", "Scraped but incomplete amount.")],
+            evidence_sources={
+                ("funding_summary", "Scraped but incomplete amount."):
+                    "https://example.org/programme",
+            },
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = {
+            "name": "Example Foundation",
+            "official_url": "https://example.org",
+            "source_type": "official_index",
+            "programme_funding_summary_overrides": {
+                "https://example.org/programme-a": "€300 per month.",
+            },
+            "programme_funding_summary_evidence_urls": {
+                "https://example.org/programme-a": "https://example.org/funding",
+            },
+        }
+
+        overridden = _as_record(page, source, "https://example.org/programme-a")
+        unchanged = _as_record(page, source, "https://example.org/programme-b")
+
+        self.assertEqual(overridden["funding_summary"], "€300 per month.")
+        override_evidence = [
+            item for item in overridden["evidence"]
+            if item["field_name"] == "funding_summary"
+        ]
+        self.assertEqual(len(override_evidence), 1)
+        self.assertEqual(override_evidence[0]["evidence_url"], "https://example.org/funding")
+        self.assertEqual(unchanged["funding_summary"], "Scraped but incomplete amount.")
+        self.assertEqual(
+            unchanged["evidence"][0]["evidence_url"],
+            "https://example.org/programme",
+        )
+
+    def test_tuebingen_recurring_deadline_schedule_is_attached_to_each_award(self):
+        from datetime import date
+
+        page = ExtractedPage(
+            title="DAAD STIBET Study Completion Grant",
+            description="Funding for international students near completion.",
+            provider_name="University of Tübingen",
+            fields={},
+            criteria=[("ineligibility", "Ineligibility", "German citizens are excluded.")],
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Tübingen – DAAD STIBET Grants"
+        )
+        record = _as_record(
+            page,
+            source,
+            source["programme_urls"][0],
+            today=date(2027, 1, 1),
+        )
+
+        self.assertEqual(
+            record["application_schedule_text"],
+            source["application_schedule_text"],
+        )
+        schedule_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "application_schedule_text"
+        ]
+        self.assertEqual(len(schedule_evidence), 1)
+        self.assertEqual(
+            schedule_evidence[0]["evidence_url"],
+            "https://uni-tuebingen.de/en/273324",
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()

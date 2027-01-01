@@ -417,5 +417,46 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
 
 
 
+    def test_curated_funding_overrides_have_official_evidence_and_no_translation_duplicate(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+
+        boell = sources["Heinrich Böll Foundation – Scholarships"]
+        self.assertIn("€992", boell["funding_summary_override"])
+        self.assertIn("€1,500", boell["funding_summary_override"])
+        self.assertEqual(
+            boell["funding_summary_evidence_url"],
+            "https://www.boell.de/en/2025/05/14/financial-support",
+        )
+
+        fes = sources["Friedrich Ebert Foundation – Study Funding"]
+        apprentice_url = "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
+        self.assertIn("€300", fes["programme_funding_summary_overrides"][apprentice_url])
+
+        naumann = sources["Friedrich Naumann Foundation – Scholarships"]
+        self.assertEqual(
+            set(naumann["programme_funding_summary_overrides"]),
+            set(naumann["programme_urls"]),
+        )
+
+        rosa = sources["Rosa Luxemburg Foundation – Scholarship Department"]
+        self.assertIn(
+            "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+            rosa["exclude_candidate_urls"],
+        )
+        self.assertIn("€992", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][0]])
+        self.assertIn("€1,500", rosa["programme_funding_summary_overrides"][rosa["programme_urls"][1]])
+
+        fu = sources["Freie Universität Berlin – Deutschlandstipendium"]
+        self.assertIn("€300", fu["funding_summary_override"])
+
+        tuebingen = sources["University of Tübingen – DAAD STIBET Grants"]
+        self.assertIn("15 February", tuebingen["application_schedule_text"])
+        self.assertEqual(
+            tuebingen["application_schedule_url"],
+            "https://uni-tuebingen.de/en/273324",
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()

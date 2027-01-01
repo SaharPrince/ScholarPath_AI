@@ -503,7 +503,15 @@ def _as_record(
         }
         for name, value in parsed.evidence
     ]
-    funding_summary_override = str(source.get("funding_summary_override") or "").strip()
+    programme_funding_overrides = source.get("programme_funding_summary_overrides", {})
+    programme_funding_override = (
+        programme_funding_overrides.get(url)
+        if isinstance(programme_funding_overrides, dict)
+        else None
+    )
+    funding_summary_override = str(
+        programme_funding_override or source.get("funding_summary_override") or ""
+    ).strip()
     funding_summary = funding_summary_override or fields.get("funding_summary")
     if funding_summary_override:
         # A curated correction is allowed only with a separate official evidence
@@ -514,7 +522,13 @@ def _as_record(
             "field_name": "funding_summary",
             "evidence_text": funding_summary_override,
             "evidence_url": str(
-                source.get("funding_summary_evidence_url") or source["official_url"]
+                (
+                    source.get("programme_funding_summary_evidence_urls", {}).get(url)
+                    if isinstance(source.get("programme_funding_summary_evidence_urls", {}), dict)
+                    else None
+                )
+                or source.get("funding_summary_evidence_url")
+                or source["official_url"]
             ),
         })
     deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
