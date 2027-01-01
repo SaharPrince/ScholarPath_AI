@@ -585,11 +585,33 @@ try {
     assert.match(await page.locator("#guideProgressText").innerText(), /0 of 1 steps completed/);
     await guideTask.check();
     assert.equal(await page.locator("#guideProgressText").innerText(), "All steps completed");
+    const cardEnglishFunding = page.locator(".card .english-source-copy");
+    assert.equal(await cardEnglishFunding.count(), 1, "scholarship cards must show an English funding summary");
+    assert.match(await cardEnglishFunding.innerText(), /Monthly financial support/);
     const cardFundingSource = page.locator(".card .original-wording");
     assert.equal(await cardFundingSource.count(), 1, "raw funding source text must be hidden behind its toggle");
+    assert.equal(await cardFundingSource.getAttribute("open"), null, "original funding wording must stay collapsed by default");
     assert.equal(await cardFundingSource.locator("summary").innerText(), "View original source text");
     await cardFundingSource.locator("summary").click();
     assert.match(await cardFundingSource.locator("p").innerText(), /Monatliche finanzielle Unterstützung/);
+
+    const englishDisplayExamples = await page.evaluate(() => ({
+      title: displayScholarshipTitle(
+        "Deutschlandstipendium – University of Göttingen",
+        "University of Göttingen – Deutschlandstipendium"
+      ),
+      funding: englishSourceText(
+        "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
+        "Funding"
+      ),
+      deadline: englishSourceText(
+        "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+        "Application deadline"
+      )
+    }));
+    assert.match(englishDisplayExamples.title, /^Germany Scholarship at University of Göttingen/);
+    assert.match(englishDisplayExamples.funding, /€992 per month/);
+    assert.match(englishDisplayExamples.deadline, /15 April to 15 June 2026/);
 
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
@@ -603,8 +625,12 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
+    const detailEnglishFunding = page.locator("#detailBody .fact .english-source-copy");
+    assert.equal(await detailEnglishFunding.count(), 1, "detail panels must show English funding before original wording");
+    assert.match(await detailEnglishFunding.innerText(), /Monthly financial support/);
     const detailFundingSource = page.locator("#detailBody .fact .original-wording");
     assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
+    assert.equal(await detailFundingSource.getAttribute("open"), null, "detail original wording must remain collapsed by default");
     const original = page.locator("#detailBody .requirement-group .original-wording");
     assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
     const originalChecks = [
