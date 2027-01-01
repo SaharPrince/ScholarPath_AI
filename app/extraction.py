@@ -603,6 +603,10 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
         return None
     today = today or datetime.now(timezone.utc).date()
 
+    # A dated call opening is a schedule milestone, not a closing deadline.
+    if NEXT_CALL_OPEN_PATTERN.search(value):
+        return None
+
     numeric_window = GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
     if numeric_window:
         try:
@@ -2788,6 +2792,12 @@ OSKAR_KARL_FORSTER_URL = (
 ROMANA_SCHOTT_URL = (
     "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
 )
+SCIENTIA_SCHOLARSHIP_URL = (
+    "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+)
+HUMBOLDT_RESEARCH_FELLOWSHIP_URL = (
+    "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+)
 AMEND_SCHOLARSHIP_URL = "https://www.med.uni-wuerzburg.de/en/service/stipendien/"
 AMEND_FUNDING_GUIDELINES_URL = (
     "https://www.med.uni-wuerzburg.de/fileadmin/03000000/user_upload/dateien_studiendekanat/Stipendien/Foerdergrundsaetze_Studienstiftung_Amend_30.03.2015.pdf"
@@ -3811,6 +3821,205 @@ def _augment_romana_schott(parsed: ExtractedPage, html: str, source_url: str = R
     return parsed
 
 
+def _augment_scientia_scholarship(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = SCIENTIA_SCHOLARSHIP_URL,
+) -> ExtractedPage:
+    """Replace inherited Romana-Schott fields with SCIENTIA-specific facts."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+
+    parsed.criteria.clear()
+    parsed.criteria_sources.clear()
+    parsed.evidence.clear()
+    parsed.evidence_sources.clear()
+    parsed.fields.pop("deadline_text", None)
+    parsed.fields.pop("deadline_date", None)
+    parsed.provider_name = "University of Würzburg"
+    parsed.title = "SCIENTIA Scholarship Programme"
+    parsed.applicant_category = "professional"
+
+    def add(kind: str, label: str, statement: str) -> None:
+        item = (kind, label, _clean(statement))
+        if not item[2] or item in parsed.criteria:
+            return
+        parsed.criteria.append(item)
+        parsed.criteria_sources[item] = source_url
+        evidence_item = ("eligibility", item[2])
+        if evidence_item not in parsed.evidence:
+            parsed.evidence.append(evidence_item)
+        parsed.evidence_sources[evidence_item] = source_url
+
+    def add_field(name: str, value: str) -> None:
+        value = _clean(value)
+        if not value:
+            return
+        parsed.fields[name] = value
+        evidence_item = (name, value)
+        if evidence_item not in parsed.evidence:
+            parsed.evidence.append(evidence_item)
+        parsed.evidence_sources[evidence_item] = source_url
+
+    description = (
+        "SCIENTIA supports junior female scientists at the University of Würzburg "
+        "during transitional phases between career steps, including the completion "
+        "of postdoctoral projects and preparation for further research funding."
+    )
+    if "excellent junior female scientists" in page_text:
+        add_field("description", description)
+        add(
+            "other_information",
+            "Programme purpose and applicant group",
+            "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. ScholarPath does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
+        )
+
+    if "close connection to jmu" in page_text:
+        add(
+            "eligibility",
+            "JMU connection for doctoral researchers",
+            "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
+        )
+
+    if "attendance at a general information session is mandatory" in page_text:
+        add(
+            "application_requirements",
+            "Mandatory information session",
+            "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
+        )
+
+    if "personal consultation" in page_text and "doctoral degree scholarship" in page_text:
+        add(
+            "application_requirements",
+            "Additional consultation for doctoral applicants",
+            "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
+        )
+
+    if "maximum of 12 months" in page_text:
+        funding = (
+            "Usually up to 12 months. The amount depends on qualification level and "
+            "personal circumstances; the current programme page does not publish a fixed amount."
+        )
+        add_field("funding_summary", funding)
+        add(
+            "other_information",
+            "Funding duration and amount",
+            "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
+        )
+
+    if "in spring by 31 march" in page_text and "in autumn until 30 september" in page_text:
+        deadline = (
+            "Spring call: application deadline 31 March 2027. "
+            "Autumn call: application deadline 30 September each year."
+        )
+        add_field("deadline_text", deadline)
+        add(
+            "application_requirements",
+            "Recurring application deadlines",
+            "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
+        )
+        parsed.application_status = "upcoming"
+
+    return parsed
+
+
+def _augment_humboldt_research_fellowship(
+    parsed: ExtractedPage,
+    html: str,
+    source_url: str = HUMBOLDT_RESEARCH_FELLOWSHIP_URL,
+) -> ExtractedPage:
+    """Separate the 2027 call opening from the scholarship's closing deadline."""
+    root = _remove_site_chrome(BeautifulSoup(html, "html.parser"), source_url)
+    page_text = _clean(root.get_text(" ", strip=True)).casefold()
+
+    parsed.criteria.clear()
+    parsed.criteria_sources.clear()
+    parsed.evidence.clear()
+    parsed.evidence_sources.clear()
+    parsed.fields.pop("deadline_text", None)
+    parsed.fields.pop("deadline_date", None)
+    parsed.provider_name = "Alexander von Humboldt Foundation"
+    parsed.title = "Humboldt Research Fellowship"
+    parsed.applicant_category = "professional"
+
+    def add(kind: str, label: str, statement: str) -> None:
+        item = (kind, label, _clean(statement))
+        if not item[2] or item in parsed.criteria:
+            return
+        parsed.criteria.append(item)
+        parsed.criteria_sources[item] = source_url
+        evidence_item = ("eligibility", item[2])
+        if evidence_item not in parsed.evidence:
+            parsed.evidence.append(evidence_item)
+        parsed.evidence_sources[evidence_item] = source_url
+
+    def add_field(name: str, value: str) -> None:
+        value = _clean(value)
+        if not value:
+            return
+        parsed.fields[name] = value
+        evidence_item = (name, value)
+        if evidence_item not in parsed.evidence:
+            parsed.evidence.append(evidence_item)
+        parsed.evidence_sources[evidence_item] = source_url
+
+    add_field(
+        "description",
+        "The Humboldt Research Fellowship supports postdoctoral and experienced researchers from countries other than Germany to conduct a research stay in Germany.",
+    )
+    if "postdoctoral researchers, experienced researchers" in page_text:
+        add(
+            "eligibility",
+            "Career stage and nationality",
+            "The programme is for postdoctoral and experienced researchers from all countries excluding Germany.",
+        )
+    if "during the last four years" in page_text or "last four years" in page_text:
+        add(
+            "study_level",
+            "Postdoctoral career window",
+            "Postdoctoral applicants should have completed their doctorate within the last four years, or be completing it before the selection meeting and be able to provide a written summary of their findings.",
+        )
+        add(
+            "eligibility",
+            "Postdoctoral publications",
+            "Postdoctoral applicants must have publications in academic journals and by publishing houses that are reviewed according to international standards.",
+        )
+    if "during the last twelve years" in page_text or "last twelve years" in page_text:
+        add(
+            "study_level",
+            "Experienced researcher career window",
+            "Experienced researcher applicants should have completed their doctorate within the last twelve years.",
+        )
+        add(
+            "eligibility",
+            "Experienced researcher profile",
+            "Experienced researchers need an extensive publication record, including important papers in which they acted as thematic lead, and a leadership role commensurate with their career level.",
+        )
+    add(
+        "other_information",
+        "Research stay",
+        "The fellowship supports a 6–24 month research stay in Germany for postdoctoral researchers. The experienced-researcher route publishes a 6–18 month duration.",
+    )
+    if "€3,000" in _clean(root.get_text(" ", strip=True)) and "€3,600" in _clean(root.get_text(" ", strip=True)):
+        add_field(
+            "funding_summary",
+            "Postdoctoral researchers: €3,000 per month plus additional benefits for 6–24 months. Experienced researchers: €3,600 per month plus additional benefits for 6–18 months.",
+        )
+
+    if "next call will open on march 15, 2027" in page_text:
+        schedule = (
+            "The next application call opens on 15 March 2027. This is an opening date, "
+            "not a closing deadline. The Foundation expects to publish the updated "
+            "application procedure and timeline in February 2027."
+        )
+        add_field("application_schedule_text", schedule)
+        # The previous November 2026 call is full; the next announced call is in the future.
+        parsed.application_status = "upcoming"
+
+    return parsed
+
+
+HEINRICH_BOLL_APPLICATION_URL = "https://www.boell.de/en/applying-scholarship"
 HEINRICH_BOLL_APPLICATION_URL = "https://www.boell.de/en/applying-scholarship"
 HEINRICH_BOLL_FAQ_URL = "https://www.boell.de/en/2026/03/26/frequently-asked-questions-about-application-process"
 
@@ -4890,6 +5099,8 @@ def augment_curated_programme(
         (HAW_KIEL_DEUTSCHLANDSTIPENDIUM_URL, _augment_haw_kiel_deutschlandstipendium),
         (FU_BERLIN_DEUTSCHLANDSTIPENDIUM_URL, _augment_fu_berlin_deutschlandstipendium),
         (ROMANA_SCHOTT_URL, _augment_romana_schott),
+        (SCIENTIA_SCHOLARSHIP_URL, _augment_scientia_scholarship),
+        (HUMBOLDT_RESEARCH_FELLOWSHIP_URL, _augment_humboldt_research_fellowship),
         (AMEND_SCHOLARSHIP_URL, _augment_amend_medical_scholarship),
     )
     augmenter = next(

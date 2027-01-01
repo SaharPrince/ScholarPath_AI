@@ -1448,6 +1448,14 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             "open",
         )
 
+    def test_next_call_opening_date_is_not_a_closing_deadline(self) -> None:
+        self.assertIsNone(
+            _parse_deadline_date(
+                "The next call will open on March 15, 2027. The deadline will be published later."
+            )
+        )
+
+    def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
     def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
         body = (
             "The current call is full. The next call will open on March 15, 2027. "

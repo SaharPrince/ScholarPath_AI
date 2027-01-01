@@ -214,6 +214,80 @@ class ProviderPageRegressionTests(unittest.TestCase):
         self.assertIn("six months", parsed.fields.get("funding_summary", ""))
         self.assertIsNone(parsed.fields.get("deadline_text"))
 
+    def test_scientia_page_has_its_own_provider_funding_and_mandatory_2027_sessions(self):
+        html = """
+        <html><body><main>
+          <h1>SCIENTIA Scholarship Programme</h1>
+          <p>Excellent junior female scientists at JMU can apply for the SCIENTIA scholarship programme.</p>
+          <h2>Award Criteria</h2>
+          <p>SCIENTIA supports junior female academics in transitional phases in the event that further qualification is not immediately possible.</p>
+          <p>All doctoral junior researchers who can prove a close connection to JMU from the time of application until the end of the funding period are eligible to apply.</p>
+          <p>Before submitting an application, attendance at a general information session is mandatory and a prerequisite for applying.</p>
+          <ul>
+            <li>February 3, 2027, at 11:00 a.m.: Information session in German</li>
+            <li>February 15, 2027, at 9:00 a.m.: Information session in English</li>
+          </ul>
+          <p>Attendance at one of the two sessions is mandatory. Please register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.</p>
+          <p>For applicants for a doctoral degree scholarship, a personal consultation is also mandatory afterward.</p>
+          <p>The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and the personal situation.</p>
+          <p>The call for applications takes place twice a year: in spring by 31 March and in autumn until 30 September.</p>
+        </main></body></html>
+        """
+        from app.extraction import SCIENTIA_SCHOLARSHIP_URL
+
+        parsed = parse_curated(
+            html,
+            SCIENTIA_SCHOLARSHIP_URL,
+            "SCIENTIA Scholarship Programme",
+            "University of Würzburg",
+        )
+        self.assertEqual(parsed.provider_name, "University of Würzburg")
+        self.assertEqual(parsed.title, "SCIENTIA Scholarship Programme")
+        self.assertIn("up to 12 months", parsed.fields["funding_summary"])
+        self.assertIn("31 March 2027", parsed.fields["deadline_text"])
+        self.assertIn("15 February 2027", " ".join(x[2] for x in parsed.criteria))
+        self.assertTrue(any("mandatory information session" in x[2].lower() for x in parsed.criteria))
+        self.assertEqual(parsed.application_status, "upcoming")
+
+    def test_humboldt_opening_schedule_is_not_written_as_a_deadline(self):
+        html = """
+        <html><body><main>
+          <h1>Humboldt Research Fellowship</h1>
+          <p>Postdoctoral researchers, experienced researchers, all countries (excluding Germany), 6–24-month research stay in Germany.</p>
+          <p>We have received the maximum number of applications for the November 2026 call. The next call will open on March 15, 2027.</p>
+          <p>We will publish the new application procedure and timeline in February 2027.</p>
+          <h2>Postdocs</h2>
+          <p>The fellowship amount is €3,000 plus additional benefits and lasts from 6 to 24 months.</p>
+          <h2>Experienced researchers</h2>
+          <p>The fellowship amount is €3,600 plus additional benefits and lasts from 6 to 18 months.</p>
+          <p>Did you complete your doctorate during the last four years?</p>
+          <p>Did you complete your doctorate during the last twelve years?</p>
+        </main></body></html>
+        """
+        from app.extraction import HUMBOLDT_RESEARCH_FELLOWSHIP_URL
+
+        parsed = parse_curated(
+            html,
+            HUMBOLDT_RESEARCH_FELLOWSHIP_URL,
+            "Humboldt Research Fellowship",
+            "Alexander von Humboldt Foundation",
+        )
+        self.assertEqual(parsed.application_status, "upcoming")
+        self.assertIsNone(parsed.fields.get("deadline_text"))
+        self.assertIn("opens on 15 March 2027", parsed.fields["application_schedule_text"])
+        self.assertIn("€3,000", parsed.fields["funding_summary"])
+        self.assertIn("€3,600", parsed.fields["funding_summary"])
+        self.assertIsNone(_parse_deadline_date(parsed.fields.get("deadline_text")))
+
+    def test_humboldt_funding_record_uses_direct_curated_page(self):
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "Alexander von Humboldt Foundation – Funding"
+        )
+        from app.extraction import HUMBOLDT_RESEARCH_FELLOWSHIP_URL
+        self.assertIn(HUMBOLDT_RESEARCH_FELLOWSHIP_URL, source["programme_urls"])
+
+    def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
     def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
         source = next(
             source for source in GERMANY_SOURCES
