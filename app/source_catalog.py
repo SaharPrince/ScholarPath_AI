@@ -134,9 +134,27 @@ GERMANY_SOURCES = (
     {"name": "HAW Kiel – Deutschlandstipendium", "official_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/", "source_type": "official_programme", "country": "Germany"},
     {"name": "Freie Universität Berlin – Deutschlandstipendium", "official_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Regensburg – Deutschlandstipendium", "official_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students", "source_type": "official_programme", "country": "Germany"},
-    {"name": "University of Tübingen – Deutschlandstipendium", "official_url": "https://uni-tuebingen.de/en/21268", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "University of Tübingen – Deutschlandstipendium",
+        "official_url": "https://uni-tuebingen.de/en/21268",
+        "exclude_candidate_urls": (
+            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
+        ),
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "University of Regensburg – International Office Study Grant and Funding", "official_url": "https://www.uni-regensburg.de/en/international/coming-to-regensburg/pursuing-a-degree-program/funding", "source_type": "official_index", "country": "Germany"},
-    {"name": "University of Tübingen – DAAD STIBET Grants", "official_url": "https://uni-tuebingen.de/en/273324", "source_type": "official_index", "country": "Germany"},
+    {
+        "name": "University of Tübingen – DAAD STIBET Grants",
+        "official_url": "https://uni-tuebingen.de/en/273324",
+        "exclude_candidate_urls": (
+            "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+            "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants",
+        ),
+        "source_type": "official_index",
+        "country": "Germany",
+    },
     {"name": "University of Göttingen – Scholarships and Funding for International Students", "official_url": "https://uni-goettingen.de/en/575849.html", "source_type": "official_index", "exclude_candidate_urls": ("https://uni-goettingen.de/en/707360.html",), "country": "Germany"},
     {
         "name": "University of Göttingen – Niedersachsenstipendium",

@@ -228,6 +228,22 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         self.assertEqual(haw["official_url"], "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/")
         self.assertEqual(fu["official_url"], "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html")
 
+    def test_tuebingen_short_urls_exclude_legacy_duplicate_paths(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        deutschland = sources["University of Tübingen – Deutschlandstipendium"]
+        stibet = sources["University of Tübingen – DAAD STIBET Grants"]
+
+        self.assertIn(
+            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+            deutschland["exclude_candidate_urls"],
+        )
+        self.assertIn(
+            "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+            stibet["exclude_candidate_urls"],
+        )
+        self.assertEqual(deutschland["official_url"], "https://uni-tuebingen.de/en/21268")
+        self.assertEqual(stibet["official_url"], "https://uni-tuebingen.de/en/273324")
+
     def test_regensburg_and_tuebingen_deutschlandstipendium_are_individual_programmes(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         regensburg = sources["University of Regensburg – Deutschlandstipendium"]
