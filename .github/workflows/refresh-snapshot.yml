@@ -1,6 +1,22 @@
 name: Refresh discovery snapshot
 
 on:
+  push:
+    branches: [working]
+    paths:
+      - ".github/workflows/refresh-snapshot.yml"
+      - ".python-version"
+      - "app/config.py"
+      - "app/discovery.py"
+      - "app/discovery_snapshot.py"
+      - "app/extraction.py"
+      - "app/live_discovery.py"
+      - "app/main.py"
+      - "app/source_catalog.py"
+      - "data/discovery_snapshot.json"
+      - "pyproject.toml"
+      - "requirements.txt"
+      - "scripts/build_discovery_snapshot.py"
   schedule:
     # Every 12 hours. Full discovery runs here, outside Vercel request limits.
     - cron: "23 */12 * * *"
