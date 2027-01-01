@@ -14,7 +14,7 @@ The product is deliberately limited to two jobs:
 Scholarship opportunities are served from a versioned JSON snapshot in `data/discovery_snapshot.json`; they are not stored in the relational scholarship database.
 
 - The application loads the committed snapshot into process memory and uses it for catalogue, detail, discovery-status, and matching requests. A normal visitor request does not crawl every configured provider page.
-- The `refresh-snapshot.yml` workflow is maintained on `working`. Relevant pushes to `working` trigger a refresh, and manual dispatch is configured. The 12-hour cron is **not currently active**: GitHub runs scheduled workflows only when the workflow file exists on the repository's default branch, which is `main`; this project keeps `main` untouched. Do not rely on the cron until the workflow is deliberately added to the default branch.
+- The 12-hour cron is active: `.github/workflows/refresh-snapshot.yml` exists on the default branch (`main`) and checks out `working` to build and publish the snapshot. Scheduled executions use the default-branch copy of that workflow; the `working` copy also runs on relevant pushes and manual dispatch, and includes bounded retries when publishing races with newer commits. Keep the two copies aligned when a default-branch update is approved.
 - The refresh job commits the JSON snapshot only when it changes. Its bot-authenticated push does not recursively start another workflow run.
 - Each snapshot records its generation time, configured source coverage, pages attempted, pages succeeded, unavailable pages, and partial/complete status. The website displays the snapshot timestamp and coverage limitations.
 - A snapshot older than 24 hours, missing a trustworthy timestamp, or dated in the future is treated as stale. Open and upcoming rounds are downgraded to `unknown` while stale; closed records remain closed. Verification status is never promoted by age or reachability.
@@ -136,7 +136,7 @@ The tests cover extraction, evidence retention, directory-page filtering, offici
 - Vercel installs the dependencies declared in `pyproject.toml` (kept aligned with `requirements.txt` for local development and CI).
 - Use preview deployments for validation after the consolidated branch has passed the full suite. Production is not changed until the pull request is explicitly approved and merged.
 
-Changes are prepared on an isolated hardening branch and consolidated into `feature/germany-scholarship-catalogue` for review through pull request #16. No production deployment or merge is part of the implementation-only phase.
+Implementation and validation are performed on the `working` branch. Changes reach production only through a separately reviewed and explicitly approved pull request to the default branch.
 
 ## Official-source catalogue update — 3 December 2026
 
