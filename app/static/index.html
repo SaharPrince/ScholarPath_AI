@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102c2a">
+<meta name="theme-color" content="#f7f8f2">
+<meta name="description" content="Explore Germany-focused scholarships from official providers, compare published eligibility criteria, and check when source information was last updated.">
+<meta property="og:title" content="ScholarPath AI — Find scholarships with clarity">
+<meta property="og:description" content="Discover Germany-focused scholarship opportunities and understand the published eligibility rules.">
 <script>
 (()=> {
  const key="scholarpath:theme:v1";
@@ -778,13 +781,16 @@ html,body{overflow-x:clip}
  .topbar .navnote{display:none!important}
 }
 
+#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}
+.profile-field[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.live-dot,.pulse{animation:none!important}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Live official sources</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
-<section class="hero"><div class="pattern" aria-hidden="true"></div><div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div><div class="shell hero-inner"><div class="eyebrow"><span class="pulse"></span> A clearer path to your future</div><h1>Find scholarships.<br><em>Know where you stand.</em></h1><p>Discover current opportunities from official German providers, understand the eligibility rules, and see what still needs checking — without guesswork.</p><div class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search by scholarship, provider or destination…" aria-label="Search scholarships"><button class="primary" id="heroSearch">Explore opportunities <span aria-hidden="true">→</span></button></div><div class="trustline"><span><b class="check">✓</b> Official-source links</span><span><b class="check">✓</b> Clear eligibility criteria</span><span><b class="check">✓</b> Verification status shown</span></div></div></section>
+<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Official-source snapshot</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
+<section class="hero"><div class="pattern" aria-hidden="true"></div><div class="orb one" aria-hidden="true"></div><div class="orb two" aria-hidden="true"></div><div class="shell hero-inner"><div class="eyebrow"><span class="pulse"></span> A clearer path to your future</div><h1>Find scholarships.<br><em>Know where you stand.</em></h1><p>Explore opportunities published by German scholarship providers, compare their stated eligibility rules, and see when the source information was last checked.</p><div class="searchbox"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search by scholarship, provider or destination…" aria-label="Search scholarships"><button class="primary" id="heroSearch">Explore opportunities <span aria-hidden="true">→</span></button></div><div class="trustline"><span><b class="check">✓</b> Official-source links</span><span><b class="check">✓</b> Clear eligibility criteria</span><span><b class="check">✓</b> Verification status shown</span></div></div></section>
 <main class="shell">
-<div class="stats"><div class="stat"><strong id="totalCount">—</strong><span>Live opportunities found</span></div><div class="stat"><strong id="openCount">—</strong><span>Open according to source</span></div><div class="stat"><strong id="sourceCount">—</strong><span>Active official sources</span></div></div>
+<div class="stats"><div class="stat"><strong id="totalCount">—</strong><span>Matching opportunities</span></div><div class="stat"><strong id="openCount">—</strong><span>Open in current results</span></div><div class="stat"><strong id="sourceCount">—</strong><span>Official sources configured</span></div></div>
 <div id="discoveryCoverage" class="coverage-notice unknown" role="status" aria-live="polite">Checking how many official sources are reachable…</div>
 <section class="currency-panel" id="currency-panel" aria-labelledby="currency-title" hidden>
  <div class="currency-heading"><div><div class="eyebrow" style="color:#397d60">Plan your study costs</div><h2 id="currency-title">Currency converter</h2><p>Convert money between PKR, EUR, USD and other major currencies.</p></div><span class="currency-badge">Daily reference rates</span></div>
@@ -808,11 +814,11 @@ html,body{overflow-x:clip}
  <div class="eyebrow" style="color:#397d60">Your personal scholarship finder</div>
  <h2>Find scholarships in Germany that fit you</h2>
  <p>Tell us your nationality and study plans. Add language level, experience or admission details when you know them; missing facts stay marked for review.</p>
- <form id="profileForm"><div class="profile-grid">
-  <div class="profile-field"><label>Nationality <span style="color:#a34a3c">required</span></label><input name="nationality" type="text" required maxlength="80" placeholder="e.g. Pakistani, Indian, Afghan"></div>
-  <div class="profile-field"><label>Highest education completed <span style="color:#a34a3c">required</span></label><select name="current_education_level" required><option value="">Choose</option><option value="below_matric">Below Matric</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / HSSC</option><option value="bachelors">Bachelor's</option><option value="masters">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
-  <div class="profile-field"><label>What do you want to study next? <span style="color:#a34a3c">required</span></label><select name="target_study_level" required><option value="">Choose</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / FA / FSc / ICS / ICom</option><option value="bachelors">Bachelor's / Undergraduate</option><option value="master">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
-  <div class="profile-field"><label>Age</label><input name="age" type="number" min="13" max="100" step="1" placeholder="Your age"></div>
+ <form id="profileForm" data-profile-ready="false"><div class="profile-grid">
+  <div class="profile-field" data-core-field><label for="profile-nationality">Nationality <span style="color:#a34a3c">required</span></label><input id="profile-nationality" name="nationality" type="text" required maxlength="80" placeholder="e.g. Pakistani, Indian, Afghan"></div>
+  <div class="profile-field" data-core-field><label for="profile-current-education">Highest education completed <span style="color:#a34a3c">required</span></label><select id="profile-current-education" name="current_education_level" required><option value="">Choose</option><option value="below_matric">Below Matric</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / HSSC</option><option value="bachelors">Bachelor's</option><option value="masters">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
+  <div class="profile-field" data-core-field><label for="profile-target-level">What do you want to study next? <span style="color:#a34a3c">required</span></label><select id="profile-target-level" name="target_study_level" required><option value="">Choose</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / FA / FSc / ICS / ICom</option><option value="bachelors">Bachelor's / Undergraduate</option><option value="master">Master's / MS / MPhil</option><option value="phd">PhD</option><option value="vocational_training">Vocational training / Ausbildung</option></select></div>
+  <div class="profile-field" data-core-field><label for="profile-age">Age</label><input id="profile-age" name="age" type="number" min="13" max="100" step="1" placeholder="Your age"></div>
   <div class="profile-field"><label>Marks in your latest completed class (%) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="academic_percentage" type="number" min="0" max="100" step="0.01" placeholder="e.g. 82.5"></div>
   <div class="profile-field" data-cgpa-field hidden><label>CGPA (out of 4.0) <span style="font-weight:400;color:#7b8983">optional</span></label><input name="cgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.45" disabled></div>
   <div class="profile-field"><label>Study group / subject <span style="font-weight:400;color:#7b8983">optional</span></label><input name="education_field" type="text" maxlength="120" placeholder="e.g. Pre-medical, ICS, Computer Science"></div>
@@ -844,7 +850,7 @@ html,body{overflow-x:clip}
 </section><section id="explore-section"><div class="section-head"><div><h2>Explore Germany scholarships</h2><p>Search opportunities from German scholarship providers, foundations and universities.</p></div></div>
 <div class="filters"><div class="field"><select id="status" aria-label="Application status"><option value="">All application statuses</option><option value="open">Open</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Status unknown</option><option value="discontinued">Discontinued</option><option value="shortlisted_only">Shortlisted only</option></select></div><div class="field"><select id="trust" aria-label="Verification status"><option value="">All verification states</option><option value="verified">Verified</option><option value="unverified">Unverified</option></select></div></div>
 <div class="resultsline"><span id="resultCount" role="status" aria-live="polite">Loading scholarships…</span><span>Only source-backed records are shown</span></div>
-<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Unverified</strong> means the record was fetched live from the official source but has not been independently reviewed by ScholarPath; confirm details with the provider.</p>
+<p class="status-legend" id="statusLegend"><strong>Status key:</strong> <strong>Open</strong> means the official page states the current application window is open. <strong>Upcoming</strong> means the page names a future opening. <strong>Closed</strong> means the published deadline has passed. <strong>Unknown</strong> means the page does not state a current window. <strong>Unverified</strong> means the record was extracted from an official source but has not been independently reviewed by ScholarPath; confirm details with the provider.</p>
 <div class="grid" id="cards"><div class="loading">Loading official-source opportunities…</div></div>
 </section>
 <details class="guide-accordion" id="guideAccordion">
@@ -867,10 +873,12 @@ html,body{overflow-x:clip}
 </section>
  </details>
 </main>
-<footer class="footer"><div class="shell"><span>© 2026 ScholarPath AI · Scholarship discovery and eligibility</span><span>Always confirm details on the official provider page before applying.</span></div></footer>
+<footer class="footer"><div class="shell"><span>© <span id="copyrightYear"></span> ScholarPath AI · Scholarship discovery and eligibility</span><span>Always confirm details on the official provider page before applying.</span></div></footer>
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 <script>
 const $=id=>document.getElementById(id);
+const copyrightYear=$("copyrightYear");
+if(copyrightYear)copyrightYear.textContent=String(new Date().getFullYear());
 const THEME_STORAGE_KEY="scholarpath:theme:v1";
 const systemThemePreference=window.matchMedia("(prefers-color-scheme: dark)");
 function readStoredTheme(){
@@ -919,6 +927,11 @@ function renderDiscoveryCoverage(report){
  const box=$("discoveryCoverage");
  box.classList.remove("partial","unknown");
  box.replaceChildren();
+ const rawUpdatedAt=report&&(report.snapshot_generated_at||report.generated_at||report.scan_completed_at);
+ const parsedUpdatedAt=rawUpdatedAt?Date.parse(rawUpdatedAt):NaN;
+ const updatedLabel=Number.isFinite(parsedUpdatedAt)
+  ?"Last snapshot: "+new Date(parsedUpdatedAt).toLocaleString()
+  :"Snapshot update time unavailable";
  if(!report||report.status==="unknown"){
   box.classList.add("unknown");
   box.textContent="We could not check all official sources. This list may be incomplete.";
@@ -926,8 +939,9 @@ function renderDiscoveryCoverage(report){
  }
  if(report.status==="stale"){
   box.classList.add("partial");
-  const age=elapsedAgeLabel(report.stale_age_seconds);
-  box.textContent="Official sources could not be refreshed. Showing a last successful scan from about "+age+" ago. Open and upcoming rounds have been changed to unknown until sources can be checked again.";
+  const hasAge=report.stale_age_seconds!==null&&report.stale_age_seconds!==undefined&&Number.isFinite(Number(report.stale_age_seconds));
+  const age=hasAge?"about "+elapsedAgeLabel(report.stale_age_seconds)+" ago":"an unknown length of time ago";
+  box.textContent="The official-source snapshot is overdue for refresh. "+updatedLabel+". Showing the last available scan from "+age+". Open and upcoming rounds have been changed to unknown until sources are refreshed.";
   return;
  }
  const succeeded=Number(report.pages_succeeded||0),attempted=Number(report.pages_attempted||0);
@@ -944,14 +958,14 @@ function renderDiscoveryCoverage(report){
   box.classList.add("partial");
   const disclosure=document.createElement("details");disclosure.className="coverage-details";
   const summary=document.createElement("summary");
-  summary.textContent="Some official pages could not be reached. "+succeeded+" of "+attempted+" pages checked successfully. This list may be incomplete.";
+  summary.textContent=updatedLabel+". Some official pages could not be reached. "+succeeded+" of "+attempted+" pages checked successfully. This list may be incomplete.";
   disclosure.appendChild(summary);
   for(const [label,items] of groups){const line=document.createElement("p");line.textContent=label+": "+items.join(", ");disclosure.appendChild(line);}
   box.appendChild(disclosure);
   return;
  }
  const summary=document.createElement("span");
- summary.textContent="Official-source check completed. "+succeeded+" pages checked successfully. Check each scholarship's official page before applying.";
+ summary.textContent=updatedLabel+". Official-source check completed. "+succeeded+" pages checked successfully. Check each scholarship's official page before applying.";
  box.appendChild(summary);
 }
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1379,6 +1393,7 @@ function buildProfilePayload(){
  if(el.tagName==="INPUT")el.addEventListener("input",updateProfileFields);
 });
 updateProfileFields();
+profileForm.dataset.profileReady = "true";
 
 // The capture-phase adaptive handler below is the only profile submission path.
 
@@ -1551,7 +1566,7 @@ function matchResultLabel(x){
 }
 function adaptiveRenderResults(p){
  const box=$("matchResults"),results=p.results||[];
- box.innerHTML=`<h3>Your scholarship matches</h3><p>We checked ${p.total} opportunities fetched live from official sources.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Criteria appear to fit</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Mandatory criteria not met</span></div><div class="match-stat"><strong>${Number(p.open_opportunities||0)}</strong><span>Open according to source</span></div><div class="match-stat"><strong>${Number(p.closed_opportunities||0)}</strong><span>Closed rounds</span></div><div class="match-stat"><strong>${Number(p.upcoming_opportunities||0)} upcoming · ${Number(p.unknown_application_status||0)} unknown</strong><span>Upcoming and unknown</span></div><div class="match-stat"><strong>${Number(p.shortlisted_only_opportunities||0)} shortlisted · ${Number(p.discontinued_opportunities||0)} discontinued</strong><span>Restricted or ended rounds</span></div></div>${results.map(x=>`<article class="match-result"><div><h4>${esc(x.title)}</h4><p>${esc(x.provider_name||"Provider not stated")} · ${esc(x.deadline_text||"Deadline not stated")} · ${x.checks_passed} passed · ${x.checks_unknown} to check · ${esc(criteriaEvidenceLabel(x))}</p>${externalLink(x.source_url,"Official source ↗","font-size:11px;color:#176b55")} · <button type="button" data-match="${esc(x.id)}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status} ${x.application_status==="open"?"":"application-not-open"}">${esc(matchResultLabel(x))} · ${esc(x.verification_status==="verified"?"source verified":"source unverified")}</span></article>`).join("")||(Number(p.total||0)===0?"<p>No opportunities were found for this study level in the latest source scan. This is not a decision about your eligibility overall; the source list may be incomplete. Browse the full catalogue or try again later.</p>":"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review the official requirements and consider other opportunities.</p>")}<p class="notice">${esc(p.notice)} Eligibility matching is preliminary and separate from application availability. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the provider.</p>`;
+ box.innerHTML=`<h3>Your scholarship matches</h3><p>We compared your answers with ${p.total} opportunities in the latest official-source snapshot.</p><div class="match-summary"><div class="match-stat"><strong>${p.likely_eligible}</strong><span>Criteria appear to fit</span></div><div class="match-stat"><strong>${p.needs_more_information}</strong><span>Need more information</span></div><div class="match-stat"><strong>${p.not_eligible}</strong><span>Mandatory criteria not met</span></div><div class="match-stat"><strong>${Number(p.open_opportunities||0)}</strong><span>Open according to source</span></div><div class="match-stat"><strong>${Number(p.closed_opportunities||0)}</strong><span>Closed rounds</span></div><div class="match-stat"><strong>${Number(p.upcoming_opportunities||0)} upcoming · ${Number(p.unknown_application_status||0)} unknown</strong><span>Upcoming and unknown</span></div><div class="match-stat"><strong>${Number(p.shortlisted_only_opportunities||0)} shortlisted · ${Number(p.discontinued_opportunities||0)} discontinued</strong><span>Restricted or ended rounds</span></div></div>${results.map(x=>`<article class="match-result"><div><h4>${esc(x.title)}</h4><p>${esc(x.provider_name||"Provider not stated")} · ${esc(x.deadline_text||"Deadline not stated")} · ${x.checks_passed} passed · ${x.checks_unknown} to check · ${esc(criteriaEvidenceLabel(x))}</p>${externalLink(x.source_url,"Official source ↗","font-size:11px;color:#176b55")} · <button type="button" data-match="${esc(x.id)}" style="border:0;background:none;color:#176b55;font-size:11px;font-weight:700">Why this result?</button></div><span class="match-state ${x.match_status} ${x.application_status==="open"?"":"application-not-open"}">${esc(matchResultLabel(x))} · ${esc(x.verification_status==="verified"?"source verified":"source unverified")}</span></article>`).join("")||(Number(p.total||0)===0?"<p>No opportunities were found for this study level in the latest source scan. This is not a decision about your eligibility overall; the source list may be incomplete. Browse the full catalogue or try again later.</p>":"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review the official requirements and consider other opportunities.</p>")}<p class="notice">${esc(p.notice)} Eligibility matching is preliminary and separate from application availability. Source records are not independently verified by ScholarPath; confirm the current round, deadline and requirements directly with the provider.</p>`;
  box.querySelectorAll("[data-match]").forEach(button=>button.addEventListener("click",()=>showMatchDetail(Number(button.dataset.match),results)));
 }
 async function adaptiveRun(){
@@ -1561,7 +1576,7 @@ async function adaptiveRun(){
   const payload=await response.json();if(!response.ok)throw new Error(payload.detail||"Matching failed");
   const question=adaptiveNextQuestion(payload.results||[]);
   if(question)adaptiveRenderQuestion(question);
-  else{const explore=document.getElementById("explore-section");if(explore)explore.style.display="none";adaptiveRenderResults(payload);}
+  else{adaptiveRenderResults(payload);}
  }catch(error){box.innerHTML="<div class='empty'><strong>Matching could not be completed</strong>"+esc(error.message)+"</div>";}
  finally{button.disabled=false;button.textContent="Find my scholarships →";}
 }

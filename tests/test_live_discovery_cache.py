@@ -1,6 +1,7 @@
 import asyncio
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -407,7 +408,7 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
             "pages_succeeded": 101,
             "pages_unavailable": 0,
             "pages_cancelled": 0,
-            "scan_completed_at": "2026-12-31T00:00:00+00:00",
+            "scan_completed_at": datetime.now(timezone.utc).isoformat(),
         }
         write_snapshot(self.snapshot_path, [self.snapshot_row()], report)
 
@@ -458,6 +459,47 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(match_response.json()["total"], 1)
         self.assertEqual(discover.await_count, 0)
 
+    async def test_overdue_snapshot_api_downgrades_time_sensitive_statuses(self):
+        now = datetime.now(timezone.utc)
+        open_row = self.snapshot_row()
+        open_row.update({"id": 1001, "title": "Open Snapshot Scholarship", "source_url": "https://example.org/open", "application_status": "open"})
+        upcoming_row = self.snapshot_row()
+        upcoming_row.update({"id": 1002, "title": "Upcoming Snapshot Scholarship", "source_url": "https://example.org/upcoming", "application_status": "upcoming"})
+        closed_row = self.snapshot_row()
+        closed_row.update({"id": 1003, "title": "Closed Snapshot Scholarship", "source_url": "https://example.org/closed", "application_status": "closed"})
+        report = {
+            "status": "complete",
+            "partial": False,
+            "total_sources": 34,
+            "completed_sources": 34,
+            "failed_sources": [],
+            "timed_out_sources": [],
+            "sources_with_unavailable_pages": [],
+            "pages_attempted": 63,
+            "pages_succeeded": 63,
+            "pages_unavailable": 0,
+            "pages_cancelled": 0,
+            "scan_completed_at": (now - timedelta(hours=25)).isoformat(),
+        }
+        write_snapshot(self.snapshot_path, [open_row, upcoming_row, closed_row], report)
+        transport = httpx.ASGITransport(app=main.app)
+
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/api/scholarships?status=all&limit=100")
+            status_response = await client.get("/api/discovery-status")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [row["application_status"] for row in response.json()],
+            ["unknown", "unknown", "closed"],
+        )
+        self.assertTrue(all(row["status"] == "unverified" for row in response.json()))
+        self.assertTrue(all(row["is_stale"] for row in response.json()))
+        self.assertEqual(status_response.status_code, 200)
+        self.assertEqual(status_response.json()["status"], "stale")
+        self.assertTrue(status_response.json()["snapshot_stale"])
+        self.assertEqual(status_response.json()["snapshot_age_seconds"], 25 * 60 * 60)
+
     async def test_prebuilt_snapshot_is_not_reloaded_while_process_cache_is_fresh(self):
         self.write_test_snapshot(partial=False)
         transport = httpx.ASGITransport(app=main.app)
@@ -473,6 +515,89 @@ class PrebuiltDiscoverySnapshotTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(first.status_code, 200)
         self.assertEqual(second.status_code, 200)
         self.assertEqual(first.json(), second.json())
+
+
+    async def test_fresh_snapshot_keeps_open_and_upcoming_status(self):
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        rows = [
+            {"id": 1, "application_status": "open", "status": "unverified"},
+            {"id": 2, "application_status": "upcoming", "status": "unverified"},
+        ]
+        report = {
+            "partial": True,
+            "scan_completed_at": (now - timedelta(hours=12)).isoformat(),
+        }
+
+        fresh_rows, fresh_report = main._apply_snapshot_freshness(rows, report, now=now)
+
+        self.assertEqual([row["application_status"] for row in fresh_rows], ["open", "upcoming"])
+        self.assertTrue(all(row["status"] == "unverified" for row in fresh_rows))
+        self.assertFalse(fresh_report["snapshot_stale"])
+        self.assertEqual(fresh_report["status"], "partial")
+        self.assertEqual(fresh_report["snapshot_age_seconds"], 12 * 60 * 60)
+
+    async def test_overdue_snapshot_downgrades_open_and_upcoming_but_not_closed(self):
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        rows = [
+            {"id": 1, "application_status": "open", "status": "unverified"},
+            {"id": 2, "application_status": "upcoming", "status": "unverified"},
+            {"id": 3, "application_status": "closed", "status": "unverified"},
+            {"id": 4, "application_status": "unknown", "status": "unverified"},
+        ]
+        report = {
+            "partial": False,
+            "scan_completed_at": (now - timedelta(hours=25)).isoformat(),
+        }
+
+        stale_rows, stale_report = main._apply_snapshot_freshness(rows, report, now=now)
+
+        self.assertEqual(
+            [row["application_status"] for row in stale_rows],
+            ["unknown", "unknown", "closed", "unknown"],
+        )
+        self.assertTrue(all(row["is_stale"] for row in stale_rows))
+        self.assertTrue(all(row["source_scan_stale"] for row in stale_rows))
+        self.assertTrue(all(row["status"] == "unverified" for row in stale_rows))
+        self.assertTrue(stale_report["partial"])
+        self.assertTrue(stale_report["snapshot_stale"])
+        self.assertEqual(stale_report["status"], "stale")
+        self.assertEqual(stale_report["snapshot_stale_reason"], "snapshot_overdue")
+        self.assertEqual(stale_report["snapshot_age_seconds"], 25 * 60 * 60)
+
+    async def test_missing_or_future_snapshot_timestamp_is_stale(self):
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        invalid_reports = (
+            {"partial": False},
+            {"partial": False, "scan_completed_at": (now + timedelta(minutes=5)).isoformat()},
+        )
+        for report in invalid_reports:
+            with self.subTest(report=report):
+                rows, freshness_report = main._apply_snapshot_freshness(
+                    [{"id": 1, "application_status": "open", "status": "unverified"}],
+                    report,
+                    now=now,
+                )
+                self.assertEqual(rows[0]["application_status"], "unknown")
+                self.assertTrue(rows[0]["is_stale"])
+                self.assertTrue(freshness_report["snapshot_stale"])
+                self.assertIsNone(freshness_report["snapshot_age_seconds"])
+
+    async def test_stale_cache_preserves_absolute_snapshot_age(self):
+        main._discovery_cache_rows = [
+            {"id": 1, "application_status": "unknown", "is_stale": True}
+        ]
+        main._discovery_cache_report = {
+            "partial": True,
+            "status": "stale",
+            "snapshot_stale": True,
+            "snapshot_age_seconds": 90_000,
+        }
+        main._discovery_cache_success_at = monotonic()
+
+        rows = main._stale_discovery_snapshot()
+
+        self.assertEqual(rows[0]["application_status"], "unknown")
+        self.assertEqual(main._discovery_cache_report["stale_age_seconds"], 90_000)
 
 
 if __name__ == "__main__":
