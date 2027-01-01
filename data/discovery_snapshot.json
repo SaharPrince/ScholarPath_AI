@@ -1,68 +1,52 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T15:21:54.506161+00:00",
+  "generated_at": "2027-01-01T15:27:02.604129+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T15:21:00.225224+00:00",
-    "scan_completed_at": "2027-01-01T15:21:54.506161+00:00",
+    "scan_started_at": "2027-01-01T15:26:22.707997+00:00",
+    "scan_completed_at": "2027-01-01T15:27:02.604129+00:00",
     "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
     "sources_with_unavailable_pages": [
-      "Friedrich Naumann Foundation – Scholarships",
-      "Hanns Seidel Foundation – Scholarships",
-      "Technical University of Applied Sciences Würzburg-Schweinfurt",
+      "Heinrich Böll Foundation – Scholarships",
+      "Kühne Logistics University – Deutschlandstipendium",
+      "Kühne Logistics University – Scholarships and Financial Aid",
       "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
       "University of Göttingen – Deutschlandstipendium",
-      "University of Göttingen – Niedersachsenstipendium",
-      "University of Tübingen – DAAD STIBET Grants",
-      "University of Tübingen – Deutschlandstipendium"
+      "University of Göttingen – Niedersachsenstipendium"
     ],
     "blocked_sources": [],
     "rate_limited_sources": [],
     "source_issues": [
       {
-        "source_name": "Friedrich Naumann Foundation – Scholarships",
-        "url": "https://www.freiheit.org/scholarships",
+        "source_name": "Kühne Logistics University – Scholarships and Financial Aid",
+        "url": "https://www.klu.org/student-life/student-services/scholarships-financial-aid",
         "reason": "timed_out",
         "http_status": null,
         "message": "Request timed out."
       },
       {
-        "source_name": "Hanns Seidel Foundation – Scholarships",
-        "url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+        "source_name": "Kühne Logistics University – Deutschlandstipendium",
+        "url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
         "reason": "timed_out",
         "http_status": null,
         "message": "Request timed out."
       },
       {
-        "source_name": "Hanns Seidel Foundation – Scholarships",
-        "url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+        "source_name": "Heinrich Böll Foundation – Scholarships",
+        "url": "https://www.boell.de/en/2025/05/14/financial-support",
         "reason": "timed_out",
         "http_status": null,
         "message": "Request timed out."
       },
       {
-        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
-        "url": "https://international.thws.de/en/thws-international/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
-        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
-        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "reason": "unsupported_response",
+        "http_status": 200,
+        "message": "Page did not return HTML."
       },
       {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
@@ -72,74 +56,18 @@
         "message": "HTTP 404"
       },
       {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/218085.html",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – Deutschlandstipendium",
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – Deutschlandstipendium",
-        "url": "https://uni-tuebingen.de/en/research/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – DAAD STIBET Grants",
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – Deutschlandstipendium",
-        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – DAAD STIBET Grants",
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/funding-and-support-for-junior-researchers/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
-        "source_name": "University of Tübingen – DAAD STIBET Grants",
-        "url": "https://uni-tuebingen.de/en/research/",
-        "reason": "timed_out",
-        "http_status": null,
-        "message": "Request timed out."
-      },
-      {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
         "url": "https://uni-goettingen.de/en/697998.html",
         "reason": "not_found",
         "http_status": 404,
         "message": "HTTP 404"
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+        "reason": "unsupported_response",
+        "http_status": 200,
+        "message": "Page did not return HTML."
       },
       {
         "source_name": "University of Göttingen – Niedersachsenstipendium",
@@ -149,45 +77,33 @@
         "message": "Page did not return HTML."
       }
     ],
-    "pages_attempted": 117,
-    "pages_succeeded": 99,
-    "pages_unavailable": 18,
+    "pages_attempted": 109,
+    "pages_succeeded": 101,
+    "pages_unavailable": 8,
     "pages_cancelled": 0,
     "failure_diagnostics": [
       {
-        "url": "https://www.freiheit.org/scholarships",
+        "url": "https://www.klu.org/student-life/student-services/scholarships-financial-aid",
         "error_category": "request_timeout",
         "http_status": null,
         "redirect_target": null
       },
       {
-        "url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+        "url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
         "error_category": "request_timeout",
         "http_status": null,
         "redirect_target": null
       },
       {
-        "url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+        "url": "https://www.boell.de/en/2025/05/14/financial-support",
         "error_category": "request_timeout",
         "http_status": null,
         "redirect_target": null
       },
       {
-        "url": "https://international.thws.de/en/thws-international/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
-        "error_category": "request_timeout",
-        "http_status": null,
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "error_category": "non_html_response",
+        "http_status": 200,
         "redirect_target": null
       },
       {
@@ -197,63 +113,15 @@
         "redirect_target": null
       },
       {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/218085.html",
-        "error_category": "request_timeout",
-        "http_status": null,
+        "url": "https://uni-goettingen.de/en/697998.html",
+        "error_category": "http_error",
+        "http_status": 404,
         "redirect_target": null
       },
       {
         "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/research/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/funding-and-support-for-junior-researchers/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-tuebingen.de/en/research/",
-        "error_category": "request_timeout",
-        "http_status": null,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/697998.html",
-        "error_category": "http_error",
-        "http_status": 404,
+        "error_category": "non_html_response",
+        "http_status": 200,
         "redirect_target": null
       },
       {
@@ -263,7 +131,7 @@
         "redirect_target": null
       }
     ],
-    "deduplicated_records": 0,
+    "deduplicated_records": 1,
     "quarantined_records": 1,
     "quarantine_diagnostics": [
       {
@@ -287,6 +155,7 @@
       "application_url": "https://uni-kiel-stipendien.aptecloud.valucon.de/datenabfrage/dstip-2026",
       "deadline_text": "September 9th, 2026",
       "deadline_date": "2026-09-09",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
@@ -476,7 +345,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:17.953040+00:00"
+      "last_checked_at": "2027-01-01T15:26:32.891445+00:00"
     },
     {
       "id": 208207089884473,
@@ -488,6 +357,7 @@
       "application_url": null,
       "deadline_text": "Application period in a winter semester is from 1st October till 5th of November.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -523,7 +393,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:05.935463+00:00"
+      "last_checked_at": "2027-01-01T15:26:29.459910+00:00"
     },
     {
       "id": 4404470340073,
@@ -535,6 +405,7 @@
       "application_url": null,
       "deadline_text": "1–30 September 2026 (the 2026 application window has closed).",
       "deadline_date": "2026-09-30",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "student",
@@ -668,7 +539,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:17.328036+00:00"
+      "last_checked_at": "2027-01-01T15:26:43.013407+00:00"
     },
     {
       "id": 137796234402447,
@@ -680,6 +551,7 @@
       "application_url": null,
       "deadline_text": "We are pleased to offer, for the first time, scholarships for exceptional commitment alongside the prestigious DAAD Award for outstanding achievements by international students. These two funding opportunities showcase the diversity of our international student community. They also honor your valuable contributions to both academic and social life at our university. DAAD-Award 2026 for international students Objectives and Selection Criteria The DAAD Award aims to recognize and promote outstanding academic performance and exceptional social engagement by international students at our university. The award is given to students who: have demonstrated remarkable societal or intercultural engagement, preferably in Göttingen and at our university. have excelled in their studies. have shown a strong commitment to the university and the community. are enrolled in a regular degree program at the University of Göttingen (not as a guest or exchange student). are in an advanced stage of their studies, at least in their 2nd or 3rd year of undergraduate studies, or at least in the 2nd semester of a master's program, and are still enrolled by the end of December 2026. The award may also be given",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -728,7 +600,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:52.179038+00:00"
+      "last_checked_at": "2027-01-01T15:26:57.406635+00:00"
     },
     {
       "id": 22115638093362,
@@ -740,6 +612,7 @@
       "application_url": null,
       "deadline_text": "1–30 November 2026 (applications close on 30 November 2026).",
       "deadline_date": "2026-11-30",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
@@ -1095,7 +968,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:22.418920+00:00"
+      "last_checked_at": "2027-01-01T15:26:37.226690+00:00"
     },
     {
       "id": 110708658473706,
@@ -1107,6 +980,7 @@
       "application_url": null,
       "deadline_text": "Spring 2027: 15 January 2027 until 1 March 2027 Fall 2027: 15 July 2027 until 1 September 2027\nThe online application portal opens on January 15, 2027, and closes on March 1, 2027.",
       "deadline_date": "2027-03-01",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "student",
@@ -1168,7 +1042,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:01.454572+00:00"
+      "last_checked_at": "2027-01-01T15:26:29.059337+00:00"
     },
     {
       "id": 235480691462395,
@@ -1180,6 +1054,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1295,7 +1170,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:09.830546+00:00"
+      "last_checked_at": "2027-01-01T15:26:35.231492+00:00"
     },
     {
       "id": 244762717886592,
@@ -1307,6 +1182,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1422,7 +1298,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:18.472872+00:00"
+      "last_checked_at": "2027-01-01T15:26:42.718989+00:00"
     },
     {
       "id": 133697754692079,
@@ -1434,6 +1310,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1488,7 +1365,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:05.243280+00:00"
+      "last_checked_at": "2027-01-01T15:26:35.526366+00:00"
     },
     {
       "id": 16234721855676,
@@ -1500,6 +1377,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -1572,7 +1450,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:04.833662+00:00"
+      "last_checked_at": "2027-01-01T15:26:29.661159+00:00"
     },
     {
       "id": 152314528669486,
@@ -1584,6 +1462,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "unknown",
@@ -1680,7 +1559,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:05.535713+00:00"
+      "last_checked_at": "2027-01-01T15:26:29.257157+00:00"
     },
     {
       "id": 183767876204310,
@@ -1692,6 +1571,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -1766,7 +1646,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:19.671815+00:00"
+      "last_checked_at": "2027-01-01T15:26:41.788514+00:00"
     },
     {
       "id": 246642645314692,
@@ -1778,6 +1658,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -1805,7 +1686,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:51.306500+00:00",
+      "last_checked_at": "2027-01-01T15:26:59.760656+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1820,6 +1701,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2039,7 +1921,148 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:20.244200+00:00"
+      "last_checked_at": "2027-01-01T15:26:42.200309+00:00"
+    },
+    {
+      "id": 272050856768148,
+      "title": "Hanns Seidel Scholarship for Apprentices",
+      "provider_name": "Hanns Seidel Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+      "application_url": null,
+      "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+      "deadline_date": "2026-06-15",
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "closed",
+      "applicant_category": "unknown",
+      "source_name": "Hanns Seidel Foundation – Scholarships",
+      "source_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+      "criteria": [
+        {
+          "id": "272050856768148-0",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-2",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "die Voraussetzungen nach § 10 BAföG entsprechend erfüllen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-3",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Previous education or training clarification",
+          "requirement_text": "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "id": "272050856768148-4",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Previous education or training clarification",
+          "requirement_text": "Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen. Für die Entscheidung über den Zugang zur Förderung ist das Verzeichnis der anerkannten Ausbildungsberufe des Bundesinstituts für Berufsbildung (BIBB) in der jeweils geltenden Fassung zugrunde zu legen, siehe unter https://www.bibb.de/de/65925.php . Im Bereich der bundesrechtlich geregelten Ausbildungsberufe ist dieses Verzeichnis abschließend.\nzu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und\ndie Voraussetzungen nach § 10 BAföG entsprechend erfüllen. Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung. Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
+          "field_name": "description",
+          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        }
+      ],
+      "last_checked_at": "2027-01-01T15:26:49.170772+00:00"
+    },
+    {
+      "id": 59045265391284,
+      "title": "Hanns Seidel Journalism Scholarship",
+      "provider_name": "Hanns Seidel Foundation – Scholarships",
+      "country": "Germany",
+      "study_destination": "Germany",
+      "funding_summary": null,
+      "application_url": null,
+      "deadline_text": null,
+      "deadline_date": null,
+      "application_schedule_text": null,
+      "status": "unverified",
+      "application_status": "unknown",
+      "applicant_category": "unknown",
+      "source_name": "Hanns Seidel Foundation – Scholarships",
+      "source_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+      "criteria": [
+        {
+          "id": "59045265391284-0",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Die journalistische Förderung dient der qualifizierten Ausbildung von Nachwuchsjournalistinnen und -journalisten.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Sie haben die Wahl: Entweder durchlaufen sie die normale journalistische Förderung oder sie entscheiden sich für das journalistische Intensivprogramm in dem sie neben den Pflichtseminaren auch journalistische Praktika und regelmäßigen Veröffentlichungen nachweisen (oder sie weisen diese aus ihrem Studium nach), sowie einem Abschlussprojekt.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-2",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Pflicht-Akademien: Ihre journalistische Grundausbildung Die Ausbildung ist trimedial aufgebaut.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        },
+        {
+          "id": "59045265391284-3",
+          "criterion_type": "study_level",
+          "criterion_label": "Academic qualification",
+          "requirement_text": "Die Ausbildung der journalistischen Förderung will eine oft theoretische Ausbildung mit praxisnaher Ausbildung ergänzen.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        }
+      ],
+      "evidence": [
+        {
+          "field_name": "description",
+          "evidence_text": "Sie möchten Geschichten erzählen, Menschen erreichen und Themen sichtbar machen, die sonst untergehen? In der Journalistischen Förderung der Hanns-Seidel-Stiftung erhalten Sie eine praxisnahe journalistische Zusatzausbildung, die Sie wirklich voranbringt – unabhängig davon, ob Ihr Ziel Print/Online, Hörfunk/Radio, TV/Video, Podcast oder Social Media ist.",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
+        }
+      ],
+      "last_checked_at": "2027-01-01T15:26:50.927486+00:00"
     },
     {
       "id": 176339083247031,
@@ -2051,6 +2074,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": "The next application call opens on 15 March 2027. This is an opening date, not a closing deadline. The Foundation expects to publish the updated application procedure and timeline in February 2027.",
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "professional",
@@ -2153,7 +2177,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:34.989678+00:00"
+      "last_checked_at": "2027-01-01T15:26:28.590817+00:00"
     },
     {
       "id": 51469758546366,
@@ -2165,6 +2189,7 @@
       "application_url": "https://www.kaad.de/en/scholarship-application",
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -2245,7 +2270,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:02.246994+00:00"
+      "last_checked_at": "2027-01-01T15:26:23.885833+00:00"
     },
     {
       "id": 72548574925371,
@@ -2257,6 +2282,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2356,127 +2382,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:02.018326+00:00"
-    },
-    {
-      "id": 64942442280833,
-      "title": "Deutschlandstipendium",
-      "provider_name": "Kühne Logistics University – Deutschlandstipendium",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": "€300 per month for 12 months.",
-      "application_url": null,
-      "deadline_text": null,
-      "deadline_date": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "Kühne Logistics University – Deutschlandstipendium",
-      "source_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium",
-      "criteria": [
-        {
-          "id": "64942442280833-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Eligible applicants include students enrolled at German universities, with selection based on academic merit, personal achievements, and social engagement.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-1",
-          "criterion_type": "target_audience",
-          "criterion_label": "Target audience",
-          "requirement_text": "Only students with very good grades have a chance to receive this scholarship.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-2",
-          "criterion_type": "eligibility",
-          "criterion_label": "KLU admission and study status",
-          "requirement_text": "Applicants must meet the admission requirements for their KLU degree programme and either already be enrolled in a KLU degree programme or have been admitted and plan to start soon.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-3",
-          "criterion_type": "selection_criteria",
-          "criterion_label": "Academic performance",
-          "requirement_text": "Selection is merit-based and prioritises very good grades. Applicants who have not started at KLU are assessed mainly on their university entrance qualification or latest degree; current KLU students are assessed mainly on their verified KLU GPA, including consideration of exam grades not yet recorded. KLU says successful applicants typically have a GPA of 1.7 or better, but does not publish this as a fixed minimum eligibility threshold.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-4",
-          "criterion_type": "selection_criteria",
-          "criterion_label": "Additional selection factors",
-          "requirement_text": "Where the applicant's GPA is good to very good, selection may also consider awards and special achievements, previous work experience or internships, voluntary and other societal engagement, and relevant personal or family circumstances. These are selection considerations, not universal mandatory requirements.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-5",
-          "criterion_type": "other_information",
-          "criterion_label": "Funding amount and duration",
-          "requirement_text": "The scholarship provides €300 per month for a one-year funding period.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "id": "64942442280833-6",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Application process",
-          "requirement_text": "KLU opens the application portal after the Dean of Programs issues a call for applications. Applicants submit information and supporting documentation relevant to the published selection criteria.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "The \"Deutschlandstipendium\" is a scholarship program in Germany that supports exceptional university students irrespective of their background. It combines private and public funding, providing each recipient with 300 euros monthly for 12 months. Eligible applicants include students enrolled at German universities, with selection based on academic merit, personal achievements, and social engagement.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "The \"Deutschlandstipendium\" is a scholarship program in Germany that supports exceptional university students irrespective of their background. It combines private and public funding, providing each recipient with 300 euros monthly for 12 months. Eligible applicants include students enrolled at German universities, with selection based on academic merit, personal achievements, and social engagement.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Applicants must meet the admission requirements for their KLU degree programme and either already be enrolled in a KLU degree programme or have been admitted and plan to start soon.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Selection is merit-based and prioritises very good grades. Applicants who have not started at KLU are assessed mainly on their university entrance qualification or latest degree; current KLU students are assessed mainly on their verified KLU GPA, including consideration of exam grades not yet recorded. KLU says successful applicants typically have a GPA of 1.7 or better, but does not publish this as a fixed minimum eligibility threshold.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "Where the applicant's GPA is good to very good, selection may also consider awards and special achievements, previous work experience or internships, voluntary and other societal engagement, and relevant personal or family circumstances. These are selection considerations, not universal mandatory requirements.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "€300 per month for 12 months.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "The scholarship provides €300 per month for a one-year funding period.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "KLU opens the application portal after the Dean of Programs issues a call for applications. Applicants submit information and supporting documentation relevant to the published selection criteria.",
-          "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:21:19.251447+00:00",
-      "data_quality_warnings": [
-        "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
-      ]
+      "last_checked_at": "2027-01-01T15:26:24.279368+00:00"
     },
     {
       "id": 110778418819440,
@@ -2488,6 +2394,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2547,7 +2454,7 @@
           "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:19.536829+00:00"
+      "last_checked_at": "2027-01-01T15:26:42.360773+00:00"
     },
     {
       "id": 26587694336730,
@@ -2559,6 +2466,7 @@
       "application_url": null,
       "deadline_text": "Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
       "deadline_date": "2026-04-01",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "unknown",
@@ -2618,65 +2526,63 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:04.527121+00:00"
+      "last_checked_at": "2027-01-01T15:26:36.045856+00:00"
     },
     {
-      "id": 52894102377069,
-      "title": "Doctoral scholarship - Rosa-Luxemburg-Stiftung",
+      "id": 237826725430417,
+      "title": "Study scholarship",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": null,
       "application_url": null,
-      "deadline_text": null,
+      "deadline_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
+      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
       "criteria": [
         {
-          "id": "52894102377069-0",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        },
-        {
-          "id": "52894102377069-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Foreign doctoral students who are admitted to a doctoral program at a state or state-recognized university in Germany are also eligible to apply.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
-        },
-        {
-          "id": "52894102377069-2",
+          "id": "237826725430417-0",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
-          "requirement_text": "Only foreign nationals who have been admitted to a German university for their doctorate or who are in Germany for a research stay as part of their doctorate are eligible to apply for the scholarship for doctoral candidates from abroad.",
+          "requirement_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ).",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         },
         {
-          "id": "52894102377069-3",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "For a doctorate at a German university (doctoral admission in Germany required), the maximum funding period is three years.",
+          "id": "237826725430417-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Only foreign nationals can apply for the scholarship for international students.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+        },
+        {
+          "id": "237826725430417-2",
+          "criterion_type": "nationality",
+          "criterion_label": "Nationality and residence",
+          "requirement_text": "You are also eligible to apply if you are an EU national.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         }
       ],
       "evidence": [
         {
+          "field_name": "deadline_text",
+          "evidence_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+        },
+        {
           "field_name": "description",
-          "evidence_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship. There are various scholarship programs for doctoral students, each with different requirements. You can only apply for one of them! We expect all applicants to demonstrate a strong commitment to the Rosa Luxemburg Foundation and to have an outstanding academic record.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+          "evidence_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ). You must be eligible for BAföG.",
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:38.177956+00:00"
+      "last_checked_at": "2027-01-01T15:26:43.688935+00:00"
     },
     {
       "id": 220001241031910,
@@ -2688,6 +2594,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2782,7 +2689,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:03.553371+00:00"
+      "last_checked_at": "2027-01-01T15:26:31.712563+00:00"
     },
     {
       "id": 255622511252811,
@@ -2794,6 +2701,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2904,7 +2812,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:08.495747+00:00"
+      "last_checked_at": "2027-01-01T15:26:30.253346+00:00"
     },
     {
       "id": 2528515824260,
@@ -2916,6 +2824,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -2987,7 +2896,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:06.125426+00:00"
+      "last_checked_at": "2027-01-01T15:26:24.566033+00:00"
     },
     {
       "id": 185640604294664,
@@ -2999,6 +2908,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3091,7 +3001,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:06.523836+00:00",
+      "last_checked_at": "2027-01-01T15:26:24.782133+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3106,6 +3016,7 @@
       "application_url": null,
       "deadline_text": "2–15 November 2026 (applications close on 15 November 2026).",
       "deadline_date": "2026-11-15",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
       "applicant_category": "student",
@@ -3239,7 +3150,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:11.096380+00:00"
+      "last_checked_at": "2027-01-01T15:26:41.522509+00:00"
     },
     {
       "id": 249843355986752,
@@ -3251,6 +3162,7 @@
       "application_url": null,
       "deadline_text": "The funds of the Romana Schott Fund are awarded within the framework of an award procedure that takes place twice a year . The application deadline for discussion of the application at the next Equal Opportunities Commission meeting is March 31 and September 30 of each year.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3398,7 +3310,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:16.770771+00:00"
+      "last_checked_at": "2027-01-01T15:26:36.335321+00:00"
     },
     {
       "id": 16794131204062,
@@ -3410,6 +3322,7 @@
       "application_url": null,
       "deadline_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
       "deadline_date": "2027-03-31",
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "upcoming",
       "applicant_category": "professional",
@@ -3512,7 +3425,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:47.288715+00:00"
+      "last_checked_at": "2027-01-01T15:26:33.907677+00:00"
     },
     {
       "id": 188255353631479,
@@ -3524,6 +3437,7 @@
       "application_url": null,
       "deadline_text": null,
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "student",
@@ -3702,7 +3616,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:16.373433+00:00"
+      "last_checked_at": "2027-01-01T15:26:33.153297+00:00"
     },
     {
       "id": 110106798298312,
@@ -3714,6 +3628,7 @@
       "application_url": null,
       "deadline_text": "Applications that proof the special need of a student in a higher semester (3rd semester Master, state exam or doctoral degee) may be handed in until 04 September at the Service Center Inter National Transfer.",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3773,7 +3688,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:14.062683+00:00"
+      "last_checked_at": "2027-01-01T15:26:34.866468+00:00"
     },
     {
       "id": 156641729266737,
@@ -3785,6 +3700,7 @@
       "application_url": null,
       "deadline_text": "30 June for students completing their studies until 31 March (winter semester). / 15 January for students completing their studies until 30 September (summer semester).",
       "deadline_date": null,
+      "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
@@ -3825,7 +3741,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T15:21:15.304324+00:00"
+      "last_checked_at": "2027-01-01T15:26:36.481731+00:00"
     }
   ]
 }
