@@ -38,7 +38,7 @@ _VALID_DECISIONS = frozenset({"verified", "rejected", "needs_update"})
 _FINGERPRINT_FIELDS = (
     "id", "title", "provider_name", "country", "study_destination",
     "funding_summary", "application_url", "deadline_text", "deadline_date",
-    "application_status", "applicant_category", "source_name", "source_url",
+    "application_schedule_text", "application_status", "applicant_category", "source_name", "source_url",
     "description", "criteria", "evidence",
 )
 

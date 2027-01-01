@@ -504,7 +504,7 @@ def _as_record(
     ]
     deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
     application_status = parsed.application_status
-    schedule_text = str(source.get("application_schedule_text") or "").strip()
+    schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
     if application_status == "unknown" and schedule_text:
         schedule_status = _classify_application_status(
             schedule_text,
@@ -533,6 +533,7 @@ def _as_record(
         "application_url": fields.get("application_url"),
         "deadline_text": fields.get("deadline_text"),
         "deadline_date": deadline_date,
+        "application_schedule_text": fields.get("application_schedule_text"),
         "status": "unverified",
         "application_status": application_status,
         "applicant_category": parsed.applicant_category,
@@ -797,13 +798,16 @@ async def discover_live_scholarships(
                     error or "no response body",
                 )
                 return None, [], None
-            parsed = parse_scholarship_page(html, url, candidate_title)
+            programme_title = source.get("programme_titles", {}).get(url) or candidate_title
+            programme_provider = source.get("programme_provider_names", {}).get(url) or source.get("provider_name") or source.get("name")
+            programme_source_name = source.get("programme_source_names", {}).get(url) or source["name"]
+            parsed = parse_scholarship_page(html, url, programme_title)
             parsed = augment_curated_programme(
                 parsed,
                 html,
                 url,
-                candidate_title,
-                source.get("provider_name") or source.get("name"),
+                programme_title,
+                programme_provider,
             )
             programme_followups = source.get("programme_eligibility_urls", {}).get(url, ())
             if parsed and isinstance(programme_followups, str):
@@ -820,7 +824,10 @@ async def discover_live_scholarships(
                         )
             host = _normalized_host(url)
             links = _candidate_links(html, url, host) if host else []
-            return (_as_record(parsed, source, url) if parsed else None), links, html
+            record_source = source
+            if programme_source_name != source["name"] or programme_provider != source.get("provider_name"):
+                record_source = {**source, "name": programme_source_name, "provider_name": programme_provider}
+            return (_as_record(parsed, record_source, url) if parsed else None), links, html
 
         async def inspect_source(source: dict):
             source_url = source["official_url"]

@@ -36,7 +36,19 @@ GERMANY_SOURCES = (
     {"name": "Avicenna Studienwerk – Scholarships and Funding Overview", "official_url": "https://www.avicenna-studienwerk.de/stipendium/", "source_type": "official_index", "country": "Germany"},
     {"name": "Avicenna Studienwerk – International Scholarship Programme", "official_url": "https://www.avicenna-studienwerk.de/internationales-stipendienprogramm/", "source_type": "official_programme", "country": "Germany"},
     {"name": "Evangelisches Studienwerk – Scholarships", "official_url": "https://www.evstudienwerk.de/english/our-mission-statement/", "programme_urls": ("https://www.evstudienwerk.de/english/scholarship-for-students/", "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/"), "programme_titles": {"https://www.evstudienwerk.de/english/scholarship-for-students/": "Evangelisches Studienwerk Scholarship for Students", "https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/": "Evangelisches Studienwerk Doctoral Scholarship"}, "programme_eligibility_urls": {"https://www.evstudienwerk.de/english/scholarship-for-doctoral-students/": ("https://www.evstudienwerk.de/english/scholarship-for-doctoral-students-faq/",)}, "source_type": "official_index", "country": "Germany"},
-    {"name": "Alexander von Humboldt Foundation – Funding", "provider_name": "Alexander von Humboldt Foundation", "official_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes", "source_type": "official_index", "country": "Germany"},
+    {
+        "name": "Alexander von Humboldt Foundation – Funding",
+        "provider_name": "Alexander von Humboldt Foundation",
+        "official_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes",
+        "programme_urls": (
+            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+        ),
+        "programme_titles": {
+            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship": "Humboldt Research Fellowship",
+        },
+        "source_type": "official_index",
+        "country": "Germany",
+    },
     {"name": "German Research Foundation (DFG) – Research Funding Programmes", "official_url": "https://www.dfg.de/en/research-funding", "source_type": "official_index", "country": "Germany"},
     {"name": "University of Würzburg – Scholarships by Target Group", "official_url": "https://www.uni-wuerzburg.de/en/scholarships/by-target-group/", "source_type": "official_index", "country": "Germany"},
     {
@@ -55,7 +67,24 @@ GERMANY_SOURCES = (
         },
     },
     {"name": "University of Würzburg – Oskar Karl Forster Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/", "source_type": "official_programme", "country": "Germany"},
-    {"name": "University of Würzburg – Romana Schott Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "University of Würzburg – Romana Schott Scholarship",
+        "official_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/",
+        "programme_urls": (
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
+        ),
+        "programme_titles": {
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "SCIENTIA Scholarship Programme",
+        },
+        "programme_provider_names": {
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "University of Würzburg",
+        },
+        "programme_source_names": {
+            "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme": "University of Würzburg – SCIENTIA Scholarship Programme",
+        },
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "University of Würzburg – Amend Medical Scholarship", "official_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/", "source_type": "official_programme", "country": "Germany"},
     {
         "name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
