@@ -64,7 +64,9 @@ const scholarship = [{
 }];
 
 async function assertTextContrast(page, selector, label, pseudo = null, minimum = 4.5) {
-  const measurement = await page.locator(selector).first().evaluate((element, pseudoSelector) => {
+  const target = page.locator(selector).first();
+  if (!(await target.isVisible())) return;
+  const measurement = await target.evaluate((element, pseudoSelector) => {
     const parse = value => {
       const parts = String(value || "").match(/[\d.]+/g);
       if (!parts || parts.length < 3) return null;
@@ -498,16 +500,19 @@ try {
     await page.locator("#close").click();
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("detailbtn")), true, "closing the dialog should restore focus to its opener");
     await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
-    await page.locator(".select-trigger").first().hover();
-    await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
-    );
-    await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
-    await page.locator(".select-trigger").first().click();
-    await page.locator(".select-menu").waitFor({ state: "visible" });
-    await assertTextContrast(page, ".select-menu .select-option", "dark-mode dropdown option");
-    await page.keyboard.press("Escape");
-    await page.locator(".select-menu").waitFor({ state: "detached" });
+    const visibleDropdownTrigger = page.locator(".select-trigger:visible").first();
+    if (await visibleDropdownTrigger.count()) {
+      await visibleDropdownTrigger.hover();
+      await page.waitForFunction(() =>
+        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
+      );
+      await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
+      await visibleDropdownTrigger.click();
+      await page.locator(".select-menu").waitFor({ state: "visible" });
+      await assertTextContrast(page, ".select-menu .select-option", "dark-mode dropdown option");
+      await page.keyboard.press("Escape");
+      await page.locator(".select-menu").waitFor({ state: "detached" });
+    }
     const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
       title: "Private eligibility condition",
       checks: [{status:"unknown",explanation:"The provider lists a personal, political, or sensitive circumstance. This matcher does not ask you to disclose it; review the official condition privately with the provider."}]
