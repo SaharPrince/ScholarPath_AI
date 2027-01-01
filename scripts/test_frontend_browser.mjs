@@ -464,7 +464,7 @@ try {
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>
-      document.querySelector(".select-trigger")?.style.backgroundColor === "rgb(23, 35, 30)"
+      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)"
     );
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
@@ -480,6 +480,9 @@ try {
     }
     await assertTextContrast(page, ".guide-accordion > summary", "dark-mode guide expand indicator", "::after");
     await page.locator(".select-trigger").first().hover();
+    await page.waitForFunction(() =>
+      getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
+    );
     await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
     await page.locator(".select-trigger").first().click();
     await page.locator(".select-menu").waitFor({ state: "visible" });
