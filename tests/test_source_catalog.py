@@ -189,6 +189,12 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         keys = [(source_url, candidate_url) for source_url, candidate_url, _ in OFFICIAL_DISCOVERY_TARGETS]
         self.assertEqual(len(keys), len(set(keys)))
 
+    def test_humboldt_index_keeps_its_curated_foundation_identity(self) -> None:
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        humboldt = sources["Alexander von Humboldt Foundation – Funding"]
+        self.assertEqual(humboldt["provider_name"], "Alexander von Humboldt Foundation")
+        self.assertEqual(humboldt["source_type"], "official_index")
+
     def test_research_funding_indexes_are_not_awards(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
         humboldt = sources["Alexander von Humboldt Foundation – Funding"]

@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -294,6 +295,13 @@ class MatchingApiVisibilityTests(unittest.IsolatedAsyncioTestCase):
 
 
 class BrowserSecurityHeaderTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self._original_snapshot_path = api.DISCOVERY_SNAPSHOT_PATH
+        api.DISCOVERY_SNAPSHOT_PATH = Path(__file__).resolve().parent / "_missing_discovery_snapshot.json"
+
+    def tearDown(self):
+        api.DISCOVERY_SNAPSHOT_PATH = self._original_snapshot_path
+
     async def test_security_headers_apply_without_caching_applicant_post_responses(self):
         from starlette.requests import Request
         from starlette.responses import Response

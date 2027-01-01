@@ -1,0 +1,122 @@
+"""Build the scheduled live-discovery snapshot.
+
+This CLI runs the complete official-source scan outside serverless request
+limits, then writes the normalized records and coverage report to JSON.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import sys
+from pathlib import Path
+
+import httpx
+
+# Allow running as ``python scripts/build_discovery_snapshot.py`` from the repo root.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from app.discovery_snapshot import (  # noqa: E402
+    DEFAULT_SNAPSHOT_PATH,
+    load_prebuilt_discovery_snapshot,
+    write_snapshot,
+)
+from app.live_discovery import (  # noqa: E402
+    _deduplicate_live_records,
+    clear_last_discovery_report,
+    discover_live_scholarships,
+    get_last_discovery_report,
+)
+
+
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run full official-source discovery once and write a JSON snapshot.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_SNAPSHOT_PATH,
+        help=f"Snapshot file path (default: {DEFAULT_SNAPSHOT_PATH})",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=30.0,
+        help="Per-request timeout in seconds (default: 30)",
+    )
+    parser.add_argument(
+        "--connect-timeout",
+        type=float,
+        default=10.0,
+        help="Per-request connection timeout in seconds (default: 10)",
+    )
+    parser.add_argument(
+        "--budget",
+        type=float,
+        default=600.0,
+        help="Total scan budget in seconds (default: 600)",
+    )
+    return parser.parse_args(argv)
+
+
+def _rejection_reason(records: list[dict], report: dict, output: Path) -> str | None:
+    """Protect a valid snapshot from an empty or badly shrunk partial scan."""
+    partial = bool(report.get("partial"))
+    if not records and partial:
+        return "Refusing to write an empty partial snapshot."
+    existing = load_prebuilt_discovery_snapshot(output)
+    if existing is None:
+        return None
+    previous_records, _previous_report = existing
+    if partial and previous_records and len(records) < max(1, len(previous_records) // 2):
+        return (
+            "Refusing to replace a snapshot of "
+            f"{len(previous_records)} records with a partial scan of {len(records)} records."
+        )
+    return None
+
+
+async def build_snapshot(args: argparse.Namespace) -> int:
+    request_timeout = httpx.Timeout(args.timeout, connect=args.connect_timeout)
+    clear_last_discovery_report()
+    records = await discover_live_scholarships(
+        request_timeout=request_timeout,
+        budget_seconds=args.budget,
+    )
+    records = _deduplicate_live_records(records)
+    report = get_last_discovery_report()
+    if not report:
+        report = {
+            "partial": True,
+            "status": "unknown",
+            "pages_attempted": 0,
+            "pages_succeeded": 0,
+        }
+    report["status"] = "partial" if report.get("partial") else "complete"
+
+    reason = _rejection_reason(records, report, args.output)
+    if reason:
+        print(reason, file=sys.stderr)
+        return 1
+
+    write_snapshot(args.output, records, report)
+    print(
+        "Wrote snapshot: "
+        f"{args.output} | records={len(records)} | "
+        f"status={report['status']} | "
+        f"sources={report.get('completed_sources', 0)}/{report.get('total_sources', 0)} | "
+        f"pages={report.get('pages_succeeded', 0)}/{report.get('pages_attempted', 0)} | "
+        f"cancelled={report.get('pages_cancelled', 0)}"
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    return asyncio.run(build_snapshot(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -232,7 +232,8 @@ assert.deepEqual(
 
 // Personal Scholarship Finder alignment: required starter fields, progressive
 // disclosure, explicit payload filtering, and adaptive answer separation.
-const formStart = html.indexOf('<form id="profileForm">');
+const formOpenTag = html.match(/<form\b[^>]*id="profileForm"[^>]*>/);
+const formStart = formOpenTag ? formOpenTag.index : -1;
 const formEnd = html.indexOf('</form>', formStart);
 assert.ok(formStart >= 0 && formEnd > formStart, "profile finder form must remain present");
 const formHtml = html.slice(formStart, formEnd);
@@ -284,6 +285,7 @@ function makeFakeProfileForm(names) {
   for (const name of names) makeControl(name, true);
   makeControl("unsupported_choice", false);
   const profileForm = {
+    dataset: {},
     elements,
     querySelector(selector) {
       const match = /^\[name="([^"]+)"\]$/.exec(selector);
@@ -325,6 +327,7 @@ profileHelpers.updateProfileFields();
 assert.ok(isShown("academic_percentage"), "school-level applicants should see percentage marks");
 assert.ok(isHiddenDisabled("cgpa"), "school-level applicants should not see CGPA");
 assert.ok(isShown("education_field"), "education field should appear after selecting a level");
+assert.equal(fakeForm.profileForm.dataset.profileReady, "true", "profile field sync must complete before optional controls are unhidden");
 for (const name of ["german_language_level", "professional_experience_years", "admission_confirmed"]) {
   assert.ok(isHiddenDisabled(name), name + " must wait for all required core answers");
 }
@@ -454,7 +457,9 @@ for (const name of requiredCore) {
 // Footer must not render stray list items above the copyright notice.
 const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/i);
 assert.ok(footerMatch, "page must keep a footer with the copyright notice");
-assert.match(footerMatch[0], /© 2026 ScholarPath AI/, "footer must keep the ScholarPath AI copyright line");
+assert.ok(footerMatch[0].includes('© <span id="copyrightYear"></span> ScholarPath AI'), "footer must use a dynamic copyright year");
+assert.ok(inlineScript.includes('copyrightYear=$("copyrightYear")'), "footer year element must be initialized");
+assert.ok(inlineScript.includes("new Date().getFullYear()"), "footer year must follow the current year");
 assert.equal(/<li\b/i.test(footerMatch[0]), false, "footer must not contain list items");
 assert.equal(/<ul\b/i.test(footerMatch[0]), false, "footer must not contain lists");
 assert.ok(
@@ -479,6 +484,16 @@ for (const [label, pattern] of [
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(allIds).size, allIds.length, "static DOM must not contain duplicate element IDs");
 assert.match(html, /id="statusLegend"/, "page must explain the application and verification status legend");
+assert.ok(html.includes("Review pending"), "unreviewed extracted records must be labelled Review pending, not implied to be verified");
+assert.ok(html.includes("Official-source snapshot"), "navigation must not claim per-request live discovery");
+assert.ok(html.includes("Matching opportunities"), "the first statistic must describe filter-aware results");
+assert.ok(html.includes("Official sources configured"), "the source statistic must describe configuration, not reachability");
+assert.ok(html.includes('#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}'), "optional finder fields must stay hidden before JavaScript initializes");
+assert.ok(html.includes('id="profileForm" data-profile-ready="false"'), "profile form must use an explicit initialization state");
+assert.equal((html.match(/<div class="profile-field" data-core-field>/g) || []).length, 4, "only the three required fields and age should show before initialization");
+assert.equal(inlineScript.includes('explore.style.display="none"'), false, "matching must not permanently hide the scholarship catalogue");
+assert.ok(inlineScript.includes("latest official-source snapshot"), "match results must describe snapshot data rather than claim live retrieval");
+assert.ok(inlineScript.includes("Last snapshot:"), "coverage status must display the snapshot timestamp");
 assert.match(html, /guideChangeHandler/, "guide renderer must replace its change listener instead of stacking events");
 
 process.stdout.write("Frontend requirement-summary tests passed.\n");

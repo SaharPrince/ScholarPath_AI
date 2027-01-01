@@ -9,8 +9,13 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -22,7 +27,24 @@ jobs:
         run: |
           python -m compileall -q app tests scripts
           python -m unittest discover -s tests -p "test_*.py" -v
-      - name: Frontend checks
+      - name: Frontend source and requirements checks
         run: |
-          if [ -f scripts/check_frontend_js.py ]; then python scripts/check_frontend_js.py; fi
-          if [ -f scripts/test_frontend_requirements.js ]; then node scripts/test_frontend_requirements.js; fi
+          python scripts/check_frontend_js.py
+          node scripts/test_frontend_requirements.js
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Start static app for browser checks
+        run: |
+          python -m http.server 8000 --directory app/static > /tmp/scholarpath-static.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:8000/ >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/scholarpath-static.log
+          exit 1
+      - name: Test website interactions on desktop and mobile
+        run: node scripts/test_frontend_browser.mjs

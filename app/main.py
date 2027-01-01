@@ -2,6 +2,7 @@ import asyncio
 import copy
 import math
 import secrets
+from datetime import datetime, timezone
 from pathlib import Path
 from time import monotonic
 
@@ -10,6 +11,10 @@ from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.currency import CurrencyRateUnavailable, build_conversion, get_currency_snapshot
+from app.discovery_snapshot import (
+    DEFAULT_SNAPSHOT_PATH,
+    load_prebuilt_discovery_snapshot,
+)
 from app.germany_guide import get_germany_guide
 from app.live_discovery import (
     _deduplicate_live_records,
@@ -22,6 +27,7 @@ from app.source_catalog import GERMANY_SOURCES
 
 
 MAX_MATCH_REQUEST_BYTES = 16 * 1024
+SNAPSHOT_MAX_AGE_SECONDS = 24 * 60 * 60
 
 # Keep this allowlist strictly in sync with PROFILE_ALLOWED_FIELDS in
 # app/static/index.html. Unsupported fields are rejected at the API boundary.
@@ -113,7 +119,7 @@ class MatchRequestSizeLimitMiddleware:
 
 app = FastAPI(
     title=settings.app_name,
-    description="Live official-source scholarship discovery and eligibility matching.",
+    description="Germany-focused scholarship discovery from official-source snapshots and preliminary eligibility matching.",
     version="0.7.0",
 )
 app.add_middleware(MatchRequestSizeLimitMiddleware)
@@ -171,7 +177,7 @@ def scholarship_home() -> FileResponse:
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
     """Health check without requiring a scholarship database."""
-    return {"status": "ok", "discovery": "live", "scholarship_storage": "disabled"}
+    return {"status": "ok", "discovery": "prebuilt_snapshot_with_live_fallback", "scholarship_storage": "disabled"}
 
 
 @app.get("/api/currency-rates", tags=["currency"])
@@ -215,7 +221,10 @@ def list_sources() -> list[dict]:
 
 
 # Reuse a recent official-source scan across list, detail, and matching requests.
-# This is a short-lived process cache only: no scholarship data is written to disk or a database.
+# This is a short-lived process cache only: scholarship records are never written
+# to a database. Full discovery is prebuilt by a scheduled job; user requests
+# read that snapshot immediately instead of running a 101-page crawl.
+DISCOVERY_SNAPSHOT_PATH = DEFAULT_SNAPSHOT_PATH
 _DISCOVERY_CACHE_TTL_SECONDS = 60
 _discovery_cache_rows: list[dict] | None = None
 _discovery_cache_report: dict = {
@@ -244,6 +253,17 @@ def _stale_discovery_snapshot() -> list[dict] | None:
     global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
     if _discovery_cache_rows is None or _discovery_cache_success_at <= 0:
         return None
+    if _discovery_cache_report.get("snapshot_source") == "prebuilt":
+        # A process-cache timeout is not evidence that the committed source snapshot
+        # is stale. Re-evaluate its absolute generation time instead.
+        rows, report = _apply_snapshot_freshness(
+            _discovery_cache_rows,
+            _discovery_cache_report,
+        )
+        _discovery_cache_rows = copy.deepcopy(rows)
+        _discovery_cache_report = report
+        _discovery_cache_expires_at = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
+        return copy.deepcopy(rows)
     age = monotonic() - _discovery_cache_success_at
     if age < 0 or age > _DISCOVERY_STALE_MAX_AGE_SECONDS:
         return None
@@ -257,11 +277,16 @@ def _stale_discovery_snapshot() -> list[dict] | None:
         row["stale_age_seconds"] = int(age)
 
     report = copy.deepcopy(_discovery_cache_report)
+    reported_age = (
+        report.get("snapshot_age_seconds")
+        if report.get("snapshot_stale")
+        else int(age)
+    )
     report.update({
         "partial": True,
         "status": "stale",
         "stale": True,
-        "stale_age_seconds": int(age),
+        "stale_age_seconds": reported_age,
     })
     # Cache the downgraded snapshot too. Otherwise requests arriving during
     # the short retry window would hit the original fresh rows and could briefly
@@ -270,6 +295,91 @@ def _stale_discovery_snapshot() -> list[dict] | None:
     _discovery_cache_report = report
     _discovery_cache_expires_at = monotonic() + _DISCOVERY_STALE_RETRY_SECONDS
     return rows
+
+
+def _snapshot_age_seconds(report: dict, now: datetime | None = None) -> int | None:
+    """Return a non-negative UTC age for a snapshot, or None for an invalid timestamp."""
+    raw_timestamp = report.get("scan_completed_at") or report.get("generated_at")
+    if not isinstance(raw_timestamp, str) or not raw_timestamp.strip():
+        return None
+    try:
+        snapshot_time = datetime.fromisoformat(raw_timestamp.strip().replace("Z", "+00:00"))
+        if snapshot_time.tzinfo is None:
+            snapshot_time = snapshot_time.replace(tzinfo=timezone.utc)
+        current_time = now or datetime.now(timezone.utc)
+        if current_time.tzinfo is None:
+            current_time = current_time.replace(tzinfo=timezone.utc)
+        age = (
+            current_time.astimezone(timezone.utc)
+            - snapshot_time.astimezone(timezone.utc)
+        ).total_seconds()
+    except (OverflowError, TypeError, ValueError):
+        return None
+    if age < 0:
+        return None
+    return int(age)
+
+
+def _apply_snapshot_freshness(
+    rows: list[dict],
+    report: dict,
+    now: datetime | None = None,
+) -> tuple[list[dict], dict]:
+    """Downgrade time-sensitive application claims when a snapshot is old or undated."""
+    rows = copy.deepcopy(rows)
+    report = copy.deepcopy(report)
+    generated_at = report.get("scan_completed_at") or report.get("generated_at")
+    age_seconds = _snapshot_age_seconds(report, now=now)
+    stale = age_seconds is None or age_seconds > SNAPSHOT_MAX_AGE_SECONDS
+
+    report["snapshot_generated_at"] = generated_at if isinstance(generated_at, str) else None
+    report["snapshot_age_seconds"] = age_seconds
+    report["snapshot_max_age_seconds"] = SNAPSHOT_MAX_AGE_SECONDS
+    report["snapshot_stale"] = stale
+
+    if stale:
+        report["status"] = "stale"
+        report["partial"] = True
+        report["stale"] = True
+        report["stale_age_seconds"] = age_seconds
+        report["snapshot_stale_reason"] = (
+            "missing_or_invalid_timestamp" if age_seconds is None else "snapshot_overdue"
+        )
+        for row in rows:
+            row["is_stale"] = True
+            row["source_scan_stale"] = True
+            if age_seconds is not None:
+                row["stale_age_seconds"] = age_seconds
+                row["source_scan_age_seconds"] = age_seconds
+            if row.get("application_status") in {"open", "upcoming"}:
+                row["application_status"] = "unknown"
+    else:
+        report["status"] = "partial" if report.get("partial") else "complete"
+        report["stale"] = False
+        report.pop("stale_age_seconds", None)
+        report.pop("snapshot_stale_reason", None)
+
+    return rows, report
+
+
+def _load_prebuilt_snapshot_into_cache() -> list[dict] | None:
+    """Load the scheduled snapshot into the process cache when no fresher one exists."""
+    global _discovery_cache_rows, _discovery_cache_report, _discovery_cache_expires_at
+    global _discovery_cache_success_at, _discovery_cache_empty_retry_until
+
+    loaded = load_prebuilt_discovery_snapshot(DISCOVERY_SNAPSHOT_PATH)
+    if loaded is None:
+        return None
+    rows, report = loaded
+    rows = _deduplicate_live_records(rows)
+    rows, report = _apply_snapshot_freshness(rows, report)
+    report["snapshot_source"] = "prebuilt"
+    _discovery_cache_rows = copy.deepcopy(rows)
+    _discovery_cache_report = report
+    _discovery_cache_success_at = monotonic()
+    _discovery_cache_expires_at = _discovery_cache_success_at + _DISCOVERY_CACHE_TTL_SECONDS
+    _discovery_cache_empty_retry_until = 0.0
+    return copy.deepcopy(rows)
 
 
 async def _live_results() -> list[dict]:
@@ -290,6 +400,11 @@ async def _live_results() -> list[dict]:
             return copy.deepcopy(_discovery_cache_rows)
         if _discovery_cache_rows is None and now < _discovery_cache_empty_retry_until:
             return []
+        # The prebuilt snapshot is the normal path. It is read immediately from
+        # disk and cached in process memory, with no network crawl in the request.
+        prebuilt_rows = _load_prebuilt_snapshot_into_cache()
+        if prebuilt_rows is not None:
+            return prebuilt_rows
         try:
             clear_last_discovery_report()
             rows = _deduplicate_live_records(await discover_live_scholarships())
@@ -367,7 +482,7 @@ async def _live_results() -> list[dict]:
 
 
 def _snapshot_for_match() -> list[dict]:
-    """Read only the in-memory source snapshot; never trigger a source scan here."""
+    """Read only the cached or prebuilt source snapshot; never scan here."""
     now = monotonic()
     if _discovery_cache_rows is not None and now < _discovery_cache_expires_at:
         return copy.deepcopy(_discovery_cache_rows)
@@ -375,6 +490,9 @@ def _snapshot_for_match() -> list[dict]:
         stale_rows = _stale_discovery_snapshot()
         if stale_rows is not None:
             return stale_rows
+    prebuilt_rows = _load_prebuilt_snapshot_into_cache()
+    if prebuilt_rows is not None:
+        return prebuilt_rows
     raise HTTPException(
         status_code=503,
         detail=(
@@ -387,7 +505,7 @@ def _snapshot_for_match() -> list[dict]:
 
 @app.get("/api/discovery-status", tags=["scholarships"])
 async def discovery_status() -> dict:
-    """Expose whether the most recent live scan covered all configured sources."""
+    """Expose snapshot age and official-source coverage for the latest catalogue data."""
     await _live_results()
     return copy.deepcopy(_discovery_cache_report)
 
@@ -398,7 +516,7 @@ async def list_scholarships(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> list[dict]:
-    """Return a recent live-source scan; never persist scholarship results."""
+    """Return opportunities from the latest official-source snapshot or live fallback."""
     if status not in (None, "all", "unverified", "verified", "expired", "candidate", "rejected"):
         raise HTTPException(status_code=422, detail="Unsupported scholarship status")
     rows = await _live_results()
@@ -411,7 +529,7 @@ async def list_scholarships(
 
 @app.get("/api/scholarships/{scholarship_id}", tags=["scholarships"])
 async def get_scholarship(scholarship_id: int) -> dict:
-    """Resolve an opportunity from the recent live-source scan."""
+    """Resolve an opportunity from the current in-process catalogue snapshot."""
     rows = await _live_results()
     for row in rows:
         if row["id"] == scholarship_id:
@@ -618,19 +736,39 @@ async def match_profile(profile: dict) -> dict:
     results = match_profile_to_scholarships(scholarships, criteria_by_id, profile)
     visible_results = [item for item in results if item["match_status"] != "not_eligible"]
     source_scan_stale = any(row.get("is_stale") for row in scholarships)
-    notice = (
-        "The latest official-source refresh failed. This match uses a last successful scan; "
-        "previously open or upcoming rounds have been downgraded to unknown. Recheck the "
-        "provider's current application status before acting."
-        if source_scan_stale
-        else "Live preliminary matching only. Unknown or unsupported requirements are not assumed satisfied. "
-             "Application availability is shown separately from eligibility. Newly discovered source records "
-             "are not independently verified by ScholarPath; any verification state is shown separately. "
-             "Confirm the current round, deadline and requirements directly with the official provider."
+    snapshot_report = _discovery_cache_report if isinstance(_discovery_cache_report, dict) else {}
+    snapshot_age_seconds = snapshot_report.get("snapshot_age_seconds")
+    snapshot_generated_at = (
+        snapshot_report.get("snapshot_generated_at")
+        or snapshot_report.get("generated_at")
+        or snapshot_report.get("scan_completed_at")
     )
+    snapshot_stale = bool(snapshot_report.get("snapshot_stale")) or source_scan_stale
+    if snapshot_stale and snapshot_age_seconds is not None:
+        notice = (
+            "The latest official-source snapshot is overdue for refresh (about "
+            f"{int(snapshot_age_seconds) // 3600} hours old). Open and upcoming rounds were "
+            "downgraded to unknown. Recheck each provider's current application status before acting."
+        )
+    elif snapshot_stale:
+        notice = (
+            "The latest official-source snapshot has no trustworthy timestamp. This match uses the "
+            "last successful scan; open and upcoming rounds were downgraded to unknown. Recheck each "
+            "provider's current application status."
+        )
+    else:
+        notice = (
+            "Preliminary matching against the latest official-source data. Unknown or unsupported "
+            "requirements are not assumed satisfied. Application availability is shown separately "
+            "from eligibility. Newly discovered records are not independently verified by ScholarPath. "
+            "Confirm the current round, deadline and requirements directly with the official provider."
+        )
     return {
         "total": len(results),
         "source_scan_stale": source_scan_stale,
+        "snapshot_stale": snapshot_stale,
+        "snapshot_generated_at": snapshot_generated_at,
+        "snapshot_age_seconds": snapshot_age_seconds,
         "likely_eligible": sum(item["match_status"] == "likely_eligible" for item in results),
         "needs_more_information": sum(item["match_status"] == "needs_more_information" for item in results),
         "not_eligible": sum(item["match_status"] == "not_eligible" for item in results),

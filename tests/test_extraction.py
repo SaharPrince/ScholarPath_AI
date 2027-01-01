@@ -42,7 +42,7 @@ from bs4 import BeautifulSoup
 
 from app.extraction import (
     _clean, _classify_application_status, _classify_applicant_category, _classify_eligibility_statement,
-    _find_labeled_text,
+    _find_labeled_text, _find_provider_statement,
     _safe_official_origin, _fetch_page, MAX_RESPONSE_BYTES,
     _is_hec_knowledge_corridor_overview_url,
     _is_generic_title, _parse_deadline_date, _find_application_url, _is_mandatory_criterion, _extract_description_criteria, _split_criteria_statements, extract_criteria_from_html, parse_scholarship_page, _save_evidence, _parse_hec_knowledge_corridor, _remove_site_chrome,
@@ -1446,6 +1446,109 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(
             _classify_application_status("Applications are open until March 1, 2027.", "2027-03-01"),
             "open",
+        )
+
+    def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
+        body = (
+            "The current call is full. The next call will open on March 15, 2027. "
+            "Please wait until the next call for applications."
+        )
+        self.assertEqual(
+            _classify_application_status(
+                body,
+                "2027-03-15",
+                today=date(2027, 1, 1),
+            ),
+            "upcoming",
+        )
+        # An opening date is not a closing deadline.
+        self.assertEqual(
+            _classify_application_status(
+                body,
+                "2027-03-15",
+                today=date(2027, 3, 16),
+            ),
+            "unknown",
+        )
+
+    def test_yearless_next_call_opening_does_not_infer_a_year(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "The next call will open in March.",
+                None,
+                today=date(2027, 1, 1),
+            ),
+            "unknown",
+        )
+
+    def test_provider_extractor_rejects_collaborators_as_the_provider(self) -> None:
+        soup = BeautifulSoup(
+            """
+            <main>
+              <p>The fellowship is supported by important collaborative partners
+                 and/or researchers at your own institute as well as other institutes.</p>
+            </main>
+            """,
+            "html.parser",
+        )
+        self.assertIsNone(_find_provider_statement(soup))
+
+    def test_explicit_recurring_semester_windows_are_open_or_upcoming_without_inventing_year(self) -> None:
+        thws = (
+            "Application period in a summer semester is from 1st of April till 30th of May. "
+            "Application period in a winter semester is from 1st October till 5th of November."
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 1, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 4, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 6, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 11, 6)),
+            "upcoming",
+        )
+
+    def test_explicit_recurring_portal_windows_support_multiple_periods(self) -> None:
+        fnf = (
+            "The online application portal is open from 1 - 30 April and "
+            "from 1 - 31 October each year."
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 1, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 4, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 5, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 10, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 11, 1)),
+            "upcoming",
+        )
+
+    def test_recurring_window_requires_explicit_recurrence_language(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Application period is from 1 April till 30 May.",
+                None,
+                today=date(2027, 1, 1),
+            ),
+            "unknown",
         )
 
     def test_rolling_and_discontinued_statuses(self) -> None:

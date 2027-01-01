@@ -63,6 +63,73 @@ const scholarship = [{
   ]
 }];
 
+async function assertTextContrast(page, selector, label, pseudo = null, minimum = 4.5) {
+  const target = page.locator(selector).first();
+  if (!(await target.isVisible())) return;
+  const measurement = await target.evaluate((element, pseudoSelector) => {
+    const parse = value => {
+      const parts = String(value || "").match(/[\d.]+/g);
+      if (!parts || parts.length < 3) return null;
+      return [
+        Number(parts[0]),
+        Number(parts[1]),
+        Number(parts[2]),
+        parts.length > 3 ? Number(parts[3]) : 1
+      ];
+    };
+    const blend = (foreground, background) => {
+      const alpha = foreground[3];
+      return [
+        foreground[0] * alpha + background[0] * (1 - alpha),
+        foreground[1] * alpha + background[1] * (1 - alpha),
+        foreground[2] * alpha + background[2] * (1 - alpha)
+      ];
+    };
+    const layers = [];
+    const layerDetails = [];
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      const rawBackground = style.backgroundColor;
+      const color = parse(rawBackground);
+      layerDetails.push({
+        tag: node.tagName,
+        className: typeof node.className === "string" ? node.className : "",
+        background: rawBackground,
+        inlineBackground: node.style?.getPropertyValue("background-color") || "",
+        inlinePriority: node.style?.getPropertyPriority("background-color") || ""
+      });
+      if (color && color[3] > 0) layers.push(color);
+    }
+    let background = [11, 17, 16];
+    for (let index = layers.length - 1; index >= 0; index -= 1) {
+      background = blend(layers[index], background);
+    }
+    const foreground = parse(getComputedStyle(element, pseudoSelector || null).color);
+    const luminance = color => {
+      const channels = color.map(value => value / 255).map(value =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    const light = Math.max(luminance(foreground), luminance(background));
+    const dark = Math.min(luminance(foreground), luminance(background));
+    return {
+      foreground: foreground.map(Math.round),
+      background: background.map(Math.round),
+      layerDetails,
+      ratio: (light + 0.05) / (dark + 0.05)
+    };
+  }, pseudo);
+  assert.ok(
+    measurement.ratio >= minimum,
+    label + " must meet " + minimum + ":1 contrast; got " +
+      measurement.ratio.toFixed(2) + ":1 (" +
+      measurement.foreground.join(",") + " on " +
+      measurement.background.join(",") + "); layers=" +
+      JSON.stringify(measurement.layerDetails)
+  );
+}
+
 const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 try {
   for (const viewport of [
@@ -123,6 +190,7 @@ try {
         partial: true,
         total_sources: 5,
         completed_sources: 3,
+        scan_completed_at: "2027-01-01T10:40:00+00:00",
         pages_attempted: 8,
         pages_succeeded: 6,
         pages_unavailable: 1,
@@ -386,14 +454,38 @@ try {
     const legendText = await page.locator("#statusLegend").innerText();
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
     assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
-    assert.match(legendText, /Unverified/, "status legend must explain why unconfirmed pages stay unverified");
+    assert.match(legendText, /Review pending/, "status legend must explain why extracted records still need independent review");
     const catalogueCardText = await page.locator(".card").first().innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
-    assert.match(catalogueCardText, /Unverified/, "unverified source status must be visible on the catalogue card");
+    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible on the catalogue card");
     await page.locator(".detailbtn").first().click();
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
-    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain unverified source state");
+    assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain that extracted records are still awaiting independent review");
+    assert.match(catalogueDetailText, /Source checked/, "detail view must expose when ScholarPath last fetched the official page");
+
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForFunction(() =>
+      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
+      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
+    );
+    for (const [selector, label] of [
+      ["#statusLegend", "dark-mode status legend"],
+      [".search-icon", "dark-mode search icon"],
+      [".select-trigger .select-chevron", "dark-mode dropdown chevron"],
+      [".select-trigger .select-value", "dark-mode dropdown selected value"],
+      [".select-trigger", "dark-mode dropdown trigger"],
+      ['#profileForm .profile-field label span[style*="#7b8983"]', "dark-mode optional-field label"],
+      ['#profileForm .profile-field label span[style*="#a34a3c"]', "dark-mode required-field label"],
+      [".guide-accordion > summary", "dark-mode preparation-guide heading"]
+    ]) {
+      await assertTextContrast(page, selector, label);
+    }
+    await assertTextContrast(page, ".guide-accordion > summary", "dark-mode guide expand indicator", "::after");
+    await assertTextContrast(page, "#detailBody .requirements-intro", "dark-mode detail introduction");
+    await assertTextContrast(page, "#detailBody .requirement-group > h4", "dark-mode requirement group heading");
+    await assertTextContrast(page, "#detailBody .criterion a", "dark-mode official evidence link");
+    await assertTextContrast(page, "#detailBody details summary", "dark-mode original-source toggle");
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     await page.keyboard.press("Shift+Tab");
@@ -407,6 +499,20 @@ try {
     assert.match(provenanceText, /Data quality note/, "detail provenance must show source quality warnings");
     await page.locator("#close").click();
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("detailbtn")), true, "closing the dialog should restore focus to its opener");
+    await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
+    const visibleDropdownTrigger = page.locator(".select-trigger:visible").first();
+    if (await visibleDropdownTrigger.count()) {
+      await visibleDropdownTrigger.hover();
+      await page.waitForFunction(() =>
+        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
+      );
+      await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
+      await visibleDropdownTrigger.click();
+      await page.locator(".select-menu").waitFor({ state: "visible" });
+      await assertTextContrast(page, ".select-menu .select-option", "dark-mode dropdown option");
+      await page.keyboard.press("Escape");
+      await page.locator(".select-menu").waitFor({ state: "detached" });
+    }
     const sensitiveFollowUp = await page.evaluate(() => adaptiveNextQuestion([{
       title: "Private eligibility condition",
       checks: [{status:"unknown",explanation:"The provider lists a personal, political, or sensitive circumstance. This matcher does not ask you to disclose it; review the official condition privately with the provider."}]
@@ -420,7 +526,14 @@ try {
 
     await page.waitForFunction(() => document.querySelector(".guide-section") !== null);
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
+    assert.match(await page.locator("#discoveryCoverage").innerText(), /Last snapshot:/);
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
+    assert.equal(await page.locator("#copyrightYear").innerText(), String(new Date().getFullYear()),
+      "the footer must display the current year");
+    assert.equal(await page.locator("#discoveryCoverage details").getAttribute("open"), null,
+      "partial-scan coverage banner must be collapsed by default");
+    assert.equal(await page.locator("#discoveryCoverage details p").first().isVisible(), false,
+      "partial-scan source diagnostics must stay hidden until expanded");
     await page.locator("#discoveryCoverage details summary").click();
     const coverageDetails = await page.locator("#discoveryCoverage").innerText();
     assert.match(coverageDetails, /Slow official provider/);
@@ -430,6 +543,9 @@ try {
       await page.waitForFunction(() => document.querySelector("#currencyResult strong")?.textContent?.length > 0);
       assert.match(await page.locator("#currencyResult").innerText(), /EUR/);
       assert.match(await page.locator("#currencyAsOf").innerText(), /Last successful rates:/);
+      if (await page.locator(".currency-stale").count()) {
+        await assertTextContrast(page, ".currency-stale", "dark-mode stale exchange-rate notice");
+      }
       assert.match(await page.locator("#currencySourceText").innerText(), /Last successful update/);
       assert.match(await page.locator("#currencyNote").innerText(), /last successful rate snapshot/);
       await page.locator("#currencySwap").click();
@@ -454,6 +570,8 @@ try {
     assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
     await page.locator("#guideAccordion > summary").click();
     await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
+    await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step heading");
+    await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step expand indicator", "::after");
     assert.match(await page.locator("#germanyGuideTitle").innerText(), /Germany preparation guide/);
     assert.match(await page.locator(".guide-section summary").innerText(), /Travelling from Pakistan/);
     assert.equal(await page.locator(".guide-topic li").count(), 1, "blank guide bullets must not render empty list items");
@@ -529,6 +647,8 @@ try {
     assert.equal(await page.locator('#profileForm [name="age"]').isVisible(), true, "age should appear below the required starter fields");
     assert.equal(await page.locator('#profileForm [name="current_education_level"]').getAttribute("required"), "", "highest education must be required");
     assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
+    await page.locator('#profileForm [name="nationality"]').focus();
+    await assertTextContrast(page, "#profileForm .profile-field:focus-within label", "dark-mode focused field label");
     const education = page.locator('#profileForm [name="current_education_level"]');
     const marksField = fieldWrapper("academic_percentage");
     const cgpaField = fieldWrapper("cgpa");
@@ -566,6 +686,8 @@ try {
     await page.locator("#adaptiveAnswer").fill(String(selectedScore));
     await page.locator("#adaptiveContinue").click();
     await page.waitForFunction(() => document.querySelector("#matchResults h3")?.textContent === "Your scholarship matches");
+    assert.equal(await page.locator("#explore-section").isVisible(), true,
+      "the full scholarship catalogue must remain available after matching results render");
     assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
     const matchResultsText = await page.locator("#matchResults").innerText();
     assert.match(matchResultsText, /Adaptive Test Scholarship/);

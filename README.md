@@ -9,23 +9,20 @@ The product is deliberately limited to two jobs:
 1. Discover individual scholarship opportunities from official German scholarship providers, foundations, universities, and government sources.
 2. Compare a student's profile with the opportunity's published eligibility requirements and explain what is met, not met, or still unknown.
 
-## Live-only scholarship data
+## Official-source discovery snapshots
 
-**Scholarship opportunities are not stored in a database.**
+Scholarship opportunities are served from a versioned JSON snapshot in `data/discovery_snapshot.json`; they are not stored in the relational scholarship database.
 
-- When the shared edge cache expires, a scholarship request fetches current pages from the configured official sources.
-- Public scholarship list/detail responses are edge-cached for 60 seconds, with stale-while-revalidate for up to 5 minutes to reduce repeat serverless invocations.
-- Each serverless instance also shares one in-memory source scan for 60 seconds; concurrent requests wait for the same scan instead of launching duplicate provider requests.
-- The static source registry is edge-cached for one hour because it changes only with a code deployment.
-- Results and extracted criteria are assembled in memory; no scholarship result is written to a database.
-- Each extracted opportunity includes a `last_checked_at` timestamp for when its source page was fetched; this timestamp is not independent verification. Catalogue and match details display this age, extracted source notes, and how many structured eligibility criteria have a usable official evidence link.
-- `GET /api/discovery-status` reports source checks, timeouts, unavailable pages, and whether the latest scan was partial. The website warns students when coverage is incomplete; an incomplete scan is never presented as a complete catalogue.
-- If a fresh scan fails, the service may serve the last successful in-process scan for at most five minutes. During that fallback, previously open/upcoming rounds are downgraded to `unknown`, the API marks records as stale, and the website explains the age and limitation. Older cached data is not served as a substitute for a fresh scan.
-- The source registry is configuration in `app/source_catalog.py`; it is not a stored scholarship catalogue.
+- The application loads the committed snapshot into process memory and uses it for catalogue, detail, discovery-status, and matching requests. A normal visitor request does not crawl every configured provider page.
+- The repository includes a GitHub Actions workflow that refreshes the snapshot after relevant discovery-code, dependency, snapshot, or workflow pushes to `working`. Its 12-hour schedule and manual-dispatch triggers are also defined, but **GitHub only runs scheduled/manual-dispatch workflow definitions that exist on the repository's default branch**. Because this workflow currently exists only on `working`, push-based refresh is active while scheduled and manual runs remain inactive until it is added to the default branch.
+- The refresh job commits the JSON snapshot only when it changes. Its bot-authenticated push does not recursively start another workflow run.
+- Each snapshot records its generation time, configured source coverage, pages attempted, pages succeeded, unavailable pages, and partial/complete status. The website displays the snapshot timestamp and coverage limitations.
+- A snapshot older than 24 hours, missing a trustworthy timestamp, or dated in the future is treated as stale. Open and upcoming rounds are downgraded to `unknown` while stale; closed records remain closed. Verification status is never promoted by age or reachability.
+- Public catalogue GET responses may be edge-cached briefly. The process cache reuses the loaded snapshot to avoid repeated file reads. Applicant-specific `POST /api/match` responses use `Cache-Control: no-store` and are not written to the scholarship database.
+- If no valid prebuilt snapshot is available, the application can use its bounded live-discovery fallback for catalogue reads. Matching does not start a scrape; it returns HTTP 503 until catalogue data are available.
 - A URL-derived identifier refers to a result within a response. It is not a database record.
-- Applicant-specific `POST /api/match` responses are never placed in a shared public cache. Matching reads the existing in-memory source snapshot and never starts a source scrape; if no snapshot is ready, it returns HTTP 503 and asks the visitor to load the scholarship list first.
 
-After the cache windows expire, the next request fetches the sources again. Results can change when a provider updates a page, blocks automated requests, or publishes a new application cycle.
+A snapshot is not real-time data. Providers may change deadlines or eligibility wording between refreshes, and some sites block automated access. Confirm each opportunity's current round, deadline, and requirements directly with the official provider.
 
 ## Official-source and evidence rules
 
@@ -62,7 +59,7 @@ The website interface is intentionally English-only. It does not call a translat
 - The Germany preparation guide provides concise practical guidance with links to official sources. Its checklist progress is stored in the visitor's browser only; it is not sent to the API.
 - The currency converter uses ExchangeRate-API Open Access to show indicative daily conversions, with PKR as its reference base. It displays the provider attribution and update time, and falls back to the last successful in-memory snapshot when a refresh fails.
 - Currency values are estimates for planning, not bank, card, remittance, or tuition-payment quotes. Banks and transfer services may apply different rates and fees.
-- The eligibility form reveals marks for school/intermediate education and CGPA for university-level education. It asks follow-up questions only when a published criterion needs a missing answer; GRE/HEC-HAT alternatives ask which test the applicant wants to use before requesting that score. Adaptive answer choices and numeric steps are aligned with the API validation rules.
+- The eligibility form shows only the required starter questions and age initially. School marks, university CGPA, subject, language, experience, and admission details are progressively revealed when relevant. Other specialist questions are asked adaptively only when a published criterion needs a missing answer; GRE/HEC-HAT alternatives ask which test the applicant wants to use before requesting that score.
 - Personal, political, religious, health, disability, refugee-status, family-care, gender, ethnicity, caste, and financial-need conditions are left for applicants to review privately with the provider rather than being collected by the matcher.
 
 ## Application security and privacy
@@ -91,12 +88,12 @@ Matching results keep eligibility and application availability separate. Current
 
 ## API
 
-- `GET /api/health` — live-discovery service health.
+- `GET /api/health` — application health and the configured snapshot/live-fallback discovery mode.
 - `GET /api/sources` — configured official source registry.
 - `GET /api/germany-guide` — concise Germany preparation guidance and official links.
 - `GET /api/currency-rates` — one indicative currency conversion; accepts `amount`, `from_currency`, and `to_currency` query parameters.
 - `GET /api/discovery-status` — coverage metadata for the latest scan, including completed, failed, and timed-out sources.
-- `GET /api/scholarships` — fetch current opportunities from official sources; supports the available status filter.
+- `GET /api/scholarships` — return opportunities from the latest official-source snapshot (or bounded live fallback); supports the available status filter.
 - `GET /api/scholarships/{id}` — resolve a result by its URL-derived identifier using fresh source data.
 - `POST /api/match` — match a student profile against the cached live-source snapshot; it does not start a new scrape.
 - `GET /api/cron/discover` — retired legacy database-discovery route; returns HTTP 410.
