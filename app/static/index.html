@@ -1598,8 +1598,9 @@ document.addEventListener("keydown",e=>{
   .filter(el=>el.getClientRects().length>0);
  if(!focusable.length){e.preventDefault();$("close").focus();return;}
  const first=focusable[0],last=focusable[focusable.length-1];
- if(e.shiftKey&&(document.activeElement===first||!$("overlay").contains(document.activeElement))){e.preventDefault();last.focus();}
- else if(!e.shiftKey&&(document.activeElement===last||!$("overlay").contains(document.activeElement))){e.preventDefault();first.focus();}
+ const activeIndex=focusable.indexOf(document.activeElement);
+ if(e.shiftKey&&activeIndex<=0){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(activeIndex===-1||activeIndex===focusable.length-1)){e.preventDefault();first.focus();}
 });
 ["search","status","trust"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
 
