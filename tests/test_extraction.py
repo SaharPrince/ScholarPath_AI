@@ -1456,7 +1456,6 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         )
 
     def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
-    def test_dated_next_call_opening_is_upcoming_before_and_unknown_after_opening(self) -> None:
         body = (
             "The current call is full. The next call will open on March 15, 2027. "
             "Please wait until the next call for applications."

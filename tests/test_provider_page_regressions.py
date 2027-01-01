@@ -287,6 +287,20 @@ class ProviderPageRegressionTests(unittest.TestCase):
         from app.extraction import HUMBOLDT_RESEARCH_FELLOWSHIP_URL
         self.assertIn(HUMBOLDT_RESEARCH_FELLOWSHIP_URL, source["programme_urls"])
 
+    def test_humboldt_and_scientia_are_separate_curated_programmes(self):
+        sources = {source["name"]: source for source in GERMANY_SOURCES}
+        humboldt = sources["Alexander von Humboldt Foundation – Funding"]
+        self.assertEqual(len(humboldt["programme_urls"]), 1)
+        self.assertEqual(
+            humboldt["programme_titles"][humboldt["programme_urls"][0]],
+            "Humboldt Research Fellowship",
+        )
+        romant = sources["University of Würzburg – Romana Schott Scholarship"]
+        scientia_url = romant["programme_urls"][0]
+        self.assertEqual(romant["programme_titles"][scientia_url], "SCIENTIA Scholarship Programme")
+        self.assertEqual(romant["programme_provider_names"][scientia_url], "University of Würzburg")
+        self.assertEqual(romant["programme_source_names"][scientia_url], "University of Würzburg – SCIENTIA Scholarship Programme")
+
     def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
     def test_villigst_doctoral_followup_is_catalogued_for_live_discovery(self):
         source = next(

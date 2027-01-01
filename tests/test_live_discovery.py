@@ -154,6 +154,33 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(record["application_status"], "closed")
         self.assertEqual(record["status"], "unverified")
 
+    def test_scientia_record_keeps_its_own_title_provider_source_and_schedule(self):
+        from app.extraction import SCIENTIA_SCHOLARSHIP_URL
+
+        source = next(
+            source for source in GERMANY_SOURCES
+            if source["name"] == "University of Würzburg – Romana Schott Scholarship"
+        )
+        page = ExtractedPage(
+            title="SCIENTIA Scholarship Programme",
+            description="SCIENTIA supports junior female scientists.",
+            provider_name="University of Würzburg",
+            fields={"application_schedule_text": "Spring call by 31 March 2027."},
+            application_status="upcoming",
+            applicant_category="professional",
+        )
+        record_source = {
+            **source,
+            "name": source["programme_source_names"][SCIENTIA_SCHOLARSHIP_URL],
+            "provider_name": source["programme_provider_names"][SCIENTIA_SCHOLARSHIP_URL],
+        }
+        record = _as_record(page, record_source, SCIENTIA_SCHOLARSHIP_URL)
+        self.assertEqual(record["title"], "SCIENTIA Scholarship Programme")
+        self.assertEqual(record["provider_name"], "University of Würzburg")
+        self.assertEqual(record["source_name"], "University of Würzburg – SCIENTIA Scholarship Programme")
+        self.assertEqual(record["application_schedule_text"], "Spring call by 31 March 2027.")
+
+    def test_detail_query_url_is_not_expanded_into_index_pages(self):
     def test_detail_query_url_is_not_expanded_into_index_pages(self):
         from app.live_discovery import _source_candidate_title, _source_page_urls
 

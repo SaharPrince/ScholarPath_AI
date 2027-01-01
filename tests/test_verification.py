@@ -133,6 +133,21 @@ class VerificationReviewTests(unittest.TestCase):
         self.assertEqual(rows[0]["review_status"], "needs_recheck")
         self.assertIn("source_record_changed", rows[0]["review_issues"])
 
+    def test_application_schedule_changes_invalidate_a_previous_review(self):
+        review = self.valid_review()
+        changed = {
+            **self.record,
+            "application_schedule_text": "Next call opens on 15 March 2027.",
+        }
+        rows = apply_verification_reviews(
+            [changed],
+            {"schema_version": 1, "reviews": [review]},
+            now=self.now,
+        )
+        self.assertEqual(rows[0]["review_status"], "needs_recheck")
+        self.assertIn("source_record_changed", rows[0]["review_issues"])
+
+    def test_expired_review_is_downgraded(self):
     def test_expired_review_is_downgraded(self):
         review = self.valid_review()
         review["reviewed_at"] = (self.now - timedelta(days=31)).isoformat()
