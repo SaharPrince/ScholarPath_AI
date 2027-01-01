@@ -84,6 +84,76 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
             })
         )
 
+    def test_recurring_source_schedule_upgrades_unknown_status_with_evidence_only(self):
+        page = ExtractedPage(
+            title="Student scholarships",
+            description="Scholarship support for qualified applicants.",
+            provider_name="Friedrich Naumann Foundation",
+            application_status="unknown",
+            applicant_category="student",
+        )
+        schedule_text = (
+            "The official application portal is open from 1 to 30 April and "
+            "from 1 to 31 October each year."
+        )
+        source = {
+            "name": "Friedrich Naumann Foundation – Scholarships",
+            "country": "Germany",
+            "official_url": "https://www.freiheit.org/scholarships",
+            "source_type": "official_index",
+            "application_schedule_text": schedule_text,
+            "application_schedule_url": "https://www.freiheit.org/selection-process-0",
+        }
+
+        record = _as_record(
+            page,
+            source,
+            "https://www.freiheit.org/student-scholarships",
+            today=datetime(2027, 1, 1).date(),
+        )
+
+        self.assertEqual(record["application_status"], "upcoming")
+        self.assertIsNone(record["deadline_date"])
+        self.assertEqual(record["status"], "unverified")
+        schedule_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "application_status"
+        ]
+        self.assertEqual(len(schedule_evidence), 1)
+        self.assertEqual(schedule_evidence[0]["evidence_text"], schedule_text)
+        self.assertEqual(
+            schedule_evidence[0]["evidence_url"],
+            "https://www.freiheit.org/selection-process-0",
+        )
+
+    def test_curated_schedule_does_not_override_explicit_terminal_status(self):
+        page = ExtractedPage(
+            title="Student scholarships",
+            description="Scholarship support for qualified applicants.",
+            provider_name="Friedrich Naumann Foundation",
+            application_status="closed",
+            applicant_category="student",
+        )
+        source = {
+            "name": "Friedrich Naumann Foundation – Scholarships",
+            "country": "Germany",
+            "official_url": "https://www.freiheit.org/scholarships",
+            "source_type": "official_index",
+            "application_schedule_text": (
+                "The official application portal is open from 1 to 30 April and "
+                "from 1 to 31 October each year."
+            ),
+            "application_schedule_url": "https://www.freiheit.org/selection-process-0",
+        }
+        record = _as_record(
+            page,
+            source,
+            "https://www.freiheit.org/student-scholarships",
+            today=datetime(2027, 1, 1).date(),
+        )
+        self.assertEqual(record["application_status"], "closed")
+        self.assertEqual(record["status"], "unverified")
+
     def test_detail_query_url_is_not_expanded_into_index_pages(self):
         from app.live_discovery import _source_candidate_title, _source_page_urls
 

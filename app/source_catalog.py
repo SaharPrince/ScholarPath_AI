@@ -16,7 +16,21 @@ GERMANY_SOURCES = (
     {"name": "Heinrich Böll Foundation – Scholarships", "official_url": "https://www.boell.de/en/scholarships", "source_type": "official_programme", "country": "Germany"},
     {"name": "Friedrich Ebert Foundation – Study Funding", "official_url": "https://www.fes.de/studienfoerderung", "programme_urls": ("https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende", "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen", "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"), "programme_titles": {"https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende": "FES Scholarship for Apprentices", "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen": "FES Scholarship for International Students", "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen": "FES Scholarship for International Doctoral Candidates"}, "source_type": "official_index", "country": "Germany"},
     {"name": "Rosa Luxemburg Foundation – Scholarship Department", "official_url": "https://www.rosalux.de/stiftung/studienwerk", "programme_urls": ("https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium", "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium", "https://www.rosalux.de/berufliche-bildung"), "programme_titles": {"https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium": "Rosa Luxemburg Study Scholarship", "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium": "Rosa Luxemburg Doctoral Scholarship", "https://www.rosalux.de/berufliche-bildung": "Lux Like Ausbildung – Apprenticeship Scholarship"}, "source_type": "official_index", "country": "Germany"},
-    {"name": "Friedrich Naumann Foundation – Scholarships", "official_url": "https://www.freiheit.org/scholarships", "programme_urls": ("https://www.freiheit.org/student-scholarships", "https://www.freiheit.org/scholarships-for-doctoral-students"), "source_type": "official_index", "country": "Germany"},
+    {
+        "name": "Friedrich Naumann Foundation – Scholarships",
+        "official_url": "https://www.freiheit.org/scholarships",
+        "programme_urls": (
+            "https://www.freiheit.org/student-scholarships",
+            "https://www.freiheit.org/scholarships-for-doctoral-students",
+        ),
+        "application_schedule_text": (
+            "The official application portal is open from 1 to 30 April and "
+            "from 1 to 31 October each year."
+        ),
+        "application_schedule_url": "https://www.freiheit.org/selection-process-0",
+        "source_type": "official_index",
+        "country": "Germany",
+    },
     {"name": "Hanns Seidel Foundation – Scholarships", "official_url": "https://www.hss.de/stipendium/", "programme_urls": ("https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/", "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"), "programme_titles": {"https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/": "Hanns Seidel Scholarship for Apprentices", "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/": "Hanns Seidel Journalism Scholarship"}, "source_type": "official_index", "country": "Germany"},
     {"name": "Catholic Academic Exchange Service (KAAD)", "provider_name": "Catholic Academic Exchange Service (KAAD)", "official_url": "https://www.kaad.de/en/stipendien/", "programme_urls": ("https://www.kaad.de/en/stipendien/stipendienprogramm-1", "https://www.kaad.de/en/stipendien/stipendienprogramm-2"), "programme_titles": {"https://www.kaad.de/en/stipendien/stipendienprogramm-1": "KAAD Scholarship Programme 1", "https://www.kaad.de/en/stipendien/stipendienprogramm-2": "KAAD Scholarship Programme 2"}, "source_type": "official_index", "country": "Germany"},
     {"name": "Avicenna Studienwerk – Scholarships and Funding Overview", "official_url": "https://www.avicenna-studienwerk.de/stipendium/", "source_type": "official_index", "country": "Germany"},
@@ -43,7 +57,19 @@ GERMANY_SOURCES = (
     {"name": "University of Würzburg – Oskar Karl Forster Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Würzburg – Romana Schott Scholarship", "official_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Würzburg – Amend Medical Scholarship", "official_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/", "source_type": "official_programme", "country": "Germany"},
-    {"name": "Technical University of Applied Sciences Würzburg-Schweinfurt", "title": "DAAD STIBET I Scholarship for International Students", "provider_name": "Technical University of Applied Sciences Würzburg-Schweinfurt", "official_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "title": "DAAD STIBET I Scholarship for International Students",
+        "provider_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "official_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
+        "application_schedule_text": (
+            "Application period in a summer semester is from 1st of April till 30th of May. "
+            "Application period in a winter semester is from 1st October till 5th of November."
+        ),
+        "application_schedule_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "University of Kiel – Scholarships", "official_url": "https://www.uni-kiel.de/en/tf/study/scholarships", "source_type": "official_index", "country": "Germany"},
     {"name": "University of Kiel – Deutschlandstipendium", "official_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/", "source_type": "official_programme", "country": "Germany"},
     {"name": "HAW Kiel – Deutschlandstipendium", "official_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/", "source_type": "official_programme", "country": "Germany"},

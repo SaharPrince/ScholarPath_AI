@@ -73,6 +73,18 @@ GERMAN_NUMERIC_DATE_RANGE_PATTERN = re.compile(
 )
 ISO_DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 ROLLING_PATTERN = re.compile(r"(?i)\b(rolling basis|no fixed deadline|applications? accepted throughout the year|open year[- ]round)\b")
+RECURRING_WINDOW_CUE = re.compile(
+    r"(?i)\b(?:each year|every year|annually|in a (?:summer|winter) semester)\b"
+)
+MONTH_NUMBER = {
+    "january": 1, "february": 2, "march": 3, "april": 4,
+    "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+}
+RECURRING_MONTH_PATTERN = (
+    r"January|February|March|April|May|June|July|August|"
+    r"September|October|November|December"
+)
 # Generic calls-to-action such as a standalone "Apply now" link are not evidence
 # that an application window is currently open. Require application-window wording.
 OPEN_PATTERN = re.compile(
@@ -1510,6 +1522,85 @@ def _extract_ccip_criteria(content_root: BeautifulSoup) -> list[tuple[str, str, 
     return criteria
 
 
+def _recurring_application_window_status(
+    body_text: str,
+    *,
+    today: date | None = None,
+) -> str | None:
+    """Classify explicit recurring application windows without inventing a deadline year."""
+    today = today or datetime.now(timezone.utc).date()
+    if not RECURRING_WINDOW_CUE.search(body_text):
+        return None
+
+    month = RECURRING_MONTH_PATTERN
+    ranges: list[tuple[int, int, int, int]] = []
+    patterns = (
+        re.compile(
+            rf"(?i)\bfrom\s+(?P<start_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"(?:of\s+)?(?P<start_month>{month})\s+"
+            rf"(?:till|to|through|until|[-–—])\s+"
+            rf"(?P<end_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"(?:of\s+)?(?P<end_month>{month})\b"
+        ),
+        re.compile(
+            rf"(?i)\bfrom\s+(?P<start_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"[-–—]\s*(?P<end_day>\d{{1,2}})(?:st|nd|rd|th)?\s+"
+            rf"(?P<end_month>{month})\b"
+        ),
+    )
+    for index, pattern in enumerate(patterns):
+        for match in pattern.finditer(body_text):
+            start_month_name = (
+                match.group("start_month")
+                if index == 0
+                else match.group("end_month")
+            )
+            end_month_name = match.group("end_month")
+            start_month = MONTH_NUMBER[start_month_name.casefold()]
+            end_month = MONTH_NUMBER[end_month_name.casefold()]
+            start_day = int(match.group("start_day"))
+            end_day = int(match.group("end_day"))
+            try:
+                # Validate each month/day pair without attaching a calendar year.
+                date(2000, start_month, start_day)
+                date(2000, end_month, end_day)
+            except ValueError:
+                continue
+            ranges.append((start_month, start_day, end_month, end_day))
+
+    if not ranges:
+        return None
+
+    next_starts: list[date] = []
+    for start_month, start_day, end_month, end_day in ranges:
+        try:
+            start_this_year = date(today.year, start_month, start_day)
+            end_this_year = date(today.year, end_month, end_day)
+        except ValueError:
+            continue
+
+        if end_this_year < start_this_year:
+            # Support a published window that crosses New Year.
+            try:
+                end_this_year = date(today.year + 1, end_month, end_day)
+            except ValueError:
+                continue
+
+        if start_this_year <= today <= end_this_year:
+            return "open"
+
+        if today < start_this_year:
+            next_starts.append(start_this_year)
+        else:
+            try:
+                next_starts.append(date(today.year + 1, start_month, start_day))
+            except ValueError:
+                continue
+
+    return "upcoming" if next_starts else None
+
+
+def _classify_application_status(
 def _classify_application_status(
     body_text: str,
     deadline_date: str | None,
@@ -1533,12 +1624,22 @@ def _classify_application_status(
     if normalized == "closed" or CLOSED_PATTERN.search(body_text):
         return "closed"
 
+    # A published recurring schedule is current cycle evidence even when the
+    # page also retains a prior-cycle closing date. It does not create a
+    # deadline_date; it only determines whether the next published window is
+    # currently open or upcoming.
+    recurring_status = _recurring_application_window_status(body_text, today=today)
+
     # The date after "the next call will open" is a start date, not a deadline.
     next_call_open_date = _next_application_call_open_date(body_text, today=today)
     if deadline_date:
         try:
             deadline_value = datetime.strptime(deadline_date, "%Y-%m-%d").date()
-            if deadline_value < today and deadline_date != next_call_open_date:
+            if (
+                deadline_value < today
+                and deadline_date != next_call_open_date
+                and recurring_status is None
+            ):
                 return "closed"
         except ValueError:
             # An unreadable date must not be used to infer either open or closed.
@@ -1550,6 +1651,9 @@ def _classify_application_status(
             return "upcoming"
         # Once the stated opening date has arrived, the start date alone cannot
         # prove that the application window is still open or already closed.
+
+    if recurring_status:
+        return recurring_status
 
     # A generic rolling/annual statement must not revive an explicitly expired
     # application cycle on a page that still contains a stale deadline.

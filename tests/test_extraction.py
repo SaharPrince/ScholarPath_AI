@@ -1493,6 +1493,60 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         )
         self.assertIsNone(_find_provider_statement(soup))
 
+    def test_explicit_recurring_semester_windows_are_open_or_upcoming_without_inventing_year(self) -> None:
+        thws = (
+            "Application period in a summer semester is from 1st of April till 30th of May. "
+            "Application period in a winter semester is from 1st October till 5th of November."
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 1, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 4, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 6, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(thws, None, today=date(2027, 11, 6)),
+            "upcoming",
+        )
+
+    def test_explicit_recurring_portal_windows_support_multiple_periods(self) -> None:
+        fnf = (
+            "The online application portal is open from 1 - 30 April and "
+            "from 1 - 31 October each year."
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 1, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 4, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 5, 1)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 11, 1)),
+            "open",
+        )
+
+    def test_recurring_window_requires_explicit_recurrence_language(self) -> None:
+        self.assertEqual(
+            _classify_application_status(
+                "Application period is from 1 April till 30 May.",
+                None,
+                today=date(2027, 1, 1),
+            ),
+            "unknown",
+        )
+
     def test_rolling_and_discontinued_statuses(self) -> None:
         self.assertEqual(_classify_application_status("Applications accepted throughout the year", None), "open")
         self.assertEqual(_classify_application_status("This programme has been discontinued", None), "discontinued")

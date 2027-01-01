@@ -7,7 +7,7 @@ Only the curated source registry is persistent (as application code).
 import asyncio
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -24,6 +24,7 @@ from app.extraction import (
     extract_criteria_from_html,
     _is_mandatory_criterion,
     _parse_deadline_date,
+    _classify_application_status,
     augment_curated_programme,
     parse_scholarship_page,
     _augment_villigst_doctoral_faq,
@@ -474,7 +475,13 @@ def _merge_linked_criteria(record: dict, criteria: list[tuple[str, str, str]], e
         })
 
 
-def _as_record(parsed, source: dict, url: str) -> dict:
+def _as_record(
+    parsed,
+    source: dict,
+    url: str,
+    *,
+    today: date | None = None,
+) -> dict:
     fields = parsed.fields
     criteria = [
         {
@@ -495,6 +502,23 @@ def _as_record(parsed, source: dict, url: str) -> dict:
         }
         for name, value in parsed.evidence
     ]
+    deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
+    application_status = parsed.application_status
+    schedule_text = str(source.get("application_schedule_text") or "").strip()
+    if application_status == "unknown" and schedule_text:
+        schedule_status = _classify_application_status(
+            schedule_text,
+            None,
+            today=today,
+        )
+        if schedule_status in {"open", "upcoming"}:
+            application_status = schedule_status
+            schedule_url = str(source.get("application_schedule_url") or source["official_url"])
+            evidence.append({
+                "field_name": "application_status",
+                "evidence_text": schedule_text,
+                "evidence_url": schedule_url,
+            })
     return {
         "id": _opportunity_id(url),
         "title": source.get("programme_titles", {}).get(url) or (source.get("title") if url == source.get("official_url") else None) or parsed.title,
@@ -508,9 +532,9 @@ def _as_record(parsed, source: dict, url: str) -> dict:
         "funding_summary": fields.get("funding_summary"),
         "application_url": fields.get("application_url"),
         "deadline_text": fields.get("deadline_text"),
-        "deadline_date": _parse_deadline_date(fields.get("deadline_text")),
+        "deadline_date": deadline_date,
         "status": "unverified",
-        "application_status": parsed.application_status,
+        "application_status": application_status,
         "applicant_category": parsed.applicant_category,
         "source_name": source["name"],
         "source_url": url,
