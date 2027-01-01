@@ -240,7 +240,7 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         self.assertEqual(tuebingen["source_type"], "official_programme")
         self.assertEqual(
             tuebingen["official_url"],
-            "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships",
+            "https://uni-tuebingen.de/en/21268",
         )
 
     def test_goettingen_deutschlandstipendium_is_a_separate_official_programme(self) -> None:
@@ -261,7 +261,7 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
             ),
             "University of Tübingen – DAAD STIBET Grants": (
                 "official_index",
-                "https://uni-tuebingen.de/en/international/study-in-tuebingen/degree-seeking-students/getting-started-and-orientation-for-international-students/stibet-grants/",
+                "https://uni-tuebingen.de/en/273324",
             ),
             "University of Göttingen – Scholarships and Funding for International Students": (
                 "official_index",
