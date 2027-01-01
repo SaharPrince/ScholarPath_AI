@@ -1101,7 +1101,7 @@ function renderDiscoveryCoverage(report){
  const rawUpdatedAt=report&&(report.snapshot_generated_at||report.generated_at||report.scan_completed_at);
  const parsedUpdatedAt=rawUpdatedAt?Date.parse(rawUpdatedAt):NaN;
  const updatedLabel=Number.isFinite(parsedUpdatedAt)
-  ?"Updated "+new Date(parsedUpdatedAt).toLocaleDateString()
+  ?"Last snapshot: "+new Date(parsedUpdatedAt).toLocaleDateString()
   :"Update time unavailable";
  if(!report||report.status==="unknown"){
   box.classList.add("unknown");
@@ -1868,7 +1868,7 @@ function adaptiveRenderResults(p){
   ?"<p>No opportunities were found for this study level. This does not rule out your eligibility overall.</p>"
   :"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review other opportunities.</p>";
  box.innerHTML='<h3>Your scholarship matches</h3>'+
-  '<p>We checked '+Number(p.total||0)+' opportunities against your answers.</p>'+
+  '<p>We checked '+Number(p.total||0)+' opportunities from the latest official-source snapshot.</p>'+
   metrics+breakdown+(resultCards||empty)+
   '<p class="notice">Preliminary guidance only. Check the official provider page before applying.</p>';
  box.querySelectorAll("[data-match]").forEach(button=>
