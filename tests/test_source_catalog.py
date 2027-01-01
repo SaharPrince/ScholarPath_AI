@@ -143,13 +143,17 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertNotEqual(study_url, equal_url)
 
-    def test_wuerzburg_amend_scholarship_is_a_separate_official_programme(self) -> None:
+    def test_wuerzburg_faculty_of_medicine_scholarship_page_remains_an_index(self) -> None:
         sources = {source["name"]: source for source in GERMANY_SOURCES}
-        amend = sources["University of Würzburg – Amend Medical Scholarship"]
-        self.assertEqual(amend["source_type"], "official_programme")
+        directory = sources["University of Würzburg – Faculty of Medicine Scholarships"]
+        self.assertEqual(directory["source_type"], "official_index")
         self.assertEqual(
-            amend["official_url"],
+            directory["official_url"],
             "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+        )
+        self.assertIn(
+            "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
+            directory["exclude_candidate_urls"],
         )
 
     def test_broad_provider_and_research_funding_pages_are_indexes(self) -> None:
@@ -165,11 +169,19 @@ class OfficialDiscoveryTargetTests(unittest.TestCase):
         )
         self.assertEqual(
             sources["University of Kiel – Deutschlandstipendium"]["official_url"],
-            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+            "https://deutschlandstipendium-cau-kiel.de/en/",
         )
         self.assertEqual(
             sources["University of Kiel – Deutschlandstipendium"]["source_type"],
             "official_programme",
+        )
+        self.assertEqual(
+            sources["University of Kiel – Deutschlandstipendium"]["provider_name"],
+            "Kiel University",
+        )
+        self.assertEqual(
+            sources["University of Kiel – Deutschlandstipendium"]["eligibility_urls"],
+            ("https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",),
         )
         for name in expected_indexes:
             with self.subTest(source=name):

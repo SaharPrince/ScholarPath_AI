@@ -85,7 +85,15 @@ GERMANY_SOURCES = (
         "source_type": "official_programme",
         "country": "Germany",
     },
-    {"name": "University of Würzburg – Amend Medical Scholarship", "official_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "University of Würzburg – Faculty of Medicine Scholarships",
+        "official_url": "https://www.med.uni-wuerzburg.de/en/service/stipendien/",
+        "exclude_candidate_urls": (
+            "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/",
+        ),
+        "source_type": "official_index",
+        "country": "Germany",
+    },
     {
         "name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
         "title": "DAAD STIBET I Scholarship for International Students",
@@ -102,12 +110,24 @@ GERMANY_SOURCES = (
     {"name": "University of Kiel – Scholarships", "official_url": "https://www.uni-kiel.de/en/tf/study/scholarships", "source_type": "official_index", "country": "Germany"},
     {
         "name": "University of Kiel – Deutschlandstipendium",
-        "official_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
-        "funding_summary_override": (
-            "€300 per month for 12 months: €150 from private sponsors and €150 "
-            "from the German federal government through the BMFTR."
+        "title": "Germany Scholarship at Kiel University",
+        "provider_name": "Kiel University",
+        "official_url": "https://deutschlandstipendium-cau-kiel.de/en/",
+        "eligibility_urls": (
+            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
         ),
-        "funding_summary_evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stifterinnen/",
+        "application_schedule_text": (
+            "The next application window opens on July 1, 2027 and closes on "
+            "August 1, 2027. This is the 2027/2028 Germany Scholarship "
+            "application period at CAU Kiel."
+        ),
+        "application_schedule_url": "https://deutschlandstipendium-cau-kiel.de/en/",
+        "funding_summary_override": (
+            "€300 per month for 12 months, funded equally by the German Federal "
+            "Ministry for Research, Technology and Space (BMFTR) and by "
+            "foundations, companies, and private donors."
+        ),
+        "funding_summary_evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/",
         "source_type": "official_programme",
         "country": "Germany",
     },

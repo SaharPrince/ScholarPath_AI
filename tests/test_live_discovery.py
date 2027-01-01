@@ -63,7 +63,7 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
             evidence=[("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry.")],
             evidence_sources={
                 ("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry."):
-                    "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+                    "https://deutschlandstipendium-cau-kiel.de/en/"
             },
         )
         source = next(
@@ -90,7 +90,47 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(funding_evidence[0]["evidence_text"], record["funding_summary"])
         self.assertEqual(
             funding_evidence[0]["evidence_url"],
-            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stifterinnen/",
+            "https://deutschlandstipendium-cau-kiel.de/en/",
+        )
+
+    def test_current_kiel_application_schedule_overrides_stale_round_details(self):
+        from datetime import date
+
+        page = ExtractedPage(
+            title="Germany Scholarship at Kiel University",
+            description="The Germany Scholarship at CAU Kiel.",
+            provider_name="Kiel University",
+            fields={},
+            criteria=[],
+            evidence=[],
+            application_status="unknown",
+            applicant_category="student",
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Kiel – Deutschlandstipendium"
+        )
+
+        record = _as_record(
+            page,
+            source,
+            source["official_url"],
+            today=date(2027, 1, 1),
+        )
+
+        self.assertEqual(record["application_status"], "upcoming")
+        self.assertEqual(
+            record["application_schedule_text"],
+            source["application_schedule_text"],
+        )
+        schedule_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "application_schedule_text"
+        ]
+        self.assertEqual(len(schedule_evidence), 1)
+        self.assertEqual(
+            schedule_evidence[0]["evidence_url"],
+            "https://deutschlandstipendium-cau-kiel.de/en/",
         )
 
     def test_curated_provider_identity_overrides_polluted_index_page_text(self):

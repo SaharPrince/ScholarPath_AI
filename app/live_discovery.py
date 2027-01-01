@@ -516,6 +516,17 @@ def _as_record(
     deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
     application_status = parsed.application_status
     schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
+    schedule_url = str(source.get("application_schedule_url") or url)
+    if schedule_text:
+        evidence = [
+            item for item in evidence
+            if item["field_name"] != "application_schedule_text"
+        ]
+        evidence.append({
+            "field_name": "application_schedule_text",
+            "evidence_text": schedule_text,
+            "evidence_url": schedule_url,
+        })
     if application_status == "unknown" and schedule_text:
         schedule_status = _classify_application_status(
             schedule_text,
@@ -524,7 +535,6 @@ def _as_record(
         )
         if schedule_status in {"open", "upcoming"}:
             application_status = schedule_status
-            schedule_url = str(source.get("application_schedule_url") or source["official_url"])
             evidence.append({
                 "field_name": "application_status",
                 "evidence_text": schedule_text,
@@ -544,7 +554,7 @@ def _as_record(
         "application_url": fields.get("application_url"),
         "deadline_text": fields.get("deadline_text"),
         "deadline_date": deadline_date,
-        "application_schedule_text": fields.get("application_schedule_text"),
+        "application_schedule_text": schedule_text or None,
         "status": "unverified",
         "application_status": application_status,
         "applicant_category": parsed.applicant_category,

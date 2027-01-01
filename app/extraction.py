@@ -3645,7 +3645,7 @@ def _augment_fu_berlin_deutschlandstipendium(
 
 
 KIEL_DEUTSCHLANDSTIPENDIUM_URL = (
-    "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+    "https://deutschlandstipendium-cau-kiel.de/en/"
 )
 
 
