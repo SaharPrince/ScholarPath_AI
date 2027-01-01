@@ -486,8 +486,15 @@ assert.equal(new Set(allIds).size, allIds.length, "static DOM must not contain d
 assert.match(html, /id="statusLegend"/, "page must explain the application and verification status legend");
 assert.ok(html.includes("Review pending"), "unreviewed extracted records must be labelled Review pending, not implied to be verified");
 assert.ok(html.includes("Official-source snapshot"), "navigation must not claim per-request live discovery");
-assert.ok(html.includes("Matching opportunities"), "the first statistic must describe filter-aware results");
-assert.ok(html.includes("Official sources configured"), "the source statistic must describe configuration, not reachability");
+assert.ok(html.includes("Scholarship listings"), "the first statistic must show the full catalogue size");
+assert.ok(inlineScript.includes('$("totalCount").textContent=allScholarships.length.toLocaleString();'), "the headline count must remain independent of search filters");
+assert.ok(inlineScript.includes('$("openCount").textContent=allScholarships.filter(x=>x.application_status==="open").length.toLocaleString();'), "the open application count must use the full catalogue");
+assert.ok(html.includes("Official websites connected"), "the source statistic must show connected official websites");
+assert.ok(inlineScript.includes('$("sourceCount").textContent=activeSourceCount.toLocaleString();'), "the connected website count must come from the source registry");
+assert.ok(html.includes("Official pages checked"), "the source coverage statistic must be visible");
+assert.ok(inlineScript.includes('$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";'), "the checked-page count must come from discovery coverage");
+assert.ok(html.includes('id="resultCount" role="status" aria-live="polite"'), "filtered results must keep their own live result count");
+assert.ok(inlineScript.includes('rows.length+" matching "'), "the results line must remain filter-aware");
 assert.ok(html.includes('#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}'), "optional finder fields must stay hidden before JavaScript initializes");
 assert.ok(html.includes('id="profileForm" data-profile-ready="false"'), "profile form must use an explicit initialization state");
 assert.equal((html.match(/<div class="profile-field" data-core-field>/g) || []).length, 4, "only the three required fields and age should show before initialization");
