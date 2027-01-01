@@ -100,7 +100,17 @@ GERMANY_SOURCES = (
         "country": "Germany",
     },
     {"name": "University of Kiel – Scholarships", "official_url": "https://www.uni-kiel.de/en/tf/study/scholarships", "source_type": "official_index", "country": "Germany"},
-    {"name": "University of Kiel – Deutschlandstipendium", "official_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/", "source_type": "official_programme", "country": "Germany"},
+    {
+        "name": "University of Kiel – Deutschlandstipendium",
+        "official_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+        "funding_summary_override": (
+            "€300 per month for 12 months: €150 from private sponsors and €150 "
+            "from the German federal government through the BMFTR."
+        ),
+        "funding_summary_evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stifterinnen/",
+        "source_type": "official_programme",
+        "country": "Germany",
+    },
     {"name": "HAW Kiel – Deutschlandstipendium", "official_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/", "source_type": "official_programme", "country": "Germany"},
     {"name": "Freie Universität Berlin – Deutschlandstipendium", "official_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html", "source_type": "official_programme", "country": "Germany"},
     {"name": "University of Regensburg – Deutschlandstipendium", "official_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students", "source_type": "official_programme", "country": "Germany"},

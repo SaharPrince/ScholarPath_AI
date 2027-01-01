@@ -502,6 +502,20 @@ def _as_record(
         }
         for name, value in parsed.evidence
     ]
+    funding_summary_override = str(source.get("funding_summary_override") or "").strip()
+    funding_summary = funding_summary_override or fields.get("funding_summary")
+    if funding_summary_override:
+        # A curated correction is allowed only with a separate official evidence
+        # URL. Remove the contradicted scraped value so it cannot remain visible
+        # as competing evidence beside the corrected summary.
+        evidence = [item for item in evidence if item["field_name"] != "funding_summary"]
+        evidence.append({
+            "field_name": "funding_summary",
+            "evidence_text": funding_summary_override,
+            "evidence_url": str(
+                source.get("funding_summary_evidence_url") or source["official_url"]
+            ),
+        })
     deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
     application_status = parsed.application_status
     schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
@@ -529,7 +543,7 @@ def _as_record(
         ),
         "country": str(source.get("country") or "Germany"),
         "study_destination": fields.get("study_destination") or "Germany",
-        "funding_summary": fields.get("funding_summary"),
+        "funding_summary": funding_summary,
         "application_url": fields.get("application_url"),
         "deadline_text": fields.get("deadline_text"),
         "deadline_date": deadline_date,

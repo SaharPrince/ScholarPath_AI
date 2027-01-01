@@ -54,6 +54,43 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         fallback_record = _as_record(replace(page, provider_name=None), source, "https://provider.example/scholarship")
         self.assertEqual(fallback_record["provider_name"], source["name"])
 
+    def test_curated_funding_summary_replaces_conflicted_scraped_evidence(self):
+        page = ExtractedPage(
+            title="University of Kiel – Deutschlandstipendium",
+            fields={"funding_summary": "€300 monthly, half from an incorrectly named foreign ministry."},
+            evidence=[("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry.")],
+            evidence_sources={
+                ("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry."):
+                    "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
+            },
+        )
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "University of Kiel – Deutschlandstipendium"
+        )
+
+        record = _as_record(
+            page,
+            source,
+            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/",
+        )
+
+        self.assertEqual(
+            record["funding_summary"],
+            "€300 per month for 12 months: €150 from private sponsors and €150 "
+            "from the German federal government through the BMFTR.",
+        )
+        funding_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "funding_summary"
+        ]
+        self.assertEqual(len(funding_evidence), 1)
+        self.assertEqual(funding_evidence[0]["evidence_text"], record["funding_summary"])
+        self.assertEqual(
+            funding_evidence[0]["evidence_url"],
+            "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stifterinnen/",
+        )
+
     def test_curated_provider_identity_overrides_polluted_index_page_text(self):
         page = ExtractedPage(
             title="Humboldt Research Fellowship",
