@@ -16,6 +16,7 @@ from app.discovery_snapshot import DEFAULT_SNAPSHOT_PATH, load_prebuilt_discover
 from app.verification import (
     DEFAULT_VERIFICATION_REVIEW_PATH,
     build_review_queue,
+    build_review_template,
     load_review_ledger,
     validate_review_entry,
 )
@@ -109,6 +110,21 @@ def main() -> int:
                     + str(item["provider_name"]) + "\t"
                     + str(item["title"])
                 )
+        return 0
+
+    if args.command == "template":
+        try:
+            record = _load_record(args.snapshot, args.scholarship_id)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        template = build_review_template(record, reviewer=args.reviewer)
+        _write_atomic(args.output, template)
+        print(json.dumps({
+            "created": True,
+            "scholarship_id": record["id"],
+            "output": str(args.output),
+        }, indent=2))
         return 0
 
     if ledger_error:

@@ -368,7 +368,7 @@ def build_review_template(
         "scholarship_id": int(record["id"]),
         "reviewer": reviewer,
         "reviewed_at": current_time.isoformat(),
-        "decision": "verified",
+        "decision": "",
         "decision_reason": "",
         "snapshot_fingerprint": scholarship_fingerprint(record),
         "checks": {

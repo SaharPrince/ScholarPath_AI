@@ -1,8 +1,12 @@
+import json
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
+from scripts import manage_verification_reviews as review_cli
 from app.verification import (
     REQUIRED_REVIEW_CHECKS,
     apply_verification_reviews,
@@ -56,6 +60,7 @@ class VerificationReviewTests(unittest.TestCase):
             reviewer="ScholarPath Reviewer",
             now=self.now,
         )
+        review["decision"] = "verified"
         for check_id, _label in REQUIRED_REVIEW_CHECKS:
             review["checks"][check_id] = {
                 "outcome": "confirmed",
@@ -71,6 +76,27 @@ class VerificationReviewTests(unittest.TestCase):
                 }],
             }
         return review
+
+    def test_cli_template_writes_an_unapproved_blank_review_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "review.json"
+            ledger = Path(directory) / "ledger.json"
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "manage_verification_reviews.py",
+                    "--ledger", str(ledger),
+                    "template", str(self.record["id"]),
+                    "--reviewer", "ScholarPath Reviewer",
+                    "--output", str(output),
+                ],
+            ), patch.object(review_cli, "_load_record", return_value=self.record):
+                self.assertEqual(review_cli.main(), 0)
+            template = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(template["decision"], "")
+            self.assertEqual(template["reviewer"], "ScholarPath Reviewer")
+            self.assertEqual(len(template["checks"]), len(REQUIRED_REVIEW_CHECKS))
 
     def test_no_ledger_keeps_records_unverified_and_pending(self):
         rows = apply_verification_reviews([self.record], empty_review_ledger(), now=self.now)
