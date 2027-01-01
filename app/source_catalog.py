@@ -44,7 +44,7 @@ GERMANY_SOURCES = (
             "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
         ),
         "programme_titles": {
-            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship/": "Humboldt Research Fellowship",
+            "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship": "Humboldt Research Fellowship",
         },
         "source_type": "official_index",
         "country": "Germany",
