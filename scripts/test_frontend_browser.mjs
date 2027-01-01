@@ -567,7 +567,7 @@ try {
     assert.ok(catalogueTop < guideTop, "the scholarship catalogue must appear above the preparation guide");
     assert.equal(await page.locator("#guideAccordion").getAttribute("open"), null,
       "the 29-task preparation guide must be collapsed by default");
-    assert.match(await page.locator("#guideAccordion > summary").innerText(), /29-task/);
+    assert.match(await page.locator("#guideAccordion > summary").innerText(), /Germany checklist/);
     await page.locator("#guideAccordion > summary").click();
     await page.locator("#germanyGuideTitle").waitFor({ state: "visible" });
     await assertTextContrast(page, ".guide-section summary", "dark-mode guide-step heading");
@@ -636,6 +636,9 @@ try {
     await page.locator("button.detailbtn").click();
     await page.waitForSelector("#overlay.show");
 
+    assert.equal(await page.locator("#detailBody .all-requirements").getAttribute("open"), null, "eligibility details should be collapsed by default");
+    await page.locator("#detailBody .all-requirements > summary").click();
+    assert.notEqual(await page.locator("#detailBody .all-requirements").getAttribute("open"), null, "all requirements should remain available on demand");
     assert.equal(await page.locator(".criterion-copy").first().innerText(), expectedSummary);
     const groupHeadings = await page.locator(".requirement-group h4").allInnerTexts();
     assert.deepEqual(groupHeadings, ["Mandatory requirements", "Other information"]);
@@ -645,6 +648,7 @@ try {
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(horizontalOverflow, false, viewport.name + ": page has horizontal overflow");
 
+    assert.equal(await page.locator("#detailBody .source-notes").getAttribute("open"), null, "source diagnostics should stay out of the default view");
     const detailEnglishFunding = page.locator("#detailBody .fact .english-source-copy");
     assert.equal(await detailEnglishFunding.count(), 1, "detail panels must show English funding before original wording");
     assert.match(await detailEnglishFunding.innerText(), /Monthly financial support/);
@@ -684,6 +688,7 @@ try {
     assert.equal(await page.locator('#profileForm label[for="profile-nationality"]').count(), 1, "profile inputs should have associated labels");
     assert.equal(await page.locator('#profileForm label[for="profile-current_education_level"]').count(), 1, "study-level select should have an associated label");
     const fieldWrapper = name => page.locator('#profileForm [name="' + name + '"]').locator("xpath=ancestor::div[contains(@class,'profile-field')][1]");
+    assert.equal(await page.locator(".advanced-profile").getAttribute("open"), null, "optional fields should be collapsed on first visit");
     for (const name of ["education_field", "german_language_level", "professional_experience_years", "residence_country", "admission_confirmed", "current_university_name", "domicile_region"]) {
       assert.equal(await fieldWrapper(name).isVisible(), false, name + " should start hidden until its prerequisites are met");
     }
@@ -692,7 +697,9 @@ try {
     assert.equal(await page.locator('#profileForm [name="target_study_level"]').isVisible(), true, "target study level should remain in the short starter form");
     assert.equal(await page.locator('#profileForm [name="age"]').isVisible(), true, "age should appear below the required starter fields");
     assert.equal(await page.locator('#profileForm [name="current_education_level"]').getAttribute("required"), "", "highest education must be required");
-    assert.match(await page.locator(".privacy-note").innerText(), /do not ask you to disclose sensitive personal/i);
+    await page.locator(".advanced-profile > summary").click();
+    assert.notEqual(await page.locator(".advanced-profile").getAttribute("open"), null, "optional details should expand on request");
+    assert.match(await page.locator(".privacy-note").innerText(), /never ask for sensitive personal details/i);
     await page.locator('#profileForm [name="nationality"]').focus();
     await assertTextContrast(page, "#profileForm .profile-field:focus-within label", "dark-mode focused field label");
     const education = page.locator('#profileForm [name="current_education_level"]');
@@ -735,6 +742,7 @@ try {
     assert.equal(await page.locator("#explore-section").isVisible(), true,
       "the full scholarship catalogue must remain available after matching results render");
     assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
+    await page.locator(".match-breakdown > summary").click();
     const matchResultsText = await page.locator("#matchResults").innerText();
     assert.match(matchResultsText, /Adaptive Test Scholarship/);
     assert.match(matchResultsText, /Closed — published criteria appear to fit/, "closed rounds must not be presented as actionable");
@@ -748,8 +756,8 @@ try {
       renderDiscoveryCoverage({status:"stale",stale_age_seconds:120});
       return target.innerText;
     });
-    assert.match(staleCoverage, /last successful scan from about 2 mins ago/);
-    assert.match(staleCoverage, /changed to unknown/);
+    assert.match(staleCoverage, /last updated about 2 mins ago/);
+    assert.match(staleCoverage, /application dates need a fresh check/);
     const dedupedCoverage = await page.evaluate(() => {
       const target = document.getElementById("discoveryCoverage");
       target.textContent = "";
