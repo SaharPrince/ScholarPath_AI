@@ -123,6 +123,7 @@ try {
         partial: true,
         total_sources: 5,
         completed_sources: 3,
+        scan_completed_at: "2027-01-01T10:40:00+00:00",
         pages_attempted: 8,
         pages_succeeded: 6,
         pages_unavailable: 1,
@@ -420,7 +421,10 @@ try {
 
     await page.waitForFunction(() => document.querySelector(".guide-section") !== null);
     await page.waitForFunction(() => document.querySelector("#discoveryCoverage")?.textContent?.includes("Some official pages could not be reached"));
+    assert.match(await page.locator("#discoveryCoverage").innerText(), /Last snapshot:/);
     assert.match(await page.locator("#discoveryCoverage").innerText(), /6 of 8 pages checked successfully/);
+    assert.equal(await page.locator("#copyrightYear").innerText(), String(new Date().getFullYear()),
+      "the footer must display the current year");
     assert.equal(await page.locator("#discoveryCoverage details").getAttribute("open"), null,
       "partial-scan coverage banner must be collapsed by default");
     assert.equal(await page.locator("#discoveryCoverage details p").first().isVisible(), false,
@@ -570,6 +574,8 @@ try {
     await page.locator("#adaptiveAnswer").fill(String(selectedScore));
     await page.locator("#adaptiveContinue").click();
     await page.waitForFunction(() => document.querySelector("#matchResults h3")?.textContent === "Your scholarship matches");
+    assert.equal(await page.locator("#explore-section").isVisible(), true,
+      "the full scholarship catalogue must remain available after matching results render");
     assert.equal(matchRequestCount, 4, "each adaptive answer should trigger exactly one fresh match");
     const matchResultsText = await page.locator("#matchResults").innerText();
     assert.match(matchResultsText, /Adaptive Test Scholarship/);
