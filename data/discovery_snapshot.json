@@ -1,28 +1,138 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T15:07:59.216702+00:00",
+  "generated_at": "2027-01-01T15:21:54.506161+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T15:07:25.178542+00:00",
-    "scan_completed_at": "2027-01-01T15:07:59.216702+00:00",
+    "scan_started_at": "2027-01-01T15:21:00.225224+00:00",
+    "scan_completed_at": "2027-01-01T15:21:54.506161+00:00",
     "partial": true,
     "total_sources": 34,
     "completed_sources": 34,
     "failed_sources": [],
     "timed_out_sources": [],
     "sources_with_unavailable_pages": [
+      "Friedrich Naumann Foundation – Scholarships",
+      "Hanns Seidel Foundation – Scholarships",
+      "Technical University of Applied Sciences Würzburg-Schweinfurt",
       "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
       "University of Göttingen – Deutschlandstipendium",
-      "University of Göttingen – Niedersachsenstipendium"
+      "University of Göttingen – Niedersachsenstipendium",
+      "University of Tübingen – DAAD STIBET Grants",
+      "University of Tübingen – Deutschlandstipendium"
     ],
     "blocked_sources": [],
     "rate_limited_sources": [],
     "source_issues": [
+      {
+        "source_name": "Friedrich Naumann Foundation – Scholarships",
+        "url": "https://www.freiheit.org/scholarships",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Hanns Seidel Foundation – Scholarships",
+        "url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Hanns Seidel Foundation – Scholarships",
+        "url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
       {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
         "url": "https://uni-goettingen.de/en/697997.html",
         "reason": "not_found",
         "http_status": 404,
         "message": "HTTP 404"
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/218085.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Göttingen – Deutschlandstipendium",
+        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – Deutschlandstipendium",
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – Deutschlandstipendium",
+        "url": "https://uni-tuebingen.de/en/research/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – DAAD STIBET Grants",
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – Deutschlandstipendium",
+        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – DAAD STIBET Grants",
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/funding-and-support-for-junior-researchers/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
+      },
+      {
+        "source_name": "University of Tübingen – DAAD STIBET Grants",
+        "url": "https://uni-tuebingen.de/en/research/",
+        "reason": "timed_out",
+        "http_status": null,
+        "message": "Request timed out."
       },
       {
         "source_name": "University of Göttingen – DAAD Award and Scholarship for Exceptional Commitment",
@@ -37,31 +147,107 @@
         "reason": "unsupported_response",
         "http_status": 200,
         "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
-      },
-      {
-        "source_name": "University of Göttingen – Deutschlandstipendium",
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "reason": "unsupported_response",
-        "http_status": 200,
-        "message": "Page did not return HTML."
       }
     ],
     "pages_attempted": 117,
-    "pages_succeeded": 112,
-    "pages_unavailable": 5,
+    "pages_succeeded": 99,
+    "pages_unavailable": 18,
     "pages_cancelled": 0,
     "failure_diagnostics": [
+      {
+        "url": "https://www.freiheit.org/scholarships",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://international.thws.de/en/thws-international/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
       {
         "url": "https://uni-goettingen.de/en/697997.html",
         "error_category": "http_error",
         "http_status": 404,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/218085.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/research/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/research/support-for-junior-researchers/funding-and-support-for-junior-researchers/",
+        "error_category": "request_timeout",
+        "http_status": null,
+        "redirect_target": null
+      },
+      {
+        "url": "https://uni-tuebingen.de/en/research/",
+        "error_category": "request_timeout",
+        "http_status": null,
         "redirect_target": null
       },
       {
@@ -75,21 +261,9 @@
         "error_category": "non_html_response",
         "http_status": 200,
         "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/faq+for+applicants+and+scholarship+holders+%28pdf%29/491479.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
-      },
-      {
-        "url": "https://uni-goettingen.de/en/guideline+for+awarding+scholarships+at+g%c3%b6ttingen+university/305186.html",
-        "error_category": "non_html_response",
-        "http_status": 200,
-        "redirect_target": null
       }
     ],
-    "deduplicated_records": 1,
+    "deduplicated_records": 0,
     "quarantined_records": 1,
     "quarantine_diagnostics": [
       {
@@ -302,7 +476,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:31.793415+00:00"
+      "last_checked_at": "2027-01-01T15:21:17.953040+00:00"
     },
     {
       "id": 208207089884473,
@@ -349,7 +523,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:26.858451+00:00"
+      "last_checked_at": "2027-01-01T15:21:05.935463+00:00"
     },
     {
       "id": 4404470340073,
@@ -494,7 +668,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:36.320591+00:00"
+      "last_checked_at": "2027-01-01T15:21:17.328036+00:00"
     },
     {
       "id": 137796234402447,
@@ -554,7 +728,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:55.286170+00:00"
+      "last_checked_at": "2027-01-01T15:21:52.179038+00:00"
     },
     {
       "id": 22115638093362,
@@ -921,7 +1095,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/study/student-life/student-finances/deutschlandstipendium-scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:31.448814+00:00"
+      "last_checked_at": "2027-01-01T15:21:22.418920+00:00"
     },
     {
       "id": 110708658473706,
@@ -994,7 +1168,7 @@
           "evidence_url": "https://www.boell.de/en/scholarships"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:26.233027+00:00"
+      "last_checked_at": "2027-01-01T15:21:01.454572+00:00"
     },
     {
       "id": 235480691462395,
@@ -1121,7 +1295,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:28.047562+00:00"
+      "last_checked_at": "2027-01-01T15:21:09.830546+00:00"
     },
     {
       "id": 244762717886592,
@@ -1248,7 +1422,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:28.324733+00:00"
+      "last_checked_at": "2027-01-01T15:21:18.472872+00:00"
     },
     {
       "id": 133697754692079,
@@ -1314,7 +1488,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:27.771039+00:00"
+      "last_checked_at": "2027-01-01T15:21:05.243280+00:00"
     },
     {
       "id": 16234721855676,
@@ -1398,7 +1572,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:28.489350+00:00"
+      "last_checked_at": "2027-01-01T15:21:04.833662+00:00"
     },
     {
       "id": 152314528669486,
@@ -1506,7 +1680,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:30.518770+00:00"
+      "last_checked_at": "2027-01-01T15:21:05.535713+00:00"
     },
     {
       "id": 183767876204310,
@@ -1592,7 +1766,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:31.869042+00:00"
+      "last_checked_at": "2027-01-01T15:21:19.671815+00:00"
     },
     {
       "id": 246642645314692,
@@ -1631,7 +1805,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:57.709073+00:00",
+      "last_checked_at": "2027-01-01T15:21:51.306500+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1865,393 +2039,121 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:37.610407+00:00"
+      "last_checked_at": "2027-01-01T15:21:20.244200+00:00"
     },
     {
-      "id": 272050856768148,
-      "title": "Hanns Seidel Scholarship for Apprentices",
-      "provider_name": "Hanns Seidel Foundation – Scholarships",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
-      "application_url": null,
-      "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
-      "deadline_date": "2026-06-15",
-      "status": "unverified",
-      "application_status": "closed",
-      "applicant_category": "unknown",
-      "source_name": "Hanns Seidel Foundation – Scholarships",
-      "source_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
-      "criteria": [
-        {
-          "id": "272050856768148-0",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "id": "272050856768148-1",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "id": "272050856768148-2",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "die Voraussetzungen nach § 10 BAföG entsprechend erfüllen.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "id": "272050856768148-3",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Previous education or training clarification",
-          "requirement_text": "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "id": "272050856768148-4",
-          "criterion_type": "application_requirements",
-          "criterion_label": "Previous education or training clarification",
-          "requirement_text": "Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "deadline_text",
-          "evidence_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "field_name": "eligibility",
-          "evidence_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen. Für die Entscheidung über den Zugang zur Förderung ist das Verzeichnis der anerkannten Ausbildungsberufe des Bundesinstituts für Berufsbildung (BIBB) in der jeweils geltenden Fassung zugrunde zu legen, siehe unter https://www.bibb.de/de/65925.php . Im Bereich der bundesrechtlich geregelten Ausbildungsberufe ist dieses Verzeichnis abschließend.\nzu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und\ndie Voraussetzungen nach § 10 BAföG entsprechend erfüllen. Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung. Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "field_name": "funding_summary",
-          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        },
-        {
-          "field_name": "description",
-          "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:07:44.965459+00:00"
-    },
-    {
-      "id": 59045265391284,
-      "title": "Hanns Seidel Journalism Scholarship",
-      "provider_name": "Hanns Seidel Foundation – Scholarships",
-      "country": "Germany",
-      "study_destination": "Germany",
-      "funding_summary": null,
-      "application_url": null,
-      "deadline_text": null,
-      "deadline_date": null,
-      "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
-      "source_name": "Hanns Seidel Foundation – Scholarships",
-      "source_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/",
-      "criteria": [
-        {
-          "id": "59045265391284-0",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Die journalistische Förderung dient der qualifizierten Ausbildung von Nachwuchsjournalistinnen und -journalisten.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
-        },
-        {
-          "id": "59045265391284-1",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Sie haben die Wahl: Entweder durchlaufen sie die normale journalistische Förderung oder sie entscheiden sich für das journalistische Intensivprogramm in dem sie neben den Pflichtseminaren auch journalistische Praktika und regelmäßigen Veröffentlichungen nachweisen (oder sie weisen diese aus ihrem Studium nach), sowie einem Abschlussprojekt.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
-        },
-        {
-          "id": "59045265391284-2",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Pflicht-Akademien: Ihre journalistische Grundausbildung Die Ausbildung ist trimedial aufgebaut.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
-        },
-        {
-          "id": "59045265391284-3",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Die Ausbildung der journalistischen Förderung will eine oft theoretische Ausbildung mit praxisnaher Ausbildung ergänzen.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
-        }
-      ],
-      "evidence": [
-        {
-          "field_name": "description",
-          "evidence_text": "Sie möchten Geschichten erzählen, Menschen erreichen und Themen sichtbar machen, die sonst untergehen? In der Journalistischen Förderung der Hanns-Seidel-Stiftung erhalten Sie eine praxisnahe journalistische Zusatzausbildung, die Sie wirklich voranbringt – unabhängig davon, ob Ihr Ziel Print/Online, Hörfunk/Radio, TV/Video, Podcast oder Social Media ist.",
-          "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
-        }
-      ],
-      "last_checked_at": "2027-01-01T15:07:44.406773+00:00"
-    },
-    {
-      "id": 168213997213762,
+      "id": 176339083247031,
       "title": "Humboldt Research Fellowship",
       "provider_name": "Alexander von Humboldt Foundation",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Postdoctoral researchers: €3,000 per month plus additional benefits for 6–24 months. Experienced researchers: €3,600 per month plus additional benefits for 6–18 months.",
       "application_url": null,
-      "deadline_text": "We have received the maximum number of applications for the last call in November 2026. Therefore, unfortunately, no new applications can be created at present. The next call will open on March 15, 2027 . If you do not yet have an account with us, please wait until the next call for applications opens before registering.",
-      "deadline_date": "2027-03-15",
+      "deadline_text": null,
+      "deadline_date": null,
       "status": "unverified",
       "application_status": "upcoming",
-      "applicant_category": "unknown",
+      "applicant_category": "professional",
       "source_name": "Alexander von Humboldt Foundation – Funding",
       "source_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
       "criteria": [
         {
-          "id": "168213997213762-0",
+          "id": "176339083247031-0",
           "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "If so, and if you fulfil the criteria under the “What is required of you” section, apply for the Humboldt Research Fellowship for postdocs.",
+          "criterion_label": "Career stage and nationality",
+          "requirement_text": "The programme is for postdoctoral and experienced researchers from all countries excluding Germany.",
           "is_mandatory": true,
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "168213997213762-1",
+          "id": "176339083247031-1",
+          "criterion_type": "study_level",
+          "criterion_label": "Postdoctoral career window",
+          "requirement_text": "Postdoctoral applicants should have completed their doctorate within the last four years, or be completing it before the selection meeting and be able to provide a written summary of their findings.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "id": "176339083247031-2",
           "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "If so, and if you fulfil the criteria under the “What is required of you” section, apply for the Humboldt Research Fellowship for experienced researchers.",
+          "criterion_label": "Postdoctoral publications",
+          "requirement_text": "Postdoctoral applicants must have publications in academic journals and by publishing houses that are reviewed according to international standards.",
           "is_mandatory": true,
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "168213997213762-2",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "If you are a German national, or if you obtained your university entrance qualification and university degree, or your university degree and your doctorate, in Germany, you can apply if you have lived and worked abroad for more than ten years and intend to continue doing so long-term.",
+          "id": "176339083247031-3",
+          "criterion_type": "study_level",
+          "criterion_label": "Experienced researcher career window",
+          "requirement_text": "Experienced researcher applicants should have completed their doctorate within the last twelve years.",
           "is_mandatory": true,
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "168213997213762-3",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "German language certificate, if required",
+          "id": "176339083247031-4",
+          "criterion_type": "eligibility",
+          "criterion_label": "Experienced researcher profile",
+          "requirement_text": "Experienced researchers need an extensive publication record, including important papers in which they acted as thematic lead, and a leadership role commensurate with their career level.",
           "is_mandatory": true,
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "id": "168213997213762-4",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Start of fellowship no less than two and no more than twelve months after selection meeting (preceded by language course if required)",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-5",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "No, an English language certificate is not required.",
+          "id": "176339083247031-5",
+          "criterion_type": "other_information",
+          "criterion_label": "Research stay",
+          "requirement_text": "The fellowship supports a 6–24 month research stay in Germany for postdoctoral researchers. The experienced-researcher route publishes a 6–18 month duration.",
           "is_mandatory": false,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-6",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "You can apply if you can prove that your academic performance is equivalent to a Ph.D., e.g. by academic publications in internationally reviewed journals and for publishing houses.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-7",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Should this be the case, you may apply to the programme for experienced researchers, however, only until up to 16 years after you obtained your first university degree (Master's degree, Diploma, etc.).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-8",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "You may apply if you will complete your doctorate before the envisaged selection meeting.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-9",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "If selected, you must complete your doctorate before commencing the research fellowship.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-10",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "In case you have a clearly recognisable own research profile and are already working at the level of at least assistant professor, lecturer or head of an independent research group, and have publications in thematic leadership, you can apply for a fellowship for experienced researchers.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-11",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "In general, postdocs may apply up to four years, and experienced researchers up to twelve years after completing their doctorates.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-12",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Scholars in the humanities and social sciences: should have knowledge of German if it is necessary to carry out their research successfully.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-13",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "In this case, a German language certificate confirming proficiency must be submitted.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-14",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "Physicians: if the research involves work with patients, the candidate must have a good knowledge of German (language certificate required).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-15",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "No, a language certificate is not required.",
-          "is_mandatory": false,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-16",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "You are eligible to apply if you hold a research doctorate or a comparable academic degree.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-17",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Ineligibility",
-          "requirement_text": "In the 18-month period prior to the submission of the application, eligible applicants must not have stayed in Germany for more than a total of 90 accumulated days.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-18",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Ineligibility",
-          "requirement_text": "Individuals who in the last 18 months have earned their living with funding from German institutions or who have worked on a doctoral project at an institution in Germany for more than 90 days, are not eligible to apply, regardless of their place of residence.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-19",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Ineligibility",
-          "requirement_text": "German citizens and/or educational residents* (see following FAQ) are generally ineligible to apply if they have been in Germany within the last 18 months prior to receipt of their application or are already in Germany at the time of applying.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-20",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "If in doubt, please contact us before submitting your application so we can advise you ( info[at]avh.de ). * Educational residents are individuals who have completed their school education and a university degree, or a university degree and their doctorate in Germany.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-21",
-          "criterion_type": "ineligibility",
-          "criterion_label": "Ineligibility",
-          "requirement_text": "German citizens and/or educational residents* are generally ineligible to apply if they have been in Germany within the last 18 months prior to receipt of their application or are already in Germany at the time of applying.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-22",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "Please state which criterion applies to you ( info[at]avh.de ). * Educational residents are individuals who have completed their school education and a university degree, or a university degree and their doctorate in Germany.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-23",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Applicants must apply for a stay of at least six months, which can, however, be divided up into two blocks of three months.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-24",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Postdocs must submit expert reviews from their doctoral supervisor and one other academic, preferably from outside their own institute.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-25",
-          "criterion_type": "eligibility",
-          "criterion_label": "Eligibility",
-          "requirement_text": "Experienced researchers must submit expert reviews from important collaborative partners and/or academics from their own institute and further institutes, if possible, from abroad.",
-          "is_mandatory": true,
-          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
-        },
-        {
-          "id": "168213997213762-26",
-          "criterion_type": "study_level",
-          "criterion_label": "Academic qualification",
-          "requirement_text": "As soon as you complete your doctorate, we need at least official confirmation from your university.",
-          "is_mandatory": true,
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "We have received the maximum number of applications for the last call in November 2026. Therefore, unfortunately, no new applications can be created at present. The next call will open on March 15, 2027 . If you do not yet have an account with us, please wait until the next call for applications opens before registering.",
+          "field_name": "description",
+          "evidence_text": "The Humboldt Research Fellowship supports postdoctoral and experienced researchers from countries other than Germany to conduct a research stay in Germany.",
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         },
         {
-          "field_name": "description",
-          "evidence_text": "Research funding organisations are facing major challenges: available funding is declining worldwide, increasing use of AI is leading to a rise in applications, and pressure on both applicants and organisations is growing. Applications to the Foundation’s research fellowship programmes have increased significantly in recent years, leading the Foundation to introduce a call procedure designed to ensure that applications could again be reliably processed within the timeframes set out in our Selection Procedure .",
+          "field_name": "eligibility",
+          "evidence_text": "The programme is for postdoctoral and experienced researchers from all countries excluding Germany.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Postdoctoral applicants should have completed their doctorate within the last four years, or be completing it before the selection meeting and be able to provide a written summary of their findings.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Postdoctoral applicants must have publications in academic journals and by publishing houses that are reviewed according to international standards.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Experienced researcher applicants should have completed their doctorate within the last twelve years.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Experienced researchers need an extensive publication record, including important papers in which they acted as thematic lead, and a leadership role commensurate with their career level.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The fellowship supports a 6–24 month research stay in Germany for postdoctoral researchers. The experienced-researcher route publishes a 6–18 month duration.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Postdoctoral researchers: €3,000 per month plus additional benefits for 6–24 months. Experienced researchers: €3,600 per month plus additional benefits for 6–18 months.",
+          "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
+        },
+        {
+          "field_name": "application_schedule_text",
+          "evidence_text": "The next application call opens on 15 March 2027. This is an opening date, not a closing deadline. The Foundation expects to publish the updated application procedure and timeline in February 2027.",
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:47.316802+00:00"
+      "last_checked_at": "2027-01-01T15:21:34.989678+00:00"
     },
     {
       "id": 51469758546366,
@@ -2343,7 +2245,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:26.697859+00:00"
+      "last_checked_at": "2027-01-01T15:21:02.246994+00:00"
     },
     {
       "id": 72548574925371,
@@ -2454,7 +2356,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:26.570750+00:00"
+      "last_checked_at": "2027-01-01T15:21:02.018326+00:00"
     },
     {
       "id": 64942442280833,
@@ -2571,7 +2473,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:42.657510+00:00",
+      "last_checked_at": "2027-01-01T15:21:19.251447+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2645,7 +2547,7 @@
           "evidence_url": "https://www.med.uni-wuerzburg.de/en/international/studienaufenthalt-im-ausland/sprachliche-voraussetzungen-und-sprachliche-vorbereitung/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:37.082715+00:00"
+      "last_checked_at": "2027-01-01T15:21:19.536829+00:00"
     },
     {
       "id": 26587694336730,
@@ -2716,62 +2618,65 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:29.736839+00:00"
+      "last_checked_at": "2027-01-01T15:21:04.527121+00:00"
     },
     {
-      "id": 237826725430417,
-      "title": "Study scholarship",
+      "id": 52894102377069,
+      "title": "Doctoral scholarship - Rosa-Luxemburg-Stiftung",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": null,
       "application_url": null,
-      "deadline_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
+      "deadline_text": null,
       "deadline_date": null,
       "status": "unverified",
       "application_status": "unknown",
       "applicant_category": "unknown",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
-      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+      "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship",
       "criteria": [
         {
-          "id": "237826725430417-0",
-          "criterion_type": "language_requirements",
-          "criterion_label": "Language requirements",
-          "requirement_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ).",
-          "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
-          "id": "237826725430417-1",
+          "id": "52894102377069-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
-          "requirement_text": "Only foreign nationals can apply for the scholarship for international students.",
+          "requirement_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         },
         {
-          "id": "237826725430417-2",
-          "criterion_type": "nationality",
-          "criterion_label": "Nationality and residence",
-          "requirement_text": "You are also eligible to apply if you are an EU national.",
+          "id": "52894102377069-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "Eligibility",
+          "requirement_text": "Foreign doctoral students who are admitted to a doctoral program at a state or state-recognized university in Germany are also eligible to apply.",
           "is_mandatory": true,
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-2",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "Only foreign nationals who have been admitted to a German university for their doctorate or who are in Germany for a research stay as part of their doctorate are eligible to apply for the scholarship for doctoral candidates from abroad.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
+        },
+        {
+          "id": "52894102377069-3",
+          "criterion_type": "language_requirements",
+          "criterion_label": "Language requirements",
+          "requirement_text": "For a doctorate at a German university (doctoral admission in Germany required), the maximum funding period is three years.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "If you are already beginning your second semester of a Master's program by the application deadline of October 1st, you are welcome to apply to us if the Master's program is a four-semester program. You would then receive funding for the third and fourth semesters if you receive a scholarship.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
-        },
-        {
           "field_name": "description",
-          "evidence_text": "You can apply for the study scholarship for domestic students if you belong to the group of people eligible for BAföG (German Federal Training Assistance Act) Section 8 (see www.gesetze-im-internet.de/baf_g/__8.html ). You must be eligible for BAföG.",
-          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship"
+          "evidence_text": "Doctoral candidates from Germany and abroad in all disciplines (except medical disciplines) are eligible to apply for a doctoral scholarship. There are various scholarship programs for doctoral students, each with different requirements. You can only apply for one of them! We expect all applicants to demonstrate a strong commitment to the Rosa Luxemburg Foundation and to have an outstanding academic record.",
+          "evidence_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/doctoral-scholarship"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:36.125767+00:00"
+      "last_checked_at": "2027-01-01T15:21:38.177956+00:00"
     },
     {
       "id": 220001241031910,
@@ -2877,7 +2782,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/promotionsstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:30.070412+00:00"
+      "last_checked_at": "2027-01-01T15:21:03.553371+00:00"
     },
     {
       "id": 255622511252811,
@@ -2999,7 +2904,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:29.107215+00:00"
+      "last_checked_at": "2027-01-01T15:21:08.495747+00:00"
     },
     {
       "id": 2528515824260,
@@ -3082,7 +2987,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:29.444362+00:00"
+      "last_checked_at": "2027-01-01T15:21:06.125426+00:00"
     },
     {
       "id": 185640604294664,
@@ -3186,7 +3091,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:28.644442+00:00",
+      "last_checked_at": "2027-01-01T15:21:06.523836+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3334,7 +3239,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:35.743732+00:00"
+      "last_checked_at": "2027-01-01T15:21:11.096380+00:00"
     },
     {
       "id": 249843355986752,
@@ -3493,46 +3398,121 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:33.857826+00:00"
+      "last_checked_at": "2027-01-01T15:21:16.770771+00:00"
     },
     {
-      "id": 165630787850636,
+      "id": 16794131204062,
       "title": "SCIENTIA Scholarship Programme",
       "provider_name": "University of Würzburg – Romana Schott Scholarship",
       "country": "Germany",
       "study_destination": "Germany",
-      "funding_summary": null,
+      "funding_summary": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
       "application_url": null,
-      "deadline_text": "in autumn until 30 September",
-      "deadline_date": null,
+      "deadline_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
+      "deadline_date": "2027-03-31",
       "status": "unverified",
-      "application_status": "unknown",
-      "applicant_category": "unknown",
+      "application_status": "upcoming",
+      "applicant_category": "professional",
       "source_name": "University of Würzburg – Romana Schott Scholarship",
       "source_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/",
       "criteria": [
         {
-          "id": "165630787850636-0",
-          "criterion_type": "work_experience",
-          "criterion_label": "Work experience",
-          "requirement_text": "All doctoral junior researchers who can prove a close connection to JMU from the time of application until the end of the funding period (e.g. work/lab space) as well as doctoral researchers in difficult situations are eligible to apply.",
+          "id": "16794131204062-0",
+          "criterion_type": "other_information",
+          "criterion_label": "Programme purpose and applicant group",
+          "requirement_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "16794131204062-1",
+          "criterion_type": "eligibility",
+          "criterion_label": "JMU connection for doctoral researchers",
+          "requirement_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
           "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "16794131204062-2",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Mandatory information session",
+          "requirement_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "16794131204062-3",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Additional consultation for doctoral applicants",
+          "requirement_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
+          "is_mandatory": false,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "16794131204062-4",
+          "criterion_type": "other_information",
+          "criterion_label": "Funding duration and amount",
+          "requirement_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
+          "is_mandatory": true,
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "id": "16794131204062-5",
+          "criterion_type": "application_requirements",
+          "criterion_label": "Recurring application deadlines",
+          "requirement_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
+          "is_mandatory": false,
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
       "evidence": [
         {
-          "field_name": "deadline_text",
-          "evidence_text": "in autumn until 30 September",
+          "field_name": "description",
+          "evidence_text": "SCIENTIA supports junior female scientists at the University of Würzburg during transitional phases between career steps, including the completion of postdoctoral projects and preparation for further research funding.",
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         },
         {
-          "field_name": "description",
-          "evidence_text": "Excellent junior female scientists at JMU can apply for the SCIENTIA scholarship programme: It supports women in a transitional phase between two career steps, to initiate third-party funding, to be able to complete a post-doctoral project, etc.",
+          "field_name": "eligibility",
+          "evidence_text": "The provider describes SCIENTIA as supporting junior female scientists at JMU in transitional career phases. Scholar Path does not collect gender or other sensitive personal information in applicant profiles; applicants should review the provider's published criteria privately.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Doctoral junior researchers must demonstrate a close connection to the University of Würzburg from application through the end of the funding period, for example access to work or laboratory space. The page also identifies doctoral researchers in difficult situations as eligible to apply.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Before applying, applicants must attend one in-person general information session. The current published options are 3 February 2027 at 11:00 a.m. in German or 15 February 2027 at 9:00 a.m. in English. Applicants must register by email at jmu-gleichstellungsfoerderung@uni-wuerzburg.de.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "Applicants for a doctoral degree scholarship must also complete a personal consultation with the appropriate staff member from the Office of the University Women's Representative after the mandatory information session.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "funding_summary",
+          "evidence_text": "Usually up to 12 months. The amount depends on qualification level and personal circumstances; the current programme page does not publish a fixed amount.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The scholarship period is usually a maximum of 12 months. The amount depends on the qualification level and personal situation; no single fixed amount is published on the current programme page.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "deadline_text",
+          "evidence_text": "Spring call: application deadline 31 March 2027. Autumn call: application deadline 30 September each year.",
+          "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        },
+        {
+          "field_name": "eligibility",
+          "evidence_text": "The provider publishes two calls each year: spring by 31 March and autumn until 30 September. The current page also publishes the February 2027 mandatory information sessions for the spring call.",
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:51.633325+00:00"
+      "last_checked_at": "2027-01-01T15:21:47.288715+00:00"
     },
     {
       "id": 188255353631479,
@@ -3722,7 +3702,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:34.060632+00:00"
+      "last_checked_at": "2027-01-01T15:21:16.373433+00:00"
     },
     {
       "id": 110106798298312,
@@ -3793,7 +3773,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:32.655452+00:00"
+      "last_checked_at": "2027-01-01T15:21:14.062683+00:00"
     },
     {
       "id": 156641729266737,
@@ -3845,7 +3825,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T15:07:35.861123+00:00"
+      "last_checked_at": "2027-01-01T15:21:15.304324+00:00"
     }
   ]
 }
