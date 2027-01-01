@@ -93,8 +93,8 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
             applicant_category="student",
         )
         schedule_text = (
-            "The official application portal is open from 1 to 30 April and "
-            "from 1 to 31 October each year."
+            "The official application portal is open from 1 - 30 April and "
+            "from 1 - 31 October each year."
         )
         source = {
             "name": "Friedrich Naumann Foundation – Scholarships",

@@ -1533,8 +1533,12 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             "upcoming",
         )
         self.assertEqual(
-            _classify_application_status(fnf, None, today=date(2027, 11, 1)),
+            _classify_application_status(fnf, None, today=date(2027, 10, 15)),
             "open",
+        )
+        self.assertEqual(
+            _classify_application_status(fnf, None, today=date(2027, 11, 1)),
+            "upcoming",
         )
 
     def test_recurring_window_requires_explicit_recurrence_language(self) -> None:
