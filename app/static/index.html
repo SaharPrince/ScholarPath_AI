@@ -1595,7 +1595,13 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){e.preventDefault();closeDetail();return;}
  if(e.key!=="Tab")return;
  const focusable=Array.from($("overlay").querySelectorAll('a[href],button:not([disabled]),summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
-  .filter(el=>el.getClientRects().length>0);
+  .filter(el=>{
+   if(!el.getClientRects().length)return false;
+   const closedDetails=el.closest("details:not([open])");
+   if(!closedDetails)return true;
+   const isVisibleSummary=el.tagName==="SUMMARY"&&el.parentElement===closedDetails;
+   return isVisibleSummary&&!closedDetails.parentElement?.closest("details:not([open])");
+  });
  if(!focusable.length){e.preventDefault();$("close").focus();return;}
  const first=focusable[0],last=focusable[focusable.length-1];
  const activeIndex=focusable.indexOf(document.activeElement);
