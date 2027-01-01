@@ -621,10 +621,22 @@ def _sanitize_and_deduplicate_live_records(
 ) -> tuple[list[dict], list[dict]]:
     """Quarantine records with broken source/country/provenance and flag provider-copy conflicts."""
     configured_sources = sources if sources is not None else GERMANY_SOURCES
-    source_by_name = {
-        " ".join(str(source.get("name") or "").split()).casefold(): source
-        for source in configured_sources
-    }
+    source_by_name: dict[str, dict] = {}
+    ambiguous_source_names: set[str] = set()
+    for configured_source in configured_sources:
+        source_names = [
+            configured_source.get("name"),
+            *(configured_source.get("programme_source_names") or {}).values(),
+        ]
+        for configured_name in source_names:
+            normalized_name = " ".join(str(configured_name or "").split()).casefold()
+            if not normalized_name:
+                continue
+            existing = source_by_name.get(normalized_name)
+            if existing is not None and existing is not configured_source:
+                ambiguous_source_names.add(normalized_name)
+            else:
+                source_by_name[normalized_name] = configured_source
     accepted: list[dict] = []
     quarantined: list[dict] = []
 
@@ -633,7 +645,10 @@ def _sanitize_and_deduplicate_live_records(
         record["criteria"] = [dict(item) for item in (original.get("criteria") or ())]
         record["evidence"] = [dict(item) for item in (original.get("evidence") or ())]
         source_name = " ".join(str(record.get("source_name") or "").split()).casefold()
-        source = source_by_name.get(source_name)
+        source = (
+            None if source_name in ambiguous_source_names
+            else source_by_name.get(source_name)
+        )
         issues: list[str] = []
         if source is None:
             issues.append("unknown_configured_source")
@@ -658,8 +673,11 @@ def _sanitize_and_deduplicate_live_records(
                     issues.append("evidence_outside_configured_origin")
                     break
 
+            curated_programme_provider = (
+                source.get("programme_provider_names", {}).get(record.get("source_url"))
+            )
             expected_provider = " ".join(
-                str(source.get("provider_name") or source.get("name") or "").split()
+                str(curated_programme_provider or source.get("provider_name") or source.get("name") or "").split()
             ).casefold()
             actual_provider = " ".join(str(record.get("provider_name") or "").split()).casefold()
             curated_provider = source.get("source_type") in {"official_programme", "government", "university"}

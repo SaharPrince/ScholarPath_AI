@@ -5184,6 +5184,10 @@ DAAD_REDIRECT_HOSTS = frozenset({
     "daad.pk",
     "www.daad.pk",
 })
+GOETTINGEN_REDIRECT_HOSTS = frozenset({
+    "uni-goettingen.de",
+    "www.uni-goettingen.de",
+})
 
 
 def _is_permitted_official_origin(
@@ -5195,11 +5199,16 @@ def _is_permitted_official_origin(
         return False
     if allowed_origin == candidate_origin:
         return True
-    return (
+    same_https_port = allowed_origin[1] == candidate_origin[1] == 443
+    daad_alias = (
         allowed_origin[0] in DAAD_REDIRECT_HOSTS
         and candidate_origin[0] in DAAD_REDIRECT_HOSTS
-        and allowed_origin[1] == candidate_origin[1] == 443
     )
+    goettingen_alias = (
+        allowed_origin[0] in GOETTINGEN_REDIRECT_HOSTS
+        and candidate_origin[0] in GOETTINGEN_REDIRECT_HOSTS
+    )
+    return same_https_port and (daad_alias or goettingen_alias)
 
 
 async def _fetch_page(

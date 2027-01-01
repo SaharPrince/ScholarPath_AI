@@ -57,6 +57,8 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
     def test_curated_funding_summary_replaces_conflicted_scraped_evidence(self):
         page = ExtractedPage(
             title="University of Kiel – Deutschlandstipendium",
+            description="Germany Scholarship at Kiel University.",
+            provider_name="University of Kiel",
             fields={"funding_summary": "€300 monthly, half from an incorrectly named foreign ministry."},
             evidence=[("funding_summary", "€300 monthly, half from an incorrectly named foreign ministry.")],
             evidence_sources={
@@ -450,6 +452,62 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertEqual(accepted, [])
         self.assertEqual(len(quarantined), 1)
         self.assertIn("evidence_outside_configured_origin", quarantined[0]["issues"])
+
+    def test_curated_programme_source_alias_is_recognized_with_its_provider(self):
+        from app.live_discovery import _sanitize_and_deduplicate_live_records
+
+        programme_url = (
+            "https://www.uni-wuerzburg.de/en/equity/wro/"
+            "scholarships-and-funding-opportunities/scientia-scholarship-programme/"
+        )
+        source = {
+            "name": "University of Würzburg – Romana Schott Scholarship",
+            "official_url": (
+                "https://www.uni-wuerzburg.de/en/equity/wro/"
+                "scholarships-and-funding-opportunities/romana-schott-scholarships/"
+            ),
+            "programme_source_names": {
+                programme_url: "University of Würzburg – SCIENTIA Scholarship Programme",
+            },
+            "programme_provider_names": {programme_url: "University of Würzburg"},
+            "source_type": "official_programme",
+            "country": "Germany",
+        }
+        record = {
+            "title": "SCIENTIA Scholarship Programme",
+            "provider_name": "University of Würzburg",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "applicant_category": "professional",
+            "source_name": "University of Würzburg – SCIENTIA Scholarship Programme",
+            "source_url": programme_url,
+            "criteria": [{
+                "criterion_type": "eligibility",
+                "criterion_label": "Research status",
+                "requirement_text": "The programme supports junior female scientists.",
+                "is_mandatory": True,
+                "evidence_url": programme_url,
+            }],
+            "evidence": [],
+        }
+
+        accepted, quarantined = _sanitize_and_deduplicate_live_records([record], [source])
+
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(quarantined, [])
+        self.assertEqual(accepted[0]["provider_name"], "University of Würzburg")
+
+    def test_goettingen_www_and_non_www_origins_are_explicitly_equivalent(self):
+        from app.extraction import _is_permitted_official_origin, _safe_official_origin
+
+        allowed = _safe_official_origin("https://uni-goettingen.de/en/218535.html")
+        www_alias = _safe_official_origin(
+            "https://www.uni-goettingen.de/de/document/guidelines.pdf"
+        )
+        unrelated = _safe_official_origin("https://goettingen-mirror.example/document.pdf")
+
+        self.assertTrue(_is_permitted_official_origin(allowed, www_alias))
+        self.assertFalse(_is_permitted_official_origin(allowed, unrelated))
 
     def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
         from app.live_discovery import _deduplicate_live_records
