@@ -881,6 +881,63 @@ class SourcePagePromotionTests(unittest.TestCase):
         )
 
 
+    def test_fetch_retries_a_transient_timeout_once(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from app.live_discovery import _fetch_discovery_page
+
+        attempts = 0
+
+        async def handler(request):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise httpx.ReadTimeout("temporary timeout", request=request)
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/html; charset=utf-8"},
+                content=b"<html><body>Recovered provider page</body></html>",
+                request=request,
+            )
+
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with patch("app.live_discovery.RETRY_DELAY_SECONDS", 0):
+                    return await _fetch_discovery_page(
+                        client, "https://provider.example/scholarships"
+                    )
+
+        html, failure = asyncio.run(run())
+        self.assertIsNone(failure)
+        self.assertIn("Recovered provider page", html)
+        self.assertEqual(attempts, 2)
+
+    def test_fetch_stops_after_the_bounded_timeout_retry_budget(self):
+        import asyncio
+        import httpx
+        from unittest.mock import patch
+        from app.live_discovery import _fetch_discovery_page, MAX_FETCH_ATTEMPTS
+
+        attempts = 0
+
+        async def handler(request):
+            nonlocal attempts
+            attempts += 1
+            raise httpx.ReadTimeout("persistent timeout", request=request)
+
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                with patch("app.live_discovery.RETRY_DELAY_SECONDS", 0):
+                    return await _fetch_discovery_page(
+                        client, "https://provider.example/scholarships"
+                    )
+
+        html, failure = asyncio.run(run())
+        self.assertIsNone(html)
+        self.assertIsNotNone(failure)
+        self.assertEqual(attempts, MAX_FETCH_ATTEMPTS)
+
     def test_live_scan_limits_global_and_per_provider_concurrency(self):
         from unittest.mock import AsyncMock, patch
         import asyncio

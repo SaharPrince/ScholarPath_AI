@@ -231,6 +231,10 @@ async def _fetch_discovery_page(
                     decoded = body.decode("utf-8", errors="replace")
                 return decoded, None
         except httpx.TimeoutException:
+            if attempts + 1 < MAX_FETCH_ATTEMPTS:
+                attempts += 1
+                await asyncio.sleep(RETRY_DELAY_SECONDS)
+                continue
             return None, _page_failure(url, "request_timeout", "Request timed out.")
         except httpx.HTTPError as exc:
             if attempts + 1 < MAX_FETCH_ATTEMPTS and isinstance(exc, httpx.TransportError):
