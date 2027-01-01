@@ -27,6 +27,7 @@ from app.live_discovery import (  # noqa: E402
     clear_last_discovery_report,
     discover_live_scholarships,
     get_last_discovery_report,
+    GERMANY_SOURCES,
 )
 
 
@@ -84,13 +85,35 @@ def _rejection_reason(records: list[dict], report: dict, output: Path) -> str | 
             previous_report.get("status") == "complete"
             or previous_report.get("partial") is False
         )
+        configured_source_names = set()
+        for configured_source in GERMANY_SOURCES:
+            configured_names = [
+                configured_source.get("name"),
+                *(configured_source.get("programme_source_names") or {}).values(),
+            ]
+            configured_source_names.update(
+                " ".join(str(name or "").split()).casefold()
+                for name in configured_names
+                if str(name or "").strip()
+            )
+        intentionally_removed_records = sum(
+            1
+            for previous_record in previous_records
+            if (
+                " ".join(str(previous_record.get("source_name") or "").split()).casefold()
+                and " ".join(str(previous_record.get("source_name") or "").split()).casefold()
+                not in configured_source_names
+            )
+        )
+        expected_previous_records = len(previous_records) - intentionally_removed_records
         if previous_is_complete and (
-            coverage < 0.95 or len(records) < len(previous_records)
+            coverage < 0.95 or len(records) < expected_previous_records
         ):
             return (
                 "Refusing to replace a complete snapshot of "
-                f"{len(previous_records)} records with a partial scan of "
-                f"{len(records)} records at {coverage:.1%} page coverage."
+                f"{len(previous_records)} records (including "
+                f"{intentionally_removed_records} records from removed source entries) "
+                f"with a partial scan of {len(records)} records at {coverage:.1%} page coverage."
             )
         if not previous_is_complete and (
             coverage < previous_coverage and len(records) <= len(previous_records)
