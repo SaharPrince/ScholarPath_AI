@@ -1686,10 +1686,6 @@ def _classify_application_status(
     if recurring_status:
         return recurring_status
 
-    # Without a newer published window, an explicit provider closure remains
-    # authoritative; expired closing dates are checked below as well.
-    if normalized == "closed" or CLOSED_PATTERN.search(body_text):
-        return "closed"
     if deadline_date:
         try:
             deadline_value = datetime.strptime(deadline_date, "%Y-%m-%d").date()
@@ -1703,15 +1699,9 @@ def _classify_application_status(
             # An unreadable date must not be used to infer either open or closed.
             pass
 
-    # A generic rolling/annual statement must not revive an explicitly expired
-    # application cycle on a page that still contains a stale deadline.
-    if ROLLING_PATTERN.search(body_text):
-        return "open"
-
-    # An explicit dated application window takes precedence over generic open
-    # wording. For example, "Applications are open from 1 May 2027" is still
-    # upcoming before that start date. A bare future closing date without a
-    # published start date remains unknown.
+    # An explicit dated application window takes precedence over a stale
+    # closed flag and generic open wording. This lets the current next round
+    # replace yesterday's closure label while retaining deadline-day access.
     window_start = _application_window_start_date(body_text, today=today)
     if window_start and deadline_date:
         try:
@@ -1724,6 +1714,16 @@ def _classify_application_status(
                 return "upcoming"
             if start_value <= today <= end_value:
                 return "open"
+
+    # Without a newer published window, an explicit provider closure remains
+    # authoritative; expired closing dates are checked above.
+    if normalized == "closed" or CLOSED_PATTERN.search(body_text):
+        return "closed"
+
+    # A generic rolling/annual statement must not revive an explicitly expired
+    # application cycle on a page that still contains a stale deadline.
+    if ROLLING_PATTERN.search(body_text):
+        return "open"
 
     explicit_statuses = {
         "open": "open",
