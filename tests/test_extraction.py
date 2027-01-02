@@ -1098,7 +1098,11 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
           <p>Funding: The scholarship provides a monthly training-cost allowance.</p>
         </main></body></html>
         """
-        page = parse_scholarship_page(html, "https://www.rosalux.de/berufliche-bildung")
+        page = parse_scholarship_page(
+            html,
+            "https://www.rosalux.de/berufliche-bildung",
+            "Lux Like Ausbildung – Apprenticeship Scholarship",
+        )
         self.assertIsNotNone(page)
         assert page is not None
         self.assertEqual(
