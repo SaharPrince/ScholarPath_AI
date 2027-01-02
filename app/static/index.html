@@ -1301,6 +1301,8 @@ function readStoredTheme(){
 }
 function applyTheme(theme){
  document.documentElement.dataset.theme=theme;
+ document.documentElement.style.setProperty("--hero-cta-bg",theme==="dark"?"#168653":"#176b50");
+ document.documentElement.style.setProperty("--hero-cta-hover",theme==="dark"?"#1a9b60":"#10583f");
  const toggle=$("themeToggle"),label=$("themeToggleLabel");
  if(toggle){
   toggle.setAttribute("aria-pressed",String(theme==="dark"));
