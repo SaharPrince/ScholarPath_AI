@@ -1199,6 +1199,34 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 @media(max-width:600px){.tracker-fields{grid-template-columns:1fr}.tracker-field:first-child,.tracker-due,.tracker-privacy{grid-column:1}.match-save{margin:7px 0 0}}
 
 
+
+/* Provider-backed application preparation; progress and labels remain browser-local. */
+.application-readiness{margin-top:13px;border:1px solid #cfe3d6;border-radius:12px;background:var(--white);overflow:hidden}
+.application-readiness>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;list-style:none;color:var(--ink);font-size:11px;font-weight:850}
+.application-readiness>summary::-webkit-details-marker{display:none}
+.application-readiness>summary:after{content:"＋";color:var(--green);font-size:14px;margin-left:auto}
+.application-readiness[open]>summary:after{content:"−"}
+.readiness-progress{flex:0 0 auto;border:1px solid #cfe8d8;border-radius:30px;background:var(--green2);color:var(--green);padding:4px 8px;font-size:10px;font-weight:850}
+.readiness-body{padding:0 12px 12px}
+.readiness-intro,.readiness-empty,.readiness-privacy{margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.55}
+.readiness-items{display:grid;gap:8px}
+.readiness-item{display:grid;grid-template-columns:minmax(0,1fr) 126px;align-items:start;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.readiness-item strong{display:block;color:var(--ink);font-size:11px;line-height:1.4}
+.readiness-item p{margin:4px 0;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.readiness-item a,.readiness-links a{font-size:10px;font-weight:800}
+.readiness-status{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:9px;font-weight:800}
+.readiness-status select{width:100%;min-height:34px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:10px}
+.readiness-status select:focus{outline:3px solid rgba(89,166,119,.25);border-color:#78ad8a}
+.readiness-links{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.readiness-privacy{margin:8px 0 0}
+:root[data-theme="dark"] .application-readiness{background:#111b17;border-color:#345c43}
+:root[data-theme="dark"] .application-readiness>summary{color:#e8f1eb}
+:root[data-theme="dark"] .readiness-progress{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
+:root[data-theme="dark"] .readiness-item{background:#17241d;border-color:#2b3b32}
+:root[data-theme="dark"] .readiness-item strong{color:#e8f1eb}
+:root[data-theme="dark"] .readiness-status select{background:#19251f;border-color:#2b3b32;color:#e8f1eb}
+@media(max-width:600px){.readiness-item{grid-template-columns:1fr}.readiness-status{max-width:180px}}
+
 /* Source-change feed: preserve the established green, mint and gold design system. */
 .change-panel{margin:18px 0 30px;padding:23px 24px;border:1px solid var(--line);border-radius:19px;background:var(--white);box-shadow:var(--shadow)}
 .change-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:15px}
@@ -2089,6 +2117,84 @@ function scholarshipSavedKey(x){
  const source=safeExternalUrl(x?.source_url);if(!source)return "";
  try{const url=new URL(source);url.hash="";for(const key of [...url.searchParams.keys()])if(/^utm_/i.test(key)||["fbclid","gclid"].includes(key.toLowerCase()))url.searchParams.delete(key);url.searchParams.sort();const norm=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");return url.origin.toLowerCase()+url.pathname.replace(/\/+$/,"")+url.search+"|"+norm(x.provider_name)+"|"+norm(x.title);}catch{return "";}
 }
+
+const READINESS_STATUSES=Object.freeze({not_started:"Not started",in_progress:"In progress",ready:"Ready"});
+const MAX_READINESS_ITEMS=20;
+function extractApplicationReadinessItems(scholarship){
+ const items=[],seen=new Set();
+ const add=(id,label,details,evidenceUrl)=>{
+  const cleanLabel=String(label||"").trim().slice(0,140);
+  const cleanDetails=String(details||"").trim().slice(0,700);
+  const safeEvidence=safeExternalUrl(evidenceUrl)||safeExternalUrl(scholarship?.source_url);
+  if(!cleanLabel||(!cleanDetails&&!safeEvidence))return;
+  const signature=(cleanLabel+"|"+cleanDetails).normalize("NFKC").toLowerCase().replace(/\s+/g," ");
+  if(seen.has(signature)||items.length>=MAX_READINESS_ITEMS)return;
+  seen.add(signature);
+  items.push({id:String(id||"readiness-"+items.length).slice(0,140),label:cleanLabel,details:cleanDetails,evidenceUrl:safeEvidence,status:"not_started"});
+ };
+ const documentEvidence=(Array.isArray(scholarship?.evidence)?scholarship.evidence:[])
+  .filter(entry=>entry&&entry.field_name==="required_documents"&&typeof entry.evidence_text==="string"&&entry.evidence_text.trim());
+ if(documentEvidence.length){
+  documentEvidence.forEach((entry,evidenceIndex)=>{
+   const lines=entry.evidence_text.split(/\r?\n+/).map(line=>line.trim()).filter(Boolean);
+   (lines.length?lines:[entry.evidence_text.trim()]).forEach((line,lineIndex)=>{
+    const colon=line.indexOf(":");
+    const hasHeading=colon>1&&colon<=100;
+    const label=hasHeading?line.slice(0,colon).trim():line.length<=120?line:"Provider-published document requirement";
+    const details=hasHeading?line.slice(colon+1).trim():line;
+    add("provider-doc-"+evidenceIndex+"-"+lineIndex,label,details,entry.evidence_url);
+   });
+  });
+ }else{
+  const criteria=Array.isArray(scholarship?.criteria)?scholarship.criteria:[];
+  criteria.forEach((criterion,index)=>{
+   if(!criterion||typeof criterion!=="object")return;
+   const label=String(criterion.criterion_label||criterion.criterion_type||"Published application requirement");
+   const wording=String(criterion.requirement_text||"").trim();
+   if(!wording)return;
+   const explicitDocumentLabel=/required documents|application documents|academic records|achievements and engagement evidence|document language|foreign-language documents|academic ranking evidence|nomination and application documents|enrollment certificate/i.test(label);
+   const hasDocument= /\b(certificate|transcript|letter|proof|document|records|form|proposal|reference|translation|declaration|cover sheet|grade overview|grade conversion|supporting evidence)\b/i.test(wording);
+   const hasInstruction= /\b(must|should|need to|needs to|required|provide|submit|upload|attach|include|presenting|presented|completed)\b/i.test(wording);
+   if(!explicitDocumentLabel&&!(hasDocument&&hasInstruction))return;
+   const taskLabel=/^required documents$/i.test(label)&&wording.length<=140?wording:label;
+   add("criterion-"+String(criterion.id||index),taskLabel,wording,criterion.evidence_url);
+  });
+ }
+ return items;
+}
+function sanitizeReadinessItems(value){
+ if(!Array.isArray(value))return null;
+ const seen=new Set(),items=[];
+ for(const item of value.slice(0,MAX_READINESS_ITEMS)){
+  if(!item||typeof item!=="object")continue;
+  const id=String(item.id||"").trim().slice(0,140),label=String(item.label||"").trim().slice(0,140);
+  if(!id||!label||seen.has(id))continue;
+  seen.add(id);
+  items.push({
+   id,label,details:String(item.details||"").slice(0,700),
+   evidenceUrl:safeExternalUrl(item.evidenceUrl),
+   status:Object.prototype.hasOwnProperty.call(READINESS_STATUSES,item.status)?item.status:"not_started"
+  });
+ }
+ return items;
+}
+function reconcileReadinessItems(savedItem,scholarship){
+ if(!savedItem||!scholarship)return;
+ const fresh=extractApplicationReadinessItems(scholarship);
+ if(!fresh.length)return;
+ const previous=Array.isArray(savedItem.readinessItems)?savedItem.readinessItems:[];
+ const byId=new Map(previous.map(item=>[item.id,item]));
+ const merged=fresh.map(item=>{
+  const old=byId.get(item.id);
+  const unchanged=old&&old.label===item.label&&old.details===item.details&&old.evidenceUrl===item.evidenceUrl;
+  return{...item,status:unchanged&&Object.prototype.hasOwnProperty.call(READINESS_STATUSES,old.status)?old.status:"not_started"};
+ });
+ if(JSON.stringify(previous)!==JSON.stringify(merged)){
+  savedItem.readinessItems=merged;
+  persistSavedScholarships();
+ }
+}
+
 function readSavedScholarships(){
  try{
   const parsed=JSON.parse(localStorage.getItem(SAVED_SCHOLARSHIPS_KEY)||"[]");if(!Array.isArray(parsed))return [];
@@ -2107,7 +2213,8 @@ function readSavedScholarships(){
     verificationStatus:String(item.verificationStatus||"unverified").slice(0,40),savedAt:String(item.savedAt||"").slice(0,40),
     applicationStage:Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,item.applicationStage)?item.applicationStage:"saved",
     nextAction:String(item.nextAction||"").slice(0,160),
-    nextActionDate:validTrackerDate(item.nextActionDate)?item.nextActionDate:""
+    nextActionDate:validTrackerDate(item.nextActionDate)?item.nextActionDate:"",
+    readinessItems:sanitizeReadinessItems(item.readinessItems)
    });
   }
   return items;
@@ -2119,7 +2226,7 @@ function persistSavedScholarships(){try{localStorage.setItem(SAVED_SCHOLARSHIPS_
 function setSavedNotice(message){savedNoticeMessage=String(message||"");}
 function createSavedScholarshipRecord(x){
  const key=scholarshipSavedKey(x),sourceUrl=safeExternalUrl(x?.source_url);if(!key||!sourceUrl)return null;
- return{key,title:displayScholarshipTitle(x.title,x.provider_name),provider:displayProviderName(x.provider_name),location:String(x.study_destination||x.country||"Germany"),deadline:englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"),funding:shortText(x.funding_summary),sourceUrl,applicationUrl:safeExternalUrl(x.application_url),applicationStatus:String(x.application_status||"unknown"),verificationStatus:String(x.status||x.verification_status||"unverified"),savedAt:new Date().toISOString(),applicationStage:"saved",nextAction:"",nextActionDate:""};
+ return{key,title:displayScholarshipTitle(x.title,x.provider_name),provider:displayProviderName(x.provider_name),location:String(x.study_destination||x.country||"Germany"),deadline:englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"),funding:shortText(x.funding_summary),sourceUrl,applicationUrl:safeExternalUrl(x.application_url),applicationStatus:String(x.application_status||"unknown"),verificationStatus:String(x.status||x.verification_status||"unverified"),savedAt:new Date().toISOString(),applicationStage:"saved",nextAction:"",nextActionDate:"",readinessItems:extractApplicationReadinessItems(x)};
 }
 function isScholarshipSaved(x){const key=scholarshipSavedKey(x);return Boolean(key&&savedScholarships.some(item=>item.key===key));}
 function normalizedSavedIdentity(value){return String(value||"").normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ");}
@@ -2177,6 +2284,39 @@ function updateSavedTracker(key,field,value){
  const notice=$("savedNotice");if(notice)notice.textContent=savedNoticeMessage;
  syncMatchSaveButtons();
 }
+
+function updateReadinessItem(key,itemId,status){
+ if(!Object.prototype.hasOwnProperty.call(READINESS_STATUSES,status))return;
+ const saved=savedScholarships.find(entry=>entry.key===key);
+ if(!saved||!Array.isArray(saved.readinessItems))return;
+ const task=saved.readinessItems.find(entry=>entry.id===itemId);
+ if(!task)return;
+ task.status=status;
+ const ok=persistSavedScholarships();
+ setSavedNotice(ok?"Application checklist saved in this browser.":"Checklist updated for this session only; browser storage is unavailable.");
+ document.querySelectorAll("#cards details.application-readiness").forEach(details=>{
+  if(details.dataset.readinessKey!==key)return;
+  const progress=details.querySelector("[data-readiness-progress]");
+  const ready=saved.readinessItems.filter(entry=>entry.status==="ready").length;
+  if(progress)progress.textContent=ready+" / "+saved.readinessItems.length+" ready";
+ });
+ const notice=$("savedNotice");if(notice)notice.textContent=savedNoticeMessage;
+}
+function renderApplicationReadinessChecklist(item,scholarship){
+ if(!item)return "";
+ if(scholarship)reconcileReadinessItems(item,scholarship);
+ const tasks=Array.isArray(item.readinessItems)?item.readinessItems:[];
+ const ready=tasks.filter(task=>task.status==="ready").length;
+ const progress=tasks.length?ready+" / "+tasks.length+" ready":"No explicit list";
+ const body=tasks.length
+  ?'<p class="readiness-intro">Items below were extracted from provider-published application instructions. Read each condition carefully; a conditional document may apply only to some applicants.</p><div class="readiness-items">'+tasks.map(task=>{
+    const options=Object.entries(READINESS_STATUSES).map(([value,label])=>'<option value="'+value+'"'+(task.status===value?" selected":"")+'>'+esc(label)+'</option>').join("");
+    return '<article class="readiness-item"><div><strong>'+esc(task.label)+'</strong>'+(task.details&&task.details!==task.label?'<p>'+esc(task.details)+'</p>':"")+(externalLink(task.evidenceUrl||item.sourceUrl,"Official evidence ↗")||"")+'</div><label class="readiness-status"><span>My progress</span><select data-readiness-field="status" data-readiness-key="'+esc(item.key)+'" data-readiness-item="'+esc(task.id)+'" aria-label="Progress for '+esc(task.label)+'">'+options+'</select></label></article>';
+   }).join("")+'</div>'
+  :'<p class="readiness-empty">'+(item.readinessItems===null?"No document list was captured when this scholarship was saved.":"No specific document list was extracted from the available source snapshot. This does not mean the provider requires no documents.")+' Review the current official application instructions before applying.</p>';
+ return '<details class="application-readiness" data-readiness-key="'+esc(item.key)+'"><summary><span>Application readiness checklist</span><span class="readiness-progress" data-readiness-progress>'+esc(progress)+'</span></summary><div class="readiness-body">'+body+'<div class="readiness-links">'+(externalLink(item.applicationUrl,"Open application portal ↗")||"")+(externalLink(item.sourceUrl,"Review official instructions ↗")||"")+'</div><p class="readiness-privacy">Only checklist text and your progress are saved in this browser. ScholarPath does not collect or upload your documents. This checklist is a planning aid, not a provider confirmation; verify the current round and any conditional requirements on the linked source.</p></div></details>';
+}
+
 function renderApplicationTracker(item){
  if(!item)return "";
  const key=esc(item.key),stage=item.applicationStage||"saved",targetLabel=trackerTargetDateLabel(item.nextActionDate);
@@ -2220,7 +2360,7 @@ function toggleSavedScholarshipRecord(x){
  const ok=persistSavedScholarships();setSavedNotice(ok?"Saved in this browser. Your application progress stays here too.":"Saved for this session only; browser storage is unavailable.");render();
 }
 function toggleSavedScholarship(id){const x=allScholarships.find(item=>String(item.id)===String(id));if(x)toggleSavedScholarshipRecord(x);}
-function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span>'+renderSavedChangeBadge(item)+'<span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationTracker(item)+'</article>';}
+function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span>'+renderSavedChangeBadge(item)+'<span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationReadinessChecklist(item,null)+renderApplicationTracker(item)+'</article>';}
 function selectedComparisonItems(){
  return comparisonSelectionIds
   .map(id=>allScholarships.find(item=>String(item.id)===String(id)))
@@ -2346,7 +2486,7 @@ function render(){
    '<button type="button" class="savebtn'+(isSaved?" is-saved":"")+'" data-save-item="'+esc(x.id)+'" aria-pressed="'+String(isSaved)+'" aria-label="'+esc(isSaved?"Remove "+title+" from saved scholarships":"Save "+title)+'">'+(isSaved?"★ Saved":"☆ Save")+'</button>'+
    '<button type="button" class="comparebtn'+(isCompared?" is-selected":"")+'" data-compare-item="'+esc(x.id)+'" aria-pressed="'+String(isCompared)+'">'+(isCompared?"✓ Added":"Compare")+'</button>'+
    '<button type="button" class="detailbtn" data-id="'+esc(x.id)+'">Check requirements ↗</button></div></div>'+
-   (savedOnlyMode&&savedItem?renderApplicationTracker(savedItem):"")+'</article>';
+   (savedOnlyMode&&savedItem?renderApplicationReadinessChecklist(savedItem,x)+renderApplicationTracker(savedItem):"")+'</article>';
  }).join("");
  const archive=archived.map(renderSavedArchiveCard).join("");
  $("cards").innerHTML=count?cards+archive:(savedOnlyMode?'<div class="empty"><strong>No saved scholarships match this view</strong>Use the Save button on any opportunity to build your shortlist in this browser.</div>':(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>'));
@@ -2380,6 +2520,11 @@ $("changeSavedOnlyToggle").addEventListener("click",()=>{
 });
 window.addEventListener("storage",event=>{if(event.key===SAVED_SCHOLARSHIPS_KEY){savedScholarships=readSavedScholarships();render();}});
 $("cards").addEventListener("change",event=>{
+ const readiness=event.target.closest('[data-readiness-field="status"][data-readiness-key][data-readiness-item]');
+ if(readiness&&$("cards").contains(readiness)){
+  updateReadinessItem(readiness.dataset.readinessKey,readiness.dataset.readinessItem,readiness.value);
+  return;
+ }
  const control=event.target.closest("[data-tracker-field][data-tracker-key]");
  if(!control||!$("cards").contains(control))return;
  updateSavedTracker(control.dataset.trackerKey,control.dataset.trackerField,control.value);

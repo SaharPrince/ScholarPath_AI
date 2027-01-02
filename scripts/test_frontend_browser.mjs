@@ -17,6 +17,11 @@ const scholarship = [{
   status: "unverified",
   source_name: "Rosa-Luxemburg-Stiftung",
   source_url: sourceUrl,
+  evidence: [{
+    field_name: "required_documents",
+    evidence_text: "Current enrollment certificate\nMotivation letter: Include your study plan and goals\nTranscript: Current academic records",
+    evidence_url: sourceUrl
+  }],
   source_metadata: {
     unavailable_pages: [
       { url: "https://www.rosalux.de/official-requirements", reason: "blocked: HTTP 403 [http_status=403; redirect_target=none]" }
@@ -621,6 +626,26 @@ try {
       "the student's own target date should persist separately from the provider deadline");
     assert.match(await tracker.innerText(), /personal target, not the provider deadline/i,
       "the tracker must distinguish personal planning dates from official deadlines");
+
+    const readiness = page.locator(".application-readiness").first();
+    assert.equal(await readiness.isVisible(), true,
+      "saved opportunities should expose an application readiness checklist");
+    await readiness.locator("summary").click();
+    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 3,
+      "the checklist should extract the provider's three published document items");
+    await readiness.locator('[data-readiness-item="provider-doc-0-1"]').selectOption("in_progress");
+    await readiness.locator('[data-readiness-item="provider-doc-0-2"]').selectOption("ready");
+    assert.match(await readiness.locator("[data-readiness-progress]").innerText(), /1 \/ 3 ready/,
+      "the checklist progress should count only items marked ready");
+    const savedReadinessData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0].readinessItems);
+    assert.equal(savedReadinessData[1].status, "in_progress",
+      "checklist progress should persist in browser-local storage");
+    assert.equal(savedReadinessData[2].status, "ready",
+      "each document item should preserve its own progress");
+    assert.equal(await readiness.locator("a").first().getAttribute("href"), sourceUrl,
+      "each checklist item should link to the supporting official source");
+    assert.match(await readiness.innerText(), /does not collect or upload your documents/i,
+      "the checklist must explain that document files are not collected or uploaded");
     await page.locator("#savedOnlyToggle").click();
 
     scholarship[0].id = Number(scholarship[0].id) + 1;
@@ -639,6 +664,10 @@ try {
       "the next action should survive reloads");
     assert.equal(await restoredTracker.locator('[data-tracker-field="nextActionDate"]').inputValue(), "2027-03-20",
       "the personal target date should survive reloads");
+    const restoredReadiness = page.locator(".application-readiness").first();
+    await restoredReadiness.locator("summary").click();
+    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-1"]').inputValue(), "in_progress",
+      "checklist progress should survive reloads and catalogue ID changes");
     await page.locator("#savedOnlyToggle").click();
 
     const currentRows = scholarship;
@@ -649,6 +678,11 @@ try {
       "a saved item missing from the newest snapshot must be marked stale, not silently deleted");
     assert.equal(await page.locator(".saved-stale a").first().getAttribute("href"), sourceUrl,
       "stale saved items must retain a safe link to their official source");
+    const archivedReadiness = page.locator(".saved-stale .application-readiness");
+    await archivedReadiness.locator("summary").click();
+    assert.equal(await archivedReadiness.locator('[data-readiness-item="provider-doc-0-2"]').inputValue(), "ready",
+      "checklist progress should remain attached when a scholarship disappears from the latest snapshot");
+    assert.match(await archivedReadiness.innerText(), /planning aid, not a provider confirmation/i);
     await page.locator(".saved-stale .application-tracker summary").click();
     assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='applicationStage']").inputValue(), "preparing",
       "application progress must remain attached when an opportunity disappears from the latest catalogue");
