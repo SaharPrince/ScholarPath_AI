@@ -68,9 +68,9 @@ GERMAN_MONTHS = {
     "oktober": 10, "november": 11, "dezember": 12,
 }
 GERMAN_NUMERIC_DATE_RANGE_PATTERN = re.compile(
-    r"(?i)\\b(?P<start_day>\\d{1,2})\\.(?P<start_month>\\d{1,2})\\.?\\s*[-–]\\s*"
-    r"(?P<end_day>\\d{1,2})\\.(?P<end_month>\\d{1,2})\\.?"
-    r"(?:\\s*\\([^)]{1,40}\\))?\\s*(?P<year>\\d{4})\\b"
+    r"(?i)\b(?P<start_day>\d{1,2})\.(?P<start_month>\d{1,2})\.?\s*[-–]\s*"
+    r"(?P<end_day>\d{1,2})\.(?P<end_month>\d{1,2})\.?"
+    r"(?:\s*\([^)]{1,40}\))?\s*(?P<year>\d{4})\b"
 )
 ISO_DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 ROLLING_PATTERN = re.compile(r"(?i)\b(rolling basis|no fixed deadline|applications? accepted throughout the year|open year[- ]round)\b")
