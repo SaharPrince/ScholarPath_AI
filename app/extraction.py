@@ -639,6 +639,28 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
             value[max(0, match.start() - 48):match.start()],
         )
     ]
+    # A lone application-opening date is not a closing deadline. This
+    # commonly appears in German wording such as "Ab dem 1. April kannst du
+    # dich bewerben" and English wording such as "the portal opens on 15 May".
+    # When a closing date is also published, closing_matches above still wins.
+    if not closing_matches:
+        opening_prefix = re.compile(
+            r"(?i)(?:\\b(?:ab dem|ab|from|starting|beginning|open(?:s)?\\s+from|"
+            r"open(?:s)?\\s+on|start(?:s|ing)?\\s+on|begin(?:s|ning)?\\s+on)\\s*)$"
+        )
+        application_context = re.compile(
+            r"(?i)\\b(?:applications?|application portal|application window|"
+            r"application period|bewerb\\w*|portal)\\b"
+        )
+        for match in matches:
+            context_before = value[max(0, match.start() - 80):match.start()]
+            context_after = value[match.end():match.end() + 120]
+            if (
+                opening_prefix.search(context_before)
+                and application_context.search(context_before + " " + context_after)
+            ):
+                return None
+
     candidates = closing_matches or matches[:1]
     parsed_dates: list[date] = []
     for match in candidates:
@@ -1650,17 +1672,23 @@ def _classify_application_status(
         return "discontinued"
     if normalized == "shortlisted only" or SHORTLISTED_PATTERN.search(body_text):
         return "shortlisted_only"
+
+    # A published recurring schedule or a dated next call describes the next
+    # opportunity, so it takes precedence over a stale "closed" flag from the
+    # previous round. It still does not turn an opening date into a deadline.
+    recurring_status = _recurring_application_window_status(body_text, today=today)
+    next_call_open_date = _next_application_call_open_date(body_text, today=today)
+    if next_call_open_date:
+        opening_value = datetime.strptime(next_call_open_date, "%Y-%m-%d").date()
+        if today < opening_value:
+            return "upcoming"
+    if recurring_status:
+        return recurring_status
+
+    # Without a newer published window, an explicit provider closure remains
+    # authoritative; expired closing dates are checked below as well.
     if normalized == "closed" or CLOSED_PATTERN.search(body_text):
         return "closed"
-
-    # A published recurring schedule is current cycle evidence even when the
-    # page also retains a prior-cycle closing date. It does not create a
-    # deadline_date; it only determines whether the next published window is
-    # currently open or upcoming.
-    recurring_status = _recurring_application_window_status(body_text, today=today)
-
-    # The date after "the next call will open" is a start date, not a deadline.
-    next_call_open_date = _next_application_call_open_date(body_text, today=today)
     if deadline_date:
         try:
             deadline_value = datetime.strptime(deadline_date, "%Y-%m-%d").date()
@@ -1675,14 +1703,8 @@ def _classify_application_status(
             pass
 
     if next_call_open_date:
-        opening_value = datetime.strptime(next_call_open_date, "%Y-%m-%d").date()
-        if today < opening_value:
-            return "upcoming"
         # Once the stated opening date has arrived, the start date alone cannot
         # prove that the application window is still open or already closed.
-
-    if recurring_status:
-        return recurring_status
 
     # A generic rolling/annual statement must not revive an explicitly expired
     # application cycle on a page that still contains a stale deadline.
