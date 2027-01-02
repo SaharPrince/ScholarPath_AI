@@ -545,6 +545,22 @@ try {
     assert.equal(await page.locator(".card").count(), 1,
       "the Saved view should contain the saved opportunity");
     assert.match(await page.locator("#resultCount").innerText(), /1 saved opportunity/);
+
+    const tracker = page.locator(".application-tracker").first();
+    await tracker.locator("summary").click();
+    await tracker.locator('[data-tracker-field="applicationStage"]').selectOption("preparing");
+    await tracker.locator('[data-tracker-field="nextAction"]').fill("Request an updated transcript");
+    await tracker.locator('[data-tracker-field="nextActionDate"]').fill("2027-03-20");
+    await tracker.locator('[data-tracker-field="nextActionDate"]').blur();
+    const savedTrackerData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0]);
+    assert.equal(savedTrackerData.applicationStage, "preparing",
+      "application stage should persist with the saved scholarship");
+    assert.equal(savedTrackerData.nextAction, "Request an updated transcript",
+      "the student's next action should persist locally");
+    assert.equal(savedTrackerData.nextActionDate, "2027-03-20",
+      "the student's own target date should persist separately from the provider deadline");
+    assert.match(await tracker.innerText(), /personal target, not the provider deadline/i,
+      "the tracker must distinguish personal planning dates from official deadlines");
     await page.locator("#savedOnlyToggle").click();
 
     scholarship[0].id = Number(scholarship[0].id) + 1;
@@ -554,6 +570,16 @@ try {
       "saved scholarships should survive a page reload");
     assert.equal(await page.locator(".card .savebtn").getAttribute("aria-pressed"), "true",
       "saved state should use a stable source key rather than the catalogue's temporary numeric ID");
+    await page.locator("#savedOnlyToggle").click();
+    const restoredTracker = page.locator(".application-tracker").first();
+    await restoredTracker.locator("summary").click();
+    assert.equal(await restoredTracker.locator('[data-tracker-field="applicationStage"]').inputValue(), "preparing",
+      "application stage should survive reloads and catalogue ID changes");
+    assert.equal(await restoredTracker.locator('[data-tracker-field="nextAction"]').inputValue(), "Request an updated transcript",
+      "the next action should survive reloads");
+    assert.equal(await restoredTracker.locator('[data-tracker-field="nextActionDate"]').inputValue(), "2027-03-20",
+      "the personal target date should survive reloads");
+    await page.locator("#savedOnlyToggle").click();
 
     const currentRows = scholarship;
     await page.evaluate(() => { allScholarships = []; render(); });
@@ -563,6 +589,11 @@ try {
       "a saved item missing from the newest snapshot must be marked stale, not silently deleted");
     assert.equal(await page.locator(".saved-stale a").first().getAttribute("href"), sourceUrl,
       "stale saved items must retain a safe link to their official source");
+    await page.locator(".saved-stale .application-tracker summary").click();
+    assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='applicationStage']").inputValue(), "preparing",
+      "application progress must remain attached when an opportunity disappears from the latest catalogue");
+    assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='nextAction']").inputValue(), "Request an updated transcript",
+      "stale saved items must retain the student's personal next action");
     await page.locator(".saved-stale .remove-saved").click();
     assert.equal(await page.locator("#savedCount").innerText(), "0",
       "removing a saved archive item should update its count");
@@ -963,6 +994,29 @@ try {
     const noMatchingResults = await page.locator("#matchResults").innerText();
     assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
     assert.match(noMatchingResults, /not a provider decision/);
+
+    await page.evaluate(() => adaptiveRenderResults({
+      total:1,likely_eligible:1,needs_more_information:0,not_eligible:0,
+      results:[{
+        id:777,title:"Saved from Match Results",provider_name:"Example Provider",
+        source_url:"https://provider.example/scholarship",application_status:"upcoming",
+        verification_status:"unverified",match_status:"likely_eligible"
+      }]
+    }));
+    const matchSave = page.locator("#matchResults button[data-match-save]").first();
+    assert.equal(await matchSave.isDisabled(), false,
+      "a match with a safe official source should be saveable directly from the results");
+    await matchSave.click();
+    assert.equal(await matchSave.getAttribute("aria-pressed"), "true",
+      "saving from match results should update the match action immediately");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "saving from match results should update the common shortlist count");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0].title), "Saved from Match Results",
+      "match-result saves should use the same browser-local shortlist");
+    await matchSave.click();
+    assert.equal(await matchSave.getAttribute("aria-pressed"), "false",
+      "the match-result action should also remove a saved opportunity");
+    assert.equal(await page.locator("#savedCount").innerText(), "0");
 
     await assertUniqueLandmarks("after interactions");
     const unexpectedConsoleErrors = consoleErrors.filter(text =>
