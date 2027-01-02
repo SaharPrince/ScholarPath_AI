@@ -69,6 +69,9 @@ jobs:
           else
             git checkout -B "$BRANCH" origin/main
           fi
+          # Always compare against deployed production data, not an older
+          # unmerged snapshot that may still exist on the reusable branch.
+          git checkout origin/main -- data/discovery_snapshot.json data/discovery_changes.json
 
       - name: Build fresh official-source snapshot
         run: |
