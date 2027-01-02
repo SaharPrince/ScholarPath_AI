@@ -583,7 +583,10 @@ assert.ok(inlineScript.includes('$("pageCount").textContent=pagesAttempted?pages
 assert.ok(html.includes('id="resultCount" role="status" aria-live="polite"'), "filtered results must keep their own live result count");
 assert.ok(inlineScript.includes('rows.length+" matching "'), "the results line must remain filter-aware");
 assert.equal(inlineScript.includes('details class="scholarship-accordion"'), false, "scholarship cards must not use collapsed accordion disclosure");
-assert.ok(inlineScript.includes('rows.map((x,index)=>`<article class="card"'), "scholarship entries must render with the restored full card layout");
+assert.ok(
+  inlineScript.includes("const cards=rows.map((x,index)=>") && inlineScript.includes("<article class=\"card\""),
+  "scholarship entries must render with the restored full card layout"
+);
 assert.ok(inlineScript.includes('<div class="meta">'), "destination and deadline must render in the card by default");
 assert.ok(inlineScript.includes('class="detailbtn"'), "the eligibility action must remain visible in each card");
 assert.ok(inlineScript.includes("function eligibilityGlossaryText(value)"), "eligibility terms must pass through the glossary-aware renderer");
