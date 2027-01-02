@@ -515,7 +515,7 @@ try {
     await page.waitForFunction(() => document.querySelector("#changeFeed")?.textContent.includes("Deadline information changed"));
     assert.match(await page.locator("#changeFeed").innerText(), /31 March 2027/);
     assert.match(await page.locator("#changeFeed").innerText(), /30 April 2027/);
-    assert.equal(await page.locator("#changeFeed a.change-evidence").getAttribute("href"), sourceUrl,
+    assert.equal(await page.locator("#changeFeed article.change-item").filter({hasText:"Deadline information changed"}).locator("a.change-evidence").getAttribute("href"), sourceUrl,
       "change entries must link to their HTTPS official evidence URL");
     assert.equal(await page.locator("#changeSavedOnlyToggle").isDisabled(), true,
       "saved-only change filtering must stay disabled until the visitor has a shortlist");
