@@ -534,11 +534,35 @@ def _as_record(
     application_status = parsed.application_status
     schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
     schedule_url = str(source.get("application_schedule_url") or url)
-    deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
+    effective_today = today or datetime.now(timezone.utc).date()
+    deadline_date = _parse_deadline_date(
+        fields.get("deadline_text"),
+        today=effective_today,
+    )
     deadline_from_schedule = False
-    if deadline_date is None and schedule_text:
-        deadline_date = _parse_deadline_date(schedule_text, today=today)
-        deadline_from_schedule = deadline_date is not None
+    if schedule_text:
+        schedule_deadline_date = _parse_deadline_date(
+            schedule_text,
+            today=effective_today,
+        )
+        if schedule_deadline_date:
+            schedule_deadline = date.fromisoformat(schedule_deadline_date)
+            parsed_deadline = (
+                date.fromisoformat(deadline_date)
+                if deadline_date
+                else None
+            )
+            # The full recurring schedule may contain an earlier round than
+            # a partially extracted deadline_text field. Prefer its next
+            # future closing date, but never replace a current date with an
+            # older historical schedule value.
+            if schedule_deadline >= effective_today and (
+                parsed_deadline is None
+                or parsed_deadline < effective_today
+                or schedule_deadline < parsed_deadline
+            ):
+                deadline_date = schedule_deadline_date
+                deadline_from_schedule = True
     if deadline_from_schedule:
         evidence.append({
             "field_name": "deadline_date",

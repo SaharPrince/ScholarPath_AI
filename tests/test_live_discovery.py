@@ -94,6 +94,48 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
             "https://deutschlandstipendium-cau-kiel.de/en/",
         )
 
+    def test_full_thws_schedule_selects_earliest_upcoming_semester_deadline(self):
+        from datetime import date
+
+        source = next(
+            item for item in GERMANY_SOURCES
+            if item["name"] == "Technical University of Applied Sciences Würzburg-Schweinfurt"
+        )
+        page = ExtractedPage(
+            title="DAAD STIBET I Scholarship for International Students",
+            description="Scholarship funding for international students.",
+            provider_name=source["provider_name"],
+            fields={
+                "deadline_text": (
+                    "Application period in a winter semester is from 1st October "
+                    "till 5th of November."
+                ),
+            },
+            evidence=[],
+            application_status="upcoming",
+            applicant_category="student",
+        )
+
+        record = _as_record(
+            page,
+            source,
+            source["official_url"],
+            today=date(2027, 1, 2),
+        )
+
+        self.assertEqual(record["deadline_date"], "2027-05-30")
+        deadline_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "deadline_date"
+        ]
+        self.assertEqual(len(deadline_evidence), 1)
+        self.assertEqual(deadline_evidence[0]["evidence_text"], "2027-05-30")
+        self.assertEqual(
+            deadline_evidence[0]["evidence_url"],
+            source["application_schedule_url"],
+        )
+        self.assertEqual(record["status"], "unverified")
+
     def test_current_kiel_application_schedule_overrides_stale_round_details(self):
         from datetime import date
 
