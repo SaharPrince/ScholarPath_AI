@@ -626,7 +626,7 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
         key=lambda item: item.start(),
     )
     if not matches:
-        return None
+        return _next_recurring_deadline_date(value, today=today)
 
     # Prefer dates explicitly identified as closing dates, not application openings.
     closing_matches = [
@@ -735,6 +735,110 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
     upcoming = [item for item in parsed_dates if item >= today]
     selected = min(upcoming) if upcoming else max(parsed_dates)
     return selected.isoformat()
+
+
+def _next_recurring_deadline_date(
+    value: str,
+    *,
+    today: date,
+) -> str | None:
+    """Resolve the next closing date only when the source explicitly publishes a recurring schedule."""
+    if not value:
+        return None
+
+    month = RECURRING_MONTH_PATTERN
+    range_patterns = (
+        re.compile(
+            rf"(?i)\bfrom\s+(?P<start_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"(?:of\s+)?(?P<start_month>{month})\s+"
+            rf"(?:till|to|through|until|[-–—])\s+"
+            rf"(?P<end_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"(?:of\s+)?(?P<end_month>{month})\b"
+        ),
+        re.compile(
+            rf"(?i)\bfrom\s+(?P<start_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"[-–—]\s*(?P<end_day>\d{{1,2}})(?:st|nd|rd|th)?\s*"
+            rf"(?:of\s+)?(?P<end_month>{month})\b"
+        ),
+    )
+    next_closings: list[date] = []
+
+    # A date range is safe to roll forward only when the same published
+    # statement explicitly says it repeats annually or by semester.
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", value):
+        if not RECURRING_WINDOW_CUE.search(sentence):
+            continue
+        ranges_found = False
+        for index, pattern in enumerate(range_patterns):
+            for match in pattern.finditer(sentence):
+                ranges_found = True
+                start_month_name = (
+                    match.group("start_month")
+                    if index == 0
+                    else match.group("end_month")
+                )
+                end_month_name = match.group("end_month")
+                start_month = datetime.strptime(start_month_name[:3], "%b").month
+                end_month = datetime.strptime(end_month_name[:3], "%b").month
+                start_day = int(match.group("start_day"))
+                end_day = int(match.group("end_day"))
+                try:
+                    date(2000, start_month, start_day)
+                    date(2000, end_month, end_day)
+                except ValueError:
+                    continue
+
+                for start_year in range(today.year - 1, today.year + 9):
+                    try:
+                        date(start_year, start_month, start_day)
+                    except ValueError:
+                        continue
+                    end_year = start_year + int(
+                        (end_month, end_day) < (start_month, start_day)
+                    )
+                    try:
+                        end_value = date(end_year, end_month, end_day)
+                    except ValueError:
+                        continue
+                    if end_value >= today:
+                        next_closings.append(end_value)
+
+        if ranges_found:
+            continue
+
+        # Standalone annual dates are accepted only in a sentence that
+        # explicitly labels them as application deadlines/closing dates.
+        if not re.search(
+            r"(?i)\b(?:application\s+deadlines?|deadlines?|closing dates?|"
+            r"application\s+closes?|bewerbungsfrist|bewerbungsschluss)\b",
+            sentence,
+        ):
+            continue
+
+        for match in UNYEARRED_DATE_PATTERN.finditer(sentence):
+            token = match.group(0).strip()
+            parsed = re.fullmatch(
+                rf"(?i)(?:(?P<day>\d{{1,2}})(?:st|nd|rd|th)?\s+(?P<month>{MONTH_NAME_PATTERN})|"
+                rf"(?P<month_first>{MONTH_NAME_PATTERN})\s+(?P<day_first>\d{{1,2}})(?:st|nd|rd|th)?)",
+                token,
+            )
+            if not parsed:
+                continue
+            day_value = int(parsed.group("day") or parsed.group("day_first"))
+            month_value = datetime.strptime(
+                (parsed.group("month") or parsed.group("month_first"))[:3],
+                "%b",
+            ).month
+            for year_value in range(today.year, today.year + 9):
+                try:
+                    candidate = date(year_value, month_value, day_value)
+                except ValueError:
+                    continue
+                if candidate >= today:
+                    next_closings.append(candidate)
+                    break
+
+    return min(next_closings).isoformat() if next_closings else None
 
 
 def _clean_title_text(value: str) -> str:

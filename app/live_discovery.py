@@ -531,10 +531,20 @@ def _as_record(
                 or source["official_url"]
             ),
         })
-    deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
     application_status = parsed.application_status
     schedule_text = str(fields.get("application_schedule_text") or source.get("application_schedule_text") or "").strip()
     schedule_url = str(source.get("application_schedule_url") or url)
+    deadline_date = _parse_deadline_date(fields.get("deadline_text"), today=today)
+    deadline_from_schedule = False
+    if deadline_date is None and schedule_text:
+        deadline_date = _parse_deadline_date(schedule_text, today=today)
+        deadline_from_schedule = deadline_date is not None
+    if deadline_from_schedule:
+        evidence.append({
+            "field_name": "deadline_date",
+            "evidence_text": deadline_date,
+            "evidence_url": schedule_url,
+        })
     if schedule_text:
         evidence = [
             item for item in evidence
