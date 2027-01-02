@@ -2093,6 +2093,11 @@ $("cards").addEventListener("change",event=>{
  if(!control||!$("cards").contains(control))return;
  updateSavedTracker(control.dataset.trackerKey,control.dataset.trackerField,control.value);
 });
+$("cards").addEventListener("input",event=>{
+ const control=event.target.closest('[data-tracker-field="nextActionDate"][data-tracker-key]');
+ if(!control||!$("cards").contains(control))return;
+ updateSavedTracker(control.dataset.trackerKey,"nextActionDate",control.value);
+});
 
 function renderSkeletonCards(){
  return Array.from({length:3},()=>'<article class="card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-badge"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span><span class="skeleton skeleton-block"></span></article>').join("");
