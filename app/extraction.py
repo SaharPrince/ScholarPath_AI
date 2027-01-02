@@ -888,10 +888,10 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
                 # contains a year; require an actual application-period or
                 # closing-date cue when the value is not a concise date.
                 if len(value) > 300 and not re.search(
-                    r"(?i)\\b(?:deadline|closing date|closes?|applications? close|"
+                    r"(?i)\b(?:deadline|closing date|closes?|applications? close|"
                     r"available until|apply by|submit(?:ted)? by|no later than|"
                     r"application period|application window|bewerbungsfrist|"
-                    r"bewerbungsschluss|bewerbungszeitraum|einsendeschluss|bis zum)\\b",
+                    r"bewerbungsschluss|bewerbungszeitraum|einsendeschluss|bis zum)\b",
                     value,
                 ):
                     continue
