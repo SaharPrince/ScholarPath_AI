@@ -120,7 +120,7 @@ assert.equal((renderedKielHtml.match(/class="criterion"/g) || []).length, 6,
   "duplicate Software Challenge requirements must render only once");
 assert.equal((renderedKielHtml.match(/Documents:/g) || []).length, 1,
   "duplicate document criteria must be deduplicated after shortening");
-assert.match(renderedKielHtml, /<h4>Other information<\\/h4>/);
+assert.ok(renderedKielHtml.includes("<h4>Other information</h4>"), "repayment and unanswered FAQ rules must be grouped as other information");
 const mandatoryHtml = renderedKielHtml.split('<section class="requirement-group"><h4>Other information</h4>')[0];
 assert.match(mandatoryHtml, /Experience:/);
 assert.match(mandatoryHtml, /CAU Computer Science/);
