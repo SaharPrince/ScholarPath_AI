@@ -9,11 +9,13 @@ on:
       - "app/config.py"
       - "app/discovery.py"
       - "app/discovery_snapshot.py"
+      - "app/discovery_changes.py"
       - "app/extraction.py"
       - "app/live_discovery.py"
       - "app/main.py"
       - "app/source_catalog.py"
       - "data/discovery_snapshot.json"
+      - "data/discovery_changes.json"
       - "pyproject.toml"
       - "requirements.txt"
       - "scripts/build_discovery_snapshot.py"
@@ -61,9 +63,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/discovery_snapshot.json
-          if git diff --cached --quiet -- data/discovery_snapshot.json; then
-            echo "Discovery snapshot did not change."
+          git add -- data/discovery_snapshot.json data/discovery_changes.json
+          if git diff --cached --quiet -- data/discovery_snapshot.json data/discovery_changes.json; then
+            echo "Discovery snapshot and change history did not change."
             exit 0
           fi
           git commit -m "Refresh scholarship discovery snapshot"

@@ -22,6 +22,12 @@ from app.discovery_snapshot import (  # noqa: E402
     load_prebuilt_discovery_snapshot,
     write_snapshot,
 )
+from app.discovery_changes import (
+    DEFAULT_CHANGE_HISTORY_PATH,
+    build_change_history,
+    load_change_history,
+    write_change_history,
+)
 from app.live_discovery import (  # noqa: E402
     _deduplicate_live_records,
     clear_last_discovery_report,
@@ -40,6 +46,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=DEFAULT_SNAPSHOT_PATH,
         help=f"Snapshot file path (default: {DEFAULT_SNAPSHOT_PATH})",
+    )
+    parser.add_argument(
+        "--changes-output",
+        type=Path,
+        default=DEFAULT_CHANGE_HISTORY_PATH,
+        help=f"Change-history file path (default: {DEFAULT_CHANGE_HISTORY_PATH})",
     )
     parser.add_argument(
         "--timeout",
@@ -150,6 +162,15 @@ async def build_snapshot(args: argparse.Namespace) -> int:
         print(reason, file=sys.stderr)
         return 1
 
+    previous_snapshot = load_prebuilt_discovery_snapshot(args.output)
+    previous_records = previous_snapshot[0] if previous_snapshot is not None else []
+    existing_history = load_change_history(args.changes_output)
+    next_history = build_change_history(
+        previous_records, records, report, existing_history,
+        previous_snapshot_available=previous_snapshot is not None,
+    )
+    if next_history != existing_history:
+        write_change_history(args.changes_output, next_history)
     write_snapshot(args.output, records, report)
     print(
         "Wrote snapshot: "

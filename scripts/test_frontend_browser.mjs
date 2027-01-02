@@ -212,6 +212,17 @@ try {
       })
     }));
 
+    await page.route("**/api/discovery-changes**", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({updated_at:"2027-01-02T08:00:00Z",events:[{
+        event_id:"deadline-fixture",field:"deadline",change_type:"updated",summary:"Deadline information changed",priority:"high",
+        title:"Rosa Luxemburg Doctoral Scholarship",provider:"Rosa-Luxemburg-Stiftung",
+        previous_value:"Deadline: 31 March 2027",current_value:"Deadline: 30 April 2027",
+        detected_at:"2027-01-02T08:00:00Z",evidence_url:sourceUrl
+      }]})
+    }));
+
     const selectedTestType = viewport.name === "desktop" ? "gre" : "hat";
     const selectedScoreField = selectedTestType === "gre" ? "gre_score" : "hat_score";
     const selectedScore = selectedTestType === "gre" ? 315 : 65;
@@ -496,6 +507,11 @@ try {
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
+    await page.waitForFunction(() => document.querySelector("#changeFeed")?.textContent.includes("Deadline information changed"));
+    assert.match(await page.locator("#changeFeed").innerText(), /31 March 2027/);
+    assert.match(await page.locator("#changeFeed").innerText(), /30 April 2027/);
+    assert.equal(await page.locator("#changeFeed a.change-evidence").getAttribute("href"), sourceUrl,
+      "change entries must link to their HTTPS official evidence URL");
     await assertUniqueLandmarks("after catalogue render");
     assert.equal(await page.locator(".stats .stat").count(), 4, "the homepage must retain all four catalogue health metrics");
     assert.equal(await page.locator("#totalCount").innerText(), "1", "the headline catalogue count must show all loaded scholarship listings");

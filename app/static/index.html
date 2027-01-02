@@ -1198,6 +1198,38 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 :root[data-theme="dark"] .match-save[aria-pressed="true"]{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
 @media(max-width:600px){.tracker-fields{grid-template-columns:1fr}.tracker-field:first-child,.tracker-due,.tracker-privacy{grid-column:1}.match-save{margin:7px 0 0}}
 
+
+/* Source-change feed: preserve the established green, mint and gold design system. */
+.change-panel{margin:18px 0 30px;padding:23px 24px;border:1px solid var(--line);border-radius:19px;background:var(--white);box-shadow:var(--shadow)}
+.change-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:15px}
+.change-heading h2{margin:6px 0;font-size:22px;letter-spacing:-.045em;color:var(--ink)}
+.change-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.change-count{flex:0 0 auto;padding:6px 10px;border:1px solid #cfe8d8;border-radius:30px;background:var(--green2);color:var(--green);font-size:10px;font-weight:800}
+.change-feed{display:grid;gap:9px}
+.change-item{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.change-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.change-item-title{min-width:0;margin:0;color:var(--ink);font-size:13px;font-weight:800;line-height:1.4}
+.change-item-meta{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--muted);font-size:10px}
+.change-priority{padding:3px 7px;border-radius:20px;background:#fff2d9;color:#86601f;font-size:9px;font-weight:800}
+.change-priority.medium{background:#e8f2eb;color:#426b51}
+.change-item-provider{margin:4px 0 9px;color:var(--muted);font-size:10px}
+.change-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.change-value{min-width:0;padding:9px 10px;border-radius:9px;background:var(--white);border:1px solid var(--line)}
+.change-value small{display:block;margin-bottom:4px;color:var(--muted);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.change-value p{margin:0;color:var(--ink);font-size:11px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.change-evidence{display:inline-flex;margin-top:9px;color:var(--green);font-size:10px;font-weight:800;text-decoration:none}
+.change-evidence:hover{text-decoration:underline}
+.change-empty{margin:0;padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.6}
+.change-footnote{margin:12px 1px 0;color:var(--muted);font-size:10px;line-height:1.6}
+:root[data-theme="dark"] .change-panel{background:var(--white);border-color:var(--line)}
+:root[data-theme="dark"] .change-item{background:#111b17;border-color:var(--line)}
+:root[data-theme="dark"] .change-value{background:#19251f;border-color:var(--line)}
+:root[data-theme="dark"] .change-count{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
+:root[data-theme="dark"] .change-priority{background:#352b19;color:#efd49d}
+:root[data-theme="dark"] .change-priority.medium{background:#20372b;color:#b5e2c6}
+:root[data-theme="dark"] .change-evidence{color:#9edbb7}
+@media(max-width:620px){.change-panel{padding:17px 15px;margin:15px 0 24px}.change-heading{gap:10px}.change-heading h2{font-size:19px}.change-heading p{max-width:270px}.change-values{grid-template-columns:1fr}.change-item-head{align-items:flex-start;flex-direction:column;gap:5px}.change-item-meta{align-self:flex-start}}
+
 </style>
 </head>
 <body>
@@ -1234,6 +1266,14 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
  <div class="stat"><span class="stat-label">SOURCE CHECKS</span><strong id="pageCount">—</strong><span class="stat-caption">Official pages checked</span></div>
 </div>
 <div id="discoveryCoverage" class="coverage-notice unknown" role="status" aria-live="polite">Checking how many official sources are reachable…</div>
+<section class="change-panel" id="changePanel" aria-labelledby="changeTitle">
+ <div class="change-heading">
+  <div><div class="eyebrow" style="color:#397d60">OFFICIAL-SOURCE MONITORING</div><h2 id="changeTitle">Recently updated scholarships</h2><p>Meaningful changes detected between completed source snapshots.</p></div>
+  <span class="change-count" id="changeCount">Checking…</span>
+ </div>
+ <div class="change-feed" id="changeFeed" aria-live="polite"><p class="change-empty">Loading recent source changes…</p></div>
+ <p class="change-footnote">These are changes in published source information, not eligibility decisions. A missing listing is never treated as cancelled. Always confirm the current details with the provider.</p>
+</section>
 <section class="currency-panel" id="currency-panel" aria-labelledby="currency-title" hidden>
  <div class="currency-heading"><div><div class="eyebrow" style="color:#397d60">Plan your study costs</div><h2 id="currency-title">Currency converter</h2><p>Convert money between PKR, EUR, USD and other major currencies.</p></div><span class="currency-badge">Daily reference rates</span></div>
  <div class="currency-layout">
@@ -2136,29 +2176,97 @@ $("cards").addEventListener("input",event=>{
 function renderSkeletonCards(){
  return Array.from({length:3},()=>'<article class="card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-badge"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span><span class="skeleton skeleton-block"></span></article>').join("");
 }
+
+function changeValueText(value){
+ if(Array.isArray(value))return value.map(item=>String(item??"")).join("\n");
+ if(value&&typeof value==="object")return Object.entries(value).map(([key,item])=>key+": "+String(item??"")).join("\n");
+ return value===null||value===undefined?"Not stated":String(value);
+}
+function renderDiscoveryChanges(payload){
+ const feed=$("changeFeed"),count=$("changeCount");
+ if(!feed||!count)return;
+ feed.replaceChildren();
+ if(!payload||!Array.isArray(payload.events)){
+  count.textContent="Unavailable";
+  const message=document.createElement("p");message.className="change-empty";
+  message.textContent="Recent source changes are temporarily unavailable. Check the provider’s official page for current information.";
+  feed.appendChild(message);return;
+ }
+ const events=payload.events.slice(0,10);
+ count.textContent=events.length+" recent "+(events.length===1?"change":"changes");
+ if(!events.length){
+  const message=document.createElement("p");message.className="change-empty";
+  message.textContent="No meaningful source changes have been recorded yet. Updates will appear here after a later completed snapshot check.";
+  feed.appendChild(message);return;
+ }
+ const labels={listing:"Newly detected",deadline:"Deadline changed",funding:"Funding updated",eligibility:"Eligibility updated",application_url:"Application link changed"};
+ for(const event of events){
+  if(!event||typeof event!=="object")continue;
+  const article=document.createElement("article");article.className="change-item";
+  const header=document.createElement("div");header.className="change-item-head";
+  const title=document.createElement("h3");title.className="change-item-title";
+  title.textContent=String(event.summary||labels[event.field]||"Source information updated");
+  const meta=document.createElement("div");meta.className="change-item-meta";
+  const priority=document.createElement("span");priority.className="change-priority"+(event.priority==="high"?"":" medium");
+  priority.textContent=event.priority==="high"?"Important":"Update";
+  const date=document.createElement("time"),timestamp=Date.parse(String(event.detected_at||""));
+  if(Number.isFinite(timestamp)){date.dateTime=new Date(timestamp).toISOString();date.textContent=new Date(timestamp).toLocaleDateString();}
+  else date.textContent="Recently";
+  meta.append(priority,date);header.append(title,meta);article.appendChild(header);
+  const provider=document.createElement("p");provider.className="change-item-provider";
+  provider.textContent=String(event.title||"Scholarship")+(event.provider?" · "+String(event.provider):"");
+  article.appendChild(provider);
+  if(event.field!=="listing"){
+   const values=document.createElement("div");values.className="change-values";
+   for(const [label,value] of [["Previous",event.previous_value],["Current",event.current_value]]){
+    const box=document.createElement("div");box.className="change-value";
+    const caption=document.createElement("small");caption.textContent=label;
+    const content=document.createElement("p");content.textContent=changeValueText(value);
+    box.append(caption,content);values.appendChild(box);
+   }
+   article.appendChild(values);
+  }else{
+   const note=document.createElement("p");note.className="change-item-provider";
+   note.textContent="This opportunity was newly detected in a completed catalogue scan; this does not mean the programme itself has just launched.";
+   article.appendChild(note);
+  }
+  const evidence=safeExternalUrl(event.evidence_url||event.source_url);
+  if(evidence){
+   const link=document.createElement("a");link.className="change-evidence";
+   link.href=evidence;link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent="Check official source ↗";article.appendChild(link);
+  }
+  feed.appendChild(article);
+ }
+}
+
 async function load(){
  $("cards").innerHTML=renderSkeletonCards();
  $("resultCount").textContent="Searching live sources…";
  try{
   // Fetch the live catalogue and static source count together to avoid serial network waits.
-  const [r,sourceResponse,coverageResponse]=await Promise.all([
+  const [r,sourceResponse,coverageResponse,changesResponse]=await Promise.all([
    fetch("/api/scholarships?status=all&limit=100",{cache:"no-store"}),
    fetch("/api/sources",{cache:"default"}),
-   fetch("/api/discovery-status",{cache:"no-store"}).catch(()=>null)
+   fetch("/api/discovery-status",{cache:"no-store"}).catch(()=>null),
+   fetch("/api/discovery-changes?limit=10",{cache:"no-store"}).catch(()=>null)
   ]);
   if(!r.ok){const p=await r.json().catch(()=>({}));throw new Error(p.detail||"Live scholarship scan returned "+r.status);}
-  const [scholarships,sources,coverage]=await Promise.all([
+  const [scholarships,sources,coverage,changes]=await Promise.all([
    r.json(),
    sourceResponse.ok?sourceResponse.json():Promise.resolve([]),
-   coverageResponse?.ok?coverageResponse.json():Promise.resolve(null)
+   coverageResponse?.ok?coverageResponse.json():Promise.resolve(null),
+   changesResponse?.ok?changesResponse.json():Promise.resolve(null)
   ]);
   allScholarships=scholarships;
   activeSourceCount=Array.isArray(sources)&&sources.length?sources.length:Number(coverage?.total_sources||0);
   renderDiscoveryCoverage(coverage);
+  renderDiscoveryChanges(changes);
   render();
  }catch(e){
   $("cards").innerHTML='<div class="empty"><strong>Live discovery is temporarily unavailable</strong>'+esc(e.message)+' Please try again shortly.</div>';
   renderDiscoveryCoverage(null);
+  renderDiscoveryChanges(null);
   $("resultCount").textContent="Live scan unavailable";
   $("totalCount").textContent="—";$("openCount").textContent="—";$("sourceCount").textContent=activeSourceCount||"—";$("pageCount").textContent="—";
  }

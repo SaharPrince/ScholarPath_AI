@@ -15,6 +15,7 @@ from app.discovery_snapshot import (
     DEFAULT_SNAPSHOT_PATH,
     load_prebuilt_discovery_snapshot,
 )
+from app.discovery_changes import DEFAULT_CHANGE_HISTORY_PATH, load_change_history
 from app.germany_guide import get_germany_guide
 from app.live_discovery import (
     _deduplicate_live_records,
@@ -138,6 +139,7 @@ async def cache_public_scholarship_reads(request, call_next):
     path = request.url.path
     is_scholarship_read = path == "/api/scholarships" or path.startswith("/api/scholarships/")
     is_discovery_status = path == "/api/discovery-status"
+    is_discovery_changes = path == "/api/discovery-changes"
     is_source_registry = path == "/api/sources"
     is_germany_guide = path == "/api/germany-guide"
     is_currency_rates = path == "/api/currency-rates"
@@ -148,7 +150,7 @@ async def cache_public_scholarship_reads(request, call_next):
         elif is_currency_rates:
             # Rates are public and update daily; edge caching reduces repeat source fetches.
             response.headers["Cache-Control"] = "public, s-maxage=1800, stale-while-revalidate=3600"
-        elif is_scholarship_read or is_discovery_status:
+        elif is_scholarship_read or is_discovery_status or is_discovery_changes:
             # Keep the live catalogue fresh while allowing Vercel's edge cache to
             # absorb repeat visits instead of invoking a serverless function each time.
             response.headers["Cache-Control"] = "public, s-maxage=60, stale-while-revalidate=300"
@@ -529,6 +531,13 @@ async def discovery_status() -> dict:
     """Expose snapshot age and official-source coverage for the latest catalogue data."""
     await _live_results()
     return copy.deepcopy(_discovery_cache_report)
+
+@app.get("/api/discovery-changes", tags=["scholarships"])
+def discovery_changes(limit: int = Query(default=10, ge=1, le=30)) -> dict:
+    """Return recent public scholarship source changes; no applicant data is stored."""
+    history = load_change_history(DEFAULT_CHANGE_HISTORY_PATH)
+    return {"updated_at": history.get("updated_at"), "events": history.get("events", [])[:limit]}
+
 
 @app.get("/api/verification/review-queue", tags=["verification"])
 async def verification_review_queue() -> dict:
