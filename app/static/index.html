@@ -1172,6 +1172,32 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 :root[data-theme="dark"] #savedCount{background:#111b17;color:#a7b7ad}:root[data-theme="dark"] .saved-filter[aria-pressed="true"] #savedCount{background:#111b17;color:#a5dfbd}
 :root[data-theme="dark"] .saved-stale .pill{background:#352e1e;color:#e5cd96}
 @media(max-width:600px){.resultsline{align-items:flex-start;flex-direction:column;gap:8px}.results-tools{width:100%;justify-content:space-between;gap:8px}.card-actions{width:100%;justify-content:stretch}.card-actions>*{flex:1 1 auto}}
+
+/* Personal application tracking lives only in the browser; it never changes provider data. */
+.application-tracker{margin-top:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.application-tracker>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:var(--ink)}
+.application-tracker>summary::-webkit-details-marker{display:none}
+.application-tracker>summary:after{content:"＋";color:var(--green);font-size:14px;margin-left:auto}
+.application-tracker[open]>summary:after{content:"−"}
+.tracker-stage{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;background:var(--green2);color:var(--green);font-size:10px;font-weight:800}
+.tracker-fields{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;padding:0 12px 12px}
+.tracker-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted);font-size:10px;font-weight:750}
+.tracker-field:first-child{grid-column:1/-1}
+.tracker-field input,.tracker-field select{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:11px}
+.tracker-field input:focus,.tracker-field select:focus{outline:3px solid rgba(89,166,119,.25);border-color:#78ad8a}
+.tracker-due{grid-column:1/-1;margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.tracker-due.overdue{color:#a34a3c;font-weight:800}
+.tracker-privacy{grid-column:1/-1;margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.match-save{display:inline-flex;align-items:center;justify-content:center;min-height:32px;margin-left:7px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font-size:10px;font-weight:800;cursor:pointer}
+.match-save[aria-pressed="true"]{background:var(--green2);border-color:#b8d9c2;color:var(--green)}
+.match-save:disabled{opacity:.5;cursor:not-allowed}
+:root[data-theme="dark"] .application-tracker{background:#111b17;border-color:#2b3b32}
+:root[data-theme="dark"] .application-tracker>summary{color:#e8f1eb}
+:root[data-theme="dark"] .tracker-stage{background:#213a2d;color:#a5dfbd}
+:root[data-theme="dark"] .tracker-field input,:root[data-theme="dark"] .tracker-field select,:root[data-theme="dark"] .match-save{background:#19251f;border-color:#2b3b32;color:#e8f1eb}
+:root[data-theme="dark"] .match-save[aria-pressed="true"]{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
+@media(max-width:600px){.tracker-fields{grid-template-columns:1fr}.tracker-field:first-child,.tracker-due,.tracker-privacy{grid-column:1}.match-save{margin:7px 0 0}}
+
 </style>
 </head>
 <body>
@@ -1910,18 +1936,116 @@ function renderRequirementDisclosure(criteria,label){
  return '<details class="all-requirements"><summary>'+esc(title)+" · "+items.length+'</summary><div class="requirements-inner">'+renderRequirements(items)+'</div></details>';
 }
 
+
 const SAVED_SCHOLARSHIPS_KEY="scholarpath:saved-scholarships:v1";
 const MAX_SAVED_SCHOLARSHIPS=100;
+const APPLICATION_STAGES=Object.freeze({saved:"Saved",eligibility_checked:"Eligibility reviewed",preparing:"Preparing application",submitted:"Submitted",awaiting_decision:"Awaiting decision",awarded:"Award received",not_selected:"Not selected",not_pursuing:"Not pursuing"});
 let savedOnlyMode=false,savedNoticeMessage="";
-function scholarshipSavedKey(x){const source=safeExternalUrl(x?.source_url);if(!source)return "";try{const url=new URL(source);url.hash="";for(const key of [...url.searchParams.keys()])if(/^utm_/i.test(key)||["fbclid","gclid"].includes(key.toLowerCase()))url.searchParams.delete(key);url.searchParams.sort();const norm=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");return url.origin.toLowerCase()+url.pathname.replace(/\/+$/,"")+url.search+"|"+norm(x.provider_name)+"|"+norm(x.title);}catch{return "";}}
-function readSavedScholarships(){try{const parsed=JSON.parse(localStorage.getItem(SAVED_SCHOLARSHIPS_KEY)||"[]");if(!Array.isArray(parsed))return [];const seen=new Set(),items=[];for(const item of parsed.slice(-MAX_SAVED_SCHOLARSHIPS)){if(!item||typeof item!=="object"||typeof item.key!=="string"||!item.key||seen.has(item.key))continue;const title=String(item.title||"").trim().slice(0,260),provider=String(item.provider||"").trim().slice(0,220),sourceUrl=safeExternalUrl(item.sourceUrl);if(!title||!provider||!sourceUrl)continue;seen.add(item.key);items.push({key:item.key.slice(0,4096),title,provider,location:String(item.location||"Germany").slice(0,180),deadline:String(item.deadline||"Not stated by the provider").slice(0,300),funding:String(item.funding||"Funding details are not stated on the source page.").slice(0,360),sourceUrl,applicationUrl:safeExternalUrl(item.applicationUrl),applicationStatus:String(item.applicationStatus||"unknown").slice(0,40),verificationStatus:String(item.verificationStatus||"unverified").slice(0,40),savedAt:String(item.savedAt||"").slice(0,40)});}return items;}catch{return [];}}
+const applicationTrackerOpenKeys=new Set();
+function validTrackerDate(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const [year,month,day]=value.split("-").map(Number),parsed=new Date(Date.UTC(year,month-1,day));
+ return parsed.getUTCFullYear()===year&&parsed.getUTCMonth()+1===month&&parsed.getUTCDate()===day;
+}
+function localCalendarDate(){const now=new Date(),pad=value=>String(value).padStart(2,"0");return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());}
+function applicationStageLabel(value){return Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value)?APPLICATION_STAGES[value]:APPLICATION_STAGES.saved;}
+function trackerTargetDateLabel(value){
+ if(!validTrackerDate(value))return "";
+ const [year,month,day]=value.split("-").map(Number),[todayYear,todayMonth,todayDay]=localCalendarDate().split("-").map(Number);
+ const days=Math.round((Date.UTC(year,month-1,day)-Date.UTC(todayYear,todayMonth-1,todayDay))/86400000);
+ if(days<0)return Math.abs(days)+" day"+(days===-1?"":"s")+" overdue against your target";
+ if(days===0)return "Your target date is today";
+ if(days===1)return "Your target date is tomorrow";
+ return "Your target date is in "+days+" days";
+}
+function scholarshipSavedKey(x){
+ const source=safeExternalUrl(x?.source_url);if(!source)return "";
+ try{const url=new URL(source);url.hash="";for(const key of [...url.searchParams.keys()])if(/^utm_/i.test(key)||["fbclid","gclid"].includes(key.toLowerCase()))url.searchParams.delete(key);url.searchParams.sort();const norm=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");return url.origin.toLowerCase()+url.pathname.replace(/\/+$/,"")+url.search+"|"+norm(x.provider_name)+"|"+norm(x.title);}catch{return "";}
+}
+function readSavedScholarships(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(SAVED_SCHOLARSHIPS_KEY)||"[]");if(!Array.isArray(parsed))return [];
+  const seen=new Set(),items=[];
+  for(const item of parsed.slice(-MAX_SAVED_SCHOLARSHIPS)){
+   if(!item||typeof item!=="object"||typeof item.key!=="string"||!item.key||seen.has(item.key))continue;
+   const title=String(item.title||"").trim().slice(0,260),provider=String(item.provider||"").trim().slice(0,220),sourceUrl=safeExternalUrl(item.sourceUrl);
+   if(!title||!provider||!sourceUrl)continue;
+   seen.add(item.key);
+   items.push({
+    key:item.key.slice(0,4096),title,provider,location:String(item.location||"Germany").slice(0,180),
+    deadline:String(item.deadline||"Not stated by the provider").slice(0,300),
+    funding:String(item.funding||"Funding details are not stated on the source page.").slice(0,360),
+    sourceUrl,applicationUrl:safeExternalUrl(item.applicationUrl),
+    applicationStatus:String(item.applicationStatus||"unknown").slice(0,40),
+    verificationStatus:String(item.verificationStatus||"unverified").slice(0,40),savedAt:String(item.savedAt||"").slice(0,40),
+    applicationStage:Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,item.applicationStage)?item.applicationStage:"saved",
+    nextAction:String(item.nextAction||"").slice(0,160),
+    nextActionDate:validTrackerDate(item.nextActionDate)?item.nextActionDate:""
+   });
+  }
+  return items;
+ }catch{return [];}
+}
 let savedScholarships=readSavedScholarships();
 function persistSavedScholarships(){try{localStorage.setItem(SAVED_SCHOLARSHIPS_KEY,JSON.stringify(savedScholarships));return true;}catch{return false;}}
 function setSavedNotice(message){savedNoticeMessage=String(message||"");}
-function createSavedScholarshipRecord(x){const key=scholarshipSavedKey(x),sourceUrl=safeExternalUrl(x?.source_url);if(!key||!sourceUrl)return null;return{key,title:displayScholarshipTitle(x.title,x.provider_name),provider:displayProviderName(x.provider_name),location:String(x.study_destination||x.country||"Germany"),deadline:englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"),funding:shortText(x.funding_summary),sourceUrl,applicationUrl:safeExternalUrl(x.application_url),applicationStatus:String(x.application_status||"unknown"),verificationStatus:String(x.status||"unverified"),savedAt:new Date().toISOString()};}
-function removeSavedScholarship(key){if(!savedScholarships.some(item=>item.key===key))return;savedScholarships=savedScholarships.filter(item=>item.key!==key);const ok=persistSavedScholarships();setSavedNotice(ok?"Removed from your saved scholarships.":"Removed for this session; browser storage is unavailable.");render();}
-function toggleSavedScholarship(id){const x=allScholarships.find(item=>String(item.id)===String(id));if(!x)return;const key=scholarshipSavedKey(x);if(!key){setSavedNotice("This listing has no safe official source link, so it cannot be saved.");render();return;}if(savedScholarships.some(item=>item.key===key)){removeSavedScholarship(key);return;}if(savedScholarships.length>=MAX_SAVED_SCHOLARSHIPS){setSavedNotice("Your saved list is full. Remove an item before saving another.");render();return;}const entry=createSavedScholarshipRecord(x);if(!entry){setSavedNotice("This listing could not be saved because its official source link is invalid.");render();return;}savedScholarships=[...savedScholarships,entry];const ok=persistSavedScholarships();setSavedNotice(ok?"Saved in this browser. Your student profile is not stored.":"Saved for this session only; browser storage is unavailable.");render();}
-function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span><span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div></article>';}
+function createSavedScholarshipRecord(x){
+ const key=scholarshipSavedKey(x),sourceUrl=safeExternalUrl(x?.source_url);if(!key||!sourceUrl)return null;
+ return{key,title:displayScholarshipTitle(x.title,x.provider_name),provider:displayProviderName(x.provider_name),location:String(x.study_destination||x.country||"Germany"),deadline:englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"),funding:shortText(x.funding_summary),sourceUrl,applicationUrl:safeExternalUrl(x.application_url),applicationStatus:String(x.application_status||"unknown"),verificationStatus:String(x.status||x.verification_status||"unverified"),savedAt:new Date().toISOString(),applicationStage:"saved",nextAction:"",nextActionDate:""};
+}
+function isScholarshipSaved(x){const key=scholarshipSavedKey(x);return Boolean(key&&savedScholarships.some(item=>item.key===key));}
+function updateSavedTracker(key,field,value){
+ const item=savedScholarships.find(entry=>entry.key===key);if(!item)return;
+ if(field==="applicationStage"){if(!Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value))return;item.applicationStage=value;}
+ else if(field==="nextAction"){item.nextAction=String(value||"").trim().slice(0,160);}
+ else if(field==="nextActionDate"){if(value&&!validTrackerDate(value)){setSavedNotice("Enter a valid target date.");render();return;}item.nextActionDate=value||"";}
+ else return;
+ const ok=persistSavedScholarships();setSavedNotice(ok?"Application progress saved in this browser.":"Progress updated for this session only; browser storage is unavailable.");render();
+}
+function renderApplicationTracker(item){
+ if(!item)return "";
+ const key=esc(item.key),stage=item.applicationStage||"saved",targetLabel=trackerTargetDateLabel(item.nextActionDate);
+ const options=Object.entries(APPLICATION_STAGES).map(([value,label])=>'<option value="'+value+'"'+(stage===value?" selected":"")+'>'+esc(label)+'</option>').join("");
+ const targetClass=targetLabel.includes("overdue")?"tracker-due overdue":"tracker-due";
+ return '<details class="application-tracker" data-tracker-key="'+key+'">'+
+  '<summary><span>Track my application</span><span class="tracker-stage">'+esc(applicationStageLabel(stage))+'</span></summary>'+
+  '<div class="tracker-fields">'+
+  '<label class="tracker-field"><span>Application stage</span><select data-tracker-key="'+key+'" data-tracker-field="applicationStage" aria-label="Application stage for '+esc(item.title)+'">'+options+'</select></label>'+
+  '<label class="tracker-field"><span>My next step</span><input type="text" maxlength="160" data-tracker-key="'+key+'" data-tracker-field="nextAction" value="'+esc(item.nextAction||"")+'" placeholder="e.g. request an academic transcript" aria-label="My next step for '+esc(item.title)+'"></label>'+
+  '<label class="tracker-field"><span>My target date</span><input type="date" data-tracker-key="'+key+'" data-tracker-field="nextActionDate" value="'+esc(item.nextActionDate||"")+'" aria-label="My target date for '+esc(item.title)+'"></label>'+
+  (targetLabel?'<p class="'+targetClass+'">'+esc(targetLabel)+'. This is your personal target, not the provider deadline.</p>':'<p class="tracker-due">Set a personal target date for your next step. This is separate from the provider deadline.</p>')+
+  '<p class="tracker-privacy">Your progress and next step stay in this browser only. Avoid storing confidential personal details here.</p></div></details>';
+}
+function syncApplicationTrackerDisclosures(){
+ document.querySelectorAll("#cards details.application-tracker").forEach(details=>{
+  const key=details.dataset.trackerKey;details.open=applicationTrackerOpenKeys.has(key);
+  details.addEventListener("toggle",()=>{if(details.open)applicationTrackerOpenKeys.add(key);else applicationTrackerOpenKeys.delete(key);});
+ });
+}
+function syncMatchSaveButtons(){
+ document.querySelectorAll("#matchResults button[data-match-save]").forEach(button=>{
+  const key=button.dataset.savedKey;if(!key)return;
+  const saved=savedScholarships.some(item=>item.key===key);
+  button.setAttribute("aria-pressed",String(saved));button.textContent=saved?"★ Saved":"☆ Save";
+ });
+}
+function removeSavedScholarship(key){
+ if(!savedScholarships.some(item=>item.key===key))return;
+ savedScholarships=savedScholarships.filter(item=>item.key!==key);applicationTrackerOpenKeys.delete(key);
+ const ok=persistSavedScholarships();setSavedNotice(ok?"Removed from your saved scholarships.":"Removed for this session; browser storage is unavailable.");render();
+}
+function toggleSavedScholarshipRecord(x){
+ const key=scholarshipSavedKey(x);
+ if(!key){setSavedNotice("This listing has no safe official source link, so it cannot be saved.");render();return;}
+ if(savedScholarships.some(item=>item.key===key)){removeSavedScholarship(key);return;}
+ if(savedScholarships.length>=MAX_SAVED_SCHOLARSHIPS){setSavedNotice("Your saved list is full. Remove an item before saving another.");render();return;}
+ const entry=createSavedScholarshipRecord(x);
+ if(!entry){setSavedNotice("This listing could not be saved because its official source link is invalid.");render();return;}
+ savedScholarships=[...savedScholarships,entry];
+ const ok=persistSavedScholarships();setSavedNotice(ok?"Saved in this browser. Your application progress stays here too.":"Saved for this session only; browser storage is unavailable.");render();
+}
+function toggleSavedScholarship(id){const x=allScholarships.find(item=>String(item.id)===String(id));if(x)toggleSavedScholarshipRecord(x);}
+function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span><span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationTracker(item)+'</article>';}
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("status").value,t=$("trust").value,savedKeys=new Set(savedScholarships.map(x=>x.key));
  const matching=allScholarships.filter(x=>{const hay=[x.title,displayScholarshipTitle(x.title,x.provider_name),x.provider_name,displayProviderName(x.provider_name),x.country,x.study_destination,x.funding_summary,x.source_name,displayProviderName(x.source_name)].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!s||x.application_status===s)&&(!t||x.status===t);});
@@ -1933,9 +2057,21 @@ function render(){
  $("totalCount").textContent=allScholarships.length.toLocaleString();$("openCount").textContent=allScholarships.filter(x=>x.application_status==="open").length.toLocaleString();$("sourceCount").textContent=activeSourceCount.toLocaleString();
  const pagesAttempted=Number(latestCoverageReport?.pages_attempted||0);const pagesSucceeded=Number(latestCoverageReport?.pages_succeeded||0);$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";
  const stale=savedScholarships.filter(x=>!available.has(x.key)).length,notice=$("savedNotice");if(savedNoticeMessage)notice.textContent=savedNoticeMessage;else if(stale)notice.textContent=stale+" saved "+(stale===1?"opportunity is":"opportunities are")+" no longer in the latest catalogue. Open Saved to review the official source.";else notice.textContent="";
- const cards=rows.map((x,index)=>{const key=scholarshipSavedKey(x),isSaved=Boolean(key&&savedKeys.has(key)),title=displayScholarshipTitle(x.title,x.provider_name);return '<article class="card" style="--card-index:'+Math.min(index,8)+'"><div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill '+statusClass(x.application_status)+'">'+esc(nice(x.application_status))+'</span><span class="pill verification-badge '+(x.status==="verified"?"verified":"unverified")+'">'+esc(sourceVerificationBadgeLabel(x.status))+'</span></div></div><h3>'+esc(title)+'</h3><div class="provider">'+esc(displayProviderName(x.provider_name))+'</div><div class="meta"><span>⌖ '+esc(x.study_destination||x.country||"Destination not stated")+'</span><span>◷ '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</span></div><div class="funding">'+(x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page.")+'</div><div class="cardfoot"><span class="source" title="'+esc(displayProviderName(x.source_name))+'">Source: '+esc(displayProviderName(x.source_name))+'</span><div class="card-actions"><button type="button" class="savebtn'+(isSaved?" is-saved":"")+'" data-save-item="'+esc(x.id)+'" aria-pressed="'+String(isSaved)+'" aria-label="'+esc(isSaved?"Remove "+title+" from saved scholarships":"Save "+title)+'">'+(isSaved?"★ Saved":"☆ Save")+'</button><button type="button" class="detailbtn" data-id="'+esc(x.id)+'">Check requirements ↗</button></div></div></article>';}).join("");
+ const cards=rows.map((x,index)=>{
+  const key=scholarshipSavedKey(x),savedItem=key?savedScholarships.find(item=>item.key===key):null,isSaved=Boolean(savedItem),title=displayScholarshipTitle(x.title,x.provider_name);
+  return '<article class="card" style="--card-index:'+Math.min(index,8)+'"><div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill '+statusClass(x.application_status)+'">'+esc(nice(x.application_status))+'</span><span class="pill verification-badge '+(x.status==="verified"?"verified":"unverified")+'">'+esc(sourceVerificationBadgeLabel(x.status))+'</span></div></div>'+
+   '<h3>'+esc(title)+'</h3><div class="provider">'+esc(displayProviderName(x.provider_name))+'</div>'+
+   '<div class="meta"><span>⌖ '+esc(x.study_destination||x.country||"Destination not stated")+'</span><span>◷ '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</span></div>'+
+   '<div class="funding">'+(x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page.")+'</div>'+
+   '<div class="cardfoot"><span class="source" title="'+esc(displayProviderName(x.source_name))+'">Source: '+esc(displayProviderName(x.source_name))+'</span><div class="card-actions">'+
+   '<button type="button" class="savebtn'+(isSaved?" is-saved":"")+'" data-save-item="'+esc(x.id)+'" aria-pressed="'+String(isSaved)+'" aria-label="'+esc(isSaved?"Remove "+title+" from saved scholarships":"Save "+title)+'">'+(isSaved?"★ Saved":"☆ Save")+'</button>'+
+   '<button type="button" class="detailbtn" data-id="'+esc(x.id)+'">Check requirements ↗</button></div></div>'+
+   (savedOnlyMode&&savedItem?renderApplicationTracker(savedItem):"")+'</article>';
+ }).join("");
  const archive=archived.map(renderSavedArchiveCard).join("");
  $("cards").innerHTML=count?cards+archive:(savedOnlyMode?'<div class="empty"><strong>No saved scholarships match this view</strong>Use the Save button on any opportunity to build your shortlist in this browser.</div>':(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>'));
+ syncApplicationTrackerDisclosures();
+ syncMatchSaveButtons();
 }
 
 
@@ -1950,6 +2086,11 @@ $("cards").addEventListener("click",e=>{
 });
 $("savedOnlyToggle").addEventListener("click",()=>{savedOnlyMode=!savedOnlyMode;setSavedNotice("");render();});
 window.addEventListener("storage",event=>{if(event.key===SAVED_SCHOLARSHIPS_KEY){savedScholarships=readSavedScholarships();render();}});
+$("cards").addEventListener("change",event=>{
+ const control=event.target.closest("[data-tracker-field][data-tracker-key]");
+ if(!control||!$("cards").contains(control))return;
+ updateSavedTracker(control.dataset.trackerKey,control.dataset.trackerField,control.value);
+});
 
 function renderSkeletonCards(){
  return Array.from({length:3},()=>'<article class="card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-badge"></span><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line short"></span><span class="skeleton skeleton-block"></span></article>').join("");
@@ -2353,15 +2494,17 @@ function adaptiveRenderResults(p){
    '<div class="match-stat"><strong>'+Number(p.needs_more_information||0)+'</strong><span>Needs a closer look</span></div>'+
    '<div class="match-stat"><strong>'+Number(p.not_eligible||0)+'</strong><span>Mandatory criteria not met</span></div>'+
   '</div>';
- const resultCards=results.map(x=>
-  '<article class="match-result"><div>'+
+ const resultCards=results.map(x=>{
+  const key=scholarshipSavedKey(x),saved=Boolean(key&&savedScholarships.some(item=>item.key===key));
+  return '<article class="match-result"><div>'+
    '<h4>'+esc(displayScholarshipTitle(x.title,x.provider_name))+'</h4>'+
    '<p>'+esc(displayProviderName(x.provider_name))+' · '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</p>'+
    '<button type="button" data-match="'+esc(x.id)+'">Why this match?</button>'+
+   '<button type="button" class="match-save" data-match-save="'+esc(x.id)+'" data-saved-key="'+esc(key)+'" aria-pressed="'+String(saved)+'"'+(!key?' disabled title="This result has no safe official source link to save"':'')+'>'+(saved?"★ Saved":"☆ Save")+'</button>'+
   '</div><span class="match-state '+x.match_status+' '+(x.application_status==="open"?"":"application-not-open")+'">'+
    esc(matchResultLabel(x))+' · '+esc(x.verification_status==="verified"?"source verified":"source unverified")+
-  '</span></article>'
- ).join("");
+  '</span></article>';
+ }).join("");
  const empty=Number(p.total||0)===0
   ?"<p>No opportunities were found for this study level. This is not a decision about your eligibility overall.</p>"
   :"<p>Every opportunity checked failed at least one published mandatory criterion. This is not a provider decision; review other opportunities.</p>";
@@ -2372,6 +2515,16 @@ function adaptiveRenderResults(p){
  box.querySelectorAll("[data-match]").forEach(button=>
   button.addEventListener("click",()=>showMatchDetail(Number(button.dataset.match),results))
  );
+ box.querySelectorAll("[data-match-save]").forEach(button=>{
+  const result=results.find(item=>String(item.id)===button.dataset.matchSave);
+  button.addEventListener("click",()=>{
+   if(!result||button.disabled)return;
+   toggleSavedScholarshipRecord(result);
+   const saved=isScholarshipSaved(result);
+   button.setAttribute("aria-pressed",String(saved));
+   button.textContent=saved?"★ Saved":"☆ Save";
+  });
+ });
 }
 async function adaptiveRun(){
  const button=$("matchButton"),box=$("matchResults");button.disabled=true;button.textContent="Checking your matches…";box.classList.add("show");box.innerHTML="<p>Comparing your answers with official criteria…</p>";
