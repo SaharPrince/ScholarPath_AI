@@ -1865,7 +1865,7 @@ function closeEligibilityTermHelp(){
   activeEligibilityTermButton.removeAttribute("aria-describedby");
  }
  activeEligibilityTermButton=null;
- if(popup){popup.hidden=true;popup.style.removeProperty("left");popup.style.removeProperty("top");popup.style.removeProperty("width");}
+ if(popup){popup.hidden=true;popup.style.removeProperty("display");popup.style.removeProperty("left");popup.style.removeProperty("top");popup.style.removeProperty("width");}
 }
 function showEligibilityTermHelp(button){
  if(activeEligibilityTermButton===button){closeEligibilityTermHelp();return;}
@@ -1878,7 +1878,7 @@ function showEligibilityTermHelp(button){
  $("eligibilityTermTitle").textContent=entry.title+" in plain language";
  $("eligibilityTermDefinition").textContent=entry.definition;
  const note=$("eligibilityTermNote");note.textContent=entry.note||"";note.hidden=!entry.note;
- const popup=$("eligibilityTermHelp");popup.hidden=false;
+ const popup=$("eligibilityTermHelp");popup.hidden=false;popup.style.display="block";
  const rect=button.getBoundingClientRect(),padding=12,gap=9,width=Math.min(360,window.innerWidth-padding*2);
  popup.style.width=width+"px";
  const popupRect=popup.getBoundingClientRect();

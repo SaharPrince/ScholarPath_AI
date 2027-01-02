@@ -66,7 +66,7 @@ const scholarship = [{
       criterion_label: "Professional certification",
       requirement_text: "Applicants must hold a current professional certification and provide a certificate when requested.",
       is_mandatory: true,
-      evidence_url: sourceUrl
+      evidence_url: "javascript:alert(1)"
     }
   ]
 }];
@@ -511,11 +511,20 @@ try {
     assert.match(termHelpText, /a certificate is the document/i, "the explanation must distinguish the certificate document");
     assert.match(termHelpText, /certification is the assessment or recognised status/i, "the explanation must define certification separately");
     assert.match(termHelpText, /course-completion certificate alone may not satisfy/i, "the explanation must warn that the two are not interchangeable");
-    const helpBounds = await termHelp.boundingBox();
-    assert.ok(helpBounds && helpBounds.x >= 0 && helpBounds.y >= 0 &&
+    const helpBounds = await termHelp.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        x: rect.left, y: rect.top, width: rect.width, height: rect.height,
+        display: style.display, visibility: style.visibility
+      };
+    });
+    assert.ok(helpBounds.width > 0 && helpBounds.height > 0 &&
+      helpBounds.display !== "none" && helpBounds.visibility === "visible" &&
+      helpBounds.x >= 0 && helpBounds.y >= 0 &&
       helpBounds.x + helpBounds.width <= viewport.width &&
       helpBounds.y + helpBounds.height <= viewport.height,
-      "the term explanation must stay within the visible viewport");
+      "the term explanation must have visible dimensions inside the viewport: " + JSON.stringify(helpBounds));
     await page.keyboard.press("Escape");
     assert.equal(await termHelp.isVisible(), false, "Escape must dismiss only the term explanation");
     assert.equal(await page.locator("#overlay").evaluate(element => element.classList.contains("show")), true,
