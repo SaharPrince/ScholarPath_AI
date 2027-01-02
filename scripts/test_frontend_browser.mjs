@@ -551,6 +551,18 @@ try {
     await tracker.locator('[data-tracker-field="applicationStage"]').selectOption("preparing");
     await tracker.locator('[data-tracker-field="nextAction"]').fill("Request an updated transcript");
     await tracker.locator('[data-tracker-field="nextActionDate"]').fill("2027-03-20");
+    const dateInputDiagnostics = await page.evaluate(() => {
+      const control = document.querySelector('[data-tracker-field="nextActionDate"]');
+      const item = JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0];
+      return {
+        inputValue: control?.value ?? null,
+        valid: control ? validTrackerDate(control.value) : null,
+        open: control?.closest("details")?.open ?? null,
+        storedDate: item?.nextActionDate ?? null,
+        storedStage: item?.applicationStage ?? null,
+        eventHandlerPresent: typeof updateSavedTracker === "function"
+      };
+    });
     await tracker.locator('[data-tracker-field="nextActionDate"]').blur();
     const savedTrackerData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0]);
     assert.equal(savedTrackerData.applicationStage, "preparing",
@@ -558,7 +570,7 @@ try {
     assert.equal(savedTrackerData.nextAction, "Request an updated transcript",
       "the student's next action should persist locally");
     assert.equal(savedTrackerData.nextActionDate, "2027-03-20",
-      "the student's own target date should persist separately from the provider deadline");
+      "the student's own target date should persist separately from the provider deadline: " + JSON.stringify(dateInputDiagnostics));
     assert.match(await tracker.innerText(), /personal target, not the provider deadline/i,
       "the tracker must distinguish personal planning dates from official deadlines");
     await page.locator("#savedOnlyToggle").click();
