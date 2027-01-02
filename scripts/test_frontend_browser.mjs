@@ -220,6 +220,11 @@ try {
         title:"Rosa Luxemburg Doctoral Scholarship",provider:"Rosa-Luxemburg-Stiftung",
         previous_value:"Deadline: 31 March 2027",current_value:"Deadline: 30 April 2027",
         detected_at:"2027-01-02T08:00:00Z",evidence_url:sourceUrl
+      },{
+        event_id:"funding-unrelated-fixture",field:"funding",change_type:"updated",summary:"Funding information changed",priority:"medium",
+        title:"Unrelated University Fellowship",provider:"Example University",
+        previous_value:"EUR 400 per month",current_value:"EUR 500 per month",
+        detected_at:"2027-01-02T07:30:00Z",evidence_url:"https://example.edu/fellowship"
       }]})
     }));
 
@@ -512,6 +517,8 @@ try {
     assert.match(await page.locator("#changeFeed").innerText(), /30 April 2027/);
     assert.equal(await page.locator("#changeFeed a.change-evidence").getAttribute("href"), sourceUrl,
       "change entries must link to their HTTPS official evidence URL");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").isDisabled(), true,
+      "saved-only change filtering must stay disabled until the visitor has a shortlist");
     await assertUniqueLandmarks("after catalogue render");
     assert.equal(await page.locator(".stats .stat").count(), 4, "the homepage must retain all four catalogue health metrics");
     assert.equal(await page.locator("#totalCount").innerText(), "1", "the headline catalogue count must show all loaded scholarship listings");
@@ -555,6 +562,39 @@ try {
       "the saved count should update immediately");
     assert.match(await page.locator("#savedNotice").innerText(), /Saved in this browser/,
       "the UI should explain that the shortlist is browser-local");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").isEnabled(), true,
+      "the personalized update filter should become available after saving a scholarship");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").innerText(), "Saved updates · 1",
+      "the saved update count should include the matching official-source change");
+    await page.locator("#changeSavedOnlyToggle").click();
+    assert.equal(await page.locator("#changeSavedOnlyToggle").getAttribute("aria-pressed"), "true",
+      "the personalized filter should switch to saved scholarship changes");
+    assert.equal(await page.locator("#changeFeed .change-item").count(), 1,
+      "saved-only mode must exclude changes for other scholarships");
+    assert.match(await page.locator("#changeFeed").innerText(), /Deadline information changed/);
+    assert.doesNotMatch(await page.locator("#changeFeed").innerText(), /Unrelated University Fellowship/);
+    const changedSourceUrlMatch = await page.evaluate(() => {
+      const saved = readSavedScholarships()[0];
+      const changed = { ...latestDiscoveryChangeEvents[0], source_url: "https://www.rosalux.de/new-scholarship-path" };
+      return discoveryEventMatchesSaved(changed, saved);
+    });
+    assert.equal(changedSourceUrlMatch, true,
+      "a unique provider/title identity should keep alerts attached when the official source URL changes");
+    const ambiguousIdentityMatch = await page.evaluate(() => {
+      const saved = savedScholarships[0];
+      savedScholarships.push({ ...saved, key: saved.key + "|ambiguous-copy", sourceUrl: "https://other.example/same-title" });
+      const changed = { ...latestDiscoveryChangeEvents[0], source_url: "https://www.rosalux.de/another-new-path" };
+      const matched = discoveryEventMatchesSaved(changed, saved);
+      savedScholarships.pop();
+      return matched;
+    });
+    assert.equal(ambiguousIdentityMatch, false,
+      "provider/title fallback must reject ambiguous duplicates instead of attaching a false alert");
+    assert.match(await catalogueCard.locator(".change-alert").innerText(), /1 source update/,
+      "the saved scholarship card should display its source-update badge");
+    await page.locator("#changeSavedOnlyToggle").click();
+    assert.equal(await page.locator("#changeSavedOnlyToggle").getAttribute("aria-pressed"), "false",
+      "the global change feed should remain available");
     await page.locator("#savedOnlyToggle").click();
     assert.equal(await page.locator("#savedOnlyToggle").getAttribute("aria-pressed"), "true",
       "the Saved control should switch to the shortlist");

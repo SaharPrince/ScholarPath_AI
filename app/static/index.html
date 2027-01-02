@@ -1205,6 +1205,18 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 .change-heading h2{margin:6px 0;font-size:22px;letter-spacing:-.045em;color:var(--ink)}
 .change-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
 .change-count{flex:0 0 auto;padding:6px 10px;border:1px solid #cfe8d8;border-radius:30px;background:var(--green2);color:var(--green);font-size:10px;font-weight:800}
+.change-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.change-saved-filter{min-height:30px;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--muted);font:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.change-saved-filter:hover:not(:disabled){border-color:#9ac9a8;color:var(--green)}
+.change-saved-filter[aria-pressed="true"]{background:var(--green2);border-color:#9ac9a8;color:var(--green)}
+.change-saved-filter:disabled{opacity:.55;cursor:not-allowed}
+.pill.change-alert{background:#fff2d9;color:#805d20;border-color:#efddb8}
+.pill.change-alert.high{background:#fcebe8;color:#a34a3c;border-color:#f2d5d0}
+:root[data-theme="dark"] .change-saved-filter{background:#19251f;border-color:#2b3b32;color:#a7b7ad}
+:root[data-theme="dark"] .change-saved-filter[aria-pressed="true"]{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
+:root[data-theme="dark"] .pill.change-alert{background:#352b19;color:#efd49d;border-color:#5b4724}
+:root[data-theme="dark"] .pill.change-alert.high{background:#38221f;color:#efb2a7;border-color:#5a312c}
+
 .change-feed{display:grid;gap:9px}
 .change-item{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
 .change-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1228,7 +1240,7 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 :root[data-theme="dark"] .change-priority{background:#352b19;color:#efd49d}
 :root[data-theme="dark"] .change-priority.medium{background:#20372b;color:#b5e2c6}
 :root[data-theme="dark"] .change-evidence{color:#9edbb7}
-@media(max-width:620px){.change-panel{padding:17px 15px;margin:15px 0 24px}.change-heading{gap:10px}.change-heading h2{font-size:19px}.change-heading p{max-width:270px}.change-values{grid-template-columns:1fr}.change-item-head{align-items:flex-start;flex-direction:column;gap:5px}.change-item-meta{align-self:flex-start}}
+@media(max-width:620px){.change-panel{padding:17px 15px;margin:15px 0 24px}.change-heading{gap:10px;flex-wrap:wrap}.change-heading h2{font-size:19px}.change-heading p{max-width:270px}.change-controls{justify-content:flex-start}.change-values{grid-template-columns:1fr}.change-item-head{align-items:flex-start;flex-direction:column;gap:5px}.change-item-meta{align-self:flex-start}}
 
 </style>
 </head>
@@ -1269,7 +1281,7 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 <section class="change-panel" id="changePanel" aria-labelledby="changeTitle">
  <div class="change-heading">
   <div><div class="eyebrow" style="color:#397d60">OFFICIAL-SOURCE MONITORING</div><h2 id="changeTitle">Recently updated scholarships</h2><p>Meaningful changes detected between completed source snapshots.</p></div>
-  <span class="change-count" id="changeCount">Checking…</span>
+  <div class="change-controls"><span class="change-count" id="changeCount">Checking…</span><button type="button" class="change-saved-filter" id="changeSavedOnlyToggle" aria-pressed="false" disabled>Saved updates · 0</button></div>
  </div>
  <div class="change-feed" id="changeFeed" aria-live="polite"><p class="change-empty">Loading recent source changes…</p></div>
  <p class="change-footnote">These are changes in published source information, not eligibility decisions. A missing listing is never treated as cancelled. Always confirm the current details with the provider.</p>
@@ -2027,6 +2039,7 @@ function readSavedScholarships(){
  }catch{return [];}
 }
 let savedScholarships=readSavedScholarships();
+let latestDiscoveryChangeEvents=null,savedOnlyChangesMode=false;
 function persistSavedScholarships(){try{localStorage.setItem(SAVED_SCHOLARSHIPS_KEY,JSON.stringify(savedScholarships));return true;}catch{return false;}}
 function setSavedNotice(message){savedNoticeMessage=String(message||"");}
 function createSavedScholarshipRecord(x){
@@ -2034,6 +2047,31 @@ function createSavedScholarshipRecord(x){
  return{key,title:displayScholarshipTitle(x.title,x.provider_name),provider:displayProviderName(x.provider_name),location:String(x.study_destination||x.country||"Germany"),deadline:englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"),funding:shortText(x.funding_summary),sourceUrl,applicationUrl:safeExternalUrl(x.application_url),applicationStatus:String(x.application_status||"unknown"),verificationStatus:String(x.status||x.verification_status||"unverified"),savedAt:new Date().toISOString(),applicationStage:"saved",nextAction:"",nextActionDate:""};
 }
 function isScholarshipSaved(x){const key=scholarshipSavedKey(x);return Boolean(key&&savedScholarships.some(item=>item.key===key));}
+function normalizedSavedIdentity(value){return String(value||"").normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ");}
+function discoveryEventMatchesSaved(event,item){
+ if(!event||!item)return false;
+ const eventKey=scholarshipSavedKey({source_url:event.source_url,provider_name:event.provider,title:event.title});
+ if(eventKey&&eventKey===item.key)return true;
+ const eventTitle=normalizedSavedIdentity(displayScholarshipTitle(event.title,event.provider));
+ const eventProvider=normalizedSavedIdentity(displayProviderName(event.provider));
+ if(!eventTitle||!eventProvider)return false;
+ const candidates=savedScholarships.filter(saved=>
+  normalizedSavedIdentity(saved.title)===eventTitle&&
+  normalizedSavedIdentity(saved.provider)===eventProvider
+ );
+ return candidates.length===1&&candidates[0].key===item.key;
+}
+function changesForSavedScholarship(item){
+ if(!Array.isArray(latestDiscoveryChangeEvents))return [];
+ return latestDiscoveryChangeEvents.filter(event=>discoveryEventMatchesSaved(event,item));
+}
+function renderSavedChangeBadge(item){
+ const changes=changesForSavedScholarship(item);
+ if(!changes.length)return "";
+ const highImpact=changes.some(event=>event.priority==="high");
+ const label=changes.length+" source update"+(changes.length===1?"":"s");
+ return '<span class="pill change-alert'+(highImpact?" high":"")+'" title="'+esc(highImpact?"A deadline or eligibility requirement changed. Check the official source.":"Published scholarship information changed. Check the official source.")+'">'+esc(label)+'</span>';
+}
 function updateSavedTracker(key,field,value){
  applicationTrackerOpenKeys.add(key);
  const item=savedScholarships.find(entry=>entry.key===key);if(!item)return;
@@ -2107,7 +2145,7 @@ function toggleSavedScholarshipRecord(x){
  const ok=persistSavedScholarships();setSavedNotice(ok?"Saved in this browser. Your application progress stays here too.":"Saved for this session only; browser storage is unavailable.");render();
 }
 function toggleSavedScholarship(id){const x=allScholarships.find(item=>String(item.id)===String(id));if(x)toggleSavedScholarshipRecord(x);}
-function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span><span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationTracker(item)+'</article>';}
+function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span>'+renderSavedChangeBadge(item)+'<span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationTracker(item)+'</article>';}
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("status").value,t=$("trust").value,savedKeys=new Set(savedScholarships.map(x=>x.key));
  const matching=allScholarships.filter(x=>{const hay=[x.title,displayScholarshipTitle(x.title,x.provider_name),x.provider_name,displayProviderName(x.provider_name),x.country,x.study_destination,x.funding_summary,x.source_name,displayProviderName(x.source_name)].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!s||x.application_status===s)&&(!t||x.status===t);});
@@ -2120,9 +2158,9 @@ function render(){
  const pagesAttempted=Number(latestCoverageReport?.pages_attempted||0);const pagesSucceeded=Number(latestCoverageReport?.pages_succeeded||0);$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";
  const stale=savedScholarships.filter(x=>!available.has(x.key)).length,notice=$("savedNotice");if(savedNoticeMessage)notice.textContent=savedNoticeMessage;else if(stale)notice.textContent=stale+" saved "+(stale===1?"opportunity is":"opportunities are")+" no longer in the latest catalogue. Open Saved to review the official source.";else notice.textContent="";
  const cards=rows.map((x,index)=>{
-  const key=scholarshipSavedKey(x),savedItem=key?savedScholarships.find(item=>item.key===key):null,isSaved=Boolean(savedItem),title=displayScholarshipTitle(x.title,x.provider_name);
+  const key=scholarshipSavedKey(x),savedItem=key?savedScholarships.find(item=>item.key===key):null,isSaved=Boolean(savedItem),title=displayScholarshipTitle(x.title,x.provider_name),savedChangeBadge=isSaved?renderSavedChangeBadge(savedItem):"";
   return '<article class="card" style="--card-index:'+Math.min(index,8)+'"><div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill '+statusClass(x.application_status)+'">'+esc(nice(x.application_status))+'</span><span class="pill verification-badge '+(x.status==="verified"?"verified":"unverified")+'">'+esc(sourceVerificationBadgeLabel(x.status))+'</span></div></div>'+
-   '<h3>'+esc(title)+'</h3><div class="provider">'+esc(displayProviderName(x.provider_name))+'</div>'+
+   '<h3>'+esc(title)+'</h3>'+(savedChangeBadge?'<div class="status-badges" aria-label="Saved scholarship source updates">'+savedChangeBadge+'</div>':"")+'<div class="provider">'+esc(displayProviderName(x.provider_name))+'</div>'+
    '<div class="meta"><span>⌖ '+esc(x.study_destination||x.country||"Destination not stated")+'</span><span>◷ '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</span></div>'+
    '<div class="funding">'+(x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page.")+'</div>'+
    '<div class="cardfoot"><span class="source" title="'+esc(displayProviderName(x.source_name))+'">Source: '+esc(displayProviderName(x.source_name))+'</span><div class="card-actions">'+
@@ -2134,6 +2172,7 @@ function render(){
  $("cards").innerHTML=count?cards+archive:(savedOnlyMode?'<div class="empty"><strong>No saved scholarships match this view</strong>Use the Save button on any opportunity to build your shortlist in this browser.</div>':(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>'));
  syncApplicationTrackerDisclosures();
  syncMatchSaveButtons();
+ renderDiscoveryChanges();
 }
 
 
@@ -2147,6 +2186,11 @@ $("cards").addEventListener("click",e=>{
  showDetail(Number(button.dataset.id));
 });
 $("savedOnlyToggle").addEventListener("click",()=>{savedOnlyMode=!savedOnlyMode;setSavedNotice("");render();});
+$("changeSavedOnlyToggle").addEventListener("click",()=>{
+ if(!savedScholarships.length)return;
+ savedOnlyChangesMode=!savedOnlyChangesMode;
+ renderDiscoveryChanges();
+});
 window.addEventListener("storage",event=>{if(event.key===SAVED_SCHOLARSHIPS_KEY){savedScholarships=readSavedScholarships();render();}});
 $("cards").addEventListener("change",event=>{
  const control=event.target.closest("[data-tracker-field][data-tracker-key]");
@@ -2183,20 +2227,38 @@ function changeValueText(value){
  return value===null||value===undefined?"Not stated":String(value);
 }
 function renderDiscoveryChanges(payload){
- const feed=$("changeFeed"),count=$("changeCount");
- if(!feed||!count)return;
+ if(payload&&Array.isArray(payload.events))latestDiscoveryChangeEvents=payload.events.slice(0,30);
+ else if(payload===null)latestDiscoveryChangeEvents=null;
+ const feed=$("changeFeed"),count=$("changeCount"),toggle=$("changeSavedOnlyToggle");
+ if(!feed||!count||!toggle)return;
  feed.replaceChildren();
- if(!payload||!Array.isArray(payload.events)){
+ const allEvents=Array.isArray(latestDiscoveryChangeEvents)?latestDiscoveryChangeEvents:[];
+ const savedEvents=allEvents.filter(event=>savedScholarships.some(item=>discoveryEventMatchesSaved(event,item)));
+ if(!savedScholarships.length)savedOnlyChangesMode=false;
+ toggle.disabled=savedScholarships.length===0;
+ toggle.setAttribute("aria-pressed",String(savedOnlyChangesMode));
+ toggle.textContent="Saved updates · "+savedEvents.length;
+ toggle.setAttribute("aria-label",savedOnlyChangesMode?"Show all catalogue changes":"Show changes affecting your saved scholarships");
+ if(!Array.isArray(latestDiscoveryChangeEvents)){
   count.textContent="Unavailable";
   const message=document.createElement("p");message.className="change-empty";
   message.textContent="Recent source changes are temporarily unavailable. Check the provider’s official page for current information.";
   feed.appendChild(message);return;
  }
- const events=payload.events.slice(0,10);
- count.textContent=events.length+" recent "+(events.length===1?"change":"changes");
+ const selectedEvents=savedOnlyChangesMode?savedEvents:allEvents;
+ const events=selectedEvents.slice(0,10);
+ count.textContent=savedOnlyChangesMode
+  ?events.length+" saved "+(events.length===1?"update":"updates")
+  :events.length+" recent "+(events.length===1?"change":"changes");
  if(!events.length){
   const message=document.createElement("p");message.className="change-empty";
-  message.textContent="No meaningful source changes have been recorded yet. Updates will appear here after a later completed snapshot check.";
+  if(savedOnlyChangesMode){
+   message.textContent=savedScholarships.length
+    ?"No recent source changes affect your saved scholarships. We’ll show deadline, funding, application-link and eligibility updates here when detected."
+    :"Save a scholarship to see changes that affect your shortlist here.";
+  }else{
+   message.textContent="No meaningful source changes have been recorded yet. Updates will appear here after a later completed snapshot check.";
+  }
   feed.appendChild(message);return;
  }
  const labels={listing:"Newly detected",deadline:"Deadline changed",funding:"Funding updated",eligibility:"Eligibility updated",application_url:"Application link changed"};
@@ -2208,7 +2270,7 @@ function renderDiscoveryChanges(payload){
   title.textContent=String(event.summary||labels[event.field]||"Source information updated");
   const meta=document.createElement("div");meta.className="change-item-meta";
   const priority=document.createElement("span");priority.className="change-priority"+(event.priority==="high"?"":" medium");
-  priority.textContent=event.priority==="high"?"Important":"Update";
+  priority.textContent=event.priority==="high"?"High impact":"Update";
   const date=document.createElement("time"),timestamp=Date.parse(String(event.detected_at||""));
   if(Number.isFinite(timestamp)){date.dateTime=new Date(timestamp).toISOString();date.textContent=new Date(timestamp).toLocaleDateString();}
   else date.textContent="Recently";
@@ -2249,7 +2311,7 @@ async function load(){
    fetch("/api/scholarships?status=all&limit=100",{cache:"no-store"}),
    fetch("/api/sources",{cache:"default"}),
    fetch("/api/discovery-status",{cache:"no-store"}).catch(()=>null),
-   fetch("/api/discovery-changes?limit=10",{cache:"no-store"}).catch(()=>null)
+   fetch("/api/discovery-changes?limit=30",{cache:"no-store"}).catch(()=>null)
   ]);
   if(!r.ok){const p=await r.json().catch(()=>({}));throw new Error(p.detail||"Live scholarship scan returned "+r.status);}
   const [scholarships,sources,coverage,changes]=await Promise.all([
