@@ -15,7 +15,6 @@ from app.discovery_snapshot import (
     DEFAULT_SNAPSHOT_PATH,
     load_prebuilt_discovery_snapshot,
 )
-from app.data_quality import summarize_catalogue_quality
 from app.discovery_changes import DEFAULT_CHANGE_HISTORY_PATH, load_change_history
 from app.germany_guide import get_germany_guide
 from app.live_discovery import (
@@ -184,12 +183,6 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 @app.get("/", include_in_schema=False)
 def scholarship_home() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
-
-
-@app.get("/verification-workbench", include_in_schema=False)
-def verification_workbench() -> FileResponse:
-    """Serve the read-only maintainer workspace; reviews are exported locally."""
-    return FileResponse(STATIC_DIR / "verification_workbench.html")
 
 
 @app.get("/api/health", tags=["system"])
@@ -536,10 +529,8 @@ def _snapshot_for_match() -> list[dict]:
 @app.get("/api/discovery-status", tags=["scholarships"])
 async def discovery_status() -> dict:
     """Expose snapshot age and official-source coverage for the latest catalogue data."""
-    rows = await _live_results()
-    payload = copy.deepcopy(_discovery_cache_report)
-    payload["data_quality"] = summarize_catalogue_quality(rows)
-    return payload
+    await _live_results()
+    return copy.deepcopy(_discovery_cache_report)
 
 @app.get("/api/discovery-changes", tags=["scholarships"])
 def discovery_changes(limit: int = Query(default=10, ge=1, le=30)) -> dict:
