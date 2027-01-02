@@ -1995,30 +1995,34 @@ function createSavedScholarshipRecord(x){
 }
 function isScholarshipSaved(x){const key=scholarshipSavedKey(x);return Boolean(key&&savedScholarships.some(item=>item.key===key));}
 function updateSavedTracker(key,field,value){
- // Keep the disclosure open when a field change triggers a catalogue re-render.
  applicationTrackerOpenKeys.add(key);
  const item=savedScholarships.find(entry=>entry.key===key);if(!item)return;
- if(field==="applicationStage"){if(!Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value))return;item.applicationStage=value;}
- else if(field==="nextAction"){item.nextAction=String(value||"").trim().slice(0,160);}
- else if(field==="nextActionDate"){
+ if(field==="applicationStage"){
+  if(!Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value))return;
+  item.applicationStage=value;
+ }else if(field==="nextAction"){
+  item.nextAction=String(value||"").trim().slice(0,160);
+ }else if(field==="nextActionDate"){
   if(value&&!validTrackerDate(value))return;
   item.nextActionDate=value||"";
-  const ok=persistSavedScholarships();
-  setSavedNotice(ok?"Application progress saved in this browser.":"Progress updated for this session only; browser storage is unavailable.");
-  // Clearing a date can be an intermediate event while a new date is being filled.
-  // Persist it without replacing the native input; refresh only the inline hint.
-  if(!value){
-   document.querySelectorAll("#cards details.application-tracker").forEach(details=>{
-    if(details.dataset.trackerKey!==key)return;
-    const hint=details.querySelector(".tracker-due");
-    if(hint){hint.classList.remove("overdue");hint.textContent="Set a personal target date for your next step. This is separate from the provider deadline.";}
-   });
-   return;
-  }
-  render();
-  return;
  }else return;
- const ok=persistSavedScholarships();setSavedNotice(ok?"Application progress saved in this browser.":"Progress updated for this session only; browser storage is unavailable.");render();
+ const ok=persistSavedScholarships();
+ setSavedNotice(ok?"Application progress saved in this browser.":"Progress updated for this session only; browser storage is unavailable.");
+ // Update this tracker in place. Replacing #cards while a field is focused can
+ // trigger nested blur/change handlers and race the DOM replacement.
+ document.querySelectorAll("#cards details.application-tracker").forEach(details=>{
+  if(details.dataset.trackerKey!==key)return;
+  const stageBadge=details.querySelector(".tracker-stage");
+  if(stageBadge)stageBadge.textContent=applicationStageLabel(item.applicationStage);
+  const hint=details.querySelector(".tracker-due");
+  if(hint&&field==="nextActionDate"){
+   const label=trackerTargetDateLabel(item.nextActionDate);
+   hint.classList.toggle("overdue",label.includes("overdue"));
+   hint.textContent=label?label+". This is your personal target, not the provider deadline.":"Set a personal target date for your next step. This is separate from the provider deadline.";
+  }
+ });
+ const notice=$("savedNotice");if(notice)notice.textContent=savedNoticeMessage;
+ syncMatchSaveButtons();
 }
 function renderApplicationTracker(item){
  if(!item)return "";
