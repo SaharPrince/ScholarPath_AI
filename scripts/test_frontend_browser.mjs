@@ -471,9 +471,31 @@ try {
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
     assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
     assert.match(legendText, /Review pending/, "status legend must explain why extracted records still need independent review");
-    const catalogueCardText = await page.locator(".card").first().innerText();
-    assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
-    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible on the catalogue card");
+    const catalogueCard = page.locator(".card").first();
+    const catalogueCardText = await catalogueCard.innerText();
+    assert.match(catalogueCardText, /Unknown/, "unknown application availability must remain visible before expansion");
+    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible before expansion");
+    const scholarshipAccordion = catalogueCard.locator(".scholarship-accordion");
+    const scholarshipSummary = scholarshipAccordion.locator(":scope > summary");
+    assert.equal(await scholarshipAccordion.getAttribute("open"), null,
+      "scholarship details must be collapsed on the initial catalogue view");
+    assert.equal(await scholarshipSummary.isVisible(), true,
+      "the scholarship title line must remain visible and clickable");
+    assert.equal(await catalogueCard.locator(".scholarship-expanded").isVisible(), false,
+      "funding, destination, deadline and actions must stay hidden before expansion");
+    await scholarshipSummary.click();
+    assert.notEqual(await scholarshipAccordion.getAttribute("open"), null,
+      "clicking the scholarship title line must reveal its details");
+    assert.equal(await catalogueCard.locator(".meta").isVisible(), true,
+      "destination and deadline must be visible after expansion");
+    assert.equal(await catalogueCard.locator(".funding").isVisible(), true,
+      "funding details must be visible after expansion");
+    await scholarshipSummary.click();
+    assert.equal(await scholarshipAccordion.getAttribute("open"), null,
+      "the same title line must collapse the details again");
+    assert.equal(await catalogueCard.locator(".scholarship-expanded").isVisible(), false,
+      "collapsed scholarship details must be hidden again");
+    await scholarshipSummary.click();
     await page.locator(".detailbtn").first().click();
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");

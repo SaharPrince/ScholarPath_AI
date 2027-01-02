@@ -495,6 +495,11 @@ assert.ok(html.includes("Official pages checked"), "the source coverage statisti
 assert.ok(inlineScript.includes('$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";'), "the checked-page count must come from discovery coverage");
 assert.ok(html.includes('id="resultCount" role="status" aria-live="polite"'), "filtered results must keep their own live result count");
 assert.ok(inlineScript.includes('rows.length+" matching "'), "the results line must remain filter-aware");
+assert.ok(inlineScript.includes('details class="scholarship-accordion"'), "scholarship cards must use native, accessible disclosure controls");
+assert.ok(inlineScript.includes('class="scholarship-summary"'), "each scholarship must have one clear clickable title line");
+assert.ok(inlineScript.includes('class="scholarship-expanded"'), "scholarship facts must be grouped into the expandable details section");
+assert.match(html, /\.scholarship-summary:focus-visible/, "the scholarship title line must have a visible keyboard focus state");
+assert.match(html, /\.scholarship-accordion\[open\] \.scholarship-toggle-label:before/, "the expand control must indicate when details can be hidden again");
 assert.ok(html.includes('#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}'), "optional finder fields must stay hidden before JavaScript initializes");
 assert.ok(html.includes('id="profileForm" data-profile-ready="false"'), "profile form must use an explicit initialization state");
 assert.equal((html.match(/<div class="profile-field" data-core-field>/g) || []).length, 4, "only the three required fields and age should show before initialization");
