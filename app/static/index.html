@@ -2000,7 +2000,7 @@ function updateSavedTracker(key,field,value){
  const item=savedScholarships.find(entry=>entry.key===key);if(!item)return;
  if(field==="applicationStage"){if(!Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value))return;item.applicationStage=value;}
  else if(field==="nextAction"){item.nextAction=String(value||"").trim().slice(0,160);}
- else if(field==="nextActionDate"){if(value&&!validTrackerDate(value)){setSavedNotice("Enter a valid target date.");render();return;}item.nextActionDate=value||"";}
+ else if(field==="nextActionDate"){if(value&&!validTrackerDate(value))return;item.nextActionDate=value||"";}
  else return;
  const ok=persistSavedScholarships();setSavedNotice(ok?"Application progress saved in this browser.":"Progress updated for this session only; browser storage is unavailable.");render();
 }
