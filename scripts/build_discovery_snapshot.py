@@ -30,6 +30,7 @@ from app.discovery_changes import (
 )
 from app.live_discovery import (  # noqa: E402
     _deduplicate_live_records,
+    _preserve_existing_record_ids,
     clear_last_discovery_report,
     discover_live_scholarships,
     get_last_discovery_report,
@@ -164,6 +165,8 @@ async def build_snapshot(args: argparse.Namespace) -> int:
 
     previous_snapshot = load_prebuilt_discovery_snapshot(args.output)
     previous_records = previous_snapshot[0] if previous_snapshot is not None else []
+    if previous_records:
+        records = _preserve_existing_record_ids(records, previous_records)
     existing_history = load_change_history(args.changes_output)
     next_history = build_change_history(
         previous_records, records, report, existing_history,

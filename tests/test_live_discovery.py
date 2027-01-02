@@ -550,6 +550,61 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         self.assertTrue(_is_permitted_official_origin(allowed, www_alias))
         self.assertFalse(_is_permitted_official_origin(allowed, unrelated))
 
+    def test_applicant_category_refinement_preserves_existing_programme_ids(self):
+        from app.live_discovery import (
+            _canonical_record_id,
+            _deduplicate_live_records,
+            _preserve_existing_record_ids,
+            _record_deduplication_key,
+        )
+
+        unknown = {
+            "title": "Example University Scholarship",
+            "provider_name": "Example University",
+            "country": "Germany",
+            "study_destination": "Germany",
+            "funding_summary": "Monthly funding.",
+            "application_url": "https://example.edu/apply",
+            "deadline_text": None,
+            "deadline_date": None,
+            "application_schedule_text": None,
+            "status": "unverified",
+            "application_status": "unknown",
+            "applicant_category": "unknown",
+            "source_name": "Example University",
+            "source_url": "https://example.edu/a",
+            "criteria": [{
+                "id": "987654321-0",
+                "criterion_type": "eligibility",
+                "criterion_label": "Study status",
+                "requirement_text": "Applicants must be enrolled at Example University.",
+                "is_mandatory": True,
+            }],
+            "evidence": [],
+            "id": 987654321,
+        }
+        classified = {
+            **unknown,
+            "applicant_category": "student",
+            "source_url": "https://example.edu/b",
+        }
+
+        self.assertEqual(_record_deduplication_key(unknown), _record_deduplication_key(classified))
+        self.assertEqual(_canonical_record_id(unknown), _canonical_record_id(classified))
+
+        # A duplicate with better classification must not be split or discarded,
+        # even when deterministic URL ordering visits the unknown record first.
+        deduplicated = _deduplicate_live_records([classified, unknown])
+        self.assertEqual(len(deduplicated), 1)
+        self.assertEqual(deduplicated[0]["applicant_category"], "student")
+
+        # Existing published IDs are carried through the identity-key migration.
+        preserved = _preserve_existing_record_ids(deduplicated, [unknown])
+        self.assertEqual(preserved[0]["id"], 987654321)
+        self.assertEqual(preserved[0]["criteria"][0]["id"], "987654321-0")
+        self.assertEqual(preserved[0]["applicant_category"], "student")
+
+
     def test_live_deduplication_preserves_distinct_programmes_and_requirements(self):
         from app.live_discovery import _deduplicate_live_records
 
