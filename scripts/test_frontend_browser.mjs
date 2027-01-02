@@ -717,12 +717,13 @@ try {
     assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
     assert.equal(await detailFundingSource.getAttribute("open"), null, "detail original wording must remain collapsed by default");
     const original = page.locator("#detailBody .requirement-group .original-wording");
-    assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
+    assert.equal(await original.count(), 5, "language, social-engagement, application-timing, portal and certification summaries must preserve source wording");
     const originalChecks = [
       [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
       [/ausgeprägtes gesellschaftliches Engagement/, "social-engagement wording"],
       [/A third-party application portal/, "third-party portal wording"],
-      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"]
+      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"],
+      [/professional certification and provide a certificate/, "professional certification and certificate wording"]
     ];
     for (const [pattern, label] of originalChecks) {
       const detail = original.filter({ hasText: pattern });
