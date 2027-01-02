@@ -1,7 +1,22 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-02T09:38:20Z",
+  "updated_at": "2027-01-02T10:03:02Z",
   "events": [
+    {
+      "event_id": "0cc8e3ffbf1bf596b1af6598",
+      "event_signature": "b0d674390b958cc8b91b118f13bdd206b956f1451524aabe698e842d72d397ce",
+      "change_type": "updated",
+      "field": "deadline",
+      "summary": "Deadline information changed",
+      "priority": "high",
+      "title": "Lux Like Ausbildung – Apprenticeship Scholarship",
+      "provider": "Rosa Luxemburg Foundation – Scholarship Department",
+      "source_url": "https://rosalux.de/berufliche-bildung",
+      "evidence_url": "https://rosalux.de/berufliche-bildung",
+      "previous_value": "Date: 2026-04-01\nDeadline: Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
+      "current_value": "Deadline: Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
+      "detected_at": "2027-01-02T10:03:02Z"
+    },
     {
       "event_id": "f23f41c5a9eddb10e552dca6",
       "event_signature": "0e22a718f84d11bcc558cd08709db8c526f4e196adc340ba24a135ab98695bce",
