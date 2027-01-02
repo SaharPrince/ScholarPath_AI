@@ -492,6 +492,7 @@ try {
     assert.equal(await catalogueCard.locator(".detailbtn").isVisible(), true,
       "the eligibility action must remain visible on the card");
     await page.locator(".detailbtn").first().click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
     assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain that extracted records are still awaiting independent review");
@@ -519,6 +520,8 @@ try {
     assert.equal(await termHelp.isVisible(), false, "Escape must dismiss only the term explanation");
     assert.equal(await page.locator("#overlay").evaluate(element => element.classList.contains("show")), true,
       "dismissing term help must leave the scholarship details open");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.glossaryTerm), "certification",
+      "dismissing term help should return focus to the word that opened it");
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>
@@ -543,7 +546,7 @@ try {
     await assertTextContrast(page, "#detailBody .criterion a", "dark-mode official evidence link");
     await assertTextContrast(page, "#detailBody details summary", "dark-mode original-source toggle");
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
+    await page.locator("#close").focus();
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => document.querySelector("#overlay .drawer")?.contains(document.activeElement)), true,
       "Shift+Tab should wrap to the last focusable detail control");
