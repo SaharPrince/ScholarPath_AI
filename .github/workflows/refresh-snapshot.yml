@@ -2,30 +2,30 @@ name: Refresh discovery snapshot
 
 on:
   push:
-    branches: [working]
+    branches: [main]
     paths:
       - ".github/workflows/refresh-snapshot.yml"
       - ".python-version"
       - "app/config.py"
+      - "app/data_quality.py"
       - "app/discovery.py"
       - "app/discovery_snapshot.py"
       - "app/discovery_changes.py"
       - "app/extraction.py"
       - "app/live_discovery.py"
-      - "app/main.py"
       - "app/source_catalog.py"
-      - "data/discovery_snapshot.json"
-      - "data/discovery_changes.json"
+      - "scripts/build_discovery_snapshot.py"
+      - "scripts/validate_discovery_snapshot.py"
       - "pyproject.toml"
       - "requirements.txt"
-      - "scripts/build_discovery_snapshot.py"
   schedule:
-    # Every 12 hours. Full discovery runs here, outside Vercel request limits.
     - cron: "23 */12 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: refresh-discovery-snapshot
@@ -34,24 +34,39 @@ concurrency:
 jobs:
   refresh-snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
-      - name: Check out working branch
+      - name: Check out deployed main and prepare the snapshot PR branch
         uses: actions/checkout@v4
         with:
-          ref: working
+          ref: main
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - name: Install Python dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Build discovery snapshot
+      - name: Prepare reusable non-force-pushed PR branch
+        env:
+          BRANCH: automation/discovery-snapshot
+        run: |
+          git fetch origin main
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit -X theirs origin/main
+          else
+            git checkout -B "$BRANCH" origin/main
+          fi
+
+      - name: Build fresh official-source snapshot
         run: |
           python scripts/build_discovery_snapshot.py \
             --output data/discovery_snapshot.json \
@@ -59,31 +74,54 @@ jobs:
             --connect-timeout 10 \
             --budget 600
 
-      - name: Commit snapshot only if it changed
+      - name: Enforce snapshot and metadata quality
+        run: python scripts/validate_discovery_snapshot.py
+
+      - name: Publish snapshot changes as a pull request to main
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: automation/discovery-snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/discovery_snapshot.json data/discovery_changes.json
-          if git diff --cached --quiet -- data/discovery_snapshot.json data/discovery_changes.json; then
-            echo "Discovery snapshot and change history did not change."
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The source snapshot is unchanged; no pull request is needed."
             exit 0
           fi
-          git commit -m "Refresh scholarship discovery snapshot"
-          # A developer push can race the fetch/rebase/push window. Retry boundedly
-          # rather than failing the refresh or force-pushing over newer branch work.
-          for attempt in 1 2 3 4 5; do
-            git fetch origin working
-            if ! git rebase origin/working; then
-              git rebase --abort || true
-              echo "Snapshot conflicts with newer working-branch changes; leaving the branch unchanged." >&2
-              exit 1
-            fi
-            if git push origin HEAD:working; then
-              echo "Published the refreshed snapshot."
-              exit 0
-            fi
-            echo "working advanced during snapshot publication (attempt ${attempt}/5); retrying."
-            sleep $((attempt * 2))
-          done
-          echo "Could not publish the snapshot after five concurrent-update retries." >&2
-          exit 1
+          git commit -m "Refresh official scholarship catalogue snapshot"
+          git push origin "$BRANCH"
+          PR_NUMBER="$(gh pr list --state open --base main --head "$BRANCH" --json number --jq '.[0].number // empty')"
+          if [[ -n "$PR_NUMBER" ]]; then
+            gh pr edit "$PR_NUMBER" \
+              --title "Refresh official scholarship catalogue snapshot" \
+              --body "Automated official-source refresh generated from deployed main.
+
+          - Snapshot scan completed and passed the catalogue quality gate.
+          - Only data/discovery_snapshot.json and data/discovery_changes.json are included.
+          - Review source coverage and data-quality metrics in the workflow output.
+          - Full CI and live-provider checks are dispatched for this exact head commit.
+
+          Please review the data diff before merging."
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Refresh official scholarship catalogue snapshot" \
+              --body "Automated official-source refresh generated from deployed main.
+
+          - Snapshot scan completed and passed the catalogue quality gate.
+          - Only data/discovery_snapshot.json and data/discovery_changes.json are included.
+          - Review source coverage and data-quality metrics in the workflow output.
+          - Full CI and live-provider checks are dispatched for this exact head commit.
+
+          Please review the data diff before merging."
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch full CI and live official-source checks for the PR head
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: automation/discovery-snapshot
+        run: gh workflow run tests.yml --ref "$BRANCH" --field run_tests=true

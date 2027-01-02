@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f3f6f2">
+<title>ScholarPath AI — Verification Workbench</title>
+<style>
+:root{color-scheme:light;--ink:#172c29;--muted:#63756e;--line:#dfe8e2;--paper:#f3f6f2;--white:#fff;--green:#176b50;--green2:#e1f1e7;--gold:#e8bb67;--red:#a34a3c;--shadow:0 16px 42px rgba(20,49,38,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--green);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
+.shell{max-width:1120px;margin:0 auto;padding:0 22px}.top{background:#102b27;color:#fff;padding:17px 0}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:18px}.back{color:#d9f0e2;font-size:12px}
+.hero{padding:36px 0 25px}.eyebrow{font-size:10px;letter-spacing:.17em;font-weight:800;color:#397d60}.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.055em;line-height:1.08;margin:8px 0}.hero p{max-width:760px;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 20px}.metric,.panel,.check-card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric{padding:15px}.metric strong{display:block;font-size:25px;letter-spacing:-.04em}.metric span{font-size:11px;color:var(--muted);font-weight:650}
+.notice{padding:13px 16px;margin:12px 0 18px;background:#fff;border:1px solid var(--line);border-radius:15px;color:#4b6256;font-size:12px;line-height:1.65}.notice.warn{border-color:#ead7a8;background:#fff9e9;color:#795b20}
+.workspace{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}.panel{padding:18px}.panel h2{font-size:17px;margin:0 0 12px}.toolbar{margin-bottom:13px}.toolbar input,.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #dce6df;border-radius:10px;background:#fbfcfa;color:var(--ink);font:inherit;padding:10px 11px;outline:0}.toolbar input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#68a783;box-shadow:0 0 0 3px #e1f1e7}
+.list{display:grid;gap:7px;max-height:75vh;overflow:auto}.record{width:100%;border:1px solid transparent;border-radius:11px;padding:11px;text-align:left;background:#f7faf7;color:var(--ink);cursor:pointer}.record:hover,.record[aria-pressed=true]{border-color:#8cbea0;background:#eaf5ed}.record strong{display:block;font-size:12px;line-height:1.4}.record small{display:block;color:var(--muted);margin-top:4px}.state{display:inline-block;margin-top:6px;border-radius:20px;padding:3px 8px;background:#edf2ee;color:#5f7069;font-size:10px;font-weight:750}
+.detail-head{display:flex;justify-content:space-between;gap:15px;align-items:start;flex-wrap:wrap}.detail-head h2{font-size:22px;line-height:1.2;letter-spacing:-.035em;margin:2px 0 5px}.muted{color:var(--muted);font-size:12px}.source-links{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 17px;font-size:12px}
+.field{margin:13px 0}.field label{display:block;font-size:11px;font-weight:800;color:#4c6258;margin-bottom:5px}.field textarea{min-height:80px;resize:vertical}.field select{height:42px}
+.check-card{padding:15px;margin:11px 0;box-shadow:none}.check-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.check-top h3{font-size:13px;margin:0}.check-top span{font-size:10px;color:var(--muted)}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.evidence-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.stamp{border:1px solid #dce6df;background:#f3f8f4;border-radius:9px;padding:10px 12px;color:#405b4b;font-size:11px;white-space:nowrap;min-height:42px;cursor:pointer}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.button{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.button.secondary{background:#e1f1e7;color:#185c43}.error{color:var(--red);font-size:12px;margin:9px 0}.success{color:#176b50;font-size:12px;margin:9px 0}.empty{padding:25px;text-align:center;color:var(--muted);background:#f7faf7;border-radius:12px}
+.privacy{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.list{max-height:280px;grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shell{padding:0 14px}.hero{padding-top:27px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:21px}.list{grid-template-columns:1fr;max-height:250px}.check-grid{grid-template-columns:1fr}.evidence-row{grid-template-columns:1fr}.check-card{padding:12px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell topline"><div class="brand">✦ ScholarPath AI <span style="font-weight:500;color:#b8ccc4">/ Verification Workbench</span></div><a class="back" href="/">← Back to scholarships</a></div></header>
+<main class="shell">
+<section class="hero"><div class="eyebrow">OFFICIAL EVIDENCE REVIEW</div><h1>Verify the facts before we verify the scholarship.</h1><p>Review each opportunity against current official provider pages. Every decision needs evidence attached to the listing. This workbench prepares a review file; it does not approve records or write to the server.</p></section>
+<div class="metrics" aria-live="polite">
+ <div class="metric"><strong id="totalMetric">—</strong><span>Catalogue records</span></div>
+ <div class="metric"><strong id="pendingMetric">—</strong><span>Pending review</span></div>
+ <div class="metric"><strong id="recheckMetric">—</strong><span>Needs recheck</span></div>
+ <div class="metric"><strong id="verifiedMetric">—</strong><span>Verified</span></div>
+</div>
+<div id="coverageNotice" class="notice" role="status">Loading review queue and catalogue quality…</div>
+<div class="workspace">
+ <aside class="panel"><h2>Review queue</h2><div class="toolbar"><input id="searchRecords" type="search" placeholder="Search provider or scholarship…" aria-label="Search review queue"></div><div id="recordList" class="list"><div class="empty">Loading records…</div></div></aside>
+ <section class="panel" aria-label="Scholarship evidence review"><div id="reviewFormArea"><div class="empty">Choose a scholarship from the review queue to begin.</div></div></section>
+</div>
+<p class="privacy">No applicant profiles or application documents are requested here. Review notes and exported JSON stay on your device until you deliberately add a validated review through the repository workflow. The public API has no review-write endpoint.</p>
+</main>
+<script>
+const CHECKS=[
+ ["opportunity_identity","Specific scholarship identity and scope"],
+ ["provider_identity","Official provider identity"],
+ ["eligibility","Eligibility and applicant group"],
+ ["funding","Funding amount, duration and conditions"],
+ ["application_cycle","Current application cycle and deadline"],
+ ["application_route","Application route, documents and selection process"]
+];
+const REQUIRED_CONFIRMED=new Set(["opportunity_identity","provider_identity","eligibility"]);
+let records=[],queueItems=[],quality=null,selectedId=null,reviewDrafts={};
+const $=id=>document.getElementById(id);
+function safeUrl(value){
+ try{const u=new URL(String(value||""));return u.protocol==="https:"&&!u.username&&!u.password&&(!u.port||u.port==="443")&&u.hostname.includes(".")&&!u.hostname.endsWith(".local")&&!u.hostname.endsWith(".internal")&&!u.hostname.endsWith(".localhost")?u.href:"";}catch{return "";}
+}
+function esc(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function selectedRecord(){return records.find(item=>String(item.id)===String(selectedId));}
+function queueItem(id){return queueItems.find(item=>String(item.scholarship_id)===String(id));}
+function recordEvidenceUrls(record){
+ const values=[record.source_url,record.application_url];
+ for(const item of Array.isArray(record.evidence)?record.evidence:[])values.push(item?.evidence_url);
+ for(const item of Array.isArray(record.criteria)?record.criteria:[])values.push(item?.evidence_url);
+ return [...new Set(values.map(safeUrl).filter(Boolean))].sort();
+}
+function renderMetrics(){
+ const counts=queueItems.reduce((result,item)=>{result[item.review_status]=(result[item.review_status]||0)+1;return result;},{});
+ $("totalMetric").textContent=String(records.length);
+ $("pendingMetric").textContent=String(counts.pending||0);
+ $("recheckMetric").textContent=String(counts.needs_recheck||0);
+ $("verifiedMetric").textContent=String(counts.verified||0);
+ const funding=quality?.funding,deadline=quality?.deadline_or_schedule,applicant=quality?.identified_applicant_group;
+ $("coverageNotice").textContent=quality
+  ?"Catalogue completeness · Funding "+funding.count+"/"+funding.total+" ("+funding.percentage+"%) · Deadline/schedule "+deadline.count+"/"+deadline.total+" ("+deadline.percentage+"%) · Identified applicant group "+applicant.count+"/"+applicant.total+"%. Missing provider facts remain unknown; they are not guessed."
+  :"Catalogue completeness metrics are unavailable.";
+ if(Number(funding?.percentage)<55||Number(deadline?.percentage)<40||Number(applicant?.percentage)<20)$("coverageNotice").classList.add("warn");
+}
+function renderList(){
+ const query=$("searchRecords").value.trim().toLowerCase();
+ const filtered=queueItems.filter(item=>[item.title,item.provider_name,item.source_name].join(" ").toLowerCase().includes(query));
+ $("recordList").innerHTML=filtered.length?filtered.map(item=>'<button class="record" type="button" data-record-id="'+esc(item.scholarship_id)+'" aria-pressed="'+String(String(item.scholarship_id)===String(selectedId))+'"><strong>'+esc(item.title)+'</strong><small>'+esc(item.provider_name||item.source_name||"Official provider")+'</small><span class="state">'+esc(String(item.review_status||"pending").replace(/_/g," "))+'</span></button>').join(""):'<div class="empty">No matching records.</div>';
+}
+function defaultDraft(item){
+ const state=queueItem(item.id),checks={};
+ for(const [id] of CHECKS)checks[id]={outcome:"",notes:"",source_url:safeUrl(item.source_url),excerpt:"",checked_at:""};
+ return {reviewer:"",decision:"",decision_reason:"",snapshot_fingerprint:state?.snapshot_fingerprint||"",checks};
+}
+function setDraftField(checkId,field,value){
+ const item=selectedRecord();if(!item)return;
+ const draft=reviewDrafts[item.id]||defaultDraft(item);
+ if(!draft.checks[checkId])draft.checks[checkId]={outcome:"",notes:"",source_url:safeUrl(item.source_url),excerpt:"",checked_at:""};
+ draft.checks[checkId][field]=value;reviewDrafts[item.id]=draft;
+}
+function renderForm(){
+ const item=selectedRecord();
+ if(!item){$("reviewFormArea").innerHTML='<div class="empty">Choose a scholarship from the review queue to begin.</div>';return;}
+ const state=queueItem(item.id),draft=reviewDrafts[item.id]||defaultDraft(item);reviewDrafts[item.id]=draft;
+ const urls=recordEvidenceUrls(item),sourceLink=safeUrl(item.source_url),applicationLink=safeUrl(item.application_url);
+ const checksMarkup=CHECKS.map(([id,label])=>{
+  const check=draft.checks[id]||{outcome:"",notes:"",source_url:urls[0]||"",excerpt:"",checked_at:""};
+  const outcomes='<option value="">Choose outcome…</option><option value="confirmed">Confirmed on official source</option><option value="not_published">Not published</option><option value="not_applicable">Not applicable</option><option value="conflict">Conflicting source evidence</option>';
+  const sourceOptions=urls.map(url=>'<option value="'+esc(url)+'">'+esc(new URL(url).hostname+new URL(url).pathname)+'</option>').join("");
+  return '<article class="check-card"><div class="check-top"><h3>'+esc(label)+'</h3><span>'+(REQUIRED_CONFIRMED.has(id)?'Must be confirmed to verify':'Evidence required')+'</span></div><div class="check-grid"><div class="field"><label for="outcome-'+id+'">Review outcome</label><select id="outcome-'+id+'" data-check="'+id+'" data-field="outcome">'+outcomes+'</select></div><div class="field"><label for="source-'+id+'">Official evidence page</label><select id="source-'+id+'" data-check="'+id+'" data-field="source_url">'+sourceOptions+'</select></div></div><div class="field"><label for="excerpt-'+id+'">Evidence excerpt · exact relevant wording (20–1,000 characters)</label><textarea id="excerpt-'+id+'" maxlength="1000" data-check="'+id+'" data-field="excerpt" placeholder="Paste a concise excerpt from the selected official page…"></textarea></div><div class="field"><label for="notes-'+id+'">Reviewer notes / explanation</label><textarea id="notes-'+id+'" maxlength="1000" data-check="'+id+'" data-field="notes" placeholder="Required for not published, not applicable or conflict outcomes."></textarea></div><div class="evidence-row"><div class="muted" id="stamp-'+id+'">'+(check.checked_at?'Evidence checked at '+esc(check.checked_at):'Record when you have finished checking this page.')+'</div><button class="stamp" type="button" data-stamp="'+id+'">Mark checked now</button></div></article>';
+ }).join("");
+ $("reviewFormArea").innerHTML='<div class="detail-head"><div><div class="eyebrow">RECORD '+esc(item.id)+' · '+esc(String(state?.review_status||"pending").toUpperCase().replace(/_/g," "))+'</div><h2>'+esc(item.title)+'</h2><div class="muted">'+esc(item.provider_name||"")+' · '+esc(item.source_name||"")+'</div></div></div><div class="source-links">'+(sourceLink?'<a href="'+esc(sourceLink)+'" target="_blank" rel="noopener noreferrer">Open official source ↗</a>':"")+(applicationLink?'<a href="'+esc(applicationLink)+'" target="_blank" rel="noopener noreferrer">Open application portal ↗</a>':"")+'</div><div class="field"><label for="reviewer">Reviewer name</label><input id="reviewer" maxlength="120" value="'+esc(draft.reviewer)+'" placeholder="Name of the person who checked the source"></div>'+checksMarkup+'<article class="check-card"><h3>Final review decision</h3><div class="check-grid"><div class="field"><label for="decision">Decision</label><select id="decision"><option value="">Choose decision…</option><option value="verified">Verified · identity and eligibility confirmed</option><option value="needs_update">Needs update · record requires correction</option><option value="rejected">Rejected · not a valid individual opportunity</option></select></div><div class="field"><label for="decisionReason">Decision reason (required for needs update or rejected)</label><textarea id="decisionReason" maxlength="1000" placeholder="Explain the decision with reference to official evidence…">'+esc(draft.decision_reason)+'</textarea></div></div><div id="validationMessage" aria-live="polite"></div><div class="actions"><button id="downloadReview" class="button" type="button">Download review JSON</button><button id="resetReview" class="button secondary" type="button">Reset this draft</button></div></article>';
+ $("reviewer").value=draft.reviewer;$("decision").value=draft.decision;
+ for(const [id] of CHECKS){const check=draft.checks[id];$("outcome-"+id).value=check.outcome;$("source-"+id).value=check.source_url||urls[0]||"";$("excerpt-"+id).value=check.excerpt;$("notes-"+id).value=check.notes;$("stamp-"+id).textContent=check.checked_at?'Evidence checked at '+check.checked_at:'Record when you have finished checking this page.';}
+ bindFormEvents();
+}
+function bindFormEvents(){
+ $("reviewer").addEventListener("input",event=>{const item=selectedRecord();reviewDrafts[item.id].reviewer=event.target.value;});
+ $("decision").addEventListener("change",event=>{const item=selectedRecord();reviewDrafts[item.id].decision=event.target.value;});
+ $("decisionReason").addEventListener("input",event=>{const item=selectedRecord();reviewDrafts[item.id].decision_reason=event.target.value;});
+ $("reviewFormArea").querySelectorAll("[data-check][data-field]").forEach(control=>{
+  const save=event=>{const node=event.currentTarget;setDraftField(node.dataset.check,node.dataset.field,node.value);};
+  control.addEventListener("input",save);control.addEventListener("change",save);
+ });
+ $("reviewFormArea").querySelectorAll("[data-stamp]").forEach(button=>button.addEventListener("click",()=>{
+  const id=button.dataset.stamp,stamp=new Date().toISOString();setDraftField(id,"checked_at",stamp);$("stamp-"+id).textContent="Evidence checked at "+stamp;
+ }));
+ $("resetReview").addEventListener("click",()=>{const item=selectedRecord();delete reviewDrafts[item.id];renderForm();});
+ $("downloadReview").addEventListener("click",downloadReview);
+}
+function validateDraft(item,draft){
+ const errors=[];
+ if(!draft.reviewer.trim()||draft.reviewer.length>120)errors.push("Enter the reviewer name (maximum 120 characters).");
+ if(!["verified","needs_update","rejected"].includes(draft.decision))errors.push("Choose a final review decision.");
+ if(["needs_update","rejected"].includes(draft.decision)&&draft.decision_reason.trim().length<12)errors.push("Provide a decision reason of at least 12 characters.");
+ if(!draft.snapshot_fingerprint)errors.push("The current catalogue fingerprint is missing. Reload the workbench.");
+ for(const [id,label] of CHECKS){
+  const check=draft.checks[id]||{};
+  if(!["confirmed","not_published","not_applicable","conflict"].includes(check.outcome))errors.push(label+": choose an outcome.");
+  if(!safeUrl(check.source_url)||!recordEvidenceUrls(item).includes(safeUrl(check.source_url)))errors.push(label+": choose an official evidence URL already attached to this record.");
+  if(check.excerpt.trim().length<20||check.excerpt.trim().length>1000)errors.push(label+": provide an evidence excerpt between 20 and 1,000 characters.");
+  if(!check.checked_at||!Number.isFinite(Date.parse(check.checked_at)))errors.push(label+": mark the evidence as checked.");
+  if(["not_published","not_applicable","conflict"].includes(check.outcome)&&check.notes.trim().length<12)errors.push(label+": add an explanation of at least 12 characters.");
+  if(check.checked_at&&Date.parse(check.checked_at)>Date.now()+5000)errors.push(label+": evidence timestamp is in the future.");
+  if(draft.decision==="verified"&&REQUIRED_CONFIRMED.has(id)&&check.outcome!=="confirmed")errors.push(label+": must be confirmed before marking this record verified.");
+  if(draft.decision==="verified"&&check.outcome==="conflict")errors.push(label+": resolve conflicting evidence before verification.");
+ }
+ return errors;
+}
+function downloadReview(){
+ const item=selectedRecord(),draft=reviewDrafts[item.id],errors=validateDraft(item,draft),box=$("validationMessage");
+ if(errors.length){box.className="error";box.textContent=errors.join(" ");return;}
+ const payload={
+  scholarship_id:Number(item.id),reviewer:draft.reviewer.trim(),reviewed_at:new Date().toISOString(),
+  decision:draft.decision,decision_reason:draft.decision_reason.trim(),
+  snapshot_fingerprint:draft.snapshot_fingerprint,
+  checks:Object.fromEntries(CHECKS.map(([id])=>[id,{
+   outcome:draft.checks[id].outcome,notes:draft.checks[id].notes.trim(),
+   evidence:[{source_url:safeUrl(draft.checks[id].source_url),excerpt:draft.checks[id].excerpt.trim(),checked_at:draft.checks[id].checked_at}]
+  }]))
+ };
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),anchor=document.createElement("a");
+ anchor.href=url;anchor.download="scholarship-review-"+item.id+".json";document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+ box.className="success";box.textContent="Review JSON downloaded. Validate it with scripts/manage_verification_reviews.py before adding it to the ledger.";
+}
+function selectRecord(id){selectedId=String(id);renderList();renderForm();}
+async function load(){
+ try{
+  const [scholarshipResponse,queueResponse,statusResponse]=await Promise.all([
+   fetch("/api/scholarships?limit=100&offset=0",{cache:"no-store"}),
+   fetch("/api/verification/review-queue",{cache:"no-store"}),
+   fetch("/api/discovery-status",{cache:"no-store"})
+  ]);
+  if(!scholarshipResponse.ok||!queueResponse.ok)throw new Error("The catalogue or verification queue could not be loaded.");
+  records=await scholarshipResponse.json();const queue=await queueResponse.json();queueItems=Array.isArray(queue.items)?queue.items:[];
+  if(statusResponse.ok){const status=await statusResponse.json();quality=status.data_quality||null;}
+  renderMetrics();renderList();
+  if(records.length)selectRecord(records[0].id);else $("reviewFormArea").innerHTML='<div class="empty">No current scholarship records are available for review.</div>';
+ }catch(error){
+  $("coverageNotice").classList.add("warn");$("coverageNotice").textContent=String(error.message||error);
+  $("recordList").innerHTML='<div class="empty">Unable to load the review queue. Retry after the catalogue API is available.</div>';
+ }
+}
+$("recordList").addEventListener("click",event=>{const button=event.target.closest("[data-record-id]");if(button)selectRecord(button.dataset.recordId);});
+$("searchRecords").addEventListener("input",renderList);
+load();
+</script>
+</body>
+</html>

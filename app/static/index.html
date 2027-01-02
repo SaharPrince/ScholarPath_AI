@@ -1348,10 +1348,18 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
  .compare-requirement-card{padding:12px}
 }
 
+
+.student-command{margin:28px 0 16px;padding:24px;background:#fff;border:1px solid #e1e9e3;border-radius:20px;box-shadow:0 14px 38px rgba(20,49,38,.055)}
+.student-command-head{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}.student-command-head h2{font-size:24px;letter-spacing:-.04em;margin:5px 0}.student-command-head p{font-size:12px;color:var(--muted);margin:0}
+.command-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
+.command-metric{background:#f2f7f2;border:1px solid #e5eee6;border-radius:12px;padding:13px}.command-metric strong{display:block;font-size:23px;letter-spacing:-.04em;color:#183b30}.command-metric span{font-size:10px;color:var(--muted);font-weight:700}
+.command-list{display:grid;gap:8px}.command-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #e8eee9;border-radius:12px}.command-row strong{display:block;font-size:13px}.command-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.command-target{font-size:11px;color:#546b5d;text-align:right}.command-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.command-button{border:1px solid #cfe3d5;border-radius:9px;background:#e5f3e9;color:#185d43;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer}.command-button:hover{background:#d7eddf}.command-empty{padding:18px;background:#f7faf7;border-radius:12px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.student-command{padding:16px;border-radius:15px;margin-top:20px}.command-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.command-row{grid-template-columns:1fr;align-items:start}.command-target{text-align:left}.student-command-head h2{font-size:21px}}
+
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Official-source snapshot</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
+<header class="topbar"><div class="shell nav"><a class="brand" href="#" aria-label="ScholarPath AI home"><span class="brandmark">✦</span> ScholarPath AI</a><nav class="navlinks" aria-label="Main navigation"><a href="#explore-section">Discover</a><a href="#profilePanel">Eligibility</a><a href="#studentCommand">My Applications</a></nav><div class="navtools"><div class="navnote"><span class="live-dot"></span> Official-source snapshot</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span aria-hidden="true">◐</span><span id="themeToggleLabel">Dark mode</span></button></div></div></header>
 <section class="hero">
  <div class="shell hero-inner">
   <div class="hero-copy">
@@ -1392,7 +1400,20 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
  <div class="change-feed" id="changeFeed" aria-live="polite"><p class="change-empty">Loading recent source changes…</p></div>
  <p class="change-footnote">These are changes in published source information, not eligibility decisions. A missing listing is never treated as cancelled. Always confirm the current details with the provider.</p>
 </section>
-<section class="currency-panel" id="currency-panel" aria-labelledby="currency-title" hidden>
+
+<section class="student-command" id="studentCommand" aria-labelledby="studentCommandTitle">
+ <div class="student-command-head"><div><div class="eyebrow" style="color:#397d60">YOUR PRIVATE STUDY JOURNEY</div><h2 id="studentCommandTitle">My Applications</h2><p>Your saved scholarships, next steps and readiness progress in one place.</p></div><button type="button" class="command-button" id="openSavedApplications">Open saved scholarships ↗</button></div>
+ <div class="command-metrics" aria-live="polite">
+  <div class="command-metric"><strong id="commandSavedCount">0</strong><span>SAVED OPPORTUNITIES</span></div>
+  <div class="command-metric"><strong id="commandInProgressCount">0</strong><span>IN PROGRESS</span></div>
+  <div class="command-metric"><strong id="commandReadyCount">0</strong><span>READY TO SUBMIT</span></div>
+  <div class="command-metric"><strong id="commandTasksCount">0</strong><span>OPEN CHECKLIST ITEMS</span></div>
+ </div>
+ <div class="command-list" id="commandList"><div class="command-empty">Save a scholarship to start organising your applications. Your tracker stays in this browser.</div></div>
+ <p class="currency-note" style="margin:12px 0 0">Personal target dates are your own planning dates, not official provider deadlines. The dashboard does not create deadlines when a provider has not published one.</p>
+</section>
+
+ <section class="currency-panel" id="currency-panel" aria-labelledby="currency-title" hidden>
  <div class="currency-heading"><div><div class="eyebrow" style="color:#397d60">Plan your study costs</div><h2 id="currency-title">Currency converter</h2><p>Convert money between PKR, EUR, USD and other major currencies.</p></div><span class="currency-badge">Daily reference rates</span></div>
  <div class="currency-layout">
   <div class="currency-converter">
@@ -2566,6 +2587,53 @@ function showScholarshipComparison(){
  $("detailProvider").textContent=items.length+" opportunities · source-backed facts only";
  $("detailBody").innerHTML=renderScholarshipComparison(items);
 }
+
+function renderStudentCommandCenter(){
+ const saved=savedScholarships;
+ const inProgress=saved.filter(item=>["eligibility_checked","preparing","submitted","awaiting_decision"].includes(item.applicationStage)).length;
+ const ready=saved.filter(item=>{
+  const tasks=Array.isArray(item.readinessItems)?item.readinessItems:[];
+  const active=tasks.filter(task=>task.applicability!=="not_applicable");
+  return item.applicationStage==="preparing"&&active.length>0&&active.every(task=>task.status==="ready");
+ }).length;
+ const openTasks=saved.reduce((total,item)=>{
+  const tasks=Array.isArray(item.readinessItems)?item.readinessItems:[];
+  return total+tasks.filter(task=>task.applicability!=="not_applicable"&&task.status!=="ready").length;
+ },0);
+ $("commandSavedCount").textContent=String(saved.length);
+ $("commandInProgressCount").textContent=String(inProgress);
+ $("commandReadyCount").textContent=String(ready);
+ $("commandTasksCount").textContent=String(openTasks);
+ const sorted=[...saved].sort((a,b)=>{
+  const left=a.nextActionDate&&validTrackerDate(a.nextActionDate)?a.nextActionDate:"9999-12-31";
+  const right=b.nextActionDate&&validTrackerDate(b.nextActionDate)?b.nextActionDate:"9999-12-31";
+  return left.localeCompare(right)||String(b.savedAt||"").localeCompare(String(a.savedAt||""));
+ }).slice(0,5);
+ $("commandList").innerHTML=sorted.length?sorted.map(item=>{
+  const stage=applicationStageLabel(item.applicationStage);
+  const tasks=Array.isArray(item.readinessItems)?item.readinessItems:[];
+  const outstanding=tasks.filter(task=>task.applicability!=="not_applicable"&&task.status!=="ready").length;
+  const target=item.nextActionDate&&validTrackerDate(item.nextActionDate)
+   ?'<span class="command-target">Personal target · '+esc(item.nextActionDate)+'</span>'
+   :'<span class="command-target">No personal target set</span>';
+  const action=item.nextAction?'<small>Next step: '+esc(item.nextAction)+'</small>':'<small>No personal next step recorded</small>';
+  return '<article class="command-row"><div><strong>'+esc(item.title)+'</strong><small>'+esc(item.provider)+' · '+esc(stage)+' · '+outstanding+' checklist item'+(outstanding===1?"":"s")+' outstanding</small>'+action+'<small>Provider deadline information: '+esc(item.deadline)+'</small></div><div class="command-actions">'+target+'<button type="button" class="command-button" data-command-open="'+esc(item.key)+'">Open tracker</button></div></article>';
+ }).join(""):'<div class="command-empty">Your application space is ready. Save a scholarship from the catalogue to see its progress here.</div>';
+}
+$("openSavedApplications").addEventListener("click",()=>{
+ savedOnlyMode=true;render();$("explore-section").scrollIntoView({behavior:prefersReducedMotion?"auto":"smooth"});
+});
+$("commandList").addEventListener("click",event=>{
+ const button=event.target.closest("[data-command-open]");if(!button)return;
+ const key=button.dataset.commandOpen;
+ applicationTrackerOpenKeys.add(key);applicationReadinessOpenKeys.add(key);savedOnlyMode=true;render();
+ $("explore-section").scrollIntoView({behavior:prefersReducedMotion?"auto":"smooth"});
+ const tracker=[...document.querySelectorAll("#cards details.application-tracker")].find(node=>node.dataset.trackerKey===key);
+ if(tracker)tracker.open=true;
+ const checklist=[...document.querySelectorAll("#cards details.application-readiness")].find(node=>node.dataset.readinessKey===key);
+ if(checklist)checklist.open=true;
+});
+
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("status").value,t=$("trust").value,savedKeys=new Set(savedScholarships.map(x=>x.key));
  const matching=allScholarships.filter(x=>{const hay=[x.title,displayScholarshipTitle(x.title,x.provider_name),x.provider_name,displayProviderName(x.provider_name),x.country,x.study_destination,x.funding_summary,x.source_name,displayProviderName(x.source_name)].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!s||x.application_status===s)&&(!t||x.status===t);});
@@ -2596,6 +2664,7 @@ function render(){
  syncMatchSaveButtons();
  renderDiscoveryChanges();
  renderCompareTray();
+ renderStudentCommandCenter();
 }
 
 

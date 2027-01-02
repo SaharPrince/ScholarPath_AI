@@ -31,10 +31,15 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml",
 }
 TIMEOUT = httpx.Timeout(35.0, connect=15.0)
-# The DAAD sources were pruned from the registry because they redirect to a
-# temporary maintenance host. No sources are mandatory until a stable core is
-# re-added.
-CORE_SOURCE_NAMES = set()
+# A small representative core prevents the live audit from passing vacuously.
+# Access restrictions and transient provider outages remain separately classified.
+CORE_SOURCE_NAMES = {
+    "German Federal Foreign Office – Scholarship Providers",
+    "Heinrich Böll Foundation – Scholarships",
+    "Friedrich Ebert Foundation – Study Funding",
+    "University of Göttingen – Scholarships and Funding for International Students",
+    "Technical University of Applied Sciences Würzburg-Schweinfurt",
+}
 DAAD_INTERIM_MAINTENANCE_HOST = "www.daad-interim.de"
 
 
@@ -308,13 +313,13 @@ async def main() -> None:
     )
     if unaccounted_core:
         blocking_failures.append(
-            "Core DAAD source pages failed for reasons other than access restrictions: "
+            "Core official source pages failed for reasons other than access restrictions: "
             + ", ".join(sorted(unaccounted_core))
         )
 
     print("\n========== LIVE CHECK SUMMARY ==========")
     print(f"Official German source indexes reachable: {reachable}/{len(OFFICIAL_SOURCES)}")
-    print(f"Core DAAD source indexes reachable: {len(core_reachable)}/{len(CORE_SOURCE_NAMES)}")
+    print(f"Core official source indexes reachable: {len(core_reachable)}/{len(CORE_SOURCE_NAMES)}")
     print(f"Source indexes blocked by CI access controls: {len(access_restricted)}")
     if failures:
         print("Issues observed:")
