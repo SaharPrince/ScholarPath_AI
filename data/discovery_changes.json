@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-02T10:12:53Z",
+  "updated_at": "2027-01-02T18:31:02Z",
   "events": [
     {
-      "event_id": "45e9c60f692777cbfce7b610",
+      "event_id": "cd3ead8ffe87a2a1163b885c",
       "event_signature": "b0d674390b958cc8b91b118f13bdd206b956f1451524aabe698e842d72d397ce",
       "change_type": "updated",
       "field": "deadline",
@@ -15,7 +15,7 @@
       "evidence_url": "https://rosalux.de/berufliche-bildung",
       "previous_value": "Date: 2026-04-01\nDeadline: Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
       "current_value": "Deadline: Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung",
-      "detected_at": "2027-01-02T10:12:53Z"
+      "detected_at": "2027-01-02T18:31:02Z"
     },
     {
       "event_id": "f23f41c5a9eddb10e552dca6",
