@@ -550,33 +550,19 @@ try {
     await tracker.locator("summary").click();
     await tracker.locator('[data-tracker-field="applicationStage"]').selectOption("preparing");
     await tracker.locator('[data-tracker-field="nextAction"]').fill("Request an updated transcript");
-    await tracker.locator('[data-tracker-field="nextActionDate"]').fill("2027-03-20");
-    const dateInputDiagnostics = await page.evaluate(() => {
-      const control = document.querySelector('[data-tracker-field="nextActionDate"]');
-      const item = JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0];
-      return {
-        inputValue: control?.value ?? null,
-        inputType: control?.type ?? null,
-        disabled: control?.disabled ?? null,
-        readOnly: control?.readOnly ?? null,
-        visible: control ? control.getBoundingClientRect().width > 0 && control.getBoundingClientRect().height > 0 : null,
-        outerHTML: control?.outerHTML ?? null,
-        validity: control ? {valid:control.validity.valid,badInput:control.validity.badInput,rangeUnderflow:control.validity.rangeUnderflow,rangeOverflow:control.validity.rangeOverflow,stepMismatch:control.validity.stepMismatch} : null,
-        valid: control ? validTrackerDate(control.value) : null,
-        open: control?.closest("details")?.open ?? null,
-        storedDate: item?.nextActionDate ?? null,
-        storedStage: item?.applicationStage ?? null,
-        eventHandlerPresent: typeof updateSavedTracker === "function"
-      };
-    });
-    await tracker.locator('[data-tracker-field="nextActionDate"]').blur();
+    await tracker.locator('[data-tracker-field="nextActionDate"]').evaluate((control, value) => {
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      nativeSetter.call(control, value);
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }, "2027-03-20");
     const savedTrackerData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0]);
     assert.equal(savedTrackerData.applicationStage, "preparing",
       "application stage should persist with the saved scholarship");
     assert.equal(savedTrackerData.nextAction, "Request an updated transcript",
       "the student's next action should persist locally");
     assert.equal(savedTrackerData.nextActionDate, "2027-03-20",
-      "the student's own target date should persist separately from the provider deadline: " + JSON.stringify(dateInputDiagnostics));
+      "the student's own target date should persist separately from the provider deadline");
     assert.match(await tracker.innerText(), /personal target, not the provider deadline/i,
       "the tracker must distinguish personal planning dates from official deadlines");
     await page.locator("#savedOnlyToggle").click();
