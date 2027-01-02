@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const browser = await chromium.launch({ headless: true, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 try {
@@ -54,6 +55,12 @@ try {
       page.getByRole("button", { name: "Download review JSON" }).click()
     ]);
     assert.equal(download.suggestedFilename(), "scholarship-review-501.json");
+    const downloadedPath = await download.path();
+    assert.ok(downloadedPath, "download should be available to inspect");
+    const reviewPayload = JSON.parse(await readFile(downloadedPath, "utf8"));
+    assert.equal(reviewPayload.scholarship_id, 501);
+    assert.equal(reviewPayload.decision, "verified");
+    assert.equal(reviewPayload.checks.eligibility.evidence.length, 1);
     assert.equal(errors.length, 0, viewport.name + " browser errors: " + errors.join("; "));
     await page.close();
   }

@@ -153,7 +153,7 @@ function downloadReview(){
    evidence:[{source_url:safeUrl(draft.checks[id].source_url),excerpt:draft.checks[id].excerpt.trim(),checked_at:draft.checks[id].checked_at}]
   }]))
  };
- const blob=new Blob([JSON.stringify(payload,null,2)+"\\n"],{type:"application/json"});
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),anchor=document.createElement("a");
  anchor.href=url;anchor.download="scholarship-review-"+item.id+".json";document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
  box.className="success";box.textContent="Review JSON downloaded. Validate it with scripts/manage_verification_reviews.py before adding it to the ledger.";
