@@ -1995,6 +1995,8 @@ function createSavedScholarshipRecord(x){
 }
 function isScholarshipSaved(x){const key=scholarshipSavedKey(x);return Boolean(key&&savedScholarships.some(item=>item.key===key));}
 function updateSavedTracker(key,field,value){
+ // Keep the disclosure open when a field change triggers a catalogue re-render.
+ applicationTrackerOpenKeys.add(key);
  const item=savedScholarships.find(entry=>entry.key===key);if(!item)return;
  if(field==="applicationStage"){if(!Object.prototype.hasOwnProperty.call(APPLICATION_STAGES,value))return;item.applicationStage=value;}
  else if(field==="nextAction"){item.nextAction=String(value||"").trim().slice(0,160);}
