@@ -603,10 +603,6 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
         return None
     today = today or datetime.now(timezone.utc).date()
 
-    # A dated call opening is a schedule milestone, not a closing deadline.
-    if NEXT_CALL_OPEN_PATTERN.search(value):
-        return None
-
     numeric_window = GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
     if numeric_window:
         try:
@@ -639,6 +635,11 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
             value[max(0, match.start() - 48):match.start()],
         )
     ]
+    # A dated next-call opening is not a closing deadline unless the same
+    # published statement also provides a closing date for that next window.
+    if NEXT_CALL_OPEN_PATTERN.search(value) and not closing_matches:
+        return None
+
     # A lone application-opening date is not a closing deadline. This
     # commonly appears in German wording such as "Ab dem 1. April kannst du
     # dich bewerben" and English wording such as "the portal opens on 15 May".
@@ -1741,13 +1742,26 @@ def _classify_application_status(
 
 
 def _next_application_call_open_date(body_text: str, *, today: date | None = None) -> str | None:
-    """Extract a full, explicit opening date for a future application call."""
+    """Extract the opening date, not the closing date, from a published next-call window."""
     today = today or datetime.now(timezone.utc).date()
     match = NEXT_CALL_OPEN_PATTERN.search(body_text)
     if not match:
         return None
-    date_text = body_text[match.end():match.end() + 80]
-    opening_date = _parse_deadline_date(date_text, today=today)
+    date_text = body_text[match.end():match.end() + 120]
+    date_matches = sorted(
+        [
+            *DATE_PATTERN.finditer(date_text),
+            *GERMAN_DATE_PATTERN.finditer(date_text),
+            *GERMAN_NUMERIC_DATE_PATTERN.finditer(date_text),
+            *ISO_DATE_PATTERN.finditer(date_text),
+        ],
+        key=lambda item: item.start(),
+    )
+    if not date_matches:
+        return None
+    # Parse only the first date after "next call/window opens". Passing the
+    # whole sentence to the deadline parser can select the later closing date.
+    opening_date = _parse_deadline_date(date_matches[0].group(0).strip(), today=today)
     if not opening_date:
         return None
     try:
