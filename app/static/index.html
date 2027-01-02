@@ -1242,6 +1242,72 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 :root[data-theme="dark"] .change-evidence{color:#9edbb7}
 @media(max-width:620px){.change-panel{padding:17px 15px;margin:15px 0 24px}.change-heading{gap:10px;flex-wrap:wrap}.change-heading h2{font-size:19px}.change-heading p{max-width:270px}.change-controls{justify-content:flex-start}.change-values{grid-template-columns:1fr}.change-item-head{align-items:flex-start;flex-direction:column;gap:5px}.change-item-meta{align-self:flex-start}}
 
+
+/* Side-by-side scholarship comparison. Selection is session-only and stays client-side. */
+.comparebtn,.compare-clear,.compare-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font-size:11px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.comparebtn:hover:not(:disabled),.compare-clear:hover:not(:disabled){border-color:#9ac9a8;transform:translateY(-1px)}
+.comparebtn.is-selected{background:var(--green2);border-color:#b8d9c2;color:var(--green)}
+.compare-tray{position:fixed;z-index:45;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(920px,calc(100% - 28px));padding:0;border:1px solid #c8ddce;border-radius:16px;background:var(--white);box-shadow:0 16px 48px rgba(18,48,35,.22)}
+.compare-tray[hidden]{display:none}
+.compare-tray-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px}
+.compare-tray-copy{display:grid;gap:3px;min-width:0}
+.compare-tray-copy strong{color:var(--ink);font-size:13px}
+.compare-tray-copy span{color:var(--muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.compare-tray-copy small{color:var(--muted);font-size:9px}
+.compare-tray-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.compare-clear{min-height:36px}
+.compare-open{min-height:36px;padding:8px 14px;background:#176b55;border-color:#176b55;color:#fff}
+.compare-open:hover:not(:disabled){background:#10583f;border-color:#10583f}
+.compare-open:disabled{opacity:.45;cursor:not-allowed}
+:root[data-theme="dark"] .compare-tray{background:#17231d;border-color:#3b6148;box-shadow:0 16px 48px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .comparebtn,:root[data-theme="dark"] .compare-clear{background:#19251f;border-color:#2b3b32;color:#e8f1eb}
+:root[data-theme="dark"] .comparebtn.is-selected{background:#213a2d;border-color:#3a7652;color:#a5dfbd}
+:root[data-theme="dark"] .compare-open{background:#168653;border-color:#168653;color:#fff}
+.compare-intro{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--muted);font-size:11px;line-height:1.6}
+.compare-matrix-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+.compare-matrix{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;background:var(--white);font-size:11px}
+.compare-matrix th,.compare-matrix td{padding:12px 13px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left;line-height:1.55}
+.compare-matrix tr:last-child th,.compare-matrix tr:last-child td{border-bottom:0}
+.compare-matrix th:last-child,.compare-matrix td:last-child{border-right:0}
+.compare-matrix thead th{background:var(--green2);color:var(--green);font-size:12px;font-weight:800}
+.compare-matrix tbody th{width:135px;background:var(--paper);color:var(--muted);font-size:10px;font-weight:800}
+.compare-matrix td{min-width:205px;color:var(--ink);overflow-wrap:anywhere}
+.compare-title{display:block;margin-bottom:4px;color:var(--ink);font-size:12px;font-weight:800}
+.compare-provider{display:block;color:var(--muted);font-size:10px;font-weight:500}
+.compare-link-stack{display:grid;gap:6px}
+.compare-link-stack a,.compare-criterion a{color:var(--green);font-size:10px;font-weight:800;text-decoration:none}
+.compare-link-stack a:hover,.compare-criterion a:hover{text-decoration:underline}
+.compare-requirements-heading{margin:19px 0 10px;color:var(--ink);font-size:15px}
+.compare-requirements-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.compare-requirement-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.compare-requirement-card h4{margin:0 0 11px;color:var(--ink);font-size:12px;line-height:1.45}
+.compare-criterion{padding:10px 0;border-top:1px solid var(--line)}
+.compare-criterion:first-child{border-top:0;padding-top:0}
+.compare-criterion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+.compare-criterion-head strong{color:var(--ink);font-size:10px;line-height:1.4}
+.compare-criterion-kind{flex:0 0 auto;padding:3px 6px;border-radius:20px;background:var(--green2);color:var(--green);font-size:8px;font-weight:800}
+.compare-criterion-kind.preference{background:#fff2d9;color:#805d20}
+.compare-criterion-kind.unclear{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.compare-criterion p{margin:6px 0;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.compare-no-criteria{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+:root[data-theme="dark"] .compare-matrix{background:#17231d}
+:root[data-theme="dark"] .compare-matrix thead th{background:#213a2d;color:#a5dfbd}
+:root[data-theme="dark"] .compare-matrix tbody th{background:#111b17}
+:root[data-theme="dark"] .compare-requirement-card{background:#111b17}
+:root[data-theme="dark"] .compare-criterion-kind.preference{background:#352b19;color:#efd49d}
+:root[data-theme="dark"] .compare-criterion-kind.unclear{background:#19251f;color:#a7b7ad}
+:root[data-theme="dark"] .compare-link-stack a,:root[data-theme="dark"] .compare-criterion a{color:#9edbb7}
+@media(max-width:680px){
+ .compare-tray{width:calc(100% - 18px);bottom:calc(8px + env(safe-area-inset-bottom))}
+ .compare-tray-inner{align-items:stretch;gap:10px;padding:11px}
+ .compare-tray-copy{max-width:55%}
+ .compare-tray-copy span{font-size:10px}
+ .compare-tray-actions{gap:5px}
+ .compare-clear,.compare-open{min-height:34px;padding:7px 9px;font-size:10px}
+ .compare-requirements-grid{grid-template-columns:1fr}
+ .compare-requirement-card{padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -1369,7 +1435,13 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
  </details>
 </main>
 <footer class="footer"><div class="shell"><span>© <span id="copyrightYear"></span> ScholarPath AI</span><span>Always confirm final details with the scholarship provider.</span></div></footer>
-<div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
+<section class="compare-tray" id="compareTray" aria-label="Scholarship comparison selection" aria-live="polite" hidden>
+ <div class="compare-tray-inner">
+  <div class="compare-tray-copy"><strong id="compareTrayTitle">0 of 3 selected</strong><span id="compareTrayNames">Choose two or three opportunities to compare.</span><small id="compareTrayMessage">Your selection stays in this browser tab only.</small></div>
+  <div class="compare-tray-actions"><button type="button" class="compare-clear" id="clearCompare">Clear</button><button type="button" class="compare-open" id="openCompare" disabled>Compare 0</button></div>
+ </div>
+</section>
+<div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" id="detailEyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
 
 <div id="eligibilityTermHelp" class="eligibility-term-help" role="tooltip" aria-live="polite" hidden>
  <strong id="eligibilityTermTitle"></strong>
@@ -1444,6 +1516,9 @@ function openDetail(){
  $("close").focus();
 }
 let allScholarships=[];
+const MAX_COMPARE_SELECTION=3;
+let comparisonSelectionIds=[];
+let comparisonNotice="";
 let activeSourceCount=0;
 let latestCoverageReport=null;
 function renderDiscoveryCoverage(report){
@@ -2146,6 +2221,110 @@ function toggleSavedScholarshipRecord(x){
 }
 function toggleSavedScholarship(id){const x=allScholarships.find(item=>String(item.id)===String(id));if(x)toggleSavedScholarshipRecord(x);}
 function renderSavedArchiveCard(item){return '<article class="card saved-stale"><div class="cardtop"><span class="pill unknown">Not in latest catalogue</span>'+renderSavedChangeBadge(item)+'<span class="trust">Saved in this browser</span></div><h3>'+esc(item.title)+'</h3><div class="provider">'+esc(item.provider)+'</div><div class="meta"><span>⌖ '+esc(item.location)+'</span><span>◷ '+esc(item.deadline)+'</span></div><div class="funding">'+esc(item.funding)+'</div><p class="saved-stale-note">This opportunity is missing from the latest catalogue snapshot. Its saved details may be out of date; confirm the current round and requirements with the provider.</p><div class="cardfoot"><div class="card-actions">'+externalLink(item.sourceUrl,"Check official page ↗")+externalLink(item.applicationUrl,"Application page ↗")+'<button type="button" class="remove-saved" data-remove-saved="'+esc(item.key)+'">Remove</button></div></div>'+renderApplicationTracker(item)+'</article>';}
+function selectedComparisonItems(){
+ return comparisonSelectionIds
+  .map(id=>allScholarships.find(item=>String(item.id)===String(id)))
+  .filter(Boolean);
+}
+function renderCompareTray(){
+ const tray=$("compareTray");
+ if(!tray)return;
+ const selected=selectedComparisonItems();
+ tray.hidden=selected.length===0;
+ $("compareTrayTitle").textContent=selected.length+" of "+MAX_COMPARE_SELECTION+" selected";
+ $("compareTrayNames").textContent=selected.length
+  ?selected.map(item=>displayScholarshipTitle(item.title,item.provider_name)).join(" · ")
+  :"Choose two or three opportunities to compare.";
+ $("compareTrayMessage").textContent=comparisonNotice||(
+  selected.length<2
+   ?"Select one more opportunity to compare. Your selection stays in this tab only."
+   :selected.length===MAX_COMPARE_SELECTION
+    ?"You have reached the three-opportunity comparison limit."
+    :"Compare up to three opportunities. No ranking is generated."
+ );
+ $("openCompare").textContent="Compare "+selected.length;
+ $("openCompare").disabled=selected.length<2;
+ $("clearCompare").disabled=selected.length===0;
+ document.querySelectorAll("#cards button[data-compare-item]").forEach(button=>{
+  const selectedNow=comparisonSelectionIds.includes(String(button.dataset.compareItem));
+  button.setAttribute("aria-pressed",String(selectedNow));
+  button.classList.toggle("is-selected",selectedNow);
+  button.textContent=selectedNow?"✓ Added":"Compare";
+ });
+}
+function toggleComparisonSelection(id){
+ const value=String(id);
+ const index=comparisonSelectionIds.indexOf(value);
+ if(index>=0){
+  comparisonSelectionIds.splice(index,1);
+  comparisonNotice="";
+ }else{
+  if(comparisonSelectionIds.length>=MAX_COMPARE_SELECTION){
+   comparisonNotice="You can compare up to three opportunities at a time. Remove one to add another.";
+   renderCompareTray();
+   return;
+  }
+  if(!allScholarships.some(item=>String(item.id)===value))return;
+  comparisonSelectionIds.push(value);
+  comparisonNotice="";
+ }
+ renderCompareTray();
+}
+function renderComparisonRequirements(item){
+ const criteria=Array.isArray(item.criteria)?item.criteria:[];
+ if(!criteria.length)return '<p class="compare-no-criteria">No structured requirements were extracted. Review the provider’s official page before applying.</p>';
+ return criteria.map(criterion=>{
+  if(!criterion||typeof criterion!=="object")return "";
+  const kind=criterion.is_mandatory===true
+   ?'<span class="compare-criterion-kind">Mandatory</span>'
+   :criterion.is_mandatory===false
+    ?'<span class="compare-criterion-kind preference">Preference / information</span>'
+    :'<span class="compare-criterion-kind unclear">Classification unclear</span>';
+  const label=esc(criterion.criterion_label||criterion.criterion_type||"Published requirement");
+  const text=esc(criterion.requirement_text||"Requirement wording not extracted.");
+  const evidence=externalLink(criterion.evidence_url,"Official evidence ↗");
+  return '<article class="compare-criterion"><div class="compare-criterion-head"><strong>'+label+'</strong>'+kind+'</div><p>'+text+'</p>'+evidence+'</article>';
+ }).join("");
+}
+function renderScholarshipComparison(items){
+ const rows=[
+  ["Application status",item=>nice(item.application_status)],
+  ["Deadline",item=>englishSourceText(item.deadline_text||item.application_schedule_text||item.deadline_date,"Application deadline")],
+  ["Funding",item=>englishSourceText(item.funding_summary,"Funding")],
+  ["Study destination",item=>shortText(item.study_destination||item.country)],
+  ["Applicant group",item=>shortText(item.applicant_category)],
+  ["Source verification",item=>sourceVerificationLabel(item.status)],
+  ["Last source check",item=>sourceCheckedLabel(item)],
+  ["Official links",item=>'<div class="compare-link-stack">'+
+   (externalLink(item.source_url,"Official scholarship page ↗")||'<span>Official link unavailable</span>')+
+   (externalLink(item.application_url,"Application page ↗")||'<span>Application link not stated</span>')+
+   '</div>'],
+ ];
+ const header='<thead><tr><th scope="col">Compare</th>'+items.map(item=>
+  '<th scope="col"><span class="compare-title">'+esc(displayScholarshipTitle(item.title,item.provider_name))+
+  '</span><span class="compare-provider">'+esc(displayProviderName(item.provider_name))+'</span></th>'
+ ).join("")+'</tr></thead>';
+ const body='<tbody>'+rows.map(([label,read])=>
+  '<tr><th scope="row">'+esc(label)+'</th>'+items.map(item=>'<td>'+(label==="Official links"?read(item):esc(read(item)))+'</td>').join("")+'</tr>'
+ ).join("")+'</tbody>';
+ const requirements=items.map(item=>
+  '<section class="compare-requirement-card"><h4>'+esc(displayScholarshipTitle(item.title,item.provider_name))+
+  '</h4>'+renderComparisonRequirements(item)+'</section>'
+ ).join("");
+ return '<p class="compare-intro">This is a factual comparison of information extracted from each provider’s published pages. Missing details remain unknown; mandatory requirements and preferences are kept separate. ScholarPath does not rank these scholarships or make a provider decision.</p>'+
+  '<div class="compare-matrix-wrap" role="region" aria-label="Scholarship facts comparison" tabindex="0"><table class="compare-matrix">'+header+body+'</table></div>'+
+  '<h3 class="compare-requirements-heading">Published eligibility requirements</h3>'+
+  '<div class="compare-requirements-grid">'+requirements+'</div>';
+}
+function showScholarshipComparison(){
+ const items=selectedComparisonItems();
+ if(items.length<2)return;
+ openDetail();
+ $("detailEyebrow").textContent="Side-by-side comparison";
+ $("detailTitle").textContent="Compare scholarships";
+ $("detailProvider").textContent=items.length+" opportunities · source-backed facts only";
+ $("detailBody").innerHTML=renderScholarshipComparison(items);
+}
 function render(){
  const q=$("search").value.trim().toLowerCase(),s=$("status").value,t=$("trust").value,savedKeys=new Set(savedScholarships.map(x=>x.key));
  const matching=allScholarships.filter(x=>{const hay=[x.title,displayScholarshipTitle(x.title,x.provider_name),x.provider_name,displayProviderName(x.provider_name),x.country,x.study_destination,x.funding_summary,x.source_name,displayProviderName(x.source_name)].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!s||x.application_status===s)&&(!t||x.status===t);});
@@ -2158,13 +2337,14 @@ function render(){
  const pagesAttempted=Number(latestCoverageReport?.pages_attempted||0);const pagesSucceeded=Number(latestCoverageReport?.pages_succeeded||0);$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";
  const stale=savedScholarships.filter(x=>!available.has(x.key)).length,notice=$("savedNotice");if(savedNoticeMessage)notice.textContent=savedNoticeMessage;else if(stale)notice.textContent=stale+" saved "+(stale===1?"opportunity is":"opportunities are")+" no longer in the latest catalogue. Open Saved to review the official source.";else notice.textContent="";
  const cards=rows.map((x,index)=>{
-  const key=scholarshipSavedKey(x),savedItem=key?savedScholarships.find(item=>item.key===key):null,isSaved=Boolean(savedItem),title=displayScholarshipTitle(x.title,x.provider_name),savedChangeBadge=isSaved?renderSavedChangeBadge(savedItem):"";
+  const key=scholarshipSavedKey(x),savedItem=key?savedScholarships.find(item=>item.key===key):null,isSaved=Boolean(savedItem),title=displayScholarshipTitle(x.title,x.provider_name),savedChangeBadge=isSaved?renderSavedChangeBadge(savedItem):"",isCompared=comparisonSelectionIds.includes(String(x.id));
   return '<article class="card" style="--card-index:'+Math.min(index,8)+'"><div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill '+statusClass(x.application_status)+'">'+esc(nice(x.application_status))+'</span><span class="pill verification-badge '+(x.status==="verified"?"verified":"unverified")+'">'+esc(sourceVerificationBadgeLabel(x.status))+'</span></div></div>'+
    '<h3>'+esc(title)+'</h3>'+(savedChangeBadge?'<div class="status-badges" aria-label="Saved scholarship source updates">'+savedChangeBadge+'</div>':"")+'<div class="provider">'+esc(displayProviderName(x.provider_name))+'</div>'+
    '<div class="meta"><span>⌖ '+esc(x.study_destination||x.country||"Destination not stated")+'</span><span>◷ '+esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))+'</span></div>'+
    '<div class="funding">'+(x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page.")+'</div>'+
    '<div class="cardfoot"><span class="source" title="'+esc(displayProviderName(x.source_name))+'">Source: '+esc(displayProviderName(x.source_name))+'</span><div class="card-actions">'+
    '<button type="button" class="savebtn'+(isSaved?" is-saved":"")+'" data-save-item="'+esc(x.id)+'" aria-pressed="'+String(isSaved)+'" aria-label="'+esc(isSaved?"Remove "+title+" from saved scholarships":"Save "+title)+'">'+(isSaved?"★ Saved":"☆ Save")+'</button>'+
+   '<button type="button" class="comparebtn'+(isCompared?" is-selected":"")+'" data-compare-item="'+esc(x.id)+'" aria-pressed="'+String(isCompared)+'">'+(isCompared?"✓ Added":"Compare")+'</button>'+
    '<button type="button" class="detailbtn" data-id="'+esc(x.id)+'">Check requirements ↗</button></div></div>'+
    (savedOnlyMode&&savedItem?renderApplicationTracker(savedItem):"")+'</article>';
  }).join("");
@@ -2173,12 +2353,15 @@ function render(){
  syncApplicationTrackerDisclosures();
  syncMatchSaveButtons();
  renderDiscoveryChanges();
+ renderCompareTray();
 }
 
 
 $("cards").addEventListener("click",e=>{
  const remove=e.target.closest("button[data-remove-saved]");
  if(remove&&$("cards").contains(remove)){removeSavedScholarship(remove.dataset.removeSaved);return;}
+ const compare=e.target.closest("button[data-compare-item]");
+ if(compare&&$("cards").contains(compare)){toggleComparisonSelection(compare.dataset.compareItem);return;}
  const save=e.target.closest("button[data-save-item]");
  if(save&&$("cards").contains(save)){toggleSavedScholarship(save.dataset.saveItem);return;}
  const button=e.target.closest("button[data-id]");
@@ -2186,6 +2369,10 @@ $("cards").addEventListener("click",e=>{
  showDetail(Number(button.dataset.id));
 });
 $("savedOnlyToggle").addEventListener("click",()=>{savedOnlyMode=!savedOnlyMode;setSavedNotice("");render();});
+$("clearCompare").addEventListener("click",()=>{
+ comparisonSelectionIds=[];comparisonNotice="";renderCompareTray();render();
+});
+$("openCompare").addEventListener("click",showScholarshipComparison);
 $("changeSavedOnlyToggle").addEventListener("click",()=>{
  if(!savedScholarships.length)return;
  savedOnlyChangesMode=!savedOnlyChangesMode;
@@ -2338,6 +2525,7 @@ async function showDetail(id){
  const x=allScholarships.find(item=>Number(item.id)===Number(id));
  if(!x)return;
  openDetail();
+ $("detailEyebrow").textContent="Opportunity details";
  $("detailTitle").textContent=displayScholarshipTitle(x.title,x.provider_name);
  $("detailProvider").textContent=displayProviderName(x.provider_name);
  const criteria=x.criteria||[];

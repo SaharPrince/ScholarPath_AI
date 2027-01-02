@@ -1080,6 +1080,80 @@ try {
       "the match-result action should also remove a saved opportunity");
     assert.equal(await page.locator("#savedCount").innerText(), "0");
 
+    await page.evaluate(() => {
+      const base = allScholarships[0];
+      const extra = [
+        {
+          id: 99001, title: "University Merit Award", provider_name: "Example University",
+          source_url: "https://example.edu/merit-award", application_url: "https://example.edu/merit-apply",
+          application_status: "open", status: "unverified", deadline_text: "30 April 2027",
+          funding_summary: "EUR 600 per month for one year", study_destination: "Germany",
+          applicant_category: "Master's students",
+          last_checked_at: "2027-01-02T06:00:00Z",
+          criteria: [
+            {criterion_label:"Nationality",criterion_type:"nationality",requirement_text:"Applicants must hold Pakistani nationality.",is_mandatory:true,evidence_url:"https://example.edu/eligibility"},
+            {criterion_label:"Academic merit",criterion_type:"selection_criteria",requirement_text:"Strong academic performance is preferred.",is_mandatory:false,evidence_url:"https://example.edu/selection"}
+          ]
+        },
+        {
+          id: 99002, title: "Research Excellence Grant", provider_name: "Research Foundation",
+          source_url: "https://research.example/grant", application_url: "",
+          application_status: "upcoming", status: "verified", deadline_text: "Applications open in September 2027",
+          funding_summary: "EUR 1,200 per month, subject to provider confirmation", study_destination: "Germany",
+          applicant_category: "Doctoral candidates", last_checked_at: "2027-01-01T06:00:00Z",
+          criteria: [
+            {criterion_label:"Research proposal",criterion_type:"research_proposal",requirement_text:"Submit a project proposal approved by the host department.",is_mandatory:true,evidence_url:"https://research.example/criteria"}
+          ]
+        },
+        {
+          id: 99003, title: "City Study Support", provider_name: "City Education Office",
+          source_url: "https://city.example/support", application_url: "",
+          application_status: "unknown", status: "unverified", deadline_text: "",
+          funding_summary: "", study_destination: "Germany", applicant_category: "",
+          criteria: []
+        }
+      ];
+      allScholarships.push(...extra);
+      render();
+    });
+    const compareButtons = page.locator("#cards button[data-compare-item]");
+    assert.equal(await compareButtons.count(), 4,
+      "the catalogue should expose a compare action on each current scholarship card");
+    await compareButtons.nth(0).click();
+    assert.equal(await page.locator("#compareTray").isVisible(), true,
+      "selecting the first scholarship should reveal the comparison tray");
+    assert.equal(await page.locator("#openCompare").isDisabled(), true,
+      "comparison must require at least two scholarships");
+    await compareButtons.nth(1).click();
+    await compareButtons.nth(2).click();
+    assert.equal(await page.locator("#compareTrayTitle").innerText(), "3 of 3 selected");
+    assert.equal(await page.locator("#openCompare").isDisabled(), false,
+      "two or more selected scholarships should enable comparison");
+    await compareButtons.nth(3).click();
+    assert.equal(await compareButtons.nth(3).getAttribute("aria-pressed"), "false",
+      "the selection limit must reject a fourth scholarship");
+    assert.match(await page.locator("#compareTrayMessage").innerText(), /up to three opportunities/i);
+    await page.locator("#openCompare").click();
+    await page.waitForSelector("#overlay.show");
+    assert.equal(await page.locator("#detailTitle").innerText(), "Compare scholarships");
+    const comparisonText = await page.locator("#detailBody").innerText();
+    assert.match(comparisonText, /University Merit Award/);
+    assert.match(comparisonText, /Research Excellence Grant/);
+    assert.match(comparisonText, /EUR 600 per month/);
+    assert.match(comparisonText, /EUR 1,200 per month/);
+    assert.match(comparisonText, /Mandatory/);
+    assert.ok(comparisonText.includes("Preference / information"));
+    assert.match(comparisonText, /Not stated by the provider/);
+    assert.equal(await page.locator("#detailBody .compare-matrix thead th").count(), 4,
+      "the comparison should show one label column and three scholarship columns");
+    assert.equal(await page.locator('#detailBody a[href^="javascript:"], #detailBody a[href^="data:"]').count(), 0,
+      "comparison evidence must use the existing safe HTTPS link policy");
+    await page.locator("#close").click();
+    await page.locator("#clearCompare").click();
+    assert.equal(await page.locator("#compareTray").isVisible(), false,
+      "clearing comparison should hide the temporary tray");
+    assert.equal(await page.locator("#cards button[data-compare-item][aria-pressed=true]").count(), 0,
+      "clearing comparison should reset all card controls");
     await assertUniqueLandmarks("after interactions");
     const unexpectedConsoleErrors = consoleErrors.filter(text =>
       !(viewport.name === "mobile" && /Failed to load resource.*503/.test(text))
