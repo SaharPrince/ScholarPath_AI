@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T16:36:33.421041+00:00",
+  "generated_at": "2027-01-02T06:39:32.850166+00:00",
   "report": {
-    "scan_started_at": "2027-01-01T16:35:34.281443+00:00",
-    "scan_completed_at": "2027-01-01T16:36:33.421041+00:00",
+    "scan_started_at": "2027-01-02T06:38:33.731217+00:00",
+    "scan_completed_at": "2027-01-02T06:39:32.850166+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -130,7 +130,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:43.244006+00:00"
+      "last_checked_at": "2027-01-02T06:38:45.968566+00:00"
     },
     {
       "id": 208207089884473,
@@ -183,7 +183,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:41.985534+00:00"
+      "last_checked_at": "2027-01-02T06:38:42.915642+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +466,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:05.785146+00:00"
+      "last_checked_at": "2027-01-02T06:39:03.397440+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:54.487302+00:00"
+      "last_checked_at": "2027-01-02T06:38:52.556503+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +673,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:31.209808+00:00"
+      "last_checked_at": "2027-01-02T06:39:30.785341+00:00"
     },
     {
       "id": 18174920362636,
@@ -878,7 +878,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:09.827677+00:00"
+      "last_checked_at": "2027-01-02T06:39:12.010224+00:00"
     },
     {
       "id": 240963514416358,
@@ -960,7 +960,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:48.409953+00:00"
+      "last_checked_at": "2027-01-02T06:38:44.186372+00:00"
     },
     {
       "id": 45207014056200,
@@ -1042,7 +1042,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:47.606833+00:00"
+      "last_checked_at": "2027-01-02T06:38:44.702139+00:00"
     },
     {
       "id": 63768589484046,
@@ -1132,7 +1132,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:02.892183+00:00"
+      "last_checked_at": "2027-01-02T06:38:58.224688+00:00"
     },
     {
       "id": 110708658473706,
@@ -1211,7 +1211,7 @@
           "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:40.798816+00:00"
+      "last_checked_at": "2027-01-02T06:38:40.129143+00:00"
     },
     {
       "id": 235480691462395,
@@ -1339,7 +1339,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:50.127483+00:00"
+      "last_checked_at": "2027-01-02T06:38:43.423625+00:00"
     },
     {
       "id": 244762717886592,
@@ -1467,7 +1467,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:00.608039+00:00"
+      "last_checked_at": "2027-01-02T06:38:55.186736+00:00"
     },
     {
       "id": 133697754692079,
@@ -1539,7 +1539,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:49.630026+00:00"
+      "last_checked_at": "2027-01-02T06:38:41.123427+00:00"
     },
     {
       "id": 230811351145759,
@@ -1634,7 +1634,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:46.787552+00:00"
+      "last_checked_at": "2027-01-02T06:38:45.294900+00:00"
     },
     {
       "id": 53999156797771,
@@ -1753,7 +1753,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:47.070747+00:00"
+      "last_checked_at": "2027-01-02T06:38:44.988469+00:00"
     },
     {
       "id": 183767876204310,
@@ -1845,7 +1845,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:51.804058+00:00"
+      "last_checked_at": "2027-01-02T06:38:46.846292+00:00"
     },
     {
       "id": 246642645314692,
@@ -1885,7 +1885,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:07.585617+00:00",
+      "last_checked_at": "2027-01-02T06:39:17.111103+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2120,7 +2120,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:51.448176+00:00"
+      "last_checked_at": "2027-01-02T06:38:54.157429+00:00"
     },
     {
       "id": 272050856768148,
@@ -2202,7 +2202,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:55.928842+00:00"
+      "last_checked_at": "2027-01-02T06:38:57.459947+00:00"
     },
     {
       "id": 59045265391284,
@@ -2261,7 +2261,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:56.520271+00:00"
+      "last_checked_at": "2027-01-02T06:38:57.114172+00:00"
     },
     {
       "id": 176339083247031,
@@ -2376,7 +2376,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:39.869364+00:00"
+      "last_checked_at": "2027-01-02T06:38:39.677921+00:00"
     },
     {
       "id": 51469758546366,
@@ -2469,7 +2469,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:40.098545+00:00"
+      "last_checked_at": "2027-01-02T06:38:34.808346+00:00"
     },
     {
       "id": 72548574925371,
@@ -2581,7 +2581,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:40.350167+00:00"
+      "last_checked_at": "2027-01-02T06:38:35.074083+00:00"
     },
     {
       "id": 64942442280833,
@@ -2699,7 +2699,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:50.888114+00:00",
+      "last_checked_at": "2027-01-02T06:38:51.071774+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2779,7 +2779,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:58.685803+00:00"
+      "last_checked_at": "2027-01-02T06:38:56.156617+00:00"
     },
     {
       "id": 220001241031910,
@@ -2891,7 +2891,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:43.834536+00:00"
+      "last_checked_at": "2027-01-02T06:38:42.621577+00:00"
     },
     {
       "id": 255622511252811,
@@ -3019,7 +3019,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:42.786429+00:00"
+      "last_checked_at": "2027-01-02T06:38:42.029303+00:00"
     },
     {
       "id": 2528515824260,
@@ -3103,7 +3103,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:41.260988+00:00"
+      "last_checked_at": "2027-01-02T06:38:40.310956+00:00"
     },
     {
       "id": 185640604294664,
@@ -3208,7 +3208,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:41.081888+00:00",
+      "last_checked_at": "2027-01-02T06:38:40.593223+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3357,7 +3357,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:46.506739+00:00"
+      "last_checked_at": "2027-01-02T06:38:49.602905+00:00"
     },
     {
       "id": 249843355986752,
@@ -3517,7 +3517,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:07.355012+00:00"
+      "last_checked_at": "2027-01-02T06:39:24.205620+00:00"
     },
     {
       "id": 42537670066505,
@@ -3632,7 +3632,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:04.241352+00:00"
+      "last_checked_at": "2027-01-02T06:38:59.888937+00:00"
     },
     {
       "id": 188255353631479,
@@ -3823,7 +3823,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-01T16:36:23.532672+00:00"
+      "last_checked_at": "2027-01-02T06:39:22.748950+00:00"
     },
     {
       "id": 110106798298312,
@@ -3895,7 +3895,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:52.363146+00:00"
+      "last_checked_at": "2027-01-02T06:38:46.258989+00:00"
     },
     {
       "id": 156641729266737,
@@ -3948,7 +3948,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-01T16:35:51.670626+00:00"
+      "last_checked_at": "2027-01-02T06:38:46.472482+00:00"
     }
   ]
 }
