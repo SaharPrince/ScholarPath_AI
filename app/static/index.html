@@ -1728,7 +1728,7 @@ function conciseScholarshipRequirement(type,label,text){
   /(last|past|previous)\s+two years|last 2 years|past 2 years/.test(lower)&&
   /internships?/.test(lower)&&
   /(voluntary service|volunteer|volunteering)/.test(lower)&&
-  /(at least|minimum|lasting)\s+(?:a\s+)?(?:two|2)\s+months|2\+\s*months/.test(lower)&&
+  /(?:at least|minimum(?: of)?|lasting at least)\s+(?:two|2)\s+months|\b(?:two|2)\s+months\b|2\+\s*months/.test(lower)&&
   /(extracurricular|non-academic|nonacademic)/.test(lower)
  ){
   return {
