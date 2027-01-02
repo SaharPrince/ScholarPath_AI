@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T18:31:02.357809+00:00",
+  "generated_at": "2027-01-02T18:55:11.352856+00:00",
   "report": {
-    "scan_started_at": "2027-01-02T18:30:17.301839+00:00",
-    "scan_completed_at": "2027-01-02T18:31:02.357809+00:00",
+    "scan_started_at": "2027-01-02T18:54:17.276175+00:00",
+    "scan_completed_at": "2027-01-02T18:55:11.352856+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -33,7 +33,7 @@
       "funding_summary": "€300 per month for 12 months, funded equally by the German Federal Ministry for Research, Technology and Space (BMFTR) and by foundations, companies, and private donors.",
       "application_url": "https://uni-kiel-stipendien.aptecloud.valucon.de/datenabfrage/dstip-2026",
       "deadline_text": null,
-      "deadline_date": null,
+      "deadline_date": "2027-08-01",
       "application_schedule_text": "The next application window opens on July 1, 2027 and closes on August 1, 2027. This is the 2027/2028 Germany Scholarship application period at CAU Kiel.",
       "status": "unverified",
       "application_status": "upcoming",
@@ -115,6 +115,11 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
         },
         {
+          "field_name": "deadline_date",
+          "evidence_text": "2027-08-01",
+          "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "The next application window opens on July 1, 2027 and closes on August 1, 2027. This is the 2027/2028 Germany Scholarship application period at CAU Kiel.",
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/"
@@ -130,7 +135,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:25.496679+00:00"
+      "last_checked_at": "2027-01-02T18:54:32.192200+00:00"
     },
     {
       "id": 208207089884473,
@@ -141,7 +146,7 @@
       "funding_summary": null,
       "application_url": null,
       "deadline_text": "Application period in a winter semester is from 1st October till 5th of November.",
-      "deadline_date": null,
+      "deadline_date": "2027-11-05",
       "application_schedule_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
       "status": "unverified",
       "application_status": "upcoming",
@@ -183,7 +188,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:27.456366+00:00"
+      "last_checked_at": "2027-01-02T18:54:24.510386+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +471,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:34.897221+00:00"
+      "last_checked_at": "2027-01-02T18:54:50.737633+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +617,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:30.146105+00:00"
+      "last_checked_at": "2027-01-02T18:54:44.307792+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +678,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:31:00.773651+00:00"
+      "last_checked_at": "2027-01-02T18:55:09.981973+00:00"
     },
     {
       "id": 18174920362636,
@@ -883,7 +888,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:50.045711+00:00"
+      "last_checked_at": "2027-01-02T18:54:53.848529+00:00"
     },
     {
       "id": 240963514416358,
@@ -965,7 +970,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:27.241660+00:00"
+      "last_checked_at": "2027-01-02T18:54:30.421293+00:00"
     },
     {
       "id": 45207014056200,
@@ -1047,7 +1052,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:26.859402+00:00"
+      "last_checked_at": "2027-01-02T18:54:28.761798+00:00"
     },
     {
       "id": 63768589484046,
@@ -1137,7 +1142,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:37.687876+00:00"
+      "last_checked_at": "2027-01-02T18:54:38.518832+00:00"
     },
     {
       "id": 110708658473706,
@@ -1216,7 +1221,7 @@
           "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:22.798586+00:00"
+      "last_checked_at": "2027-01-02T18:54:19.067764+00:00"
     },
     {
       "id": 235480691462395,
@@ -1349,7 +1354,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:23.481868+00:00"
+      "last_checked_at": "2027-01-02T18:54:30.886094+00:00"
     },
     {
       "id": 244762717886592,
@@ -1482,7 +1487,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:33.617935+00:00"
+      "last_checked_at": "2027-01-02T18:54:44.813139+00:00"
     },
     {
       "id": 133697754692079,
@@ -1554,7 +1559,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:23.081693+00:00"
+      "last_checked_at": "2027-01-02T18:54:31.583766+00:00"
     },
     {
       "id": 230811351145759,
@@ -1565,7 +1570,7 @@
       "funding_summary": "Doctoral support is up to €1,200 per month, with a €100 monthly research-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
-      "deadline_date": null,
+      "deadline_date": "2027-04-30",
       "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
@@ -1639,6 +1644,11 @@
           "evidence_url": "https://www.freiheit.org/faq"
         },
         {
+          "field_name": "deadline_date",
+          "evidence_text": "2027-04-30",
+          "evidence_url": "https://www.freiheit.org/selection-process-0"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
@@ -1649,7 +1659,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:25.703937+00:00"
+      "last_checked_at": "2027-01-02T18:54:23.894061+00:00"
     },
     {
       "id": 53999156797771,
@@ -1660,7 +1670,7 @@
       "funding_summary": "Student support is up to €934 per month, plus a €300 monthly study-cost allowance. Health-insurance and long-term-care insurance contributions may also be covered.",
       "application_url": null,
       "deadline_text": null,
-      "deadline_date": null,
+      "deadline_date": "2027-04-30",
       "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
@@ -1758,6 +1768,11 @@
           "evidence_url": "https://www.freiheit.org/faq"
         },
         {
+          "field_name": "deadline_date",
+          "evidence_text": "2027-04-30",
+          "evidence_url": "https://www.freiheit.org/selection-process-0"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
           "evidence_url": "https://www.freiheit.org/selection-process-0"
@@ -1768,7 +1783,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:25.909859+00:00"
+      "last_checked_at": "2027-01-02T18:54:23.638295+00:00"
     },
     {
       "id": 183767876204310,
@@ -1860,7 +1875,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:32.218856+00:00"
+      "last_checked_at": "2027-01-02T18:54:33.143099+00:00"
     },
     {
       "id": 246642645314692,
@@ -1900,7 +1915,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:45.276786+00:00",
+      "last_checked_at": "2027-01-02T18:54:51.253154+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2140,7 +2155,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:31.957147+00:00"
+      "last_checked_at": "2027-01-02T18:54:32.696893+00:00"
     },
     {
       "id": 272050856768148,
@@ -2227,7 +2242,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:37.094986+00:00"
+      "last_checked_at": "2027-01-02T18:54:41.738057+00:00"
     },
     {
       "id": 59045265391284,
@@ -2286,7 +2301,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:40.384623+00:00"
+      "last_checked_at": "2027-01-02T18:54:36.259511+00:00"
     },
     {
       "id": 176339083247031,
@@ -2401,7 +2416,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:21.722779+00:00"
+      "last_checked_at": "2027-01-02T18:54:23.366533+00:00"
     },
     {
       "id": 51469758546366,
@@ -2494,7 +2509,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:21.901167+00:00"
+      "last_checked_at": "2027-01-02T18:54:19.521148+00:00"
     },
     {
       "id": 72548574925371,
@@ -2606,7 +2621,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:18.318707+00:00"
+      "last_checked_at": "2027-01-02T18:54:19.312035+00:00"
     },
     {
       "id": 64942442280833,
@@ -2724,7 +2739,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:31.523218+00:00",
+      "last_checked_at": "2027-01-02T18:54:29.681256+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2804,7 +2819,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:39.927882+00:00"
+      "last_checked_at": "2027-01-02T18:54:42.562049+00:00"
     },
     {
       "id": 220001241031910,
@@ -2916,7 +2931,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:26.476469+00:00"
+      "last_checked_at": "2027-01-02T18:54:28.308182+00:00"
     },
     {
       "id": 255622511252811,
@@ -3044,7 +3059,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:24.313928+00:00"
+      "last_checked_at": "2027-01-02T18:54:27.763650+00:00"
     },
     {
       "id": 2528515824260,
@@ -3128,7 +3143,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:22.242084+00:00"
+      "last_checked_at": "2027-01-02T18:54:25.879888+00:00"
     },
     {
       "id": 185640604294664,
@@ -3233,7 +3248,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:22.452706+00:00",
+      "last_checked_at": "2027-01-02T18:54:29.004512+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3382,7 +3397,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:28.918387+00:00"
+      "last_checked_at": "2027-01-02T18:54:24.973005+00:00"
     },
     {
       "id": 249843355986752,
@@ -3393,7 +3408,7 @@
       "funding_summary": "€150 per month for students without children; child supplement may apply. The current programme page and its 2026 call publish different child-supplement amounts, so applicants should confirm the applicable amount with the University before relying on it.",
       "application_url": null,
       "deadline_text": "The funds of the Romana Schott Fund are awarded within the framework of an award procedure that takes place twice a year . The application deadline for discussion of the application at the next Equal Opportunities Commission meeting is March 31 and September 30 of each year.",
-      "deadline_date": null,
+      "deadline_date": "2027-03-31",
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
@@ -3542,7 +3557,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:42.943612+00:00"
+      "last_checked_at": "2027-01-02T18:55:02.548061+00:00"
     },
     {
       "id": 42537670066505,
@@ -3657,7 +3672,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:42.380320+00:00"
+      "last_checked_at": "2027-01-02T18:54:51.041849+00:00"
     },
     {
       "id": 188255353631479,
@@ -3848,7 +3863,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:50.871468+00:00"
+      "last_checked_at": "2027-01-02T18:55:06.309913+00:00"
     },
     {
       "id": 110106798298312,
@@ -3920,7 +3935,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:32.426914+00:00"
+      "last_checked_at": "2027-01-02T18:54:33.400771+00:00"
     },
     {
       "id": 156641729266737,
@@ -3973,7 +3988,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-02T18:30:32.574821+00:00"
+      "last_checked_at": "2027-01-02T18:54:33.826770+00:00"
     }
   ]
 }
