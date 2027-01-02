@@ -982,6 +982,8 @@ try {
     assert.match(matchDetailText, /Not independently verified/);
     assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"]').count(), 0);
+    await page.locator("#close").click();
+    await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
 
     await page.evaluate(() => adaptiveRenderResults({
       total:0,likely_eligible:0,needs_more_information:0,not_eligible:0,
