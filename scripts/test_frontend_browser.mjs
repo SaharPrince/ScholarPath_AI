@@ -59,6 +59,14 @@ const scholarship = [{
       requirement_text: "Anträge müssen bis zum 15. Oktober eingereicht werden.",
       is_mandatory: true,
       evidence_url: "javascript:alert(1)"
+    },
+    {
+      id: "42-5",
+      criterion_type: "eligibility",
+      criterion_label: "Professional certification",
+      requirement_text: "Applicants must hold a current professional certification and provide a certificate when requested.",
+      is_mandatory: true,
+      evidence_url: sourceUrl
     }
   ]
 }];
@@ -475,32 +483,42 @@ try {
     const catalogueCardText = await catalogueCard.innerText();
     assert.match(catalogueCardText, /Unknown/, "unknown application availability must remain visible before expansion");
     assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible before expansion");
-    const scholarshipAccordion = catalogueCard.locator(".scholarship-accordion");
-    const scholarshipSummary = scholarshipAccordion.locator(":scope > summary");
-    assert.equal(await scholarshipAccordion.getAttribute("open"), null,
-      "scholarship details must be collapsed on the initial catalogue view");
-    assert.equal(await scholarshipSummary.isVisible(), true,
-      "the scholarship title line must remain visible and clickable");
-    assert.equal(await catalogueCard.locator(".scholarship-expanded").isVisible(), false,
-      "funding, destination, deadline and actions must stay hidden before expansion");
-    await scholarshipSummary.click();
-    assert.notEqual(await scholarshipAccordion.getAttribute("open"), null,
-      "clicking the scholarship title line must reveal its details");
+    assert.equal(await catalogueCard.locator(".scholarship-accordion").count(), 0,
+      "scholarship cards must not hide their core details behind an accordion");
     assert.equal(await catalogueCard.locator(".meta").isVisible(), true,
-      "destination and deadline must be visible after expansion");
+      "destination and deadline must be visible immediately");
     assert.equal(await catalogueCard.locator(".funding").isVisible(), true,
-      "funding details must be visible after expansion");
-    await scholarshipSummary.click();
-    assert.equal(await scholarshipAccordion.getAttribute("open"), null,
-      "the same title line must collapse the details again");
-    assert.equal(await catalogueCard.locator(".scholarship-expanded").isVisible(), false,
-      "collapsed scholarship details must be hidden again");
-    await scholarshipSummary.click();
+      "funding details must be visible immediately");
+    assert.equal(await catalogueCard.locator(".detailbtn").isVisible(), true,
+      "the eligibility action must remain visible on the card");
     await page.locator(".detailbtn").first().click();
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
     assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain that extracted records are still awaiting independent review");
     assert.match(catalogueDetailText, /Source checked/, "detail view must expose when ScholarPath last fetched the official page");
+
+    const eligibilitySummary = page.locator("#detailBody .all-requirements > summary");
+    await eligibilitySummary.click();
+    const certificationTerm = page.locator('#detailBody .glossary-term[data-glossary-term="certification"]').first();
+    const certificateTerm = page.locator('#detailBody .glossary-term[data-glossary-term="certificate"]').first();
+    assert.equal(await certificationTerm.isVisible(), true, "technical eligibility terms must be visibly clickable");
+    assert.equal(await certificateTerm.isVisible(), true, "related terms must have their own explanations");
+    await certificationTerm.click();
+    const termHelp = page.locator("#eligibilityTermHelp");
+    assert.equal(await termHelp.isVisible(), true, "clicking a technical term must show its plain-language explanation");
+    const termHelpText = await termHelp.innerText();
+    assert.match(termHelpText, /a certificate is the document/i, "the explanation must distinguish the certificate document");
+    assert.match(termHelpText, /certification is the assessment or recognised status/i, "the explanation must define certification separately");
+    assert.match(termHelpText, /course-completion certificate alone may not satisfy/i, "the explanation must warn that the two are not interchangeable");
+    const helpBounds = await termHelp.boundingBox();
+    assert.ok(helpBounds && helpBounds.x >= 0 && helpBounds.y >= 0 &&
+      helpBounds.x + helpBounds.width <= viewport.width &&
+      helpBounds.y + helpBounds.height <= viewport.height,
+      "the term explanation must stay within the visible viewport");
+    await page.keyboard.press("Escape");
+    assert.equal(await termHelp.isVisible(), false, "Escape must dismiss only the term explanation");
+    assert.equal(await page.locator("#overlay").evaluate(element => element.classList.contains("show")), true,
+      "dismissing term help must leave the scholarship details open");
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>

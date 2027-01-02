@@ -495,11 +495,38 @@ assert.ok(html.includes("Official pages checked"), "the source coverage statisti
 assert.ok(inlineScript.includes('$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";'), "the checked-page count must come from discovery coverage");
 assert.ok(html.includes('id="resultCount" role="status" aria-live="polite"'), "filtered results must keep their own live result count");
 assert.ok(inlineScript.includes('rows.length+" matching "'), "the results line must remain filter-aware");
-assert.ok(inlineScript.includes('details class="scholarship-accordion"'), "scholarship cards must use native, accessible disclosure controls");
-assert.ok(inlineScript.includes('class="scholarship-summary"'), "each scholarship must have one clear clickable title line");
-assert.ok(inlineScript.includes('class="scholarship-expanded"'), "scholarship facts must be grouped into the expandable details section");
-assert.match(html, /\.scholarship-summary:focus-visible/, "the scholarship title line must have a visible keyboard focus state");
-assert.match(html, /\.scholarship-accordion\[open\] \.scholarship-toggle-label:before/, "the expand control must indicate when details can be hidden again");
+assert.equal(inlineScript.includes('details class="scholarship-accordion"'), false, "scholarship cards must not use collapsed accordion disclosure");
+assert.ok(inlineScript.includes('rows.map((x,index)=>`<article class="card"'), "scholarship entries must render with the restored full card layout");
+assert.ok(inlineScript.includes('<div class="meta">'), "destination and deadline must render in the card by default");
+assert.ok(inlineScript.includes('class="detailbtn"'), "the eligibility action must remain visible in each card");
+assert.ok(inlineScript.includes("function eligibilityGlossaryText(value)"), "eligibility terms must pass through the glossary-aware renderer");
+assert.ok(inlineScript.includes('class="glossary-term"'), "glossary terms must render as accessible clickable controls");
+assert.ok(html.includes('id="eligibilityTermHelp" class="eligibility-term-help" role="tooltip"'), "the glossary must have a dedicated accessible explanation panel");
+assert.match(html, /\.glossary-term:focus-visible/, "glossary terms must have a visible keyboard focus state");
+
+const glossaryStart = inlineScript.indexOf("const ELIGIBILITY_GLOSSARY =");
+const glossaryEnd = inlineScript.indexOf("\nfunction requirementKey(", glossaryStart);
+assert.ok(glossaryStart >= 0 && glossaryEnd > glossaryStart, "eligibility glossary content must remain independently testable");
+const glossarySandbox = {
+  esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[character]);
+  }
+};
+vm.runInNewContext(
+  inlineScript.slice(glossaryStart, glossaryEnd) +
+    "\nglobalThis.eligibilityGlossaryText = eligibilityGlossaryText;",
+  glossarySandbox
+);
+const linkedVocabulary = glossarySandbox.eligibilityGlossaryText(
+  "Applicants need a certificate and a current certification."
+);
+assert.match(linkedVocabulary, /data-glossary-term="certificate"/, "certificate must link to its own definition");
+assert.match(linkedVocabulary, /data-glossary-term="certification"/, "certification must link to its own definition");
+const safeLinkedVocabulary = glossarySandbox.eligibilityGlossaryText("<script>request()</script> certification");
+assert.equal(safeLinkedVocabulary.includes("<script>"), false, "glossary rendering must preserve HTML escaping");
+assert.ok(safeLinkedVocabulary.includes("&lt;script&gt;"), "untrusted eligibility text must remain escaped");
 assert.ok(html.includes('#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}'), "optional finder fields must stay hidden before JavaScript initializes");
 assert.ok(html.includes('id="profileForm" data-profile-ready="false"'), "profile form must use an explicit initialization state");
 assert.equal((html.match(/<div class="profile-field" data-core-field>/g) || []).length, 4, "only the three required fields and age should show before initialization");

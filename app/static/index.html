@@ -1117,57 +1117,19 @@ body{background:var(--paper);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.hero-showcase,.stat,.card{animation:none!important;transition:none!important}}
 
 
-/* Scholarship catalogue: progressive disclosure keeps the first view calm and scannable. */
-.scholarship-card{padding:19px 22px;min-height:0}
-.scholarship-accordion{display:block;width:100%}
-.scholarship-summary{
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;
- min-width:0;cursor:pointer;list-style:none;outline:none
-}
-.scholarship-summary::-webkit-details-marker{display:none}
-.scholarship-summary::marker{content:""}
-.scholarship-summary:focus-visible{outline:3px solid rgba(91,108,229,.52);outline-offset:5px;border-radius:9px}
-.scholarship-summary-copy{display:block;min-width:0}
-.scholarship-title{
- display:block;color:var(--ink);font-size:18px;font-weight:800;line-height:1.3;
- letter-spacing:-.035em;overflow-wrap:anywhere
-}
-.scholarship-provider{display:block;margin-top:4px;font-size:11px;line-height:1.45}
-.scholarship-summary-side{display:grid;justify-items:end;gap:8px;min-width:0}
-.scholarship-summary .status-badges{justify-content:flex-end}
-.scholarship-toggle{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.015em}
-.scholarship-toggle-label:before{content:"View details"}
-.scholarship-accordion[open] .scholarship-toggle-label:before{content:"Hide details"}
-.scholarship-chevron{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--line);border-radius:50%;font-size:15px;line-height:1;transition:transform .2s,background .2s,border-color .2s}
-.scholarship-accordion[open] .scholarship-chevron{transform:rotate(180deg);background:var(--green2);border-color:transparent}
-.scholarship-expanded{margin-top:16px;padding-top:15px;border-top:1px solid var(--line);animation:sp-soft-enter .2s ease both}
-.scholarship-expanded .meta{margin:0 0 13px;gap:8px 16px}
-.scholarship-expanded .funding{display:block!important;min-height:0;margin:0;white-space:normal!important;overflow:visible!important}
-.scholarship-expanded .cardfoot{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;padding-top:0}
-.scholarship-expanded .cardfoot .source{display:block!important;max-width:58%;white-space:normal;overflow-wrap:anywhere}
-.scholarship-expanded .detailbtn{flex:0 0 auto}
-:root[data-theme="dark"] .scholarship-title{color:var(--ink)}
-:root[data-theme="dark"] .scholarship-toggle{color:#c2cbff}
-:root[data-theme="dark"] .scholarship-chevron{border-color:rgba(191,204,240,.18)}
-:root[data-theme="dark"] .scholarship-accordion[open] .scholarship-chevron{background:#26365c;border-color:rgba(191,204,240,.12)}
-:root[data-theme="dark"] .scholarship-expanded{border-top-color:rgba(191,204,240,.14)}
-@media(max-width:760px){
- .scholarship-card{padding:17px}
- .scholarship-summary{grid-template-columns:minmax(0,1fr);gap:10px}
- .scholarship-summary-side{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}
- .scholarship-expanded{margin-top:13px;padding-top:13px}
-}
-@media(max-width:390px){
- .scholarship-title{font-size:17px}
- .scholarship-summary .status-badges{gap:5px}
- .scholarship-summary .pill{padding:4px 7px;font-size:9px}
- .scholarship-expanded .cardfoot{align-items:flex-start;flex-direction:column}
- .scholarship-expanded .cardfoot .source{max-width:100%}
- .scholarship-expanded .detailbtn{width:100%}
-}
-@media(prefers-reduced-motion:reduce){
- .scholarship-chevron,.scholarship-expanded{animation:none!important;transition:none!important}
-}
+
+/* Eligibility glossary: make jargon explorable without interrupting the full criteria. */
+.glossary-term{display:inline;padding:0 0 1px;border:0;border-bottom:1px dotted currentColor;border-radius:0;background:transparent;color:#5365d8;font:inherit;font-weight:700;line-height:inherit;text-align:left;cursor:help}
+.glossary-term:hover{border-bottom-style:solid;color:#3949b7}
+.glossary-term:focus-visible{outline:2px solid #6477e8;outline-offset:2px;border-radius:3px}
+.eligibility-term-help{position:fixed;z-index:100;width:min(360px,calc(100vw - 24px));max-height:min(48vh,290px);overflow:auto;overscroll-behavior:contain;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:var(--white);color:var(--ink);box-shadow:0 16px 44px rgba(15,28,55,.24);font-size:13px;line-height:1.55}
+.eligibility-term-help[hidden]{display:none!important}
+.eligibility-term-help strong{display:block;font-size:14px;line-height:1.35;margin-bottom:6px}
+.eligibility-term-help p{margin:7px 0 0;color:var(--muted)}
+.eligibility-term-help .term-help-note{padding:9px 10px;border-radius:9px;background:var(--paper);color:var(--ink)}
+:root[data-theme="dark"] .glossary-term{color:#aebaff}
+:root[data-theme="dark"] .glossary-term:hover{color:#d2d9ff}
+:root[data-theme="dark"] .eligibility-term-help{border-color:#35425f;box-shadow:0 16px 44px rgba(0,0,0,.55)}
 
 </style>
 </head>
@@ -1289,6 +1251,12 @@ body{background:var(--paper);color:var(--ink)}
 </main>
 <footer class="footer"><div class="shell"><span>© <span id="copyrightYear"></span> ScholarPath AI</span><span>Always confirm final details with the scholarship provider.</span></div></footer>
 <div class="overlay" id="overlay"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailProvider"><div class="drawerhead"><div><div class="eyebrow" style="color:#397d60">Opportunity details</div><h2 id="detailTitle">Scholarship</h2><div id="detailProvider" class="provider"></div></div><button class="close" id="close" aria-label="Close details">×</button></div><div id="detailBody"></div></section></div>
+
+<div id="eligibilityTermHelp" class="eligibility-term-help" role="tooltip" aria-live="polite" hidden>
+ <strong id="eligibilityTermTitle"></strong>
+ <p id="eligibilityTermDefinition"></p>
+ <p id="eligibilityTermNote" class="term-help-note"></p>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const copyrightYear=$("copyrightYear");
@@ -1672,6 +1640,66 @@ function summarizeRequirement(text,label){
   .replace(/^(an )?applicant must\s+/i,"").replace(/^must\s+/i,"")
   .replace(/\bplease note that\b/ig,"").replace(/\bfor consideration\b/ig,"").trim();
 }
+
+const ELIGIBILITY_GLOSSARY = Object.freeze({
+ certificate:{title:"Certificate",definition:"A certificate is the document or credential you receive after completing a course, training programme or assessment.",note:"Think of it as the evidence you receive. It is not automatically the same thing as a professional certification."},
+ certification:{title:"Certification",definition:"Certification is a formal process or status in which a professional body or other authority confirms that you meet a defined standard.",note:"It may require an exam, practical assessment or approved training. In simple terms: a certificate is the document; certification is the assessment or recognised status. A course-completion certificate alone may not satisfy a certification requirement."},
+ transcript:{title:"Transcript",definition:"An academic transcript is an official record from your school or university listing the courses you took and the grades or credits you earned.",note:"A transcript is different from a degree certificate: it shows your academic record, not just that a qualification was awarded."},
+ "academic-transcript":{title:"Academic transcript",definition:"An academic transcript is an official record from your school or university listing the courses you took and the grades or credits you earned.",note:"Check whether the provider needs an official, stamped transcript or accepts a downloaded copy."},
+ accreditation:{title:"Accreditation",definition:"Accreditation is a formal quality review that recognises an institution or study programme as meeting standards set by an authorised accrediting body.",note:"Accreditation applies to the institution or programme; it is not the same thing as the certificate you receive after a course."},
+ recognition:{title:"Recognition",definition:"Recognition means that a relevant authority or institution officially accepts a qualification, institution or status for a particular purpose.",note:"The authority and documents required depend on the country and scholarship. Do not assume every foreign qualification is automatically recognised."},
+ "recognized-qualification":{title:"Recognised qualification",definition:"A recognised qualification is a degree, diploma or other credential that the relevant authority accepts as valid for the stated purpose.",note:"The provider may require a formal equivalency or recognition document. Check which authority and process it names."},
+ "language-proficiency":{title:"Language proficiency",definition:"Language proficiency means your ability to understand, speak, read and write a language at a particular level.",note:"A scholarship may accept only named tests or certificates and may set a minimum level, such as B2. Check the accepted proof and score."},
+ admission:{title:"Admission",definition:"Admission is the university or programme's formal decision to accept you as a student.",note:"Admission is not always the same as enrolment: you may be accepted before you complete registration."},
+ enrolment:{title:"Enrolment",definition:"Enrolment (also spelled enrollment) is the process of registering with a university or programme after being accepted.",note:"A provider may ask for an enrolment certificate or current student registration record as proof."},
+ cgpa:{title:"CGPA",definition:"CGPA means cumulative grade point average. It combines your grade points across multiple courses or semesters.",note:"Grading scales differ between institutions. Use your institution's official result and do not assume a direct conversion to another scale."},
+ gpa:{title:"GPA",definition:"GPA means grade point average. It is a numerical summary of academic grades on a particular grading scale.",note:"The scale may differ between universities and countries, so report the scale shown on your official transcript."},
+ "full-time":{title:"Full-time study",definition:"Full-time study means taking the normal study load defined by the university or programme, rather than a part-time load.",note:"The exact number of credits or hours varies by institution. Check the provider's definition before deciding whether your course qualifies."},
+ domicile:{title:"Domicile",definition:"Domicile is an officially recognised record of a person's permanent home area or district under the rules of the relevant jurisdiction.",note:"The document used to prove domicile differs by country or region. Follow the scholarship's exact instructions about which certificate or record it accepts."},
+ "recommendation-letter":{title:"Recommendation letter",definition:"A recommendation letter is a reference written by someone who knows your academic or professional work, such as a teacher, professor or employer.",note:"Check who is allowed to write it and whether a specific format is required."},
+ "motivation-letter":{title:"Motivation letter",definition:"A motivation letter explains why you are applying, what you hope to achieve and why the scholarship or programme fits your goals.",note:"It is more personal and goal-focused than a CV; follow any word limit or questions set by the provider."},
+ "doctoral-candidate":{title:"Doctoral candidate",definition:"A doctoral candidate is someone admitted to or formally pursuing a doctoral degree, usually a PhD.",note:"Some scholarships require formal doctoral admission or confirmation of supervision, not simply an intention to begin a PhD."},
+ "proof-of-funds":{title:"Proof of funds",definition:"Proof of funds is evidence that you have enough money available to cover the costs specified by the provider or relevant authority.",note:"Accepted evidence may include a bank statement, sponsor declaration or funding confirmation. Check the exact documents and required amount."},
+ "residence-permit":{title:"Residence permit",definition:"A residence permit is an official document or status authorising a person to live in a country for a stated period or purpose.",note:"A visa and a residence permit are not necessarily the same. Follow the scholarship's wording and the rules of the country concerned."}
+});
+const ELIGIBILITY_GLOSSARY_MATCHES=[
+ {pattern:"academic[ -]transcripts?",key:"academic-transcript"},
+ {pattern:"recommendation letters?",key:"recommendation-letter"},
+ {pattern:"motivation letters?",key:"motivation-letter"},
+ {pattern:"proof of (?:sufficient )?funds",key:"proof-of-funds"},
+ {pattern:"proof of language proficiency",key:"language-proficiency"},
+ {pattern:"language proficiency",key:"language-proficiency"},
+ {pattern:"residence permits?",key:"residence-permit"},
+ {pattern:"doctoral candidates?",key:"doctoral-candidate"},
+ {pattern:"recognized qualifications?|recognised qualifications?",key:"recognized-qualification"},
+ {pattern:"accreditations?",key:"accreditation"},
+ {pattern:"accredited",key:"accreditation"},
+ {pattern:"certifications?",key:"certification"},
+ {pattern:"certificates?",key:"certificate"},
+ {pattern:"transcripts?",key:"transcript"},
+ {pattern:"enrolments?|enrollments?",key:"enrolment"},
+ {pattern:"admissions?",key:"admission"},
+ {pattern:"recognized|recognised|recognition",key:"recognition"},
+ {pattern:"CGPA",key:"cgpa"},
+ {pattern:"GPA",key:"gpa"},
+ {pattern:"full[- ]time",key:"full-time"},
+ {pattern:"domiciles?",key:"domicile"}
+].sort((a,b)=>b.pattern.length-a.pattern.length);
+function eligibilityGlossaryText(value){
+ const raw=String(value??"");
+ const expression=new RegExp("\\b("+ELIGIBILITY_GLOSSARY_MATCHES.map(entry=>entry.pattern).join("|")+")\\b","gi");
+ let result="",lastIndex=0,match;
+ while((match=expression.exec(raw))){
+  result+=esc(raw.slice(lastIndex,match.index));
+  const entry=ELIGIBILITY_GLOSSARY_MATCHES.find(candidate=>new RegExp("^(?:"+candidate.pattern+")$","i").test(match[0]));
+  if(!entry)result+=esc(match[0]);
+  else result+='<button type="button" class="glossary-term" data-glossary-term="'+entry.key+
+   '" aria-expanded="false" aria-controls="eligibilityTermHelp" aria-label="Explain '+esc(match[0])+'">'+esc(match[0])+'</button>';
+  lastIndex=match.index+match[0].length;
+ }
+ return result+esc(raw.slice(lastIndex));
+}
+
 function requirementKey(type,label,text){
  const raw=(String(label||"")+" "+String(text||"")).toLowerCase();
  if(/\b(mark|marks|percent|percentage|gpa|grade|division|academic score|hat score)\b/.test(raw))return "Marks";
@@ -1723,7 +1751,7 @@ function renderRequirements(criteria){
     key,value,raw:c.requirement_text||"",evidence:c.evidence_url||""
    });
   }));
- const section=(title,rows)=>!rows.length?"":'<section class="requirement-group"><h4>'+title+'</h4>'+rows.map(r=>'<article class="criterion"><div class="criteriontop"><span class="criterion-label">'+esc(r.key)+':</span><span class="criterion-copy">'+esc(r.value)+'</span></div>'+(r.raw&&r.raw.trim()!==r.value.trim()?'<details class="original-wording"><summary>View original source text</summary><p>'+esc(r.raw)+'</p></details>':'')+(externalLink(r.evidence,"Check this rule on the official source ↗")||'<span class="trust">Source page</span>')+'</article>').join("")+'</section>';
+ const section=(title,rows)=>!rows.length?"":'<section class="requirement-group"><h4>'+title+'</h4>'+rows.map(r=>'<article class="criterion"><div class="criteriontop"><span class="criterion-label">'+esc(r.key)+':</span><span class="criterion-copy">'+eligibilityGlossaryText(r.value)+'</span></div>'+(r.raw&&r.raw.trim()!==r.value.trim()?'<details class="original-wording"><summary>View original source text</summary><p>'+eligibilityGlossaryText(r.raw)+'</p></details>':'')+(externalLink(r.evidence,"Check this rule on the official source ↗")||'<span class="trust">Source page</span>')+'</article>').join("")+'</section>';
  const total=groups["Must meet"].length+groups["Other information"].length;
  if(!total)return '<p>No clear requirements were found on the live source page. Check the official source before applying.</p>';
  return '<p class="requirements-intro">Rules published by the scholarship provider.</p>'+section("Mandatory requirements",groups["Must meet"])+section("Other information",groups["Other information"]);
@@ -1747,24 +1775,12 @@ function render(){
  const pagesAttempted=Number(latestCoverageReport?.pages_attempted||0);
  const pagesSucceeded=Number(latestCoverageReport?.pages_succeeded||0);
  $("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";
- $("cards").innerHTML=rows.length?rows.map((x,index)=>`<article class="card scholarship-card" style="--card-index:${Math.min(index,8)}">
- <details class="scholarship-accordion">
-  <summary class="scholarship-summary" aria-label="Show details for ${esc(displayScholarshipTitle(x.title,x.provider_name))}">
-   <span class="scholarship-summary-copy">
-    <span class="scholarship-title" role="heading" aria-level="3">${esc(displayScholarshipTitle(x.title,x.provider_name))}</span>
-    <span class="provider scholarship-provider">${esc(displayProviderName(x.provider_name))}</span>
-   </span>
-   <span class="scholarship-summary-side">
-    <span class="status-badges" aria-label="Application and source verification status"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="pill verification-badge ${x.status==="verified"?"verified":"unverified"}">${esc(sourceVerificationBadgeLabel(x.status))}</span></span>
-    <span class="scholarship-toggle"><span class="scholarship-toggle-label"></span><span class="scholarship-chevron" aria-hidden="true">⌄</span></span>
-   </span>
-  </summary>
-  <div class="scholarship-expanded">
-   <div class="meta"><span>⌖ ${esc(x.study_destination||x.country||"Destination not stated")}</span><span>◷ ${esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))}</span></div>
-   <div class="funding">${x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page."}</div>
-   <div class="cardfoot"><span class="source" title="${esc(displayProviderName(x.source_name))}">Source: ${esc(displayProviderName(x.source_name))}</span><button type="button" class="detailbtn" data-id="${esc(x.id)}">Check eligibility ↗</button></div>
-  </div>
- </details></article>`).join(""):(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>');
+ $("cards").innerHTML=rows.length?rows.map((x,index)=>`<article class="card" style="--card-index:${Math.min(index,8)}">
+ <div class="cardtop"><div class="status-badges" aria-label="Application and source verification status"><span class="pill ${statusClass(x.application_status)}">${esc(nice(x.application_status))}</span><span class="pill verification-badge ${x.status==="verified"?"verified":"unverified"}">${esc(sourceVerificationBadgeLabel(x.status))}</span></div></div>
+ <h3>${esc(displayScholarshipTitle(x.title,x.provider_name))}</h3><div class="provider">${esc(displayProviderName(x.provider_name))}</div>
+ <div class="meta"><span>⌖ ${esc(x.study_destination||x.country||"Destination not stated")}</span><span>◷ ${esc(englishSourceText(x.deadline_text||(x.application_schedule_text?"Schedule: "+x.application_schedule_text:"Deadline not stated"),"Application deadline"))}</span></div>
+ <div class="funding">${x.funding_summary?originalSourceText(x.funding_summary):"Funding details are not stated on the source page."}</div>
+ <div class="cardfoot"><span class="source" title="${esc(displayProviderName(x.source_name))}">Source: ${esc(displayProviderName(x.source_name))}</span><button type="button" class="detailbtn" data-id="${esc(x.id)}">Check requirements ↗</button></div></article>`).join(""):(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>');
  // Card actions use one delegated listener so they keep working after live results are re-rendered.
  
 }
@@ -1840,7 +1856,53 @@ async function showDetail(id){
   '<details class="source-notes"><summary>Source and verification details</summary><div>'+sourceNotes+'</div></details>'+
   '<p class="notice">Use this as a guide, not a final decision. Confirm the latest rules and deadline with the provider.</p>';
 }
+
+let activeEligibilityTermButton=null;
+function closeEligibilityTermHelp(){
+ const popup=$("eligibilityTermHelp");
+ if(activeEligibilityTermButton){
+  activeEligibilityTermButton.setAttribute("aria-expanded","false");
+  activeEligibilityTermButton.removeAttribute("aria-describedby");
+ }
+ activeEligibilityTermButton=null;
+ if(popup){popup.hidden=true;popup.style.removeProperty("left");popup.style.removeProperty("top");popup.style.removeProperty("width");}
+}
+function showEligibilityTermHelp(button){
+ if(activeEligibilityTermButton===button){closeEligibilityTermHelp();return;}
+ closeEligibilityTermHelp();
+ const entry=ELIGIBILITY_GLOSSARY[button.dataset.glossaryTerm];
+ if(!entry)return;
+ activeEligibilityTermButton=button;
+ button.setAttribute("aria-expanded","true");
+ button.setAttribute("aria-describedby","eligibilityTermHelp");
+ $("eligibilityTermTitle").textContent=entry.title+" in plain language";
+ $("eligibilityTermDefinition").textContent=entry.definition;
+ const note=$("eligibilityTermNote");note.textContent=entry.note||"";note.hidden=!entry.note;
+ const popup=$("eligibilityTermHelp");popup.hidden=false;
+ const rect=button.getBoundingClientRect(),padding=12,gap=9,width=Math.min(360,window.innerWidth-padding*2);
+ popup.style.width=width+"px";
+ const popupRect=popup.getBoundingClientRect();
+ const left=Math.max(padding,Math.min(rect.left,window.innerWidth-popupRect.width-padding));
+ let top=rect.bottom+gap;
+ if(top+popupRect.height>window.innerHeight-padding)top=rect.top-popupRect.height-gap;
+ popup.style.left=left+"px";
+ popup.style.top=Math.max(padding,Math.min(top,window.innerHeight-popupRect.height-padding))+"px";
+}
+$("detailBody").addEventListener("click",event=>{
+ const button=event.target.closest("button.glossary-term");
+ if(!button)return;
+ event.preventDefault();event.stopPropagation();showEligibilityTermHelp(button);
+});
+document.addEventListener("click",event=>{
+ if(!activeEligibilityTermButton)return;
+ if(event.target.closest("button.glossary-term")||event.target.closest("#eligibilityTermHelp"))return;
+ closeEligibilityTermHelp();
+});
+window.addEventListener("resize",closeEligibilityTermHelp);
+document.querySelector(".drawer").addEventListener("scroll",closeEligibilityTermHelp,{passive:true});
+
 function closeDetail(){
+ closeEligibilityTermHelp();
  $("overlay").classList.remove("show");
  document.body.style.overflow="";
  if(detailReturnFocus&&typeof detailReturnFocus.focus==="function"&&detailReturnFocus.isConnected)detailReturnFocus.focus();
@@ -1849,7 +1911,7 @@ function closeDetail(){
 $("close").addEventListener("click",closeDetail);$("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeDetail();});
 document.addEventListener("keydown",e=>{
  if(!$("overlay").classList.contains("show"))return;
- if(e.key==="Escape"){e.preventDefault();closeDetail();return;}
+ if(e.key==="Escape"){e.preventDefault();if(activeEligibilityTermButton){closeEligibilityTermHelp();return;}closeDetail();return;}
  if(e.key!=="Tab")return;
  const focusable=Array.from($("overlay").querySelectorAll('a[href],button:not([disabled]),summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
   .filter(el=>{
@@ -2214,12 +2276,12 @@ function showMatchDetail(id,rows){
  ];
  const checks=(x.checks||[]).map(c=>
   '<article class="criterion"><div class="criteriontop"><h4>'+
-  esc(translateScholarshipTerms(c.criterion_label||requirementKey(c.criterion_type,c.criterion_label,c.requirement_text)))+
+  eligibilityGlossaryText(translateScholarshipTerms(c.criterion_label||requirementKey(c.criterion_type,c.criterion_label,c.requirement_text)))+
   '</h4><span class="mandatory info">'+esc(labels[c.status]||c.status)+'</span></div>'+
-  '<p><strong>'+esc(englishSourceText(c.requirement_text,c.criterion_label))+'</strong></p>'+
+  '<p><strong>'+eligibilityGlossaryText(englishSourceText(c.requirement_text,c.criterion_label))+'</strong></p>'+
   (summarizeRequirement(c.requirement_text,c.criterion_label)!==String(c.requirement_text||"").replace(/\s+/g," ").trim()
-   ?'<details class="original-wording"><summary>View original source text</summary><p>'+esc(c.requirement_text)+'</p></details>':"")+
-  '<p>'+esc(c.explanation)+'</p>'+externalLink(c.evidence_url,"Official evidence ↗")+'</article>'
+   ?'<details class="original-wording"><summary>View original source text</summary><p>'+eligibilityGlossaryText(c.requirement_text)+'</p></details>':"")+
+  '<p>'+eligibilityGlossaryText(c.explanation)+'</p>'+externalLink(c.evidence_url,"Official evidence ↗")+'</article>'
  ).join("");
  const sourceEvidence=(x.source_evidence||[]).map(item=>{
   const fieldLabel=String(item.field_name||"Source detail").replace(/_/g," ");
