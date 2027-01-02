@@ -57,6 +57,10 @@ jobs:
         env:
           BRANCH: automation/discovery-snapshot
         run: |
+          # Configure identity before merging: the reusable snapshot branch can
+          # diverge from main after a data refresh, requiring a merge commit.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
             git fetch origin "$BRANCH"
@@ -83,8 +87,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: automation/discovery-snapshot
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/discovery_snapshot.json data/discovery_changes.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
