@@ -65,6 +65,13 @@ class RecurringDeadlineParsingTests(unittest.TestCase):
             _parse_deadline_date(text, today=date(2027, 10, 1)),
             "2028-03-31",
         )
+        self.assertEqual(
+            _parse_deadline_date(
+                "The application deadline is 29 February of each year.",
+                today=date(2027, 1, 2),
+            ),
+            "2028-02-29",
+        )
 
     def test_yearless_deadlines_are_not_rolled_forward_without_recurrence_evidence(self):
         self.assertIsNone(
