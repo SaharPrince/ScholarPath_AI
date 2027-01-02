@@ -591,6 +591,11 @@ assert.ok(inlineScript.includes('<div class="meta">'), "destination and deadline
 assert.ok(inlineScript.includes('class="detailbtn"'), "the eligibility action must remain visible in each card");
 assert.ok(inlineScript.includes("function eligibilityGlossaryText(value)"), "eligibility terms must pass through the glossary-aware renderer");
 assert.ok(inlineScript.includes('class="glossary-term"'), "glossary terms must render as accessible clickable controls");
+assert.ok(inlineScript.includes("function updateSavedTracker("), "saved scholarships must support personal application progress");
+assert.ok(inlineScript.includes("function validTrackerDate("), "personal target dates must be validated as real calendar dates");
+assert.ok(inlineScript.includes("function renderApplicationTracker("), "the saved view must expose an application tracker");
+assert.ok(inlineScript.includes("data-match-save="), "students must be able to save directly from eligibility-match results");
+assert.ok(inlineScript.includes("Your progress and next step stay in this browser only"), "application tracker storage must be clearly disclosed as browser-local");
 assert.ok(html.includes('id="eligibilityTermHelp" class="eligibility-term-help" role="tooltip"'), "the glossary must have a dedicated accessible explanation panel");
 assert.match(html, /\.glossary-term:focus-visible/, "glossary terms must have a visible keyboard focus state");
 
