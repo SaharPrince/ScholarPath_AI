@@ -49,6 +49,77 @@ from app.extraction import (
 )
 
 
+class RecurringDeadlineParsingTests(unittest.TestCase):
+    def test_annual_yearless_deadlines_resolve_to_the_next_published_occurrence(self):
+        text = "The application deadline is March 31 and September 30 of each year."
+
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 1, 2)),
+            "2027-03-31",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 4, 1)),
+            "2027-09-30",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 10, 1)),
+            "2028-03-31",
+        )
+
+    def test_yearless_deadlines_are_not_rolled_forward_without_recurrence_evidence(self):
+        self.assertIsNone(
+            _parse_deadline_date(
+                "The application deadline is March 31 and September 30.",
+                today=date(2027, 1, 2),
+            )
+        )
+
+    def test_annual_application_window_returns_its_next_closing_date(self):
+        text = (
+            "The official application portal is open from 1 - 30 April and "
+            "from 1 - 31 October each year."
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 1, 2)),
+            "2027-04-30",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 9, 15)),
+            "2027-10-31",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 11, 1)),
+            "2028-04-30",
+        )
+
+    def test_semester_application_window_returns_its_next_closing_date(self):
+        text = (
+            "Application period in a summer semester is from 1st of April "
+            "till 30th of May. Application period in a winter semester is "
+            "from 1st October till 5th of November."
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 1, 2)),
+            "2027-05-30",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 6, 1)),
+            "2027-11-05",
+        )
+        self.assertEqual(
+            _parse_deadline_date(text, today=date(2027, 4, 15)),
+            "2027-05-30",
+        )
+
+    def test_one_off_yearless_window_does_not_create_a_deadline(self):
+        self.assertIsNone(
+            _parse_deadline_date(
+                "Applications are open from 1 April to 30 May.",
+                today=date(2027, 1, 2),
+            )
+        )
+
+
 class LabeledFieldExtractionBoundaryTests(unittest.TestCase):
     def test_field_label_must_begin_the_content_node(self):
         soup = BeautifulSoup(
