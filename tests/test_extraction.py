@@ -916,6 +916,20 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(_parse_deadline_date("August 1, 2020"), "2020-08-01")
         self.assertEqual(_parse_deadline_date("30 September 2027"), "2027-09-30")
 
+    def test_application_opening_date_is_not_misclassified_as_a_deadline(self) -> None:
+        self.assertIsNone(
+            _parse_deadline_date(
+                "Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung.",
+                today=date(2027, 1, 2),
+            )
+        )
+        self.assertIsNone(
+            _parse_deadline_date(
+                "The application portal opens on January 15, 2027.",
+                today=date(2027, 1, 2),
+            )
+        )
+
 
     def test_normalizes_standalone_german_numeric_and_iso_deadlines(self) -> None:
         self.assertEqual(_parse_deadline_date("Bewerbungsschluss: 15.06.2027"), "2027-06-15")
@@ -992,6 +1006,44 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
                 "deadline_text",
             ),
             "15.06.2027",
+        )
+
+    def test_labeled_deadline_rejects_long_unrelated_prose_with_an_academic_date(self) -> None:
+        unrelated = (
+            "This award is intended for international students with strong academic "
+            "performance and outstanding engagement. Applicants must remain enrolled "
+            "at the university by 31 December 2026 and may be recent graduates or "
+            "prospective doctoral candidates. The award recognizes their contribution "
+            "to the university and local community."
+        )
+        soup = BeautifulSoup(
+            f"<main><p>Application deadline</p><p>{unrelated}</p></main>",
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
+
+    def test_application_section_supplies_its_explicit_closing_date(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>DAAD Award for International Students</h1>
+          <p>Eligibility: Applicants must be enrolled at the university.</p>
+          <p>Funding: The award provides a one-time prize of 1,000 euros.</p>
+          <h2>Application</h2>
+          <p>The application form will be available until July 15, 2026.
+             Please submit the complete application by July 15, 2026.</p>
+          <h2>Selection</h2>
+          <p>The selection committee reviews the submitted applications.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://uni-goettingen.de/en/689526.html")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertIn("July 15, 2026", page.fields["deadline_text"])
+        self.assertEqual(
+            _parse_deadline_date(page.fields["deadline_text"], today=date(2027, 1, 2)),
+            "2026-07-15",
         )
 
     def test_does_not_guess_ambiguous_slash_separated_deadline(self) -> None:
@@ -1476,6 +1528,29 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
                 today=date(2027, 3, 16),
             ),
             "unknown",
+        )
+
+    def test_next_call_window_keeps_opening_and_closing_dates_separate(self) -> None:
+        from app.extraction import _next_application_call_open_date
+
+        body = (
+            "The application portal is closed for the previous round. "
+            "The next application window opens on July 1, 2027 and closes on August 1, 2027."
+        )
+        self.assertEqual(_next_application_call_open_date(body, today=date(2027, 6, 15)), "2027-07-01")
+        self.assertEqual(_parse_deadline_date(body, today=date(2027, 6, 15)), "2027-08-01")
+
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 6, 15)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 7, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 8, 2)),
+            "closed",
         )
 
     def test_yearless_next_call_opening_does_not_infer_a_year(self) -> None:
