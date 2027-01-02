@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-02T08:43:24Z",
+  "updated_at": "2027-01-02T09:38:20Z",
   "events": [
     {
-      "event_id": "f827c7eaa730f2ba7605c487",
+      "event_id": "f23f41c5a9eddb10e552dca6",
       "event_signature": "0e22a718f84d11bcc558cd08709db8c526f4e196adc340ba24a135ab98695bce",
       "change_type": "updated",
       "field": "application_url",
@@ -15,10 +15,10 @@
       "evidence_url": "https://uni-tuebingen.de/en/21268",
       "previous_value": "Not stated",
       "current_value": "https://uni-tuebingen-stipendien.aptecloud.valucon.de/auth/anmelden",
-      "detected_at": "2027-01-02T08:43:24Z"
+      "detected_at": "2027-01-02T09:38:20Z"
     },
     {
-      "event_id": "ca0ebc64bc6063c0b91466ec",
+      "event_id": "6e2de4ff7bab2ab69e15c4ba",
       "event_signature": "16bfd73540a3258311e85f2d2397f93ec04fcc47ab45ca7be14aaf8eefb389d1",
       "change_type": "updated",
       "field": "application_url",
@@ -30,10 +30,10 @@
       "evidence_url": "https://fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen",
       "previous_value": "Not stated",
       "current_value": "https://fes.de/studienfoerderung/bewerbung",
-      "detected_at": "2027-01-02T08:43:24Z"
+      "detected_at": "2027-01-02T09:38:20Z"
     },
     {
-      "event_id": "60e6113a920d1183819c367c",
+      "event_id": "9f52ab1846eb5cbc1f51fe3e",
       "event_signature": "bc70dd50d7eff99555428ac9e5a5c801c5b0c618dade3e14b519a6fed8f1bd11",
       "change_type": "updated",
       "field": "application_url",
@@ -45,10 +45,10 @@
       "evidence_url": "https://fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen",
       "previous_value": "Not stated",
       "current_value": "https://fes.de/studienfoerderung/bewerbung",
-      "detected_at": "2027-01-02T08:43:24Z"
+      "detected_at": "2027-01-02T09:38:20Z"
     },
     {
-      "event_id": "c74433901c9a04646d8287c3",
+      "event_id": "d5cf8e791d39c65b70638ed0",
       "event_signature": "ef4555a577a9d8558610d948fdc0a559bbe304d8be8f819d2e78cf4853f3a0bd",
       "change_type": "updated",
       "field": "application_url",
@@ -60,10 +60,10 @@
       "evidence_url": "https://haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden",
       "previous_value": "Not stated",
       "current_value": "https://fh-kiel-stipendien.aptecloud.valucon.de/datenabfrage/Deutschlandstipendium_HAW_Kiel_2026",
-      "detected_at": "2027-01-02T08:43:24Z"
+      "detected_at": "2027-01-02T09:38:20Z"
     },
     {
-      "event_id": "573e7b899892ab53bb99ffd8",
+      "event_id": "1bd01bf782c8796fb95c2a2e",
       "event_signature": "12cf1118a7ebbf9d266ed1e9a6f962bcd6095a2a99759f6f7c3ea8ccf79bed97",
       "change_type": "updated",
       "field": "application_url",
@@ -75,7 +75,7 @@
       "evidence_url": "https://hss.de/stipendium/foerderung/foerderung-auszubildender",
       "previous_value": "Not stated",
       "current_value": "https://stipendienbewerbung.hss.de/",
-      "detected_at": "2027-01-02T08:43:24Z"
+      "detected_at": "2027-01-02T09:38:20Z"
     }
   ]
 }
