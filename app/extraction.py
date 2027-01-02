@@ -970,30 +970,57 @@ def _find_study_destination(content_root: BeautifulSoup) -> str | None:
 
 
 def _find_application_url(content_root: BeautifulSoup, page_url: str) -> str | None:
-    """Find an application destination only when the official page links to it explicitly."""
+    """Find one unambiguous application destination explicitly linked by the provider."""
     strong_label = re.compile(
-        r"(?i)\b(?:apply\s+now|apply\s+online|online\s+application|"
-        r"application\s+portal|start\s+(?:a\s+)?new\s+application|"
-        r"submit\s+(?:an?\s+)?application|application\s+form|application\s+system)\b"
+        r"(?i)\b(?:apply\s+now|apply\s+online|online\s+application(?:\s+form)?|"
+        r"application\s+portal|online\s+portal|application\s+forms?|"
+        r"start\s+(?:a\s+)?new\s+application|submit\s+(?:an?\s+)?application|"
+        r"application\s+form|application\s+system|"
+        r"bewerbungsportal|antragsportal|bewerbungsformular|online[-\s]?bewerbung|"
+        r"zur\s+bewerbung|jetzt\s+bewerben|online\s+bewerben|"
+        r"bewerbung\s+(?:starten|einreichen|absenden)|antrag\s+stellen|"
+        r"zum\s+(?:online[-\s]?)?antrag)\b"
     )
     contextual_action = re.compile(
         r"(?i)\b(?:apply\s+online|submit\s+(?:the\s+)?application\s+online|"
-        r"online\s+application|application\s+portal|start\s+(?:a\s+)?new\s+application)\b"
+        r"online\s+application|application\s+portal|online\s+portal|"
+        r"start\s+(?:a\s+)?new\s+application|"
+        r"bewerbungsportal|online[-\s]?bewerbung|zur\s+bewerbung|"
+        r"bewerbung\s+(?:starten|einreichen|absenden)|antrag\s+stellen)\b"
     )
     application_headings = {
-        "how to apply", "how do i apply", "application process",
-        "application submission", "apply online", "application portal",
+        "how to apply", "how do i apply", "how and where can you apply",
+        "how and where can i apply", "application", "application process",
+        "application submission", "application procedure", "apply online",
+        "application portal", "bewerbung", "bewerbungen", "bewerben",
+        "wie bewerbe ich mich", "wie kann ich mich bewerben",
+        "wie kann man sich bewerben", "wie kann ich mich anmelden",
+        "bewerbungsprozess", "bewerbungsverfahren", "antragstellung",
+        "online-bewerbung", "online bewerbung", "bewerbungsportal",
+        "so bewerben sie sich", "wie erfolgt die bewerbung",
     }
-    generic_cta = {"here", "click here", "apply", "application"}
+    generic_cta = {
+        "here", "click here", "apply", "application", "portal", "link",
+        "hier", "hier klicken", "zum portal", "zum bewerbungsportal",
+    }
     source = urlparse(page_url)
     candidates: dict[str, int] = {}
 
     for anchor in content_root.find_all("a", href=True):
-        label = _clean(anchor.get_text(" ", strip=True))
+        visible_label = _clean(anchor.get_text(" ", strip=True))
+        accessible_label = _clean(str(anchor.get("aria-label") or ""))
+        title_label = _clean(str(anchor.get("title") or ""))
+        label = " ".join(
+            value for value in dict.fromkeys(
+                (visible_label, accessible_label, title_label)
+            ) if value
+        )
         parent_text = _clean(anchor.parent.get_text(" ", strip=True)) if anchor.parent else label
         previous_heading = anchor.find_previous(["h1", "h2", "h3", "h4", "h5"])
         heading_text = (
-            _clean(previous_heading.get_text(" ", strip=True)).rstrip(":?").casefold()
+            _clean(previous_heading.get_text(" ", strip=True))
+            .rstrip(":?!.")
+            .casefold()
             if previous_heading else ""
         )
         in_application_section = heading_text in application_headings
@@ -1013,7 +1040,7 @@ def _find_application_url(content_root: BeautifulSoup, page_url: str) -> str | N
         target = urljoin(page_url, href)
         parsed = urlparse(target)
         if (
-            parsed.scheme != "https"
+            parsed.scheme.casefold() != "https"
             or not parsed.hostname
             or parsed.username
             or parsed.password
@@ -1029,7 +1056,6 @@ def _find_application_url(content_root: BeautifulSoup, page_url: str) -> str | N
     highest_score = max(candidates.values())
     best = [url for url, score in candidates.items() if score == highest_score]
     return best[0] if len(best) == 1 else None
-
 
 def _find_funding_statement(content_root: BeautifulSoup) -> str | None:
     """Capture explicit funding prose in paragraphs or unwrapped provider text."""
@@ -1750,13 +1776,18 @@ def _application_window_start_date(body_text: str, *, today: date | None = None)
 
 
 def _classify_applicant_category(body_text: str) -> str:
-    text = body_text.lower()
-    if re.search(r"\b(universit(?:y|ies)|institutions?|organisations?|organizations?) (?:may|can) apply\b", text):
+    """Classify the primary audience using explicit programme or eligibility wording."""
+    text = _clean(body_text).casefold()
+    if re.search(
+        r"\b(?:universit(?:y|ies)|institutions?|organisations?|organizations?)\s+(?:may|can)\s+apply\b",
+        text,
+    ):
         return "institution"
+
     # A passing mention of faculty in a reference-letter or partner section
     # is not enough to classify the intended applicant. Require audience or
-    # programme wording; this still takes precedence over a degree in a
-    # faculty-training programme title (for example, training leading to a PhD).
+    # programme wording; this takes precedence over degree words in faculty
+    # training programme titles.
     faculty_audience = re.search(
         r"\b(?:for|to|among)\s+(?:university\s+)?(?:faculty members?|professors?|academic staff)\b|"
         r"\b(?:faculty members?|professors?|academic staff)\s+(?:may|can|are eligible to)\s+apply\b|"
@@ -1765,19 +1796,55 @@ def _classify_applicant_category(body_text: str) -> str:
     )
     if faculty_audience:
         return "faculty"
-    # Degree-level eligibility is stronger evidence than incidental mentions
-    # of work experience or professional references elsewhere on the page.
-    if re.search(
-        r"\b(undergraduate students?|graduate students?|students?\s+(?:may|can)\s+apply|currently enrolled students?|students currently enrolled|"
-        r"master'?s applicants?|phd applicants?|degree applicants?|graduate study|"
-        r"master'?s\b|phd\b|"
-        r"master'?s (?:degree|programme|program)|phd (?:degree|programme|program)|"
-        r"apply(?:ing)? for (?:a )?(?:master'?s|phd)|seeking (?:a )?(?:master'?s|phd) degree)\b",
+
+    # Apprentices and vocational trainees are a distinct applicant group; do
+    # not collapse them into university students or working professionals.
+    apprentice_audience = re.search(
+        r"\b(?:scholarship|stipendium|grant|funding|support|programme|program)\s+for\s+"
+        r"(?:apprentices?|trainees?|people in vocational training)\b|"
+        r"\b(?:apprentices?|trainees?)\s+(?:may|can|are eligible to)\s+apply\b|"
+        r"\b(?:ausbildungsstipendium|stipendium für auszubildende|förderung für auszubildende|"
+        r"für auszubildende|auszubildende können sich bewerben)\b",
         text,
-    ):
+    )
+    if apprentice_audience:
+        return "apprentice"
+
+    # Page titles and extracted eligibility criteria help when a provider uses
+    # no literal "students may apply" sentence. Doctoral/PhD candidates remain
+    # in the student group for the broad applicant-group label.
+    student_audience = re.search(
+        r"\b(?:scholarship|stipendium|grant|fellowship|funding|support|award|"
+        r"programme|program|bursary|bursaries)\s+for\s+"
+        r"(?:(?:international|prospective|currently enrolled|undergraduate|graduate|"
+        r"postgraduate|doctoral|ph\.?d\.?|master'?s|bachelor'?s|university|college)\s+)*students?\b|"
+        r"\b(?:for|to|aimed at|intended for|available to|targeted at)\s+"
+        r"(?:(?:international|prospective|currently enrolled|undergraduate|graduate|"
+        r"postgraduate|doctoral|ph\.?d\.?|master'?s|bachelor'?s|university|college)\s+)*students?\b|"
+        r"\bstudents?\s+(?:may|can|are eligible to|are entitled to)\s+apply\b|"
+        r"\b(?:undergraduate|graduate|doctoral|ph\.?d\.?|master'?s|bachelor'?s)\s+"
+        r"(?:students?|candidates?|applicants?)\b|"
+        r"\b(?:ph\.?d\.?|doctoral)\s+(?:candidates?|applicants?)\b|"
+        r"\b(?:studierende|studierenden|student(?:innen|en))\b",
+        text,
+    )
+    if student_audience:
         return "student"
+
     if re.search(r"\b(recent graduates?|alumni|postgraduate applicants?)\b", text):
         return "graduate"
+
+    researcher_audience = re.search(
+        r"\b(?:for|to|aimed at|intended for|available to)\s+"
+        r"(?:(?:early[- ]career|experienced|senior|postdoctoral|post[- ]doctoral)\s+)*researchers?\b|"
+        r"\b(?:postdoctoral|post[- ]doctoral)\s+researchers?\b|"
+        r"\bresearchers?\s+(?:may|can|are eligible to)\s+apply\b|"
+        r"\b(?:fellowship|funding|programme|program)\s+for\s+scientists?\b",
+        text,
+    )
+    if researcher_audience:
+        return "researcher"
+
     if re.search(
         r"\b(mid[- ]career professionals?|young professionals?|senior professionals?|"
         r"senior (?:U\.S\. )?scholars?|scholars? and professionals?|"
@@ -2340,8 +2407,19 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         status_text, deadline_date, fields.get("application_status")
     )
     # Use programme identity and extracted eligibility, not unrelated page-wide text.
+    category_criterion_types = {
+        "eligibility", "target_audience", "study_level", "academic_requirements",
+    }
+    category_eligibility_text = " ".join(
+        requirement
+        for kind, _label, requirement in criteria
+        if kind in category_criterion_types
+    )
     applicant_category = _classify_applicant_category(
-        " ".join((title, page_title, fields.get("eligibility", ""), description or ""))
+        " ".join((
+            title, page_title, fields.get("eligibility", ""),
+            category_eligibility_text, description or "",
+        ))
     )
     return ExtractedPage(title[:300], description, provider, fields, criteria, evidence,
                          application_status, applicant_category)
