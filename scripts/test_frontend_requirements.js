@@ -46,6 +46,93 @@ assert.equal(
   "Identify with the values of social democracy."
 );
 
+
+const kielExperience =
+  "If claimed, evidence of special achievements, awards, prizes from the last two years, internships or voluntary service lasting at least two months, current extracurricular or non-academic engagement such as voluntary work in the social, university policy, political or religious field or in associations and clubs";
+assert.deepEqual(
+  Array.from(requirementPairs("experience", "Experience", kielExperience)[0]),
+  ["Experience", "If claimed: awards/achievements (last 2 years), internships or volunteering (2+ months), or current extracurricular engagement.", undefined],
+  "experience criteria must preserve the time limits while using a short scan-friendly summary"
+);
+
+const kielSoftwareChallenge =
+  "Applicants who have successfully participated in a software challenge and who are applying to CAU for computer science must also submit the scholarship certificate from the software challenge as well as a letter of recommendation from a teacher/tutor or the sponsoring association of the software challenge";
+const compactDocuments = requirementPairs("documents", "Documents", kielSoftwareChallenge);
+assert.equal(compactDocuments[0][0], "Documents");
+assert.match(compactDocuments[0][1], /CAU Computer Science/);
+assert.ok(compactDocuments[0][1].includes("certificate + teacher/organiser recommendation"));
+assert.ok(compactDocuments[0][1].length < 120, "document requirements should be reduced to one readable line");
+
+const kielApplicantType =
+  "All prospective students of Kiel University as well as students of all subjects who are already enrolled at Kiel University are eligible to apply";
+assert.deepEqual(
+  Array.from(requirementPairs("applicant_type", "Applicant type", kielApplicantType)[0]),
+  ["Applicant type", "Prospective and currently enrolled Kiel University students (all subjects).", undefined]
+);
+
+const kielRepayment =
+  "The scholarship must be repaid if it turns out that false information was provided and therefore the requirements for funding were not met, or if another scholarship for gifted students is retrospectively awarded which the scholarship recipient then chooses";
+const compactRepayment = requirementPairs("applicant_type", "Applicant type", kielRepayment)[0];
+assert.equal(compactRepayment[0], "Repayment", "repayment conditions must not be mislabeled as applicant type");
+assert.equal(compactRepayment[2], "Other information", "repayment rules must be separated from entry requirements");
+assert.match(compactRepayment[1], /false eligibility information/);
+assert.match(compactRepayment[1], /later awarded and chosen/);
+
+const kielStudy =
+  "In addition to a first degree, second or supplementary degree programs as well as Master's degree programs are generally eligible for funding";
+assert.match(requirementPairs("study_level", "Study", kielStudy)[0][1], /First, second and supplementary degrees/);
+assert.match(requirementPairs("study_level", "Study", kielStudy)[0][1], /Master's programmes/);
+
+const kielFaq =
+  "Are students with foreign university entrance qualifications also eligible for funding?";
+const compactFaq = requirementPairs("applicant_type", "Applicant type", kielFaq)[0];
+assert.equal(compactFaq[0], "Applicant type");
+assert.match(compactFaq[1], /check the provider FAQ/);
+assert.equal(compactFaq[2], "Other information", "unanswered provider FAQ questions must not be shown as mandatory rules");
+
+// Exercise the actual HTML renderer: repeated Software Challenge criteria collapse to one
+// concise row, and non-entry conditions appear under the secondary section.
+const renderedKielCriteria = [
+  { criterion_type: "experience", criterion_label: "Experience", requirement_text: kielExperience, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "documents", criterion_label: "Documents", requirement_text: kielSoftwareChallenge, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "documents", criterion_label: "Documents", requirement_text: kielSoftwareChallenge.replace(/software challenge/g, "Software Challenge"), is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielApplicantType, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielRepayment, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "study_level", criterion_label: "Study", requirement_text: kielStudy, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielFaq, is_mandatory: true, evidence_url: "https://example.edu/rules" }
+];
+const renderSandbox = {
+  esc: value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[character]),
+  eligibilityGlossaryText: value => String(value ?? ""),
+  externalLink: () => '<a href="https://example.edu/rules">Official source</a>'
+};
+const renderStart = inlineScript.indexOf("function hasMultipleClauses(");
+const renderStop = inlineScript.indexOf("\nfunction renderRequirementDisclosure(", renderStart);
+assert.ok(renderStart >= 0 && renderStop > renderStart, "requirement HTML renderer must remain testable");
+vm.runInNewContext(
+  inlineScript.slice(renderStart, renderStop) + "\nglobalThis.renderRequirements = renderRequirements;",
+  renderSandbox
+);
+const renderedKielHtml = renderSandbox.renderRequirements(renderedKielCriteria);
+assert.equal((renderedKielHtml.match(/class="criterion"/g) || []).length, 6,
+  "duplicate Software Challenge requirements must render only once");
+assert.equal((renderedKielHtml.match(/Documents:/g) || []).length, 1,
+  "duplicate document criteria must be deduplicated after shortening");
+assert.ok(renderedKielHtml.includes("<h4>Other information</h4>"), "repayment and unanswered FAQ rules must be grouped as other information");
+const mandatoryHtml = renderedKielHtml.split('<section class="requirement-group"><h4>Other information</h4>')[0];
+assert.match(mandatoryHtml, /Experience:/);
+assert.match(mandatoryHtml, /CAU Computer Science/);
+assert.doesNotMatch(mandatoryHtml, /Repayment may be required/);
+assert.doesNotMatch(mandatoryHtml, /Foreign university entrance qualifications/);
+assert.ok(renderedKielHtml.includes("Applicants who have successfully participated in a software challenge"),
+  "the full provider wording must remain in the original-text disclosure");
+assert.ok(renderedKielHtml.includes('data-glossary-term="certificate"'),
+  "the preserved source wording must keep its clickable certificate explanation");
+assert.ok(renderedKielHtml.includes("letter of recommendation from a teacher/tutor"),
+  "the provider's stated recommendation-letter source must remain visible");
+
 const compound =
   "Students of all disciplines may apply, and must study full-time at a state-recognized university.";
 assert.equal(summarizeRequirement(compound), compound);
@@ -486,8 +573,55 @@ assert.equal(new Set(allIds).size, allIds.length, "static DOM must not contain d
 assert.match(html, /id="statusLegend"/, "page must explain the application and verification status legend");
 assert.ok(html.includes("Review pending"), "unreviewed extracted records must be labelled Review pending, not implied to be verified");
 assert.ok(html.includes("Official-source snapshot"), "navigation must not claim per-request live discovery");
-assert.ok(html.includes("Matching opportunities"), "the first statistic must describe filter-aware results");
-assert.ok(html.includes("Official sources configured"), "the source statistic must describe configuration, not reachability");
+assert.ok(html.includes("Scholarship listings"), "the first statistic must show the full catalogue size");
+assert.ok(inlineScript.includes('$("totalCount").textContent=allScholarships.length.toLocaleString();'), "the headline count must remain independent of search filters");
+assert.ok(inlineScript.includes('$("openCount").textContent=allScholarships.filter(x=>x.application_status==="open").length.toLocaleString();'), "the open application count must use the full catalogue");
+assert.ok(html.includes("Official websites connected"), "the source statistic must show connected official websites");
+assert.ok(inlineScript.includes('$("sourceCount").textContent=activeSourceCount.toLocaleString();'), "the connected website count must come from the source registry");
+assert.ok(html.includes("Official pages checked"), "the source coverage statistic must be visible");
+assert.ok(inlineScript.includes('$("pageCount").textContent=pagesAttempted?pagesSucceeded.toLocaleString()+" / "+pagesAttempted.toLocaleString():"—";'), "the checked-page count must come from discovery coverage");
+assert.ok(html.includes('id="resultCount" role="status" aria-live="polite"'), "filtered results must keep their own live result count");
+assert.ok(inlineScript.includes('rows.length+" matching "'), "the results line must remain filter-aware");
+assert.equal(inlineScript.includes('details class="scholarship-accordion"'), false, "scholarship cards must not use collapsed accordion disclosure");
+assert.ok(
+  inlineScript.includes("const cards=rows.map((x,index)=>") && inlineScript.includes("<article class=\"card\""),
+  "scholarship entries must render with the restored full card layout"
+);
+assert.ok(inlineScript.includes('<div class="meta">'), "destination and deadline must render in the card by default");
+assert.ok(inlineScript.includes('class="detailbtn"'), "the eligibility action must remain visible in each card");
+assert.ok(inlineScript.includes("function eligibilityGlossaryText(value)"), "eligibility terms must pass through the glossary-aware renderer");
+assert.ok(inlineScript.includes('class="glossary-term"'), "glossary terms must render as accessible clickable controls");
+assert.ok(inlineScript.includes("function updateSavedTracker("), "saved scholarships must support personal application progress");
+assert.ok(inlineScript.includes("function validTrackerDate("), "personal target dates must be validated as real calendar dates");
+assert.ok(inlineScript.includes("function renderApplicationTracker("), "the saved view must expose an application tracker");
+assert.ok(inlineScript.includes("data-match-save="), "students must be able to save directly from eligibility-match results");
+assert.ok(inlineScript.includes("Your progress and next step stay in this browser only"), "application tracker storage must be clearly disclosed as browser-local");
+assert.ok(html.includes('id="eligibilityTermHelp" class="eligibility-term-help" role="tooltip"'), "the glossary must have a dedicated accessible explanation panel");
+assert.match(html, /\.glossary-term:focus-visible/, "glossary terms must have a visible keyboard focus state");
+
+const glossaryStart = inlineScript.indexOf("const ELIGIBILITY_GLOSSARY =");
+const glossaryEnd = inlineScript.indexOf("\nfunction requirementKey(", glossaryStart);
+assert.ok(glossaryStart >= 0 && glossaryEnd > glossaryStart, "eligibility glossary content must remain independently testable");
+const glossarySandbox = {
+  esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[character]);
+  }
+};
+vm.runInNewContext(
+  inlineScript.slice(glossaryStart, glossaryEnd) +
+    "\nglobalThis.eligibilityGlossaryText = eligibilityGlossaryText;",
+  glossarySandbox
+);
+const linkedVocabulary = glossarySandbox.eligibilityGlossaryText(
+  "Applicants need a certificate and a current certification."
+);
+assert.match(linkedVocabulary, /data-glossary-term="certificate"/, "certificate must link to its own definition");
+assert.match(linkedVocabulary, /data-glossary-term="certification"/, "certification must link to its own definition");
+const safeLinkedVocabulary = glossarySandbox.eligibilityGlossaryText("<script>request()</script> certification");
+assert.equal(safeLinkedVocabulary.includes("<script>"), false, "glossary rendering must preserve HTML escaping");
+assert.ok(safeLinkedVocabulary.includes("&lt;script&gt;"), "untrusted eligibility text must remain escaped");
 assert.ok(html.includes('#profileForm:not([data-profile-ready="true"]) .profile-field:not([data-core-field]){display:none!important}'), "optional finder fields must stay hidden before JavaScript initializes");
 assert.ok(html.includes('id="profileForm" data-profile-ready="false"'), "profile form must use an explicit initialization state");
 assert.equal((html.match(/<div class="profile-field" data-core-field>/g) || []).length, 4, "only the three required fields and age should show before initialization");

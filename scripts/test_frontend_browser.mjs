@@ -17,6 +17,11 @@ const scholarship = [{
   status: "unverified",
   source_name: "Rosa-Luxemburg-Stiftung",
   source_url: sourceUrl,
+  evidence: [{
+    field_name: "required_documents",
+    evidence_text: "Current enrollment certificate\nMotivation letter: Include your study plan and goals\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.\nSpecial circumstances proof: If applicable, a medical certificate or evidence of financial need.",
+    evidence_url: sourceUrl
+  }],
   source_metadata: {
     unavailable_pages: [
       { url: "https://www.rosalux.de/official-requirements", reason: "blocked: HTTP 403 [http_status=403; redirect_target=none]" }
@@ -57,6 +62,14 @@ const scholarship = [{
       criterion_type: "eligibility",
       criterion_label: "Application timing",
       requirement_text: "Anträge müssen bis zum 15. Oktober eingereicht werden.",
+      is_mandatory: true,
+      evidence_url: "javascript:alert(1)"
+    },
+    {
+      id: "42-5",
+      criterion_type: "eligibility",
+      criterion_label: "Professional certification",
+      requirement_text: "Applicants must hold a current professional certification and provide a certificate when requested.",
       is_mandatory: true,
       evidence_url: "javascript:alert(1)"
     }
@@ -202,6 +215,22 @@ try {
           { source_name: "Restricted provider", url: "https://restricted.example/scholarships", reason: "blocked", http_status: 403, message: "HTTP 403" }
         ]
       })
+    }));
+
+    await page.route("**/api/discovery-changes**", route => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({updated_at:"2027-01-02T08:00:00Z",events:[{
+        event_id:"deadline-fixture",field:"deadline",change_type:"updated",summary:"Deadline information changed",priority:"high",
+        title:"Rosa Luxemburg Doctoral Scholarship",provider:"Rosa-Luxemburg-Stiftung",
+        previous_value:"Deadline: 31 March 2027",current_value:"Deadline: 30 April 2027",
+        detected_at:"2027-01-02T08:00:00Z",evidence_url:sourceUrl
+      },{
+        event_id:"funding-unrelated-fixture",field:"funding",change_type:"updated",summary:"Funding information changed",priority:"medium",
+        title:"Unrelated University Fellowship",provider:"Example University",
+        previous_value:"EUR 400 per month",current_value:"EUR 500 per month",
+        detected_at:"2027-01-02T07:30:00Z",evidence_url:"https://example.edu/fellowship"
+      }]})
     }));
 
     const selectedTestType = viewport.name === "desktop" ? "gre" : "hat";
@@ -379,13 +408,51 @@ try {
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
     await assertUniqueLandmarks("initial load");
     const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    const lightPalette = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        ink: style.getPropertyValue("--ink").trim(),
+        paper: style.getPropertyValue("--paper").trim(),
+        green: style.getPropertyValue("--green").trim(),
+        mint: style.getPropertyValue("--green2").trim(),
+        gold: style.getPropertyValue("--gold").trim()
+      };
+    });
+    assert.deepEqual(lightPalette, {
+      ink: "#172b25", paper: "#f5f8f5", green: "#176b55", mint: "#e3f3e9", gold: "#e8b65d"
+    }, "light theme must restore the original green, mint and gold palette");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const darkPalette = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        ink: style.getPropertyValue("--ink").trim(),
+        paper: style.getPropertyValue("--paper").trim(),
+        green: style.getPropertyValue("--green").trim(),
+        mint: style.getPropertyValue("--green2").trim(),
+        gold: style.getPropertyValue("--gold").trim()
+      };
+    });
+    assert.deepEqual(darkPalette, {
+      ink: "#e8f1eb", paper: "#111b17", green: "#8bd1a7", mint: "#213a2d", gold: "#e5bd73"
+    }, "dark theme must restore the original green, mint and gold palette");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addStyleTag({ content: "#heroSearch{transition:none!important;animation:none!important}" });
+    await page.evaluate(() => applyTheme("dark"));
     const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
       const style = getComputedStyle(element);
-      return { background: style.backgroundColor, color: style.color };
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        theme: document.documentElement.dataset.theme,
+        inlineStyle: element.getAttribute("style"),
+        rootCta: getComputedStyle(document.documentElement).getPropertyValue("--hero-cta-bg").trim(),
+        matchesDarkRoot: element.matches(':root[data-theme="dark"] #heroSearch'),
+        matchesDarkSearchbox: element.matches(':root[data-theme="dark"] .searchbox #heroSearch')
+      };
     });
     assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
-      "dark-theme Explore CTA must use a clear emerald primary background");
+      "dark-theme search CTA must use the restored green primary background: " + JSON.stringify(darkHeroCta));
     assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
       "dark-theme Explore CTA must retain white foreground contrast");
     await page.evaluate(theme => {
@@ -450,26 +517,300 @@ try {
     assert.equal(await page.locator("#resultCount").getAttribute("aria-live"), "polite", "catalogue result changes should be announced");
     assert.equal(await page.locator("#guideNotice").getAttribute("role"), "status", "guide loading and error messages should be announced");
     await page.waitForSelector(".card");
+    await page.waitForFunction(() => document.querySelector("#changeFeed")?.textContent.includes("Deadline information changed"));
+    assert.match(await page.locator("#changeFeed").innerText(), /31 March 2027/);
+    assert.match(await page.locator("#changeFeed").innerText(), /30 April 2027/);
+    assert.equal(await page.locator("#changeFeed article.change-item").filter({hasText:"Deadline information changed"}).locator("a.change-evidence").getAttribute("href"), sourceUrl,
+      "change entries must link to their HTTPS official evidence URL");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").isDisabled(), true,
+      "saved-only change filtering must stay disabled until the visitor has a shortlist");
     await assertUniqueLandmarks("after catalogue render");
+    assert.equal(await page.locator(".stats .stat").count(), 4, "the homepage must retain all four catalogue health metrics");
+    assert.equal(await page.locator("#totalCount").innerText(), "1", "the headline catalogue count must show all loaded scholarship listings");
+    assert.equal(await page.locator("#openCount").innerText(), "0", "the open count must be independent of the current search filters");
+    assert.equal(await page.locator("#sourceCount").innerText(), "1", "the homepage must show connected official websites");
+    assert.equal(await page.locator("#pageCount").innerText(), "6 / 8", "the homepage must show official-page scan coverage");
+    assert.match(await page.locator(".stat").nth(2).innerText(), /Official websites connected/);
+    const cardGridColumns = await page.locator("#cards").evaluate(element =>
+      getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length
+    );
+    assert.equal(cardGridColumns, viewport.name === "desktop" ? 2 : 1,
+      "scholarship cards must use a wide two-column desktop layout and a single mobile column");
+    if (viewport.name === "desktop") {
+      const cardWidth = await page.locator(".card").first().evaluate(element => element.getBoundingClientRect().width);
+      assert.ok(cardWidth >= 560, "desktop scholarship cards must be wide enough to read without cramped columns");
+    }
     await page.locator(".status-explainer > summary").click();
     const legendText = await page.locator("#statusLegend").innerText();
     assert.match(legendText, /Open/, "status legend must explain open opportunities");
     assert.match(legendText, /Unknown/, "status legend must explain unknown application status");
     assert.match(legendText, /Review pending/, "status legend must explain why extracted records still need independent review");
-    const catalogueCardText = await page.locator(".card").first().innerText();
-    assert.match(catalogueCardText, /Unknown/, "unknown application availability must be visible on the card");
-    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible on the catalogue card");
+    const catalogueCard = page.locator(".card").first();
+    const catalogueCardText = await catalogueCard.innerText();
+    assert.match(catalogueCardText, /Unknown/, "unknown application availability must remain visible before expansion");
+    assert.match(catalogueCardText, /Review pending/, "pending independent review must remain visible before expansion");
+    assert.equal(await catalogueCard.locator(".scholarship-accordion").count(), 0,
+      "scholarship cards must not hide their core details behind an accordion");
+    assert.equal(await catalogueCard.locator(".meta").isVisible(), true,
+      "destination and deadline must be visible immediately");
+    assert.equal(await catalogueCard.locator(".funding").isVisible(), true,
+      "funding details must be visible immediately");
+    assert.equal(await catalogueCard.locator(".detailbtn").isVisible(), true,
+      "the eligibility action must remain visible on the card");
+    const saveButton = catalogueCard.locator(".savebtn");
+    assert.equal(await saveButton.getAttribute("aria-pressed"), "false",
+      "new catalogue items should start unsaved");
+    await saveButton.click();
+    assert.equal(await catalogueCard.locator(".savebtn").getAttribute("aria-pressed"), "true",
+      "saving a scholarship should update its visible state");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "the saved count should update immediately");
+    assert.match(await page.locator("#savedNotice").innerText(), /Saved in this browser/,
+      "the UI should explain that the shortlist is browser-local");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").isEnabled(), true,
+      "the personalized update filter should become available after saving a scholarship");
+    assert.equal(await page.locator("#changeSavedOnlyToggle").innerText(), "Saved updates · 1",
+      "the saved update count should include the matching official-source change");
+    await page.locator("#changeSavedOnlyToggle").click();
+    assert.equal(await page.locator("#changeSavedOnlyToggle").getAttribute("aria-pressed"), "true",
+      "the personalized filter should switch to saved scholarship changes");
+    assert.equal(await page.locator("#changeFeed .change-item").count(), 1,
+      "saved-only mode must exclude changes for other scholarships");
+    assert.match(await page.locator("#changeFeed").innerText(), /Deadline information changed/);
+    assert.doesNotMatch(await page.locator("#changeFeed").innerText(), /Unrelated University Fellowship/);
+    const changedSourceUrlMatch = await page.evaluate(() => {
+      const saved = readSavedScholarships()[0];
+      const changed = { ...latestDiscoveryChangeEvents[0], source_url: "https://www.rosalux.de/new-scholarship-path" };
+      return discoveryEventMatchesSaved(changed, saved);
+    });
+    assert.equal(changedSourceUrlMatch, true,
+      "a unique provider/title identity should keep alerts attached when the official source URL changes");
+    const ambiguousIdentityMatch = await page.evaluate(() => {
+      const saved = savedScholarships[0];
+      savedScholarships.push({ ...saved, key: saved.key + "|ambiguous-copy", sourceUrl: "https://other.example/same-title" });
+      const changed = { ...latestDiscoveryChangeEvents[0], source_url: "https://www.rosalux.de/another-new-path" };
+      const matched = discoveryEventMatchesSaved(changed, saved);
+      savedScholarships.pop();
+      return matched;
+    });
+    assert.equal(ambiguousIdentityMatch, false,
+      "provider/title fallback must reject ambiguous duplicates instead of attaching a false alert");
+    assert.match(await catalogueCard.locator(".change-alert").innerText(), /1 source update/,
+      "the saved scholarship card should display its source-update badge");
+    await page.locator("#changeSavedOnlyToggle").click();
+    assert.equal(await page.locator("#changeSavedOnlyToggle").getAttribute("aria-pressed"), "false",
+      "the global change feed should remain available");
+    await page.locator("#savedOnlyToggle").click();
+    assert.equal(await page.locator("#savedOnlyToggle").getAttribute("aria-pressed"), "true",
+      "the Saved control should switch to the shortlist");
+    assert.equal(await page.locator(".card").count(), 1,
+      "the Saved view should contain the saved opportunity");
+    assert.match(await page.locator("#resultCount").innerText(), /1 saved opportunity/);
+
+    const tracker = page.locator(".application-tracker").first();
+    await tracker.locator("summary").click();
+    await tracker.locator('[data-tracker-field="applicationStage"]').selectOption("preparing");
+    await tracker.locator('[data-tracker-field="nextAction"]').fill("Request an updated transcript");
+    await tracker.locator('[data-tracker-field="nextActionDate"]').evaluate((control, value) => {
+      const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      nativeSetter.call(control, value);
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }, "2027-03-20");
+    const savedTrackerData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0]);
+    assert.equal(savedTrackerData.applicationStage, "preparing",
+      "application stage should persist with the saved scholarship");
+    assert.equal(savedTrackerData.nextAction, "Request an updated transcript",
+      "the student's next action should persist locally");
+    assert.equal(savedTrackerData.nextActionDate, "2027-03-20",
+      "the student's own target date should persist separately from the provider deadline");
+    assert.match(await tracker.innerText(), /personal target, not the provider deadline/i,
+      "the tracker must distinguish personal planning dates from official deadlines");
+
+    const readiness = page.locator(".application-readiness").first();
+    assert.equal(await readiness.isVisible(), true,
+      "saved opportunities should expose an application readiness checklist");
+    await readiness.locator("summary").click();
+    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 6,
+      "all six extracted document entries should start active before applicability is reviewed");
+    const mastersDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-2-condition-0"]');
+    const phdDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-2-condition-1"]');
+    assert.match(await mastersDocument.innerText(), /Master's students or applicants/,
+      "the Master's document should retain its provider-published study-level condition");
+    assert.match(await phdDocument.innerText(), /PhD or doctoral students/,
+      "the doctoral document should retain its provider-published study-level condition");
+    await mastersDocument.locator('[data-readiness-field="applicability"]').selectOption("not_applicable");
+    assert.equal(await readiness.locator(".readiness-not-applicable").isVisible(), true,
+      "documents marked not applicable should move out of the active checklist");
+    assert.equal(await readiness.locator(".readiness-not-applicable [data-readiness-item-card='provider-doc-0-2-condition-0']").count(), 1,
+      "excluded items should remain accessible and reversible");
+    await phdDocument.locator('[data-readiness-field="applicability"]').selectOption("applies");
+    await readiness.locator('[data-readiness-item="provider-doc-0-1"][data-readiness-field="status"]').selectOption("in_progress");
+    await readiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="status"]').selectOption("ready");
+    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 5,
+      "a not-applicable document must not be counted in active checklist work");
+    assert.match(await readiness.locator("[data-readiness-progress]").innerText(), /1 \/ 5 ready · 1 not applicable/,
+      "progress should exclude items the applicant marked not applicable");
+    const sensitiveDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-3"]');
+    assert.equal(await sensitiveDocument.locator('[data-readiness-field="applicability"]').count(), 0,
+      "sensitive circumstances must not receive an applicability question");
+    assert.match(await sensitiveDocument.innerText(), /review it privately with the provider/i,
+      "sensitive conditional instructions should be left for private provider review");
+    const savedReadinessData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0].readinessItems);
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-1").status, "in_progress",
+      "checklist progress should persist in browser-local storage");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-1").status, "ready",
+      "each document item should preserve its own progress");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-0").applicability, "not_applicable",
+      "non-sensitive applicability choices should persist locally");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-1").applicability, "applies",
+      "applicability should be stored separately from document progress");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-3").applicability, null,
+      "sensitive conditions must not store an applicant applicability answer");
+    assert.equal(await readiness.locator("a").first().getAttribute("href"), sourceUrl,
+      "each checklist item should link to the supporting official source");
+    assert.match(await readiness.innerText(), /does not collect or upload documents/i,
+      "the checklist must explain that document files are not collected or uploaded");
+    const conditionChange = await page.evaluate(source => {
+      const saved = { readinessItems: [{
+        id: "provider-doc-0-0", label: "For Master's students", details: "Submit a grade conversion certificate.",
+        evidenceUrl: source, condition: { label: "Master's students or applicants", kind: "study_level", sensitive: false },
+        applicability: "not_applicable", status: "ready"
+      }] };
+      const current = { source_url: source, evidence: [{
+        field_name: "required_documents", evidence_text: "For PhD students: Submit a grade conversion certificate.", evidence_url: source
+      }] };
+      reconcileReadinessItems(saved, current);
+      return saved.readinessItems[0];
+    }, sourceUrl);
+    assert.equal(conditionChange.applicability, "needs_review",
+      "a changed provider condition must clear the old applicability choice");
+    assert.equal(conditionChange.status, "not_started",
+      "a changed provider condition must reset document progress");
+    assert.match(conditionChange.condition.label, /PhD or doctoral students/);
+
+    const notRequiredItems = await page.evaluate(source => extractApplicationReadinessItems({
+      source_url: source, criteria: [{
+        id: "not-required", criterion_label: "Motivation and recommendation letters",
+        requirement_text: "A CV, motivation letter and recommendation letter are not required and are not positively considered when submitted.",
+        evidence_url: source
+      }]
+    }), sourceUrl);
+    assert.equal(notRequiredItems.length, 0,
+      "explicitly not-required documents must not be added to the checklist");
+    await page.locator("#savedOnlyToggle").click();
+
+    scholarship[0].id = Number(scholarship[0].id) + 1;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".card");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "saved scholarships should survive a page reload");
+    assert.equal(await page.locator(".card .savebtn").getAttribute("aria-pressed"), "true",
+      "saved state should use a stable source key rather than the catalogue's temporary numeric ID");
+    await page.locator("#savedOnlyToggle").click();
+    const restoredTracker = page.locator(".application-tracker").first();
+    await restoredTracker.locator("summary").click();
+    assert.equal(await restoredTracker.locator('[data-tracker-field="applicationStage"]').inputValue(), "preparing",
+      "application stage should survive reloads and catalogue ID changes");
+    assert.equal(await restoredTracker.locator('[data-tracker-field="nextAction"]').inputValue(), "Request an updated transcript",
+      "the next action should survive reloads");
+    assert.equal(await restoredTracker.locator('[data-tracker-field="nextActionDate"]').inputValue(), "2027-03-20",
+      "the personal target date should survive reloads");
+    const restoredReadiness = page.locator(".application-readiness").first();
+    await restoredReadiness.locator(":scope > summary").click();
+    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-1"][data-readiness-field="status"]').inputValue(), "in_progress",
+      "checklist progress should survive reloads and catalogue ID changes");
+    assert.equal(await restoredReadiness.locator('.readiness-not-applicable [data-readiness-item="provider-doc-0-2-condition-0"][data-readiness-field="applicability"]').inputValue(), "not_applicable",
+      "applicant-selected applicability should survive reloads");
+    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="applicability"]').inputValue(), "applies",
+      "the applicable study-level choice should survive reloads");
+    await page.locator("#savedOnlyToggle").click();
+
+    const currentRows = scholarship;
+    await page.evaluate(() => { allScholarships = []; render(); });
+    await page.locator("#savedOnlyToggle").click();
+    await page.waitForSelector(".saved-stale");
+    assert.match(await page.locator(".saved-stale").innerText(), /Not in latest catalogue/,
+      "a saved item missing from the newest snapshot must be marked stale, not silently deleted");
+    assert.equal(await page.locator(".saved-stale a").first().getAttribute("href"), sourceUrl,
+      "stale saved items must retain a safe link to their official source");
+    const archivedReadiness = page.locator(".saved-stale .application-readiness");
+    if (!(await archivedReadiness.evaluate(details => details.open))) {
+      await archivedReadiness.locator(":scope > summary").click();
+    }
+    assert.equal(await archivedReadiness.locator('.readiness-not-applicable [data-readiness-item="provider-doc-0-2-condition-0"][data-readiness-field="applicability"]').inputValue(), "not_applicable",
+      "applicability choices should remain attached to archived saved scholarships");
+    assert.equal(await archivedReadiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="status"]').inputValue(), "ready",
+      "conditional document progress should remain attached when a scholarship disappears from the latest snapshot");
+    assert.match(await archivedReadiness.innerText(), /not eligibility decisions/i);
+    await page.locator(".saved-stale .application-tracker summary").click();
+    assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='applicationStage']").inputValue(), "preparing",
+      "application progress must remain attached when an opportunity disappears from the latest catalogue");
+    assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='nextAction']").inputValue(), "Request an updated transcript",
+      "stale saved items must retain the student's personal next action");
+    await page.locator(".saved-stale .remove-saved").click();
+    assert.equal(await page.locator("#savedCount").innerText(), "0",
+      "removing a saved archive item should update its count");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]").length), 0,
+      "removing a saved item should clear it from browser storage");
+    await page.locator("#savedOnlyToggle").click();
+    await page.evaluate(rows => { allScholarships = rows; render(); }, currentRows);
+    await page.waitForSelector(".card .detailbtn");
     await page.locator(".detailbtn").first().click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     const catalogueDetailText = await page.locator("#detailBody").innerText();
     assert.match(catalogueDetailText, /Source verification/, "detail view must expose source verification state");
     assert.match(catalogueDetailText, /Not independently verified/, "detail view must explain that extracted records are still awaiting independent review");
     assert.match(catalogueDetailText, /Source checked/, "detail view must expose when ScholarPath last fetched the official page");
 
-    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-    await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
-      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
-    );
+    const eligibilitySummary = page.locator("#detailBody .all-requirements > summary");
+    await eligibilitySummary.click();
+    const certificationTerm = page.locator('#detailBody .glossary-term[data-glossary-term="certification"]').first();
+    const certificateTerm = page.locator('#detailBody .glossary-term[data-glossary-term="certificate"]').first();
+    assert.equal(await certificationTerm.isVisible(), true, "technical eligibility terms must be visibly clickable");
+    assert.equal(await certificateTerm.isVisible(), true, "related terms must have their own explanations");
+    await certificationTerm.click();
+    const termHelp = page.locator("#eligibilityTermHelp");
+    assert.equal(await termHelp.isVisible(), true, "clicking a technical term must show its plain-language explanation");
+    const termHelpText = await termHelp.innerText();
+    assert.match(termHelpText, /a certificate is the document/i, "the explanation must distinguish the certificate document");
+    assert.match(termHelpText, /certification is the assessment or recognised status/i, "the explanation must define certification separately");
+    assert.match(termHelpText, /course-completion certificate alone may not satisfy/i, "the explanation must warn that the two are not interchangeable");
+    const helpBounds = await termHelp.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        x: rect.left, y: rect.top, width: rect.width, height: rect.height,
+        display: style.display, visibility: style.visibility
+      };
+    });
+    assert.ok(helpBounds.width > 0 && helpBounds.height > 0 &&
+      helpBounds.display !== "none" && helpBounds.visibility === "visible" &&
+      helpBounds.x >= 0 && helpBounds.y >= 0 &&
+      helpBounds.x + helpBounds.width <= viewport.width &&
+      helpBounds.y + helpBounds.height <= viewport.height,
+      "the term explanation must have visible dimensions inside the viewport: " + JSON.stringify(helpBounds));
+    await page.keyboard.press("Escape");
+    assert.equal(await termHelp.isVisible(), false, "Escape must dismiss only the term explanation");
+    assert.equal(await page.locator("#overlay").evaluate(element => element.classList.contains("show")), true,
+      "dismissing term help must leave the scholarship details open");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.glossaryTerm), "certification",
+      "dismissing term help should return focus to the word that opened it");
+
+    await page.evaluate(() => applyTheme("dark"));
+    const darkSurfaceColors = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      trigger: getComputedStyle(document.querySelector(".select-trigger")).backgroundColor,
+      profile: getComputedStyle(document.querySelector("#profilePanel")).backgroundColor,
+      triggerInline: document.querySelector(".select-trigger")?.getAttribute("style"),
+      profileInline: document.querySelector("#profilePanel")?.getAttribute("style"),
+      triggerMatches: document.querySelector(".select-trigger")?.matches(':root[data-theme="dark"] .select-trigger'),
+      profileMatches: document.querySelector("#profilePanel")?.matches(':root[data-theme="dark"] #profilePanel')
+    }));
+    assert.equal(darkSurfaceColors.trigger, "rgb(23, 35, 30)",
+      "dark-mode dropdown must restore its deep-green surface: " + JSON.stringify(darkSurfaceColors));
+    assert.equal(darkSurfaceColors.profile, "rgb(18, 27, 24)",
+      "dark-mode profile panel must restore its deep-green surface: " + JSON.stringify(darkSurfaceColors));
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
       [".search-icon", "dark-mode search icon"],
@@ -488,7 +829,7 @@ try {
     await assertTextContrast(page, "#detailBody .criterion a", "dark-mode official evidence link");
     await assertTextContrast(page, "#detailBody details summary", "dark-mode original-source toggle");
     assert.equal(await page.locator(".card .provenance").count(), 0, "provenance must stay out of catalogue cards");
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
+    await page.locator("#close").focus();
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => document.querySelector("#overlay .drawer")?.contains(document.activeElement)), true,
       "Shift+Tab should wrap to the last focusable detail control");
@@ -659,12 +1000,13 @@ try {
     assert.equal(await detailFundingSource.count(), 1, "detail funding text must also remain collapsed");
     assert.equal(await detailFundingSource.getAttribute("open"), null, "detail original wording must remain collapsed by default");
     const original = page.locator("#detailBody .requirement-group .original-wording");
-    assert.equal(await original.count(), 4, "language, social-engagement, application-timing and portal summaries must preserve source wording");
+    assert.equal(await original.count(), 5, "language, social-engagement, application-timing, portal and certification summaries must preserve source wording");
     const originalChecks = [
       [/Sehr gute Deutschkenntnisse/, "B2 language wording"],
       [/ausgeprägtes gesellschaftliches Engagement/, "social-engagement wording"],
       [/A third-party application portal/, "third-party portal wording"],
-      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"]
+      [/Anträge müssen bis zum 15\. Oktober/, "untranslated application deadline"],
+      [/professional certification and provide a certificate/, "professional certification and certificate wording"]
     ];
     for (const [pattern, label] of originalChecks) {
       const detail = original.filter({ hasText: pattern });
@@ -683,7 +1025,7 @@ try {
     assert.equal(evidenceHref, sourceUrl);
     assert.equal(sourceHref, sourceUrl);
     assert.equal(await page.locator(".links a").count(), 1, "unsafe application URLs must be omitted");
-    assert.equal(await page.locator(".criterion a").count(), 1, "unsafe evidence URLs must be omitted");
+    assert.equal(await page.locator(".requirements-inner .criterion a").count(), 1, "unsafe eligibility-evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"], a[href*="@"]').count(), 0, "unsafe schemes and embedded URL credentials must be omitted");
     await page.locator("#close").click();
     await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
@@ -790,6 +1132,8 @@ try {
     assert.match(matchDetailText, /Not independently verified/);
     assert.equal(await page.locator("#detailBody a").count(), 0, "unsafe match-result source and evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"]').count(), 0);
+    await page.locator("#close").click();
+    await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
 
     await page.evaluate(() => adaptiveRenderResults({
       total:0,likely_eligible:0,needs_more_information:0,not_eligible:0,
@@ -807,6 +1151,103 @@ try {
     assert.match(noMatchingResults, /Every opportunity checked failed at least one published mandatory criterion/);
     assert.match(noMatchingResults, /not a provider decision/);
 
+    await page.evaluate(() => adaptiveRenderResults({
+      total:1,likely_eligible:1,needs_more_information:0,not_eligible:0,
+      results:[{
+        id:777,title:"Saved from Match Results",provider_name:"Example Provider",
+        source_url:"https://provider.example/scholarship",application_status:"upcoming",
+        verification_status:"unverified",match_status:"likely_eligible"
+      }]
+    }));
+    const matchSave = page.locator("#matchResults button[data-match-save]").first();
+    assert.equal(await matchSave.isDisabled(), false,
+      "a match with a safe official source should be saveable directly from the results");
+    await matchSave.click();
+    assert.equal(await matchSave.getAttribute("aria-pressed"), "true",
+      "saving from match results should update the match action immediately");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "saving from match results should update the common shortlist count");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0].title), "Saved from Match Results",
+      "match-result saves should use the same browser-local shortlist");
+    await matchSave.click();
+    assert.equal(await matchSave.getAttribute("aria-pressed"), "false",
+      "the match-result action should also remove a saved opportunity");
+    assert.equal(await page.locator("#savedCount").innerText(), "0");
+
+    await page.evaluate(() => {
+      const base = allScholarships[0];
+      const extra = [
+        {
+          id: 99001, title: "University Merit Award", provider_name: "Example University",
+          source_url: "https://example.edu/merit-award", application_url: "https://example.edu/merit-apply",
+          application_status: "open", status: "unverified", deadline_text: "30 April 2027",
+          funding_summary: "EUR 600 per month for one year", study_destination: "Germany",
+          applicant_category: "Master's students",
+          last_checked_at: "2027-01-02T06:00:00Z",
+          criteria: [
+            {criterion_label:"Nationality",criterion_type:"nationality",requirement_text:"Applicants must hold Pakistani nationality.",is_mandatory:true,evidence_url:"https://example.edu/eligibility"},
+            {criterion_label:"Academic merit",criterion_type:"selection_criteria",requirement_text:"Strong academic performance is preferred.",is_mandatory:false,evidence_url:"https://example.edu/selection"}
+          ]
+        },
+        {
+          id: 99002, title: "Research Excellence Grant", provider_name: "Research Foundation",
+          source_url: "https://research.example/grant", application_url: "",
+          application_status: "upcoming", status: "verified", deadline_text: "Applications open in September 2027",
+          funding_summary: "EUR 1,200 per month, subject to provider confirmation", study_destination: "Germany",
+          applicant_category: "Doctoral candidates", last_checked_at: "2027-01-01T06:00:00Z",
+          criteria: [
+            {criterion_label:"Research proposal",criterion_type:"research_proposal",requirement_text:"Submit a project proposal approved by the host department.",is_mandatory:true,evidence_url:"https://research.example/criteria"}
+          ]
+        },
+        {
+          id: 99003, title: "City Study Support", provider_name: "City Education Office",
+          source_url: "https://city.example/support", application_url: "",
+          application_status: "unknown", status: "unverified", deadline_text: "",
+          funding_summary: "", study_destination: "Germany", applicant_category: "",
+          criteria: []
+        }
+      ];
+      allScholarships.push(...extra);
+      render();
+    });
+    const compareButtons = page.locator("#cards button[data-compare-item]");
+    assert.equal(await compareButtons.count(), 4,
+      "the catalogue should expose a compare action on each current scholarship card");
+    await compareButtons.nth(0).click();
+    assert.equal(await page.locator("#compareTray").isVisible(), true,
+      "selecting the first scholarship should reveal the comparison tray");
+    assert.equal(await page.locator("#openCompare").isDisabled(), true,
+      "comparison must require at least two scholarships");
+    await compareButtons.nth(1).click();
+    await compareButtons.nth(2).click();
+    assert.equal(await page.locator("#compareTrayTitle").innerText(), "3 of 3 selected");
+    assert.equal(await page.locator("#openCompare").isDisabled(), false,
+      "two or more selected scholarships should enable comparison");
+    await compareButtons.nth(3).click();
+    assert.equal(await compareButtons.nth(3).getAttribute("aria-pressed"), "false",
+      "the selection limit must reject a fourth scholarship");
+    assert.match(await page.locator("#compareTrayMessage").innerText(), /up to three opportunities/i);
+    await page.locator("#openCompare").click();
+    await page.waitForSelector("#overlay.show");
+    assert.equal(await page.locator("#detailTitle").innerText(), "Compare scholarships");
+    const comparisonText = await page.locator("#detailBody").innerText();
+    assert.match(comparisonText, /University Merit Award/);
+    assert.match(comparisonText, /Research Excellence Grant/);
+    assert.match(comparisonText, /EUR 600 per month/);
+    assert.match(comparisonText, /EUR 1,200 per month/);
+    assert.match(comparisonText, /Mandatory/);
+    assert.ok(comparisonText.includes("Preference / information"));
+    assert.match(comparisonText, /Not stated by the provider/);
+    assert.equal(await page.locator("#detailBody .compare-matrix thead th").count(), 4,
+      "the comparison should show one label column and three scholarship columns");
+    assert.equal(await page.locator('#detailBody a[href^="javascript:"], #detailBody a[href^="data:"]').count(), 0,
+      "comparison evidence must use the existing safe HTTPS link policy");
+    await page.locator("#close").click();
+    await page.locator("#clearCompare").click();
+    assert.equal(await page.locator("#compareTray").isVisible(), false,
+      "clearing comparison should hide the temporary tray");
+    assert.equal(await page.locator("#cards button[data-compare-item][aria-pressed=true]").count(), 0,
+      "clearing comparison should reset all card controls");
     await assertUniqueLandmarks("after interactions");
     const unexpectedConsoleErrors = consoleErrors.filter(text =>
       !(viewport.name === "mobile" && /Failed to load resource.*503/.test(text))

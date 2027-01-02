@@ -20,6 +20,31 @@ class PublicScholarshipCacheHeaderTests(unittest.IsolatedAsyncioTestCase):
             "public, s-maxage=60, stale-while-revalidate=300",
         )
 
+    async def test_discovery_change_feed_is_briefly_edge_cacheable(self):
+        history = {
+            "schema_version": 1,
+            "updated_at": "2027-01-02T08:00:00Z",
+            "events": [{
+                "event_id": "deadline-change", "field": "deadline",
+                "summary": "Deadline information changed", "title": "Example Scholarship",
+                "provider": "Official Provider", "detected_at": "2027-01-02T08:00:00Z",
+                "evidence_url": "https://provider.example/scholarship",
+                "previous_value": "31 March 2027", "current_value": "30 April 2027",
+                "priority": "high", "change_type": "updated",
+            }],
+        }
+        transport = httpx.ASGITransport(app=main.app)
+        with patch.object(main, "load_change_history", return_value=history):
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                response = await client.get("/api/discovery-changes?limit=5")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["events"][0]["field"], "deadline")
+        self.assertEqual(
+            response.headers.get("cache-control"),
+            "public, s-maxage=60, stale-while-revalidate=300",
+        )
+
     async def test_static_source_registry_is_cached_at_the_edge(self):
         transport = httpx.ASGITransport(app=main.app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
