@@ -46,6 +46,89 @@ assert.equal(
   "Identify with the values of social democracy."
 );
 
+
+const kielExperience =
+  "If claimed, evidence of special achievements, awards, prizes from the last two years, internships or voluntary service lasting at least two months, current extracurricular or non-academic engagement such as voluntary work in the social, university policy, political or religious field or in associations and clubs";
+assert.deepEqual(
+  Array.from(requirementPairs("experience", "Experience", kielExperience)[0]),
+  ["Experience", "If claimed: awards/achievements (last 2 years), internships or volunteering (2+ months), or current extracurricular engagement.", undefined],
+  "experience criteria must preserve the time limits while using a short scan-friendly summary"
+);
+
+const kielSoftwareChallenge =
+  "Applicants who have successfully participated in a software challenge and who are applying to CAU for computer science must also submit the scholarship certificate from the software challenge as well as a letter of recommendation from a teacher/tutor or the sponsoring association of the software challenge";
+const compactDocuments = requirementPairs("documents", "Documents", kielSoftwareChallenge);
+assert.equal(compactDocuments[0][0], "Documents");
+assert.match(compactDocuments[0][1], /CAU Computer Science/);
+assert.match(compactDocuments[0][1], /challenge certificate \+ recommendation letter/);
+assert.ok(compactDocuments[0][1].length < 120, "document requirements should be reduced to one readable line");
+
+const kielApplicantType =
+  "All prospective students of Kiel University as well as students of all subjects who are already enrolled at Kiel University are eligible to apply";
+assert.deepEqual(
+  Array.from(requirementPairs("applicant_type", "Applicant type", kielApplicantType)[0]),
+  ["Applicant type", "Prospective and currently enrolled Kiel University students (all subjects).", undefined]
+);
+
+const kielRepayment =
+  "The scholarship must be repaid if it turns out that false information was provided and therefore the requirements for funding were not met, or if another scholarship for gifted students is retrospectively awarded which the scholarship recipient then chooses";
+const compactRepayment = requirementPairs("applicant_type", "Applicant type", kielRepayment)[0];
+assert.equal(compactRepayment[0], "Repayment", "repayment conditions must not be mislabeled as applicant type");
+assert.equal(compactRepayment[2], "Other information", "repayment rules must be separated from entry requirements");
+assert.match(compactRepayment[1], /false eligibility information/);
+assert.match(compactRepayment[1], /later awarded and chosen/);
+
+const kielStudy =
+  "In addition to a first degree, second or supplementary degree programs as well as Master's degree programs are generally eligible for funding";
+assert.match(requirementPairs("study_level", "Study", kielStudy)[0][1], /First, second and supplementary degrees/);
+assert.match(requirementPairs("study_level", "Study", kielStudy)[0][1], /Master's programmes/);
+
+const kielFaq =
+  "Are students with foreign university entrance qualifications also eligible for funding?";
+const compactFaq = requirementPairs("applicant_type", "Applicant type", kielFaq)[0];
+assert.equal(compactFaq[0], "Applicant type");
+assert.match(compactFaq[1], /check the provider FAQ/);
+assert.equal(compactFaq[2], "Other information", "unanswered provider FAQ questions must not be shown as mandatory rules");
+
+// Exercise the actual HTML renderer: repeated Software Challenge criteria collapse to one
+// concise row, and non-entry conditions appear under the secondary section.
+const renderedKielCriteria = [
+  { criterion_type: "experience", criterion_label: "Experience", requirement_text: kielExperience, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "documents", criterion_label: "Documents", requirement_text: kielSoftwareChallenge, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "documents", criterion_label: "Documents", requirement_text: kielSoftwareChallenge.replace(/software challenge/g, "Software Challenge"), is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielApplicantType, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielRepayment, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "study_level", criterion_label: "Study", requirement_text: kielStudy, is_mandatory: true, evidence_url: "https://example.edu/rules" },
+  { criterion_type: "applicant_type", criterion_label: "Applicant type", requirement_text: kielFaq, is_mandatory: true, evidence_url: "https://example.edu/rules" }
+];
+const renderSandbox = {
+  esc: value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[character]),
+  eligibilityGlossaryText: value => String(value ?? ""),
+  externalLink: () => '<a href="https://example.edu/rules">Official source</a>'
+};
+const renderStart = inlineScript.indexOf("function hasMultipleClauses(");
+const renderStop = inlineScript.indexOf("\nfunction renderRequirementDisclosure(", renderStart);
+assert.ok(renderStart >= 0 && renderStop > renderStart, "requirement HTML renderer must remain testable");
+vm.runInNewContext(
+  inlineScript.slice(renderStart, renderStop) + "\nglobalThis.renderRequirements = renderRequirements;",
+  renderSandbox
+);
+const renderedKielHtml = renderSandbox.renderRequirements(renderedKielCriteria);
+assert.equal((renderedKielHtml.match(/class="criterion"/g) || []).length, 6,
+  "duplicate Software Challenge requirements must render only once");
+assert.equal((renderedKielHtml.match(/Documents:/g) || []).length, 1,
+  "duplicate document criteria must be deduplicated after shortening");
+assert.match(renderedKielHtml, /<h4>Other information<\\/h4>/);
+const mandatoryHtml = renderedKielHtml.split('<section class="requirement-group"><h4>Other information</h4>')[0];
+assert.match(mandatoryHtml, /Experience:/);
+assert.match(mandatoryHtml, /CAU Computer Science/);
+assert.doesNotMatch(mandatoryHtml, /Repayment may be required/);
+assert.doesNotMatch(mandatoryHtml, /Foreign university entrance qualifications/);
+assert.ok(renderedKielHtml.includes(kielSoftwareChallenge),
+  "full Software Challenge source wording must remain available in the collapsed original-text disclosure");
+
 const compound =
   "Students of all disciplines may apply, and must study full-time at a state-recognized university.";
 assert.equal(summarizeRequirement(compound), compound);

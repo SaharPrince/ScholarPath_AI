@@ -1715,9 +1715,94 @@ function requirementKey(type,label,text){
  if(/\b(international|students?|applicants?)\b/.test(raw))return "Applicant type";
  return "Eligibility";
 }
+function conciseScholarshipRequirement(type,label,text){
+ const raw=String(text||"").replace(/\s+/g," ").trim();
+ const lower=raw.toLowerCase();
+ if(!raw)return null;
+
+ // Short, faithful summaries for repeated long-form patterns found in provider criteria.
+ // Exact provider wording remains available in the collapsed source-text disclosure.
+ if(
+  /\bif claimed\b/.test(lower)&&
+  /(special achievements?|awards?|prizes?)/.test(lower)&&
+  /(last|past|previous)\s+two years|last 2 years|past 2 years/.test(lower)&&
+  /internships?/.test(lower)&&
+  /(voluntary service|volunteer|volunteering)/.test(lower)&&
+  /(at least|minimum|lasting)\s+(?:a\s+)?(?:two|2)\s+months|2\+\s*months/.test(lower)&&
+  /(extracurricular|non-academic|nonacademic)/.test(lower)
+ ){
+  return {
+   key:"Experience",
+   value:"If claimed: awards/achievements (last 2 years), internships or volunteering (2+ months), or current extracurricular engagement."
+  };
+ }
+
+ if(
+  /software challenge/.test(lower)&&
+  /(computer science|computer sciences)/.test(lower)&&
+  /(cau|kiel university|christian.albrechts)/.test(lower)&&
+  /(scholarship certificate|certificate)/.test(lower)&&
+  /(letter of recommendation|recommendation letter)/.test(lower)
+ ){
+  return {
+   key:"Documents",
+   value:"Successful Software Challenge participants applying to CAU Computer Science: challenge certificate + recommendation letter."
+  };
+ }
+
+ if(
+  /all prospective students of kiel university/.test(lower)&&
+  /(already enrolled|currently enrolled)/.test(lower)&&
+  /all subjects/.test(lower)
+ ){
+  return {
+   key:"Applicant type",
+   value:"Prospective and currently enrolled Kiel University students (all subjects)."
+  };
+ }
+
+ if(
+  /(scholarship must be repaid|must be repaid)/.test(lower)&&
+  /(false information|incorrect information|misleading information)/.test(lower)&&
+  /(another|other).{0,45}(scholarship for gifted students|gifted students)/.test(lower)&&
+  /(retrospectively|later|subsequently)/.test(lower)
+ ){
+  return {
+   key:"Repayment",
+   value:"Repayment may be required for false eligibility information or if another gifted-student scholarship is later awarded and chosen.",
+   group:"Other information"
+  };
+ }
+
+ if(
+  /(second|supplementary).{0,50}(degree|degree program|degree programme)/.test(lower)&&
+  /(master|master's).{0,40}(degree|program|programme)/.test(lower)&&
+  /(first degree|first degree)/.test(lower)&&
+  /(generally eligible|eligible for funding|eligible)/.test(lower)
+ ){
+  return {
+   key:"Study",
+   value:"First, second and supplementary degrees, including Master's programmes, are generally eligible."
+  };
+ }
+
+ if(
+  /students with foreign university entrance qualifications/.test(lower)&&
+  /(eligible for funding|eligible to apply)/.test(lower)
+ ){
+  return {
+   key:"Applicant type",
+   value:"Foreign university entrance qualifications: check the provider FAQ for eligibility.",
+   group:"Other information"
+  };
+ }
+ return null;
+}
 function requirementPairs(type,label,text){
  const raw=String(text||"").replace(/\s+/g," ").trim();
  const lower=raw.toLowerCase();
+ const concise=conciseScholarshipRequirement(type,label,raw);
+ if(concise)return [[concise.key,concise.value,concise.group]];
  // Keep compound criteria as one complete statement instead of showing only
  // the subset that happens to match the compact-label shortcuts below.
  if(hasMultipleClauses(raw)){
@@ -1743,11 +1828,11 @@ function renderRequirements(criteria){
  const groups={"Must meet":[],"Other information":[]};
  const seen=new Set();
  criteria
-  .forEach(c=>requirementPairs(c.criterion_type,c.criterion_label,c.requirement_text).forEach(([key,value])=>{
+  .forEach(c=>requirementPairs(c.criterion_type,c.criterion_label,c.requirement_text).forEach(([key,value,group])=>{
    const signature=(key+"|"+value).toLowerCase();
    if(seen.has(signature))return;
    seen.add(signature);
-   groups[c.is_mandatory===false?"Other information":"Must meet"].push({
+   groups[group==="Other information"||c.is_mandatory===false?"Other information":"Must meet"].push({
     key,value,raw:c.requirement_text||"",evidence:c.evidence_url||""
    });
   }));
