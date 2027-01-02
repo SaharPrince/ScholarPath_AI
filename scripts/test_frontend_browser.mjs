@@ -19,7 +19,7 @@ const scholarship = [{
   source_url: sourceUrl,
   evidence: [{
     field_name: "required_documents",
-    evidence_text: "Current enrollment certificate\nMotivation letter: Include your study plan and goals\nTranscript: Current academic records",
+    evidence_text: "Current enrollment certificate\nMotivation letter: Include your study plan and goals\nTranscript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.\nSpecial circumstances proof: If applicable, a medical certificate or evidence of financial need.",
     evidence_url: sourceUrl
   }],
   source_metadata: {
@@ -631,21 +631,73 @@ try {
     assert.equal(await readiness.isVisible(), true,
       "saved opportunities should expose an application readiness checklist");
     await readiness.locator("summary").click();
-    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 3,
-      "the checklist should extract the provider's three published document items");
-    await readiness.locator('[data-readiness-item="provider-doc-0-1"]').selectOption("in_progress");
-    await readiness.locator('[data-readiness-item="provider-doc-0-2"]').selectOption("ready");
-    assert.match(await readiness.locator("[data-readiness-progress]").innerText(), /1 \/ 3 ready/,
-      "the checklist progress should count only items marked ready");
+    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 6,
+      "all six extracted document entries should start active before applicability is reviewed");
+    const mastersDocument = readiness.locator('[data-readiness-item="provider-doc-0-2-condition-0"]');
+    const phdDocument = readiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"]');
+    assert.match(await mastersDocument.innerText(), /Master's students or applicants/,
+      "the Master's document should retain its provider-published study-level condition");
+    assert.match(await phdDocument.innerText(), /PhD or doctoral students/,
+      "the doctoral document should retain its provider-published study-level condition");
+    await mastersDocument.locator('[data-readiness-field="applicability"]').selectOption("not_applicable");
+    assert.equal(await readiness.locator(".readiness-not-applicable").isVisible(), true,
+      "documents marked not applicable should move out of the active checklist");
+    assert.equal(await readiness.locator(".readiness-not-applicable [data-readiness-item='provider-doc-0-2-condition-0']").count(), 1,
+      "excluded items should remain accessible and reversible");
+    await phdDocument.locator('[data-readiness-field="applicability"]').selectOption("applies");
+    await readiness.locator('[data-readiness-item="provider-doc-0-1"][data-readiness-field="status"]').selectOption("in_progress");
+    await readiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="status"]').selectOption("ready");
+    assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 5,
+      "a not-applicable document must not be counted in active checklist work");
+    assert.match(await readiness.locator("[data-readiness-progress]").innerText(), /1 \/ 5 ready · 1 not applicable/,
+      "progress should exclude items the applicant marked not applicable");
+    const sensitiveDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-3"]');
+    assert.equal(await sensitiveDocument.locator('[data-readiness-field="applicability"]').count(), 0,
+      "sensitive circumstances must not receive an applicability question");
+    assert.match(await sensitiveDocument.innerText(), /review it privately with the provider/i,
+      "sensitive conditional instructions should be left for private provider review");
     const savedReadinessData = await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0].readinessItems);
-    assert.equal(savedReadinessData[1].status, "in_progress",
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-1").status, "in_progress",
       "checklist progress should persist in browser-local storage");
-    assert.equal(savedReadinessData[2].status, "ready",
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-1").status, "ready",
       "each document item should preserve its own progress");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-0").applicability, "not_applicable",
+      "non-sensitive applicability choices should persist locally");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-2-condition-1").applicability, "applies",
+      "applicability should be stored separately from document progress");
+    assert.equal(savedReadinessData.find(item => item.id === "provider-doc-0-3").applicability, null,
+      "sensitive conditions must not store an applicant applicability answer");
     assert.equal(await readiness.locator("a").first().getAttribute("href"), sourceUrl,
       "each checklist item should link to the supporting official source");
-    assert.match(await readiness.innerText(), /does not collect or upload your documents/i,
+    assert.match(await readiness.innerText(), /does not collect or upload documents/i,
       "the checklist must explain that document files are not collected or uploaded");
+    const conditionChange = await page.evaluate(source => {
+      const saved = { readinessItems: [{
+        id: "provider-doc-0-0", label: "For Master's students", details: "Submit a grade conversion certificate.",
+        evidenceUrl: source, condition: { label: "Master's students or applicants", kind: "study_level", sensitive: false },
+        applicability: "not_applicable", status: "ready"
+      }] };
+      const current = { source_url: source, evidence: [{
+        field_name: "required_documents", evidence_text: "For PhD students: Submit a grade conversion certificate.", evidence_url: source
+      }] };
+      reconcileReadinessItems(saved, current);
+      return saved.readinessItems[0];
+    }, sourceUrl);
+    assert.equal(conditionChange.applicability, "needs_review",
+      "a changed provider condition must clear the old applicability choice");
+    assert.equal(conditionChange.status, "not_started",
+      "a changed provider condition must reset document progress");
+    assert.match(conditionChange.condition.label, /PhD or doctoral students/);
+
+    const notRequiredItems = await page.evaluate(source => extractApplicationReadinessItems({
+      source_url: source, criteria: [{
+        id: "not-required", criterion_label: "Motivation and recommendation letters",
+        requirement_text: "A CV, motivation letter and recommendation letter are not required and are not positively considered when submitted.",
+        evidence_url: source
+      }]
+    }), sourceUrl);
+    assert.equal(notRequiredItems.length, 0,
+      "explicitly not-required documents must not be added to the checklist");
     await page.locator("#savedOnlyToggle").click();
 
     scholarship[0].id = Number(scholarship[0].id) + 1;
@@ -666,8 +718,12 @@ try {
       "the personal target date should survive reloads");
     const restoredReadiness = page.locator(".application-readiness").first();
     await restoredReadiness.locator("summary").click();
-    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-1"]').inputValue(), "in_progress",
+    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-1"][data-readiness-field="status"]').inputValue(), "in_progress",
       "checklist progress should survive reloads and catalogue ID changes");
+    assert.equal(await restoredReadiness.locator('.readiness-not-applicable [data-readiness-item="provider-doc-0-2-condition-0"][data-readiness-field="applicability"]').inputValue(), "not_applicable",
+      "applicant-selected applicability should survive reloads");
+    assert.equal(await restoredReadiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="applicability"]').inputValue(), "applies",
+      "the applicable study-level choice should survive reloads");
     await page.locator("#savedOnlyToggle").click();
 
     const currentRows = scholarship;
@@ -680,9 +736,11 @@ try {
       "stale saved items must retain a safe link to their official source");
     const archivedReadiness = page.locator(".saved-stale .application-readiness");
     await archivedReadiness.locator("summary").click();
-    assert.equal(await archivedReadiness.locator('[data-readiness-item="provider-doc-0-2"]').inputValue(), "ready",
-      "checklist progress should remain attached when a scholarship disappears from the latest snapshot");
-    assert.match(await archivedReadiness.innerText(), /planning aid, not a provider confirmation/i);
+    assert.equal(await archivedReadiness.locator('.readiness-not-applicable [data-readiness-item="provider-doc-0-2-condition-0"][data-readiness-field="applicability"]').inputValue(), "not_applicable",
+      "applicability choices should remain attached to archived saved scholarships");
+    assert.equal(await archivedReadiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="status"]').inputValue(), "ready",
+      "conditional document progress should remain attached when a scholarship disappears from the latest snapshot");
+    assert.match(await archivedReadiness.innerText(), /not eligibility decisions/i);
     await page.locator(".saved-stale .application-tracker summary").click();
     assert.equal(await page.locator(".saved-stale .application-tracker [data-tracker-field='applicationStage']").inputValue(), "preparing",
       "application progress must remain attached when an opportunity disappears from the latest catalogue");

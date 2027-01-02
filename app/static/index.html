@@ -1200,7 +1200,7 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 
 
 
-/* Provider-backed application preparation; progress and labels remain browser-local. */
+/* Provider-backed application preparation; conditional applicability is explicit and privacy-aware. */
 .application-readiness{margin-top:13px;border:1px solid #cfe3d6;border-radius:12px;background:var(--white);overflow:hidden}
 .application-readiness>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;list-style:none;color:var(--ink);font-size:11px;font-weight:850}
 .application-readiness>summary::-webkit-details-marker{display:none}
@@ -1210,13 +1210,22 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 .readiness-body{padding:0 12px 12px}
 .readiness-intro,.readiness-empty,.readiness-privacy{margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.55}
 .readiness-items{display:grid;gap:8px}
-.readiness-item{display:grid;grid-template-columns:minmax(0,1fr) 126px;align-items:start;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.readiness-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,180px);align-items:start;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .readiness-item strong{display:block;color:var(--ink);font-size:11px;line-height:1.4}
 .readiness-item p{margin:4px 0;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
 .readiness-item a,.readiness-links a{font-size:10px;font-weight:800}
-.readiness-status{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:9px;font-weight:800}
+.readiness-controls{display:grid;gap:8px;min-width:0}
+.readiness-status{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:9px;font-weight:800;min-width:0}
 .readiness-status select{width:100%;min-height:34px;padding:6px 7px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;font-size:10px}
 .readiness-status select:focus{outline:3px solid rgba(89,166,119,.25);border-color:#78ad8a}
+.readiness-condition{margin:7px 0 4px;padding:8px 9px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:#fff8e9}
+.readiness-condition strong{font-size:10px;color:#6d5525}
+.readiness-condition p{margin:3px 0 0;color:#746748}
+.readiness-sensitive-note{margin:7px 0 4px!important;padding:8px 9px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:#fff8e9;color:#685a3b!important;font-size:10px!important}
+.readiness-not-applicable{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 9px}
+.readiness-not-applicable>summary{cursor:pointer;color:var(--muted);font-size:10px;font-weight:800}
+.readiness-item.is-excluded{background:transparent;opacity:.82}
+.readiness-excluded-label{color:var(--muted);font-size:10px;font-weight:750;padding:8px 0}
 .readiness-links{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .readiness-privacy{margin:8px 0 0}
 :root[data-theme="dark"] .application-readiness{background:#111b17;border-color:#345c43}
@@ -1225,7 +1234,10 @@ html[data-theme="dark"] #heroSearch:hover{background:var(--hero-cta-hover)!impor
 :root[data-theme="dark"] .readiness-item{background:#17241d;border-color:#2b3b32}
 :root[data-theme="dark"] .readiness-item strong{color:#e8f1eb}
 :root[data-theme="dark"] .readiness-status select{background:#19251f;border-color:#2b3b32;color:#e8f1eb}
-@media(max-width:600px){.readiness-item{grid-template-columns:1fr}.readiness-status{max-width:180px}}
+:root[data-theme="dark"] .readiness-condition,:root[data-theme="dark"] .readiness-sensitive-note{background:#292719;border-color:#a88b4f}
+:root[data-theme="dark"] .readiness-condition strong{color:#e8d39b}
+:root[data-theme="dark"] .readiness-condition p,:root[data-theme="dark"] .readiness-sensitive-note{color:#d7c9a5!important}
+@media(max-width:600px){.readiness-item{grid-template-columns:1fr}.readiness-controls{max-width:220px}}
 
 /* Source-change feed: preserve the established green, mint and gold design system. */
 .change-panel{margin:18px 0 30px;padding:23px 24px;border:1px solid var(--line);border-radius:19px;background:var(--white);box-shadow:var(--shadow)}
@@ -2097,6 +2109,7 @@ const MAX_SAVED_SCHOLARSHIPS=100;
 const APPLICATION_STAGES=Object.freeze({saved:"Saved",eligibility_checked:"Eligibility reviewed",preparing:"Preparing application",submitted:"Submitted",awaiting_decision:"Awaiting decision",awarded:"Award received",not_selected:"Not selected",not_pursuing:"Not pursuing"});
 let savedOnlyMode=false,savedNoticeMessage="";
 const applicationTrackerOpenKeys=new Set();
+const applicationReadinessOpenKeys=new Set();
 function validTrackerDate(value){
  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const [year,month,day]=value.split("-").map(Number),parsed=new Date(Date.UTC(year,month-1,day));
@@ -2119,10 +2132,53 @@ function scholarshipSavedKey(x){
 }
 
 const READINESS_STATUSES=Object.freeze({not_started:"Not started",in_progress:"In progress",ready:"Ready"});
+const READINESS_APPLICABILITY=Object.freeze({needs_review:"Not sure yet",applies:"Applies to me",not_applicable:"Does not apply"});
 const MAX_READINESS_ITEMS=20;
+function classifyReadinessCondition(text){
+ const value=String(text||"").trim();
+ if(!value)return null;
+ const hasConditionalWording=/\b(?:if|unless|only|where|when|special case|in the case|as a\s+(?:master|phd|doctoral)|for\s+(?:master|phd|doctoral)|applicants?\s+(?:who|with)|students?\s+(?:who|with)|currently enrolled|prospective students|transferring applicants?)\b/i.test(value);
+ if(!hasConditionalWording)return null;
+ const sensitive=/\b(?:financial need|indigence|refugee|disabilit(?:y|ies)|chronic illness|medical certificate|health condition|religio(?:n|us)|gender|female students?|family circumstances|care for minors|children in (?:their|the) household|special personal circumstances)\b/i.test(value);
+ if(sensitive)return{label:"Personal circumstances — review privately with the provider",kind:"private_review",sensitive:true};
+ if(/\bmedicine program\b|\bpreclinical\b|\bclinical semester\b|\bclinician\b/i.test(value))return{label:"Medicine students or applicants",kind:"field_of_study",sensitive:false};
+ if(/\bdentistry program\b|\bdentistry students?\b|\bapplicants? in dentistry\b/i.test(value))return{label:"Dentistry students or applicants",kind:"field_of_study",sensitive:false};
+ const master=/\b(?:as a|for)\s+master(?:'s)?\s+(?:students?|applicants?)\b|\bmaster'?s applicants?\b|\bentering a master'?s programme\b/i.test(value);
+ const doctoral=/\b(?:as a|for)\s+(?:phd|doctoral)\s+(?:students?|applicants?)\b|\bphd students?\b|\bdoctoral applicants?\b/i.test(value);
+ if(master&&doctoral)return{label:"Master's and doctoral applicants — check your study level",kind:"study_level",sensitive:false};
+ if(master)return{label:"Master's students or applicants",kind:"study_level",sensitive:false};
+ if(doctoral)return{label:"PhD or doctoral students",kind:"study_level",sensitive:false};
+ if(/\b(?:applicants? transferring|transfer(?:ring)? applicants?|transferring from another university)\b/i.test(value))return{label:"Applicants transferring from another university",kind:"study_path",sensitive:false};
+ if(/\b(?:foreign (?:high school|school|university|bachelor'?s|academic) (?:diploma|degree|qualification|certificates?)|foreign qualifications?|foreign documents?)\b/i.test(value))return{label:"Applicants with foreign qualifications or documents",kind:"qualification_origin",sensitive:false};
+ if(/\b(?:if claimed|if you claim|any .* you claim)\b/i.test(value))return{label:"Only if you claim the listed achievement or activity",kind:"claimed_experience",sensitive:false};
+ if(/\b(?:about to start|prospective students?|not yet completed a semester|before completing (?:a|the) first semester|newly enrolled)\b/i.test(value))return{label:"Prospective or newly enrolled students",kind:"study_stage",sensitive:false};
+ if(/\b(?:currently enrolled|continuing students?|already enrolled|students who have completed at least one semester)\b/i.test(value))return{label:"Currently enrolled or continuing students",kind:"study_stage",sensitive:false};
+ if(/\b(?:higher semesters|advanced semester|already completed coursework)\b/i.test(value))return{label:"Students who have completed coursework in higher semesters",kind:"study_stage",sensitive:false};
+ if(/\b(?:if applicable|where applicable|only where|only when|unless)\b/i.test(value))return{label:"Only when the provider's stated condition applies",kind:"provider_condition",sensitive:false};
+ return{label:"Additional provider condition — review the wording below",kind:"provider_condition",sensitive:false};
+}
+function splitReadinessConditionSegments(id,label,details){
+ const pattern=/\b(?:as a|for)\s+(master(?:'s)?|phd|doctoral)\s+(?:students?|applicants?)\b/ig;
+ const matches=[...String(details||"").matchAll(pattern)];
+ if(!matches.length)return[{id,label,details,conditionContext:String(label||"")+" "+String(details||"")}];
+ if(matches.length===1&&matches[0].index===0)return[{id,label,details,conditionContext:String(label||"")+" "+String(details||"")}];
+ const segments=[],first=matches[0].index;
+ const prefix=String(details||"").slice(0,first).trim();
+ if(prefix)segments.push({id:id+"-base",label,details:prefix,conditionContext:prefix});
+ matches.forEach((match,index)=>{
+  const start=match.index,end=index+1<matches.length?matches[index+1].index:String(details||"").length;
+  const source=String(details||"").slice(start,end).trim();
+  const body=source.slice(match[0].length).replace(/^[\s:,\-–]+/,"").trim();
+  segments.push({id:id+"-condition-"+index,label,details:body||source,conditionContext:source});
+ });
+ return segments;
+}
+function isExplicitlyNotRequired(text){
+ return /\b(?:not required|not necessary|not needed|need not|do not need to|does not need to|not mandatory|not requested|should not be submitted)\b/i.test(String(text||""));
+}
 function extractApplicationReadinessItems(scholarship){
  const items=[],seen=new Set();
- const add=(id,label,details,evidenceUrl)=>{
+ const add=(id,label,details,evidenceUrl,conditionContext)=>{
   const cleanLabel=String(label||"").trim().slice(0,140);
   const cleanDetails=String(details||"").trim().slice(0,700);
   const safeEvidence=safeExternalUrl(evidenceUrl)||safeExternalUrl(scholarship?.source_url);
@@ -2130,7 +2186,11 @@ function extractApplicationReadinessItems(scholarship){
   const signature=(cleanLabel+"|"+cleanDetails).normalize("NFKC").toLowerCase().replace(/\s+/g," ");
   if(seen.has(signature)||items.length>=MAX_READINESS_ITEMS)return;
   seen.add(signature);
-  items.push({id:String(id||"readiness-"+items.length).slice(0,140),label:cleanLabel,details:cleanDetails,evidenceUrl:safeEvidence,status:"not_started"});
+  const condition=classifyReadinessCondition(conditionContext||cleanLabel+" "+cleanDetails);
+  items.push({id:String(id||"readiness-"+items.length).slice(0,140),label:cleanLabel,details:cleanDetails,evidenceUrl:safeEvidence,condition,applicability:condition&&!condition.sensitive?"needs_review":null,status:"not_started"});
+ };
+ const addSegments=(id,label,details,evidenceUrl)=>{
+  splitReadinessConditionSegments(id,label,details).forEach(segment=>add(segment.id,segment.label,segment.details,evidenceUrl,segment.conditionContext));
  };
  const documentEvidence=(Array.isArray(scholarship?.evidence)?scholarship.evidence:[])
   .filter(entry=>entry&&entry.field_name==="required_documents"&&typeof entry.evidence_text==="string"&&entry.evidence_text.trim());
@@ -2142,7 +2202,7 @@ function extractApplicationReadinessItems(scholarship){
     const hasHeading=colon>1&&colon<=100;
     const label=hasHeading?line.slice(0,colon).trim():line.length<=120?line:"Provider-published document requirement";
     const details=hasHeading?line.slice(colon+1).trim():line;
-    add("provider-doc-"+evidenceIndex+"-"+lineIndex,label,details,entry.evidence_url);
+    addSegments("provider-doc-"+evidenceIndex+"-"+lineIndex,label,details,entry.evidence_url);
    });
   });
  }else{
@@ -2151,13 +2211,13 @@ function extractApplicationReadinessItems(scholarship){
    if(!criterion||typeof criterion!=="object")return;
    const label=String(criterion.criterion_label||criterion.criterion_type||"Published application requirement");
    const wording=String(criterion.requirement_text||"").trim();
-   if(!wording)return;
+   if(!wording||isExplicitlyNotRequired(wording))return;
    const explicitDocumentLabel=/required documents|application documents|academic records|achievements and engagement evidence|document language|foreign-language documents|academic ranking evidence|nomination and application documents|enrollment certificate/i.test(label);
-   const hasDocument= /\b(certificate|transcript|letter|proof|document|records|form|proposal|reference|translation|declaration|cover sheet|grade overview|grade conversion|supporting evidence)\b/i.test(wording);
-   const hasInstruction= /\b(must|should|need to|needs to|required|provide|submit|upload|attach|include|presenting|presented|completed)\b/i.test(wording);
+   const hasDocument=/\b(certificate|transcript|letter|proof|document|records|form|proposal|reference|translation|declaration|cover sheet|grade overview|grade conversion|supporting evidence)\b/i.test(wording);
+   const hasInstruction=/\b(must|should|need to|needs to|required|provide|submit|upload|attach|include|presenting|presented|completed)\b/i.test(wording);
    if(!explicitDocumentLabel&&!(hasDocument&&hasInstruction))return;
    const taskLabel=/^required documents$/i.test(label)&&wording.length<=140?wording:label;
-   add("criterion-"+String(criterion.id||index),taskLabel,wording,criterion.evidence_url);
+   addSegments("criterion-"+String(criterion.id||index),taskLabel,wording,criterion.evidence_url);
   });
  }
  return items;
@@ -2170,11 +2230,12 @@ function sanitizeReadinessItems(value){
   const id=String(item.id||"").trim().slice(0,140),label=String(item.label||"").trim().slice(0,140);
   if(!id||!label||seen.has(id))continue;
   seen.add(id);
-  items.push({
-   id,label,details:String(item.details||"").slice(0,700),
-   evidenceUrl:safeExternalUrl(item.evidenceUrl),
-   status:Object.prototype.hasOwnProperty.call(READINESS_STATUSES,item.status)?item.status:"not_started"
-  });
+  const rawCondition=item.condition&&typeof item.condition==="object"?item.condition:null;
+  const kind=["private_review","field_of_study","study_level","study_path","qualification_origin","claimed_experience","study_stage","provider_condition"].includes(rawCondition?.kind)?rawCondition.kind:"provider_condition";
+  const conditionLabel=String(rawCondition?.label||"").trim().slice(0,180);
+  const condition=rawCondition&&conditionLabel?{label:conditionLabel,kind,sensitive:rawCondition.sensitive===true}:null;
+  const applicability=condition&&!condition.sensitive&&Object.prototype.hasOwnProperty.call(READINESS_APPLICABILITY,item.applicability)?item.applicability:condition&&!condition.sensitive?"needs_review":null;
+  items.push({id,label,details:String(item.details||"").slice(0,700),evidenceUrl:safeExternalUrl(item.evidenceUrl),condition,applicability,status:Object.prototype.hasOwnProperty.call(READINESS_STATUSES,item.status)?item.status:"not_started"});
  }
  return items;
 }
@@ -2186,8 +2247,8 @@ function reconcileReadinessItems(savedItem,scholarship){
  const byId=new Map(previous.map(item=>[item.id,item]));
  const merged=fresh.map(item=>{
   const old=byId.get(item.id);
-  const unchanged=old&&old.label===item.label&&old.details===item.details&&old.evidenceUrl===item.evidenceUrl;
-  return{...item,status:unchanged&&Object.prototype.hasOwnProperty.call(READINESS_STATUSES,old.status)?old.status:"not_started"};
+  const unchanged=old&&old.label===item.label&&old.details===item.details&&old.evidenceUrl===item.evidenceUrl&&JSON.stringify(old.condition||null)===JSON.stringify(item.condition||null);
+  return{...item,status:unchanged&&Object.prototype.hasOwnProperty.call(READINESS_STATUSES,old.status)?old.status:"not_started",applicability:unchanged&&item.condition&&!item.condition.sensitive&&Object.prototype.hasOwnProperty.call(READINESS_APPLICABILITY,old.applicability)?old.applicability:item.condition&&!item.condition.sensitive?"needs_review":null};
  });
  if(JSON.stringify(previous)!==JSON.stringify(merged)){
   savedItem.readinessItems=merged;
@@ -2285,36 +2346,76 @@ function updateSavedTracker(key,field,value){
  syncMatchSaveButtons();
 }
 
+function readinessProgressLabel(item){
+ const tasks=Array.isArray(item?.readinessItems)?item.readinessItems:[];
+ const active=tasks.filter(task=>task.applicability!=="not_applicable");
+ const excluded=tasks.length-active.length;
+ const ready=active.filter(task=>task.status==="ready").length;
+ if(!tasks.length)return "No explicit list";
+ if(!active.length)return excluded+" not applicable";
+ return ready+" / "+active.length+" ready"+(excluded?" · "+excluded+" not applicable":"");
+}
+function renderReadinessTask(task,item,excluded){
+ const condition=task.condition;
+ const conditionMarkup=condition
+  ?condition.sensitive
+   ?'<p class="readiness-sensitive-note">This instruction may depend on personal circumstances. Review it privately with the provider; ScholarPath does not ask whether it applies or save an answer.</p>'
+   :'<div class="readiness-condition"><strong>Provider condition: '+esc(condition.label)+'</strong><p>Choose whether this published condition belongs on your personal checklist. This is your own planning choice, not an eligibility assessment.</p></div>'
+  :"";
+ const applicabilityControl=condition&&!condition.sensitive
+  ?'<label class="readiness-status"><span>Does this condition apply?</span><select data-readiness-field="applicability" data-readiness-key="'+esc(item.key)+'" data-readiness-item="'+esc(task.id)+'" aria-label="Applicability for '+esc(condition.label)+'">'+Object.entries(READINESS_APPLICABILITY).map(([value,label])=>'<option value="'+value+'"'+(task.applicability===value?" selected":"")+'>'+esc(label)+'</option>').join("")+'</select></label>'
+  :"";
+ const progressControl=excluded
+  ?'<span class="readiness-excluded-label">Excluded from active checklist</span>'
+  :'<label class="readiness-status"><span>My progress</span><select data-readiness-field="status" data-readiness-key="'+esc(item.key)+'" data-readiness-item="'+esc(task.id)+'" aria-label="Progress for '+esc(task.label)+'">'+Object.entries(READINESS_STATUSES).map(([value,label])=>'<option value="'+value+'"'+(task.status===value?" selected":"")+'>'+esc(label)+'</option>').join("")+'</select></label>';
+ return '<article class="readiness-item'+(excluded?" is-excluded":"")+'" data-readiness-item-card="'+esc(task.id)+'"><div><strong>'+esc(task.label)+'</strong>'+(task.details&&task.details!==task.label?'<p>'+esc(task.details)+'</p>':"")+conditionMarkup+(externalLink(task.evidenceUrl||item.sourceUrl,"Official evidence ↗")||"")+'</div><div class="readiness-controls">'+applicabilityControl+progressControl+'</div></article>';
+}
 function updateReadinessItem(key,itemId,status){
  if(!Object.prototype.hasOwnProperty.call(READINESS_STATUSES,status))return;
  const saved=savedScholarships.find(entry=>entry.key===key);
  if(!saved||!Array.isArray(saved.readinessItems))return;
  const task=saved.readinessItems.find(entry=>entry.id===itemId);
- if(!task)return;
+ if(!task||task.applicability==="not_applicable")return;
  task.status=status;
  const ok=persistSavedScholarships();
  setSavedNotice(ok?"Application checklist saved in this browser.":"Checklist updated for this session only; browser storage is unavailable.");
  document.querySelectorAll("#cards details.application-readiness").forEach(details=>{
   if(details.dataset.readinessKey!==key)return;
   const progress=details.querySelector("[data-readiness-progress]");
-  const ready=saved.readinessItems.filter(entry=>entry.status==="ready").length;
-  if(progress)progress.textContent=ready+" / "+saved.readinessItems.length+" ready";
+  if(progress)progress.textContent=readinessProgressLabel(saved);
  });
  const notice=$("savedNotice");if(notice)notice.textContent=savedNoticeMessage;
+}
+function updateReadinessApplicability(key,itemId,value){
+ if(!Object.prototype.hasOwnProperty.call(READINESS_APPLICABILITY,value))return;
+ const saved=savedScholarships.find(entry=>entry.key===key);
+ if(!saved||!Array.isArray(saved.readinessItems))return;
+ const task=saved.readinessItems.find(entry=>entry.id===itemId);
+ if(!task||!task.condition||task.condition.sensitive)return;
+ task.applicability=value;
+ const ok=persistSavedScholarships();
+ setSavedNotice(ok?"Checklist applicability saved in this browser.":"Applicability updated for this session only; browser storage is unavailable.");
+ applicationReadinessOpenKeys.add(key);
+ render();
 }
 function renderApplicationReadinessChecklist(item,scholarship){
  if(!item)return "";
  if(scholarship)reconcileReadinessItems(item,scholarship);
  const tasks=Array.isArray(item.readinessItems)?item.readinessItems:[];
- const ready=tasks.filter(task=>task.status==="ready").length;
- const progress=tasks.length?ready+" / "+tasks.length+" ready":"No explicit list";
+ const active=tasks.filter(task=>task.applicability!=="not_applicable");
+ const excluded=tasks.filter(task=>task.applicability==="not_applicable");
+ const progress=readinessProgressLabel(item);
  const body=tasks.length
-  ?'<p class="readiness-intro">Items below were extracted from provider-published application instructions. Read each condition carefully; a conditional document may apply only to some applicants.</p><div class="readiness-items">'+tasks.map(task=>{
-    const options=Object.entries(READINESS_STATUSES).map(([value,label])=>'<option value="'+value+'"'+(task.status===value?" selected":"")+'>'+esc(label)+'</option>').join("");
-    return '<article class="readiness-item"><div><strong>'+esc(task.label)+'</strong>'+(task.details&&task.details!==task.label?'<p>'+esc(task.details)+'</p>':"")+(externalLink(task.evidenceUrl||item.sourceUrl,"Official evidence ↗")||"")+'</div><label class="readiness-status"><span>My progress</span><select data-readiness-field="status" data-readiness-key="'+esc(item.key)+'" data-readiness-item="'+esc(task.id)+'" aria-label="Progress for '+esc(task.label)+'">'+options+'</select></label></article>';
-   }).join("")+'</div>'
+  ?'<p class="readiness-intro">Provider conditions are shown separately from document progress. Choose “Applies to me” or “Does not apply” only for non-sensitive conditions; unsure remains the safe default.</p><div class="readiness-items">'+active.map(task=>renderReadinessTask(task,item,false)).join("")+'</div>'+(excluded.length?'<details class="readiness-not-applicable"><summary>Show '+excluded.length+' marked not applicable</summary><div class="readiness-items">'+excluded.map(task=>renderReadinessTask(task,item,true)).join("")+'</div></details>':"")
   :'<p class="readiness-empty">'+(item.readinessItems===null?"No document list was captured when this scholarship was saved.":"No specific document list was extracted from the available source snapshot. This does not mean the provider requires no documents.")+' Review the current official application instructions before applying.</p>';
- return '<details class="application-readiness" data-readiness-key="'+esc(item.key)+'"><summary><span>Application readiness checklist</span><span class="readiness-progress" data-readiness-progress>'+esc(progress)+'</span></summary><div class="readiness-body">'+body+'<div class="readiness-links">'+(externalLink(item.applicationUrl,"Open application portal ↗")||"")+(externalLink(item.sourceUrl,"Review official instructions ↗")||"")+'</div><p class="readiness-privacy">Only checklist text and your progress are saved in this browser. ScholarPath does not collect or upload your documents. This checklist is a planning aid, not a provider confirmation; verify the current round and any conditional requirements on the linked source.</p></div></details>';
+ return '<details class="application-readiness" data-readiness-key="'+esc(item.key)+'"><summary><span>Application readiness checklist</span><span class="readiness-progress" data-readiness-progress>'+esc(progress)+'</span></summary><div class="readiness-body">'+body+'<div class="readiness-links">'+(externalLink(item.applicationUrl,"Open application portal ↗")||"")+(externalLink(item.sourceUrl,"Review official instructions ↗")||"")+'</div><p class="readiness-privacy">Document progress and non-sensitive applicability choices stay in this browser only. ScholarPath does not collect or upload documents. Personal or sensitive circumstances have no applicability selector and no answer is stored. Your choices are not eligibility decisions; verify current instructions with the provider.</p></div></details>';
+}
+function syncApplicationReadinessDisclosures(){
+ document.querySelectorAll("#cards details.application-readiness").forEach(details=>{
+  const key=details.dataset.readinessKey;
+  details.open=applicationReadinessOpenKeys.has(key);
+  details.addEventListener("toggle",()=>{if(details.open)applicationReadinessOpenKeys.add(key);else applicationReadinessOpenKeys.delete(key);});
+ });
 }
 
 function renderApplicationTracker(item){
@@ -2491,6 +2592,7 @@ function render(){
  const archive=archived.map(renderSavedArchiveCard).join("");
  $("cards").innerHTML=count?cards+archive:(savedOnlyMode?'<div class="empty"><strong>No saved scholarships match this view</strong>Use the Save button on any opportunity to build your shortlist in this browser.</div>':(allScholarships.length===0?'<div class="empty"><strong>No current opportunities found</strong>This live scan did not identify a specific opportunity. Some providers may temporarily block automated access; try again later or visit the official source list.</div>':'<div class="empty"><strong>No matching scholarships found</strong>Try changing your search or filters.</div>'));
  syncApplicationTrackerDisclosures();
+ syncApplicationReadinessDisclosures();
  syncMatchSaveButtons();
  renderDiscoveryChanges();
  renderCompareTray();
@@ -2520,6 +2622,11 @@ $("changeSavedOnlyToggle").addEventListener("click",()=>{
 });
 window.addEventListener("storage",event=>{if(event.key===SAVED_SCHOLARSHIPS_KEY){savedScholarships=readSavedScholarships();render();}});
 $("cards").addEventListener("change",event=>{
+ const applicability=event.target.closest('[data-readiness-field="applicability"][data-readiness-key][data-readiness-item]');
+ if(applicability&&$("cards").contains(applicability)){
+  updateReadinessApplicability(applicability.dataset.readinessKey,applicability.dataset.readinessItem,applicability.value);
+  return;
+ }
  const readiness=event.target.closest('[data-readiness-field="status"][data-readiness-key][data-readiness-item]');
  if(readiness&&$("cards").contains(readiness)){
   updateReadinessItem(readiness.dataset.readinessKey,readiness.dataset.readinessItem,readiness.value);
