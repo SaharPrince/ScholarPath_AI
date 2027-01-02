@@ -60,7 +60,7 @@ const kielSoftwareChallenge =
 const compactDocuments = requirementPairs("documents", "Documents", kielSoftwareChallenge);
 assert.equal(compactDocuments[0][0], "Documents");
 assert.match(compactDocuments[0][1], /CAU Computer Science/);
-assert.match(compactDocuments[0][1], /challenge certificate \+ recommendation letter/);
+assert.ok(compactDocuments[0][1].includes("certificate + teacher/organiser recommendation"));
 assert.ok(compactDocuments[0][1].length < 120, "document requirements should be reduced to one readable line");
 
 const kielApplicantType =
