@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T08:24:33.765916+00:00",
+  "generated_at": "2027-01-02T09:38:20.646397+00:00",
   "report": {
-    "scan_started_at": "2027-01-02T08:23:58.357995+00:00",
-    "scan_completed_at": "2027-01-02T08:24:33.765916+00:00",
+    "scan_started_at": "2027-01-02T09:37:45.154077+00:00",
+    "scan_completed_at": "2027-01-02T09:38:20.646397+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -130,7 +130,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:05.567268+00:00"
+      "last_checked_at": "2027-01-02T09:37:53.173704+00:00"
     },
     {
       "id": 208207089884473,
@@ -145,7 +145,7 @@
       "application_schedule_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
       "status": "unverified",
       "application_status": "upcoming",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
       "source_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
       "criteria": [
@@ -183,7 +183,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.493013+00:00"
+      "last_checked_at": "2027-01-02T09:37:49.245916+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +466,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:18.492670+00:00"
+      "last_checked_at": "2027-01-02T09:38:07.377946+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:12.420926+00:00"
+      "last_checked_at": "2027-01-02T09:37:56.842454+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,7 +673,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:33.134121+00:00"
+      "last_checked_at": "2027-01-02T09:38:18.866466+00:00"
     },
     {
       "id": 18174920362636,
@@ -682,13 +682,13 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-      "application_url": null,
+      "application_url": "https://uni-tuebingen-stipendien.aptecloud.valucon.de/auth/anmelden",
       "deadline_text": "30.11.2026",
       "deadline_date": "2026-11-30",
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – Deutschlandstipendium",
       "source_url": "https://uni-tuebingen.de/en/21268",
       "criteria": [
@@ -868,6 +868,11 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
+          "field_name": "application_url",
+          "evidence_text": "https://uni-tuebingen-stipendien.aptecloud.valucon.de/auth/anmelden",
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
           "evidence_url": "https://uni-tuebingen.de/en/21268"
@@ -878,7 +883,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:19.419021+00:00"
+      "last_checked_at": "2027-01-02T09:38:10.160105+00:00"
     },
     {
       "id": 240963514416358,
@@ -893,7 +898,7 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Study Completion Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171631",
       "criteria": [
@@ -960,7 +965,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:08.308242+00:00"
+      "last_checked_at": "2027-01-02T09:37:55.297994+00:00"
     },
     {
       "id": 45207014056200,
@@ -975,7 +980,7 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Engagement Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171637",
       "criteria": [
@@ -1042,7 +1047,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.179777+00:00"
+      "last_checked_at": "2027-01-02T09:37:55.573287+00:00"
     },
     {
       "id": 63768589484046,
@@ -1057,7 +1062,7 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171646",
       "criteria": [
@@ -1132,7 +1137,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:12.723986+00:00"
+      "last_checked_at": "2027-01-02T09:37:59.949656+00:00"
     },
     {
       "id": 110708658473706,
@@ -1211,7 +1216,7 @@
           "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.811571+00:00"
+      "last_checked_at": "2027-01-02T09:37:49.074876+00:00"
     },
     {
       "id": 235480691462395,
@@ -1220,13 +1225,13 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
-      "application_url": null,
+      "application_url": "https://www.fes.de/studienfoerderung/bewerbung",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Friedrich Ebert Foundation – Study Funding",
       "source_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen",
       "criteria": [
@@ -1329,6 +1334,11 @@
       ],
       "evidence": [
         {
+          "field_name": "application_url",
+          "evidence_text": "https://www.fes.de/studienfoerderung/bewerbung",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
@@ -1339,7 +1349,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:08.588566+00:00"
+      "last_checked_at": "2027-01-02T09:37:53.653431+00:00"
     },
     {
       "id": 244762717886592,
@@ -1348,7 +1358,7 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
-      "application_url": null,
+      "application_url": "https://www.fes.de/studienfoerderung/bewerbung",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
@@ -1457,6 +1467,11 @@
       ],
       "evidence": [
         {
+          "field_name": "application_url",
+          "evidence_text": "https://www.fes.de/studienfoerderung/bewerbung",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
@@ -1467,7 +1482,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:15.478590+00:00"
+      "last_checked_at": "2027-01-02T09:38:05.695500+00:00"
     },
     {
       "id": 133697754692079,
@@ -1482,7 +1497,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Friedrich Ebert Foundation – Study Funding",
       "source_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende",
       "criteria": [
@@ -1539,7 +1554,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.476650+00:00"
+      "last_checked_at": "2027-01-02T09:37:55.779334+00:00"
     },
     {
       "id": 230811351145759,
@@ -1554,7 +1569,7 @@
       "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Friedrich Naumann Foundation – Scholarships",
       "source_url": "https://www.freiheit.org/scholarships-for-doctoral-students",
       "criteria": [
@@ -1634,7 +1649,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.880316+00:00"
+      "last_checked_at": "2027-01-02T09:37:49.997357+00:00"
     },
     {
       "id": 53999156797771,
@@ -1753,7 +1768,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.268754+00:00"
+      "last_checked_at": "2027-01-02T09:37:49.667227+00:00"
     },
     {
       "id": 183767876204310,
@@ -1845,7 +1860,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:09.359500+00:00"
+      "last_checked_at": "2027-01-02T09:37:51.650062+00:00"
     },
     {
       "id": 246642645314692,
@@ -1885,7 +1900,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:23.193329+00:00",
+      "last_checked_at": "2027-01-02T09:38:06.997086+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -1897,13 +1912,13 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "At HAW Kiel, the selected scholarship holders receive support of €300 per month for up to two consecutive semesters.",
-      "application_url": null,
+      "application_url": "https://fh-kiel-stipendien.aptecloud.valucon.de/datenabfrage/Deutschlandstipendium_HAW_Kiel_2026",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "HAW Kiel – Deutschlandstipendium",
       "source_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/",
       "criteria": [
@@ -2070,6 +2085,11 @@
       ],
       "evidence": [
         {
+          "field_name": "application_url",
+          "evidence_text": "https://fh-kiel-stipendien.aptecloud.valucon.de/datenabfrage/Deutschlandstipendium_HAW_Kiel_2026",
+          "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "At HAW Kiel, the selected scholarship holders receive support of €300 per month for up to two consecutive semesters.",
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
@@ -2120,7 +2140,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:09.277884+00:00"
+      "last_checked_at": "2027-01-02T09:37:52.325502+00:00"
     },
     {
       "id": 272050856768148,
@@ -2129,13 +2149,13 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
-      "application_url": null,
+      "application_url": "https://stipendienbewerbung.hss.de/",
       "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
       "deadline_date": "2026-06-15",
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Hanns Seidel Foundation – Scholarships",
       "source_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
       "criteria": [
@@ -2192,6 +2212,11 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
+          "field_name": "application_url",
+          "evidence_text": "https://stipendienbewerbung.hss.de/",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
@@ -2202,7 +2227,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:13.360870+00:00"
+      "last_checked_at": "2027-01-02T09:38:00.943878+00:00"
     },
     {
       "id": 59045265391284,
@@ -2261,7 +2286,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:10.474934+00:00"
+      "last_checked_at": "2027-01-02T09:38:04.582804+00:00"
     },
     {
       "id": 176339083247031,
@@ -2376,7 +2401,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:02.335000+00:00"
+      "last_checked_at": "2027-01-02T09:37:48.826520+00:00"
     },
     {
       "id": 51469758546366,
@@ -2469,7 +2494,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.241147+00:00"
+      "last_checked_at": "2027-01-02T09:37:46.323282+00:00"
     },
     {
       "id": 72548574925371,
@@ -2581,7 +2606,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.387640+00:00"
+      "last_checked_at": "2027-01-02T09:37:50.862103+00:00"
     },
     {
       "id": 64942442280833,
@@ -2699,7 +2724,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.969038+00:00",
+      "last_checked_at": "2027-01-02T09:37:52.915633+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2717,7 +2742,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "source_url": "https://www.rosalux.de/berufliche-bildung",
       "criteria": [
@@ -2779,7 +2804,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:10.959016+00:00"
+      "last_checked_at": "2027-01-02T09:37:58.665265+00:00"
     },
     {
       "id": 220001241031910,
@@ -2891,7 +2916,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:05.899276+00:00"
+      "last_checked_at": "2027-01-02T09:37:51.207051+00:00"
     },
     {
       "id": 255622511252811,
@@ -2906,7 +2931,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "source_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
       "criteria": [
@@ -3019,7 +3044,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:03.148086+00:00"
+      "last_checked_at": "2027-01-02T09:37:50.714591+00:00"
     },
     {
       "id": 2528515824260,
@@ -3034,7 +3059,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
       "source_url": "https://www.uni-goettingen.de/en/516678.html",
       "criteria": [
@@ -3103,7 +3128,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:07.069213+00:00"
+      "last_checked_at": "2027-01-02T09:37:49.502036+00:00"
     },
     {
       "id": 185640604294664,
@@ -3118,7 +3143,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Göttingen – Academic Degree Bursaries for International Students",
       "source_url": "https://www.uni-goettingen.de/en/516679.html",
       "criteria": [
@@ -3208,7 +3233,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.330522+00:00",
+      "last_checked_at": "2027-01-02T09:37:49.401146+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3357,7 +3382,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:03.843214+00:00"
+      "last_checked_at": "2027-01-02T09:37:51.495024+00:00"
     },
     {
       "id": 249843355986752,
@@ -3517,7 +3542,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:23.488054+00:00"
+      "last_checked_at": "2027-01-02T09:38:10.938258+00:00"
     },
     {
       "id": 42537670066505,
@@ -3632,7 +3657,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:13.584280+00:00"
+      "last_checked_at": "2027-01-02T09:38:05.297868+00:00"
     },
     {
       "id": 188255353631479,
@@ -3823,7 +3848,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:25.343224+00:00"
+      "last_checked_at": "2027-01-02T09:38:17.597350+00:00"
     },
     {
       "id": 110106798298312,
@@ -3838,7 +3863,7 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Würzburg – International Student Scholarships (STIBET I)",
       "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789",
       "criteria": [
@@ -3895,7 +3920,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.669107+00:00"
+      "last_checked_at": "2027-01-02T09:37:51.810480+00:00"
     },
     {
       "id": 156641729266737,
@@ -3948,7 +3973,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.997678+00:00"
+      "last_checked_at": "2027-01-02T09:37:52.445316+00:00"
     }
   ]
 }
