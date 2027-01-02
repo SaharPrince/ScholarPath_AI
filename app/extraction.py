@@ -871,8 +871,30 @@ def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], fie
                 )
                 if len(value.split()) < 3 and not any(term in value.lower() for term in meaningful_terms):
                     continue
-            if field_name == "deadline_text" and not (DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value) or ROLLING_PATTERN.search(value)):
-                continue
+            if field_name == "deadline_text":
+                has_date = bool(
+                    DATE_PATTERN.search(value)
+                    or UNYEARRED_DATE_PATTERN.search(value)
+                    or GERMAN_DATE_PATTERN.search(value)
+                    or GERMAN_NUMERIC_DATE_PATTERN.search(value)
+                    or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
+                    or ROLLING_PATTERN.search(value)
+                )
+                if not has_date:
+                    continue
+                # A long sibling paragraph can follow a bare "Application
+                # deadline" label in malformed university markup. Do not copy
+                # a whole eligibility/description paragraph just because it
+                # contains a year; require an actual application-period or
+                # closing-date cue when the value is not a concise date.
+                if len(value) > 300 and not re.search(
+                    r"(?i)\\b(?:deadline|closing date|closes?|applications? close|"
+                    r"available until|apply by|submit(?:ted)? by|no later than|"
+                    r"application period|application window|bewerbungsfrist|"
+                    r"bewerbungsschluss|bewerbungszeitraum|einsendeschluss|bis zum)\\b",
+                    value,
+                ):
+                    continue
             return value
     return None
 def _has_explicit_not_supported_heading(content_root: BeautifulSoup) -> bool:
@@ -2061,7 +2083,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     if "deadline_text" not in fields:
         deadline_section = _find_heading_section(
             content_root,
-            ("Application Deadlines", "Our Next Application Deadlines", "Deadlines", "Bewerbungsfristen", "Bewerbungsfrist", "Bewerbungsschluss", "Bewerbungszeitraum", "Einsendeschluss"),
+            ("Application Deadlines", "Our Next Application Deadlines", "Deadlines", "Application", "How to Apply", "Bewerbungsfristen", "Bewerbungsfrist", "Bewerbungsschluss", "Bewerbungszeitraum", "Einsendeschluss"),
         )
         if deadline_section and (DATE_PATTERN.search(deadline_section) or GERMAN_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(deadline_section)):
             fields["deadline_text"] = deadline_section[:1200]
