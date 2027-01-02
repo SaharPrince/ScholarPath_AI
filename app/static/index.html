@@ -1964,7 +1964,15 @@ function showEligibilityTermHelp(button){
  $("eligibilityTermDefinition").textContent=entry.definition;
  const note=$("eligibilityTermNote");note.textContent=entry.note||"";note.hidden=!entry.note;
  const popup=$("eligibilityTermHelp");popup.hidden=false;popup.style.display="block";
- const rect=button.getBoundingClientRect(),padding=12,gap=9,width=Math.min(360,window.innerWidth-padding*2);
+ positionEligibilityTermHelp();
+}
+function positionEligibilityTermHelp(){
+ if(!activeEligibilityTermButton)return;
+ if(!activeEligibilityTermButton.isConnected){closeEligibilityTermHelp();return;}
+ const popup=$("eligibilityTermHelp");
+ const rect=activeEligibilityTermButton.getBoundingClientRect();
+ if(rect.bottom<0||rect.top>window.innerHeight){closeEligibilityTermHelp();return;}
+ const padding=12,gap=9,width=Math.min(360,window.innerWidth-padding*2);
  popup.style.width=width+"px";
  const popupRect=popup.getBoundingClientRect();
  const left=Math.max(padding,Math.min(rect.left,window.innerWidth-popupRect.width-padding));
@@ -1983,8 +1991,8 @@ document.addEventListener("click",event=>{
  if(event.target.closest("button.glossary-term")||event.target.closest("#eligibilityTermHelp"))return;
  closeEligibilityTermHelp();
 });
-window.addEventListener("resize",closeEligibilityTermHelp);
-document.querySelector(".drawer").addEventListener("scroll",closeEligibilityTermHelp,{passive:true});
+window.addEventListener("resize",positionEligibilityTermHelp);
+document.querySelector(".drawer").addEventListener("scroll",positionEligibilityTermHelp,{passive:true});
 
 function closeDetail(){
  closeEligibilityTermHelp();
