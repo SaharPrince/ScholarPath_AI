@@ -840,6 +840,31 @@ def _remove_site_chrome(soup: BeautifulSoup, page_url: str | None = None) -> Bea
     return soup.find("main") or soup.find("article") or soup.body or soup
 
 
+def _deadline_content_root(
+    soup: BeautifulSoup,
+    content_root: BeautifulSoup,
+    page_url: str,
+):
+    """Include all SharePoint rich-content blocks when extracting programme deadlines.
+
+    SharePoint pages may split the programme overview and the application
+    timetable into separate ms-rtestate-field blocks. The general extractor
+    still uses the selected primary block for title, eligibility and funding;
+    deadline-only extraction can inspect the combined programme content.
+    """
+    # Fragment URLs target one curated award section. Never mix neighbouring
+    # awards from the same overview page into that selected section.
+    if urlparse(page_url).fragment:
+        return content_root
+    rich_content_fields = soup.select(".ms-rtestate-field")
+    if len(rich_content_fields) <= 1:
+        return content_root
+    return BeautifulSoup(
+        "".join(str(field) for field in rich_content_fields),
+        "html.parser",
+    )
+
+
 def _find_labeled_text(content_root: BeautifulSoup, labels: tuple[str, ...], field_name: str) -> str | None:
     """Extract facts only from programme content, not navigation or generic headings."""
     for node in content_root.find_all(["p", "li", "td", "th", "dt", "dd"]):
@@ -2028,6 +2053,8 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     soup = BeautifulSoup(html, "html.parser")
     structured_deadlines = _extract_structured_deadlines(soup)
     content_root = _remove_site_chrome(soup, page_url)
+    deadline_root = _deadline_content_root(soup, content_root, page_url)
+    deadline_body_text = _clean(deadline_root.get_text(" ", strip=True))
 
     h1 = content_root.find("h1")
     page_title = _clean_title_text(h1.get_text(" ", strip=True)) if h1 else ""
@@ -2045,7 +2072,8 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     fields: dict[str, str] = {}
     evidence: list[tuple[str, str]] = []
     for field_name, labels in FIELD_LABELS.items():
-        value = _find_labeled_text(content_root, labels, field_name)
+        field_root = deadline_root if field_name == "deadline_text" else content_root
+        value = _find_labeled_text(field_root, labels, field_name)
         if value:
             fields[field_name] = value[:1200]
             evidence.append((field_name, value[:1200]))
@@ -2057,7 +2085,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     # university pages omit the year from recurring semester dates; retain the
     # provider wording instead of inventing a year or inferring open/closed status.
     labelled_deadlines = []
-    for node in content_root.find_all(["p", "li", "td", "dd"]):
+    for node in deadline_root.find_all(["p", "li", "td", "dd"]):
         value = _clean(node.get_text(" ", strip=True))
         match = re.match(r"(?i)^(?:application )?deadline\s*[:–—-]\s*(.+)$", value)
         if match and (
@@ -2073,8 +2101,8 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
         evidence.append(("deadline_text", fields["deadline_text"]))
 
     if "deadline_text" not in fields:
-        deadline_marker = re.search(r"(?i)\bapplication deadline\b", body_text)
-        date_match = DATE_PATTERN.search(body_text, deadline_marker.end()) if deadline_marker else None
+        deadline_marker = re.search(r"(?i)\bapplication deadline\b", deadline_body_text)
+        date_match = DATE_PATTERN.search(deadline_body_text, deadline_marker.end()) if deadline_marker else None
         if date_match:
             fields["deadline_text"] = date_match.group(0)
             evidence.append(("deadline_text", fields["deadline_text"]))
@@ -2083,7 +2111,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     # dedicated deadlines heading instead of a labelled field.
     if "deadline_text" not in fields:
         deadline_section = _find_heading_section(
-            content_root,
+            deadline_root,
             ("Application Deadlines", "Our Next Application Deadlines", "Deadlines", "Application", "How to Apply", "Bewerbungsfristen", "Bewerbungsfrist", "Bewerbungsschluss", "Bewerbungszeitraum", "Einsendeschluss"),
         )
         if deadline_section and (DATE_PATTERN.search(deadline_section) or GERMAN_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_PATTERN.search(deadline_section) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(deadline_section)):
@@ -2094,7 +2122,7 @@ def parse_scholarship_page(html: str, page_url: str, candidate_title: str | None
     # without a separate heading or an English "deadline" label.
     if "deadline_text" not in fields:
         application_windows = []
-        for node in content_root.find_all(["p", "li", "td", "dd"]):
+        for node in deadline_root.find_all(["p", "li", "td", "dd"]):
             value = _clean(node.get_text(" ", strip=True))
             has_date = DATE_PATTERN.search(value) or UNYEARRED_DATE_PATTERN.search(value) or GERMAN_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_PATTERN.search(value) or GERMAN_NUMERIC_DATE_RANGE_PATTERN.search(value)
             has_window_marker = re.search(
