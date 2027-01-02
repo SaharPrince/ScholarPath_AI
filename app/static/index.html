@@ -2114,14 +2114,23 @@ $("cards").addEventListener("change",event=>{
  updateSavedTracker(control.dataset.trackerKey,control.dataset.trackerField,control.value);
 });
 $("cards").addEventListener("input",event=>{
- const control=event.target.closest('[data-tracker-field="nextActionDate"][data-tracker-key]');
- if(!control||!$("cards").contains(control)||!validTrackerDate(control.value))return;
- // Date inputs briefly emit an empty value while a new date is being filled.
- // Persist a completed date without re-rendering the field mid-entry.
+ const control=event.target.closest("[data-tracker-field][data-tracker-key]");
+ if(!control||!$("cards").contains(control))return;
  const item=savedScholarships.find(entry=>entry.key===control.dataset.trackerKey);
  if(!item)return;
- item.nextActionDate=control.value;
- persistSavedScholarships();
+ if(control.dataset.trackerField==="nextAction"){
+  // Save the short personal note as the student types; never re-render a focused field.
+  item.nextAction=String(control.value||"").trim().slice(0,160);
+  persistSavedScholarships();
+  return;
+ }
+ if(control.dataset.trackerField==="nextActionDate"){
+  // Date inputs briefly emit an empty value while a new date is being filled.
+  // Persist only a completed date and never re-render the native input mid-entry.
+  if(!validTrackerDate(control.value))return;
+  item.nextActionDate=control.value;
+  persistSavedScholarships();
+ }
 });
 
 function renderSkeletonCards(){
