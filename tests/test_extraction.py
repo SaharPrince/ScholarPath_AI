@@ -916,6 +916,20 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         self.assertEqual(_parse_deadline_date("August 1, 2020"), "2020-08-01")
         self.assertEqual(_parse_deadline_date("30 September 2027"), "2027-09-30")
 
+    def test_application_opening_date_is_not_misclassified_as_a_deadline(self) -> None:
+        self.assertIsNone(
+            _parse_deadline_date(
+                "Ab dem 1. April 2026 kannst du dich bewerben und ab August oder September beginnt die Förderung.",
+                today=date(2027, 1, 2),
+            )
+        )
+        self.assertIsNone(
+            _parse_deadline_date(
+                "The application portal opens on January 15, 2027.",
+                today=date(2027, 1, 2),
+            )
+        )
+
 
     def test_normalizes_standalone_german_numeric_and_iso_deadlines(self) -> None:
         self.assertEqual(_parse_deadline_date("Bewerbungsschluss: 15.06.2027"), "2027-06-15")
@@ -1476,6 +1490,29 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
                 today=date(2027, 3, 16),
             ),
             "unknown",
+        )
+
+    def test_next_call_window_keeps_opening_and_closing_dates_separate(self) -> None:
+        from app.extraction import _next_application_call_open_date
+
+        body = (
+            "The application portal is closed for the previous round. "
+            "The next application window opens on July 1, 2027 and closes on August 1, 2027."
+        )
+        self.assertEqual(_next_application_call_open_date(body, today=date(2027, 6, 15)), "2027-07-01")
+        self.assertEqual(_parse_deadline_date(body, today=date(2027, 6, 15)), "2027-08-01")
+
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 6, 15)),
+            "upcoming",
+        )
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 7, 15)),
+            "open",
+        )
+        self.assertEqual(
+            _classify_application_status(body, "2027-08-01", "closed", today=date(2027, 8, 2)),
+            "closed",
         )
 
     def test_yearless_next_call_opening_does_not_infer_a_year(self) -> None:
