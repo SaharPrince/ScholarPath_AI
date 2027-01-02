@@ -735,7 +735,9 @@ try {
     assert.equal(await page.locator(".saved-stale a").first().getAttribute("href"), sourceUrl,
       "stale saved items must retain a safe link to their official source");
     const archivedReadiness = page.locator(".saved-stale .application-readiness");
-    await archivedReadiness.locator(":scope > summary").click();
+    if (!(await archivedReadiness.evaluate(details => details.open))) {
+      await archivedReadiness.locator(":scope > summary").click();
+    }
     assert.equal(await archivedReadiness.locator('.readiness-not-applicable [data-readiness-item="provider-doc-0-2-condition-0"][data-readiness-field="applicability"]').inputValue(), "not_applicable",
       "applicability choices should remain attached to archived saved scholarships");
     assert.equal(await archivedReadiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"][data-readiness-field="status"]').inputValue(), "ready",
