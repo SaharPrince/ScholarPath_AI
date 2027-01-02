@@ -633,8 +633,8 @@ try {
     await readiness.locator("summary").click();
     assert.equal(await readiness.locator("[data-readiness-field='status']").count(), 6,
       "all six extracted document entries should start active before applicability is reviewed");
-    const mastersDocument = readiness.locator('[data-readiness-item="provider-doc-0-2-condition-0"]');
-    const phdDocument = readiness.locator('[data-readiness-item="provider-doc-0-2-condition-1"]');
+    const mastersDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-2-condition-0"]');
+    const phdDocument = readiness.locator('[data-readiness-item-card="provider-doc-0-2-condition-1"]');
     assert.match(await mastersDocument.innerText(), /Master's students or applicants/,
       "the Master's document should retain its provider-published study-level condition");
     assert.match(await phdDocument.innerText(), /PhD or doctoral students/,
@@ -642,7 +642,7 @@ try {
     await mastersDocument.locator('[data-readiness-field="applicability"]').selectOption("not_applicable");
     assert.equal(await readiness.locator(".readiness-not-applicable").isVisible(), true,
       "documents marked not applicable should move out of the active checklist");
-    assert.equal(await readiness.locator(".readiness-not-applicable [data-readiness-item='provider-doc-0-2-condition-0']").count(), 1,
+    assert.equal(await readiness.locator(".readiness-not-applicable [data-readiness-item-card='provider-doc-0-2-condition-0']").count(), 1,
       "excluded items should remain accessible and reversible");
     await phdDocument.locator('[data-readiness-field="applicability"]').selectOption("applies");
     await readiness.locator('[data-readiness-item="provider-doc-0-1"][data-readiness-field="status"]').selectOption("in_progress");
