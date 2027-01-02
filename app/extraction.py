@@ -789,7 +789,10 @@ def _next_recurring_deadline_date(
                     continue
 
                 for start_year in range(today.year - 1, today.year + 9):
-                    start_value = date(start_year, start_month, start_day)
+                    try:
+                        date(start_year, start_month, start_day)
+                    except ValueError:
+                        continue
                     end_year = start_year + int(
                         (end_month, end_day) < (start_month, start_day)
                     )
