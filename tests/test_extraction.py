@@ -3814,5 +3814,124 @@ class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
         self.assertIsNone(parse_scholarship_page(html, "https://example.org/scholarship"))
 
 
+    def test_extracts_german_application_portal_label(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Hanns Seidel Scholarship for Apprentices</h1>
+          <p>Der Zugang zu unserem Bewerbungsportal ist geöffnet.</p>
+          <a href="https://portal.example.de/start">Bewerbungsportal</a>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.de/stipendium")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(page.fields["application_url"], "https://portal.example.de/start")
+        self.assertIn(("application_url", "https://portal.example.de/start"), page.evidence)
+
+    def test_extracts_german_zur_bewerbung_link(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>FES Scholarship for International Students</h1>
+          <p>Eligibility: This scholarship is available to international students enrolled at a German university.</p>
+          <h2>Bewerbung</h2>
+          <p>Sie möchten sich bewerben? Dann geht es hier weiter:</p>
+          <a href="https://www.example.org/studienfoerderung/bewerbung">Zur Bewerbung</a>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://www.example.org/stipendium")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(
+            page.fields["application_url"],
+            "https://www.example.org/studienfoerderung/bewerbung",
+        )
+
+    def test_extracts_online_portal_label_in_application_section(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Example Deutschlandstipendium</h1>
+          <h2>How and where can you apply?</h2>
+          <p>Applications can only be submitted via the online portal.</p>
+          <a href="https://portal.example.edu/apply">online portal</a>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.edu/scholarships")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(page.fields["application_url"], "https://portal.example.edu/apply")
+
+    def test_accessible_application_link_name_is_supported(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Example Scholarship</h1>
+          <p>Eligibility: International students at Example University may apply.</p>
+          <a href="https://apply.example.edu/start" aria-label="Apply online">Open</a>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.edu/scholarship")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(page.fields["application_url"], "https://apply.example.edu/start")
+
+    def test_ambiguous_german_application_portals_are_not_guessed(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Example Scholarship</h1>
+          <p>Eligibility: Students at Example University may apply for this scholarship.</p>
+          <a href="https://apply-one.example.edu">Bewerbungsportal</a>
+          <a href="https://apply-two.example.edu">Bewerbungsportal</a>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.edu/scholarship")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertNotIn("application_url", page.fields)
+
+    def test_applicant_category_uses_structured_eligibility_criteria(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Example DAAD Scholarship</h1>
+          <p>This scholarship provides a short-term grant.</p>
+          <h2>Who can apply?</h2>
+          <p>International students at THWS can apply for the scholarship after their third semester.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://example.edu/scholarship")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertTrue(page.criteria)
+        self.assertEqual(page.applicant_category, "student")
+
+    def test_classifies_doctoral_candidates_as_students(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category("The programme is for international doctoral candidates."),
+            "student",
+        )
+        self.assertEqual(
+            _classify_applicant_category("The scholarship supports PhD applicants."),
+            "student",
+        )
+
+    def test_classifies_apprentices_as_a_distinct_group(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category("Hanns Seidel Scholarship for Apprentices"),
+            "apprentice",
+        )
+        self.assertEqual(
+            _classify_applicant_category("Stipendien für Auszubildende"),
+            "apprentice",
+        )
+
+    def test_classifies_researchers_without_relabeling_students(self) -> None:
+        self.assertEqual(
+            _classify_applicant_category("A fellowship for early-career researchers."),
+            "researcher",
+        )
+        self.assertEqual(
+            _classify_applicant_category("Students may apply; faculty members review applications."),
+            "student",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
