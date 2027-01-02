@@ -3832,6 +3832,7 @@ class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
         html = """
         <html><body><main>
           <h1>FES Scholarship for International Students</h1>
+          <p>This scholarship is available to international students enrolled at a German university.</p>
           <h2>Bewerbung</h2>
           <p>Sie möchten sich bewerben? Dann geht es hier weiter:</p>
           <a href="https://www.example.org/studienfoerderung/bewerbung">Zur Bewerbung</a>
@@ -3863,6 +3864,7 @@ class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
         html = """
         <html><body><main>
           <h1>Example Scholarship</h1>
+          <p>International students at Example University may apply.</p>
           <a href="https://apply.example.edu/start" aria-label="Apply online">Open</a>
         </main></body></html>
         """
@@ -3875,6 +3877,7 @@ class StatusAndTitleAccuracyRegressionTests(unittest.TestCase):
         html = """
         <html><body><main>
           <h1>Example Scholarship</h1>
+          <p>Students at Example University may apply for this scholarship.</p>
           <a href="https://apply-one.example.edu">Bewerbungsportal</a>
           <a href="https://apply-two.example.edu">Bewerbungsportal</a>
         </main></body></html>
