@@ -57,6 +57,7 @@ The website interface is intentionally English-only. It does not call a translat
 ## Student planning tools
 
 - The Germany preparation guide provides concise practical guidance with links to official sources. Its checklist progress is stored in the visitor's browser only; it is not sent to the API.
+- The scholarship catalogue supports a personal Saved shortlist stored only in the visitor's browser. Saved records are matched across catalogue refreshes using the official source URL, provider and title rather than a temporary catalogue ID; items missing from the latest snapshot remain visible with a stale-source warning. The shortlist does not store applicant profiles or send saved data to the API.
 - The currency converter uses ExchangeRate-API Open Access to show indicative daily conversions, with PKR as its reference base. It displays the provider attribution and update time, and falls back to the last successful in-memory snapshot when a refresh fails.
 - Currency values are estimates for planning, not bank, card, remittance, or tuition-payment quotes. Banks and transfer services may apply different rates and fees.
 - The eligibility form shows only the required starter questions and age initially. School marks, university CGPA, subject, language, experience, and admission details are progressively revealed when relevant. Other specialist questions are asked adaptively only when a published criterion needs a missing answer; GRE/HEC-HAT alternatives ask which test the applicant wants to use before requesting that score.
