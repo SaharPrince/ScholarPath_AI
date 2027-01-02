@@ -194,8 +194,18 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         )
 
         self.assertEqual(record["application_status"], "upcoming")
-        self.assertIsNone(record["deadline_date"])
+        self.assertEqual(record["deadline_date"], "2027-04-30")
         self.assertEqual(record["status"], "unverified")
+        deadline_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "deadline_date"
+        ]
+        self.assertEqual(len(deadline_evidence), 1)
+        self.assertEqual(deadline_evidence[0]["evidence_text"], "2027-04-30")
+        self.assertEqual(
+            deadline_evidence[0]["evidence_url"],
+            "https://www.freiheit.org/selection-process-0",
+        )
         schedule_evidence = [
             item for item in record["evidence"]
             if item["field_name"] == "application_status"
