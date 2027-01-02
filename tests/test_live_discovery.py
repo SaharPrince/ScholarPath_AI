@@ -120,6 +120,17 @@ class LiveDiscoveryRecordTests(unittest.TestCase):
         )
 
         self.assertEqual(record["application_status"], "upcoming")
+        self.assertEqual(record["deadline_date"], "2027-08-01")
+        deadline_evidence = [
+            item for item in record["evidence"]
+            if item["field_name"] == "deadline_date"
+        ]
+        self.assertEqual(len(deadline_evidence), 1)
+        self.assertEqual(deadline_evidence[0]["evidence_text"], "2027-08-01")
+        self.assertEqual(
+            deadline_evidence[0]["evidence_url"],
+            source["application_schedule_url"],
+        )
         self.assertEqual(
             record["application_schedule_text"],
             source["application_schedule_text"],
