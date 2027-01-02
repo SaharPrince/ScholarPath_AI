@@ -126,8 +126,12 @@ assert.match(mandatoryHtml, /Experience:/);
 assert.match(mandatoryHtml, /CAU Computer Science/);
 assert.doesNotMatch(mandatoryHtml, /Repayment may be required/);
 assert.doesNotMatch(mandatoryHtml, /Foreign university entrance qualifications/);
-assert.ok(renderedKielHtml.includes(kielSoftwareChallenge),
-  "full Software Challenge source wording must remain available in the collapsed original-text disclosure");
+assert.ok(renderedKielHtml.includes("Applicants who have successfully participated in a software challenge"),
+  "the full provider wording must remain in the original-text disclosure");
+assert.ok(renderedKielHtml.includes('data-glossary-term="certificate"'),
+  "the preserved source wording must keep its clickable certificate explanation");
+assert.ok(renderedKielHtml.includes("letter of recommendation from a teacher/tutor"),
+  "the provider's stated recommendation-letter source must remain visible");
 
 const compound =
   "Students of all disciplines may apply, and must study full-time at a state-recognized university.";
