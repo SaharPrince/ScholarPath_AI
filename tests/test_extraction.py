@@ -1089,6 +1089,31 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             "closed",
         )
 
+    def test_lux_like_ausbildung_extracts_actual_application_window_closing_date(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>Stipendium für Auszubildende – Lux Like Ausbildung</h1>
+          <p>Bewerbungszeitraum: 01.04. – 15.05. (23:59) 2026</p>
+          <p>Eligibility: Applicants must be enrolled in a recognized apprenticeship.</p>
+          <p>Funding: The scholarship provides a monthly training-cost allowance.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://www.rosalux.de/berufliche-bildung")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertEqual(
+            _parse_deadline_date(page.fields["deadline_text"], today=date(2027, 1, 2)),
+            "2026-05-15",
+        )
+        self.assertEqual(
+            _classify_application_status(
+                page.fields["deadline_text"],
+                _parse_deadline_date(page.fields["deadline_text"], today=date(2027, 1, 2)),
+                today=date(2027, 1, 2),
+            ),
+            "closed",
+        )
+
     def test_normalizes_german_numeric_application_window_closing_date(self) -> None:
         self.assertEqual(
             _parse_deadline_date("Der Zugang zum Bewerbungsportal ist vom 15.04.-15.06.2026 geöffnet."),
