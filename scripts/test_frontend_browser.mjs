@@ -965,7 +965,7 @@ try {
     assert.equal(evidenceHref, sourceUrl);
     assert.equal(sourceHref, sourceUrl);
     assert.equal(await page.locator(".links a").count(), 1, "unsafe application URLs must be omitted");
-    assert.equal(await page.locator(".criterion a").count(), 1, "unsafe evidence URLs must be omitted");
+    assert.equal(await page.locator(".requirements-inner .criterion a").count(), 1, "unsafe eligibility-evidence URLs must be omitted");
     assert.equal(await page.locator('a[href^="javascript:"], a[href^="data:"], a[href*="@"]').count(), 0, "unsafe schemes and embedded URL credentials must be omitted");
     await page.locator("#close").click();
     await page.waitForFunction(() => !document.querySelector("#overlay")?.classList.contains("show"));
