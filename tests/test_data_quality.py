@@ -73,6 +73,22 @@ class DiscoverySnapshotQualityTests(unittest.TestCase):
         errors, _ = audit_discovery_snapshot(payload)
         self.assertIn("duplicate_scholarship_source_url", errors)
 
+    def test_distinct_programme_anchors_on_one_provider_page_are_not_duplicates(self):
+        payload = self.fixture()
+        base = payload["scholarships"][0]["source_url"]
+        payload["scholarships"][0]["source_url"] = base + "#programme-a"
+        payload["scholarships"][1]["source_url"] = base + "#programme-b"
+        errors, _ = audit_discovery_snapshot(payload)
+        self.assertNotIn("duplicate_scholarship_source_url", errors)
+
+    def test_exact_same_provider_page_and_anchor_is_still_a_duplicate(self):
+        payload = self.fixture()
+        base = payload["scholarships"][0]["source_url"] + "#programme-a"
+        payload["scholarships"][0]["source_url"] = base
+        payload["scholarships"][1]["source_url"] = base
+        errors, _ = audit_discovery_snapshot(payload)
+        self.assertIn("duplicate_scholarship_source_url", errors)
+
     def test_optional_field_coverage_floors_prevent_severe_quality_regressions(self):
         payload = self.fixture()
         for row in payload["scholarships"]:

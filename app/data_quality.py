@@ -178,7 +178,7 @@ def audit_discovery_snapshot(payload: Any) -> tuple[list[str], dict]:
             errors.append(prefix + "_invalid_official_source_url")
         else:
             parsed = urlsplit(source_url)
-            identity = (parsed.hostname or "").casefold() + (parsed.path.rstrip("/") or "/")
+            identity = (parsed.hostname or "").casefold() + (parsed.path.rstrip("/") or "/") + "?" + parsed.query + "#" + parsed.fragment
             if identity in seen_sources:
                 errors.append("duplicate_scholarship_source_url")
             seen_sources.add(identity)
