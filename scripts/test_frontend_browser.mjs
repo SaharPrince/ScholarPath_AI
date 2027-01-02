@@ -387,13 +387,41 @@ try {
     await page.goto("http://127.0.0.1:8000/", { waitUntil: "domcontentloaded" });
     await assertUniqueLandmarks("initial load");
     const originalTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    const lightPalette = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        ink: style.getPropertyValue("--ink").trim(),
+        paper: style.getPropertyValue("--paper").trim(),
+        green: style.getPropertyValue("--green").trim(),
+        mint: style.getPropertyValue("--green2").trim(),
+        gold: style.getPropertyValue("--gold").trim()
+      };
+    });
+    assert.deepEqual(lightPalette, {
+      ink: "#172b25", paper: "#f5f8f5", green: "#176b55", mint: "#e3f3e9", gold: "#e8b65d"
+    }, "light theme must restore the original green, mint and gold palette");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    const darkPalette = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        ink: style.getPropertyValue("--ink").trim(),
+        paper: style.getPropertyValue("--paper").trim(),
+        green: style.getPropertyValue("--green").trim(),
+        mint: style.getPropertyValue("--green2").trim(),
+        gold: style.getPropertyValue("--gold").trim()
+      };
+    });
+    assert.deepEqual(darkPalette, {
+      ink: "#e8f1eb", paper: "#111b17", green: "#8bd1a7", mint: "#213a2d", gold: "#e5bd73"
+    }, "dark theme must restore the original green, mint and gold palette");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
       const style = getComputedStyle(element);
       return { background: style.backgroundColor, color: style.color };
     });
-    assert.equal(darkHeroCta.background, "rgb(70, 91, 216)",
-      "dark-theme search CTA must use the new indigo primary background");
+    assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
+      "dark-theme search CTA must use the restored green primary background");
     assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
       "dark-theme Explore CTA must retain white foreground contrast");
     await page.evaluate(theme => {
@@ -491,6 +519,48 @@ try {
       "funding details must be visible immediately");
     assert.equal(await catalogueCard.locator(".detailbtn").isVisible(), true,
       "the eligibility action must remain visible on the card");
+    const saveButton = catalogueCard.locator(".savebtn");
+    assert.equal(await saveButton.getAttribute("aria-pressed"), "false",
+      "new catalogue items should start unsaved");
+    await saveButton.click();
+    assert.equal(await catalogueCard.locator(".savebtn").getAttribute("aria-pressed"), "true",
+      "saving a scholarship should update its visible state");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "the saved count should update immediately");
+    assert.match(await page.locator("#savedNotice").innerText(), /Saved in this browser/,
+      "the UI should explain that the shortlist is browser-local");
+    await page.locator("#savedOnlyToggle").click();
+    assert.equal(await page.locator("#savedOnlyToggle").getAttribute("aria-pressed"), "true",
+      "the Saved control should switch to the shortlist");
+    assert.equal(await page.locator(".card").count(), 1,
+      "the Saved view should contain the saved opportunity");
+    assert.match(await page.locator("#resultCount").innerText(), /1 saved opportunity/);
+    await page.locator("#savedOnlyToggle").click();
+
+    scholarship[0].id = Number(scholarship[0].id) + 1;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".card");
+    assert.equal(await page.locator("#savedCount").innerText(), "1",
+      "saved scholarships should survive a page reload");
+    assert.equal(await page.locator(".card .savebtn").getAttribute("aria-pressed"), "true",
+      "saved state should use a stable source key rather than the catalogue's temporary numeric ID");
+
+    const currentRows = scholarship;
+    await page.evaluate(() => { allScholarships = []; render(); });
+    await page.locator("#savedOnlyToggle").click();
+    await page.waitForSelector(".saved-stale");
+    assert.match(await page.locator(".saved-stale").innerText(), /Not in latest catalogue/,
+      "a saved item missing from the newest snapshot must be marked stale, not silently deleted");
+    assert.equal(await page.locator(".saved-stale a").first().getAttribute("href"), sourceUrl,
+      "stale saved items must retain a safe link to their official source");
+    await page.locator(".saved-stale .remove-saved").click();
+    assert.equal(await page.locator("#savedCount").innerText(), "0",
+      "removing a saved archive item should update its count");
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]").length), 0,
+      "removing a saved item should clear it from browser storage");
+    await page.locator("#savedOnlyToggle").click();
+    await page.evaluate(rows => { allScholarships = rows; render(); }, currentRows);
+    await page.waitForSelector(".card .detailbtn");
     await page.locator(".detailbtn").first().click();
     assert.equal(await page.evaluate(() => document.activeElement?.id), "close", "opening the detail dialog should move focus to its close control");
     const catalogueDetailText = await page.locator("#detailBody").innerText();
@@ -534,8 +604,8 @@ try {
 
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 61)" &&
-      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(21, 31, 51)"
+      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
+      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
     );
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
@@ -574,7 +644,7 @@ try {
     if (await visibleDropdownTrigger.count()) {
       await visibleDropdownTrigger.hover();
       await page.waitForFunction(() =>
-        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(38, 58, 103)"
+        getComputedStyle(document.querySelector(".select-trigger:hover")).backgroundColor === "rgb(32, 55, 43)"
       );
       await assertTextContrast(page, ".select-trigger .select-chevron", "dark-mode hovered dropdown chevron");
       await visibleDropdownTrigger.click();
