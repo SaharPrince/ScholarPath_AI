@@ -612,11 +612,20 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.glossaryTerm), "certification",
       "dismissing term help should return focus to the word that opened it");
 
-    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-    await page.waitForFunction(() =>
-      getComputedStyle(document.querySelector(".select-trigger")).backgroundColor === "rgb(23, 35, 30)" &&
-      getComputedStyle(document.querySelector("#profilePanel")).backgroundColor === "rgb(18, 27, 24)"
-    );
+    await page.evaluate(() => applyTheme("dark"));
+    const darkSurfaceColors = await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      trigger: getComputedStyle(document.querySelector(".select-trigger")).backgroundColor,
+      profile: getComputedStyle(document.querySelector("#profilePanel")).backgroundColor,
+      triggerInline: document.querySelector(".select-trigger")?.getAttribute("style"),
+      profileInline: document.querySelector("#profilePanel")?.getAttribute("style"),
+      triggerMatches: document.querySelector(".select-trigger")?.matches(':root[data-theme="dark"] .select-trigger'),
+      profileMatches: document.querySelector("#profilePanel")?.matches(':root[data-theme="dark"] #profilePanel')
+    }));
+    assert.equal(darkSurfaceColors.trigger, "rgb(23, 35, 30)",
+      "dark-mode dropdown must restore its deep-green surface: " + JSON.stringify(darkSurfaceColors));
+    assert.equal(darkSurfaceColors.profile, "rgb(18, 27, 24)",
+      "dark-mode profile panel must restore its deep-green surface: " + JSON.stringify(darkSurfaceColors));
     for (const [selector, label] of [
       ["#statusLegend", "dark-mode status legend"],
       [".search-icon", "dark-mode search icon"],
