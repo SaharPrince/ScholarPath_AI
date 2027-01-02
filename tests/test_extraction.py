@@ -1091,12 +1091,18 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
 
     def test_lux_like_ausbildung_extracts_actual_application_window_closing_date(self) -> None:
         html = """
-        <html><body><main>
-          <h1>Stipendium für Auszubildende – Lux Like Ausbildung</h1>
-          <p>Bewerbungszeitraum: 01.04. – 15.05. (23:59) 2026</p>
-          <p>Eligibility: Applicants must be enrolled in a recognized apprenticeship.</p>
-          <p>Funding: The scholarship provides a monthly training-cost allowance.</p>
-        </main></body></html>
+        <html><body>
+          <div class="ms-rtestate-field">
+            <h1>Stipendium für Auszubildende – Lux Like Ausbildung</h1>
+            <p>Ab dem 1. April 2026 kannst du dich bewerben.</p>
+            <p>Eligibility: Applicants must be enrolled in a recognized apprenticeship.</p>
+            <p>Funding: The scholarship provides a monthly training-cost allowance.</p>
+          </div>
+          <div class="ms-rtestate-field">
+            <h2>Wichtige Termine für das Stipendium 2026</h2>
+            <p>Bewerbungszeitraum: 01.04. – 15.05. (23:59) 2026</p>
+          </div>
+        </body></html>
         """
         page = parse_scholarship_page(
             html,
