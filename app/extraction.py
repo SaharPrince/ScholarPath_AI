@@ -645,12 +645,12 @@ def _parse_deadline_date(value: str | None, *, today: date | None = None) -> str
     # When a closing date is also published, closing_matches above still wins.
     if not closing_matches:
         opening_prefix = re.compile(
-            r"(?i)(?:\\b(?:ab dem|ab|from|starting|beginning|open(?:s)?\\s+from|"
-            r"open(?:s)?\\s+on|start(?:s|ing)?\\s+on|begin(?:s|ning)?\\s+on)\\s*)$"
+            r"(?i)(?:\b(?:ab dem|ab|from|starting|beginning|open(?:s)?\s+from|"
+            r"open(?:s)?\s+on|start(?:s|ing)?\s+on|begin(?:s|ning)?\s+on)\s*)$"
         )
         application_context = re.compile(
-            r"(?i)\\b(?:applications?|application portal|application window|"
-            r"application period|bewerb\\w*|portal)\\b"
+            r"(?i)\b(?:applications?|application portal|application window|"
+            r"application period|bewerb\w*|portal)\b"
         )
         for match in matches:
             context_before = value[max(0, match.start() - 80):match.start()]
@@ -1701,10 +1701,6 @@ def _classify_application_status(
         except ValueError:
             # An unreadable date must not be used to infer either open or closed.
             pass
-
-    if next_call_open_date:
-        # Once the stated opening date has arrived, the start date alone cannot
-        # prove that the application window is still open or already closed.
 
     # A generic rolling/annual statement must not revive an explicitly expired
     # application cycle on a page that still contains a stale deadline.
