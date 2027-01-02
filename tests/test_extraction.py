@@ -1008,6 +1008,44 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
             "15.06.2027",
         )
 
+    def test_labeled_deadline_rejects_long_unrelated_prose_with_an_academic_date(self) -> None:
+        unrelated = (
+            "This award is intended for international students with strong academic "
+            "performance and outstanding engagement. Applicants must remain enrolled "
+            "at the university by 31 December 2026 and may be recent graduates or "
+            "prospective doctoral candidates. The award recognizes their contribution "
+            "to the university and local community."
+        )
+        soup = BeautifulSoup(
+            f"<main><p>Application deadline</p><p>{unrelated}</p></main>",
+            "html.parser",
+        )
+        self.assertIsNone(
+            _find_labeled_text(soup, ("application deadline",), "deadline_text")
+        )
+
+    def test_application_section_supplies_its_explicit_closing_date(self) -> None:
+        html = """
+        <html><body><main>
+          <h1>DAAD Award for International Students</h1>
+          <p>Eligibility: Applicants must be enrolled at the university.</p>
+          <p>Funding: The award provides a one-time prize of 1,000 euros.</p>
+          <h2>Application</h2>
+          <p>The application form will be available until July 15, 2026.
+             Please submit the complete application by July 15, 2026.</p>
+          <h2>Selection</h2>
+          <p>The selection committee reviews the submitted applications.</p>
+        </main></body></html>
+        """
+        page = parse_scholarship_page(html, "https://uni-goettingen.de/en/689526.html")
+        self.assertIsNotNone(page)
+        assert page is not None
+        self.assertIn("July 15, 2026", page.fields["deadline_text"])
+        self.assertEqual(
+            _parse_deadline_date(page.fields["deadline_text"], today=date(2027, 1, 2)),
+            "2026-07-15",
+        )
+
     def test_does_not_guess_ambiguous_slash_separated_deadline(self) -> None:
         self.assertIsNone(_parse_deadline_date("Deadline: 06/07/2027"))
 
