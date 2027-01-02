@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T18:55:11.352856+00:00",
+  "generated_at": "2027-01-02T18:59:32.067323+00:00",
   "report": {
-    "scan_started_at": "2027-01-02T18:54:17.276175+00:00",
-    "scan_completed_at": "2027-01-02T18:55:11.352856+00:00",
+    "scan_started_at": "2027-01-02T18:58:58.114506+00:00",
+    "scan_completed_at": "2027-01-02T18:59:32.067323+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -135,7 +135,7 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:32.192200+00:00"
+      "last_checked_at": "2027-01-02T18:59:06.604626+00:00"
     },
     {
       "id": 208207089884473,
@@ -146,7 +146,7 @@
       "funding_summary": null,
       "application_url": null,
       "deadline_text": "Application period in a winter semester is from 1st October till 5th of November.",
-      "deadline_date": "2027-11-05",
+      "deadline_date": "2027-05-30",
       "application_schedule_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
       "status": "unverified",
       "application_status": "upcoming",
@@ -183,12 +183,17 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         },
         {
+          "field_name": "deadline_date",
+          "evidence_text": "2027-05-30",
+          "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
+        },
+        {
           "field_name": "application_schedule_text",
           "evidence_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:24.510386+00:00"
+      "last_checked_at": "2027-01-02T18:59:02.230132+00:00"
     },
     {
       "id": 215097604191481,
@@ -471,7 +476,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:50.737633+00:00"
+      "last_checked_at": "2027-01-02T18:59:19.128735+00:00"
     },
     {
       "id": 4404470340073,
@@ -617,7 +622,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:44.307792+00:00"
+      "last_checked_at": "2027-01-02T18:59:09.879589+00:00"
     },
     {
       "id": 137796234402447,
@@ -678,7 +683,7 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:55:09.981973+00:00"
+      "last_checked_at": "2027-01-02T18:59:31.473948+00:00"
     },
     {
       "id": 18174920362636,
@@ -888,7 +893,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:53.848529+00:00"
+      "last_checked_at": "2027-01-02T18:59:16.513855+00:00"
     },
     {
       "id": 240963514416358,
@@ -970,7 +975,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:30.421293+00:00"
+      "last_checked_at": "2027-01-02T18:59:05.996178+00:00"
     },
     {
       "id": 45207014056200,
@@ -1052,7 +1057,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:28.761798+00:00"
+      "last_checked_at": "2027-01-02T18:59:05.495279+00:00"
     },
     {
       "id": 63768589484046,
@@ -1142,7 +1147,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:38.518832+00:00"
+      "last_checked_at": "2027-01-02T18:59:12.613472+00:00"
     },
     {
       "id": 110708658473706,
@@ -1221,7 +1226,7 @@
           "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:19.067764+00:00"
+      "last_checked_at": "2027-01-02T18:59:02.061468+00:00"
     },
     {
       "id": 235480691462395,
@@ -1354,7 +1359,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:30.886094+00:00"
+      "last_checked_at": "2027-01-02T18:59:03.778891+00:00"
     },
     {
       "id": 244762717886592,
@@ -1487,7 +1492,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:44.813139+00:00"
+      "last_checked_at": "2027-01-02T18:59:09.494150+00:00"
     },
     {
       "id": 133697754692079,
@@ -1559,7 +1564,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:31.583766+00:00"
+      "last_checked_at": "2027-01-02T18:59:02.441285+00:00"
     },
     {
       "id": 230811351145759,
@@ -1659,7 +1664,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:23.894061+00:00"
+      "last_checked_at": "2027-01-02T18:59:03.929506+00:00"
     },
     {
       "id": 53999156797771,
@@ -1783,7 +1788,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:23.638295+00:00"
+      "last_checked_at": "2027-01-02T18:59:04.080448+00:00"
     },
     {
       "id": 183767876204310,
@@ -1875,7 +1880,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:33.143099+00:00"
+      "last_checked_at": "2027-01-02T18:59:04.558301+00:00"
     },
     {
       "id": 246642645314692,
@@ -1915,7 +1920,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:51.253154+00:00",
+      "last_checked_at": "2027-01-02T18:59:22.599218+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2155,7 +2160,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:32.696893+00:00"
+      "last_checked_at": "2027-01-02T18:59:08.651353+00:00"
     },
     {
       "id": 272050856768148,
@@ -2242,7 +2247,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:41.738057+00:00"
+      "last_checked_at": "2027-01-02T18:59:10.331336+00:00"
     },
     {
       "id": 59045265391284,
@@ -2301,7 +2306,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:36.259511+00:00"
+      "last_checked_at": "2027-01-02T18:59:11.685760+00:00"
     },
     {
       "id": 176339083247031,
@@ -2416,7 +2421,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:23.366533+00:00"
+      "last_checked_at": "2027-01-02T18:59:01.812599+00:00"
     },
     {
       "id": 51469758546366,
@@ -2509,7 +2514,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:19.521148+00:00"
+      "last_checked_at": "2027-01-02T18:58:59.148979+00:00"
     },
     {
       "id": 72548574925371,
@@ -2621,7 +2626,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:19.312035+00:00"
+      "last_checked_at": "2027-01-02T18:58:59.019934+00:00"
     },
     {
       "id": 64942442280833,
@@ -2739,7 +2744,7 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:29.681256+00:00",
+      "last_checked_at": "2027-01-02T18:59:08.092848+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -2819,7 +2824,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:42.562049+00:00"
+      "last_checked_at": "2027-01-02T18:59:11.235103+00:00"
     },
     {
       "id": 220001241031910,
@@ -2931,7 +2936,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:28.308182+00:00"
+      "last_checked_at": "2027-01-02T18:59:03.064208+00:00"
     },
     {
       "id": 255622511252811,
@@ -3059,7 +3064,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:27.763650+00:00"
+      "last_checked_at": "2027-01-02T18:59:03.495931+00:00"
     },
     {
       "id": 2528515824260,
@@ -3143,7 +3148,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:25.879888+00:00"
+      "last_checked_at": "2027-01-02T18:59:02.740027+00:00"
     },
     {
       "id": 185640604294664,
@@ -3248,7 +3253,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:29.004512+00:00",
+      "last_checked_at": "2027-01-02T18:59:02.613664+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3397,7 +3402,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:24.973005+00:00"
+      "last_checked_at": "2027-01-02T18:59:04.826764+00:00"
     },
     {
       "id": 249843355986752,
@@ -3557,7 +3562,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:55:02.548061+00:00"
+      "last_checked_at": "2027-01-02T18:59:18.398664+00:00"
     },
     {
       "id": 42537670066505,
@@ -3672,7 +3677,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:51.041849+00:00"
+      "last_checked_at": "2027-01-02T18:59:12.832374+00:00"
     },
     {
       "id": 188255353631479,
@@ -3863,7 +3868,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-02T18:55:06.309913+00:00"
+      "last_checked_at": "2027-01-02T18:59:22.804145+00:00"
     },
     {
       "id": 110106798298312,
@@ -3935,7 +3940,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:33.400771+00:00"
+      "last_checked_at": "2027-01-02T18:59:04.362415+00:00"
     },
     {
       "id": 156641729266737,
@@ -3988,7 +3993,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-02T18:54:33.826770+00:00"
+      "last_checked_at": "2027-01-02T18:59:06.748135+00:00"
     }
   ]
 }
