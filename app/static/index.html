@@ -1301,8 +1301,27 @@ function readStoredTheme(){
 }
 function applyTheme(theme){
  document.documentElement.dataset.theme=theme;
- document.documentElement.style.setProperty("--hero-cta-bg",theme==="dark"?"#168653":"#176b50");
- document.documentElement.style.setProperty("--hero-cta-hover",theme==="dark"?"#1a9b60":"#10583f");
+ const heroAction=$("heroSearch");
+ const heroBase=theme==="dark"?"#168653":"#176b50";
+ const heroHover=theme==="dark"?"#1a9b60":"#10583f";
+ document.documentElement.style.setProperty("--hero-cta-bg",heroBase);
+ document.documentElement.style.setProperty("--hero-cta-hover",heroHover);
+ if(heroAction){
+  heroAction.dataset.themeBase=heroBase;
+  heroAction.dataset.themeHover=heroHover;
+  heroAction.style.setProperty("background",heroBase,"important");
+  heroAction.style.setProperty("background-image","none","important");
+  heroAction.style.setProperty("border-color",heroBase,"important");
+  if(!heroAction.dataset.themeHoverBound){
+   const restore=()=>heroAction.style.setProperty("background",heroAction.dataset.themeBase,"important");
+   const hover=()=>heroAction.style.setProperty("background",heroAction.dataset.themeHover,"important");
+   heroAction.addEventListener("pointerenter",hover);
+   heroAction.addEventListener("pointerleave",restore);
+   heroAction.addEventListener("focus",hover);
+   heroAction.addEventListener("blur",restore);
+   heroAction.dataset.themeHoverBound="true";
+  }
+ }
  const toggle=$("themeToggle"),label=$("themeToggleLabel");
  if(toggle){
   toggle.setAttribute("aria-pressed",String(theme==="dark"));
