@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T08:24:33.765916+00:00",
+  "generated_at": "2027-01-02T08:43:24.359882+00:00",
   "report": {
-    "scan_started_at": "2027-01-02T08:23:58.357995+00:00",
-    "scan_completed_at": "2027-01-02T08:24:33.765916+00:00",
+    "scan_started_at": "2027-01-02T08:42:26.033159+00:00",
+    "scan_completed_at": "2027-01-02T08:43:24.359882+00:00",
     "partial": false,
     "total_sources": 34,
     "completed_sources": 34,
@@ -130,10 +130,10 @@
           "evidence_url": "https://deutschlandstipendium-cau-kiel.de/en/infos-fuer-stipendiatinnen/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:05.567268+00:00"
+      "last_checked_at": "2027-01-02T08:42:38.346088+00:00"
     },
     {
-      "id": 208207089884473,
+      "id": 252172795815774,
       "title": "DAAD STIBET I Scholarship for International Students",
       "provider_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
       "country": "Germany",
@@ -145,12 +145,12 @@
       "application_schedule_text": "Application period in a summer semester is from 1st of April till 30th of May. Application period in a winter semester is from 1st October till 5th of November.",
       "status": "unverified",
       "application_status": "upcoming",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Technical University of Applied Sciences Würzburg-Schweinfurt",
       "source_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/",
       "criteria": [
         {
-          "id": "208207089884473-0",
+          "id": "252172795815774-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "International students at THWS can apply for STIBET I scholarships, which are funded by the DAAD with resources from the Federal Foreign Office (AA), provided they have completed at least their third semester at THWS.",
@@ -158,7 +158,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         },
         {
-          "id": "208207089884473-1",
+          "id": "252172795815774-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Talented students who have performed (or are expected to perform) highly in their studies or profession are eligible for funding.",
@@ -183,7 +183,7 @@
           "evidence_url": "https://international.thws.de/en/thws-international/ways-to-thws/formalities-and-finances/scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.493013+00:00"
+      "last_checked_at": "2027-01-02T08:42:33.279464+00:00"
     },
     {
       "id": 215097604191481,
@@ -466,7 +466,7 @@
           "evidence_url": "https://www.uni-goettingen.de/de/218535.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:18.492670+00:00"
+      "last_checked_at": "2027-01-02T08:42:56.853208+00:00"
     },
     {
       "id": 4404470340073,
@@ -612,7 +612,7 @@
           "evidence_url": "https://uni-goettingen.de/en/306042.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:12.420926+00:00"
+      "last_checked_at": "2027-01-02T08:42:45.147599+00:00"
     },
     {
       "id": 137796234402447,
@@ -673,27 +673,27 @@
           "evidence_url": "https://uni-goettingen.de/en/689526.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:33.134121+00:00"
+      "last_checked_at": "2027-01-02T08:43:21.024133+00:00"
     },
     {
-      "id": 18174920362636,
+      "id": 243415648026044,
       "title": "Deutschlandstipendium Scholarships",
       "provider_name": "University of Tübingen – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
-      "application_url": null,
+      "application_url": "https://uni-tuebingen-stipendien.aptecloud.valucon.de/auth/anmelden",
       "deadline_text": "30.11.2026",
       "deadline_date": "2026-11-30",
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – Deutschlandstipendium",
       "source_url": "https://uni-tuebingen.de/en/21268",
       "criteria": [
         {
-          "id": "18174920362636-0",
+          "id": "243415648026044-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Students in their second semester (Start So Se 2026 or earlier) who have obtained outstanding results during their studies (average grade of studies to date 1.40 or better, in Law: at least 9 points).",
@@ -701,7 +701,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-1",
+          "id": "243415648026044-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "You must document your performance with a current transcript of records from the examinations office (showing the calculated grade point average and the ECTS credits earned, as well as a stamp and signature) for the major with which you are applying.",
@@ -709,7 +709,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-2",
+          "id": "243415648026044-2",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "For the Bachelor of Education program, the Transcript of Records must also include the grade point average and ECTS credits earned for the additional major.",
@@ -717,7 +717,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-3",
+          "id": "243415648026044-3",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "As a student of Law , you must hand in a current transcript of records with a calculated average grade, but without stamp or signature of the examinations office.",
@@ -725,7 +725,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-4",
+          "id": "243415648026044-4",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Students doing higher degrees (Master): You must show an average grade of 1.40 or better in your first degree (e.g. Bachelor).",
@@ -733,7 +733,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-5",
+          "id": "243415648026044-5",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "If you have already completed coursework in higher semesters, you must also submit a current Transcript of Records from the relevant examinations office showing the calculated grade point average and the ECTS credits earned, along with an official stamp and signature, for the major in which you are applying.",
@@ -741,7 +741,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-6",
+          "id": "243415648026044-6",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "For the Master of Education program, the average grade and ECTS credits earned for the other major must also be listed on the Transcript of Records as additional academic achievements.",
@@ -749,7 +749,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-7",
+          "id": "243415648026044-7",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Special case 1: Students of the medicine program submit the following proofs: Preclinical student: in the first semester a university entrance qualification (Abitur) in an advanced semester a grade overview of the preclinical study section (without grades) and Abitur The grade overview for preclinical students is available upon request from the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: irene.haag spam prevention @med.uni-tuebingen.de Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better) Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better) The grade overview for clinicians can be obtained by submitting a request to the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre): studienabschnitt.klinik spam prevention @med.uni-tuebingen.de",
@@ -757,7 +757,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-8",
+          "id": "243415648026044-8",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Applicants in the 1st clinical semester: Physicum (with average grade, must be 1.40 or better)",
@@ -765,7 +765,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-9",
+          "id": "243415648026044-9",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Clinician: a grade sheet clinical section (with average grade, must be 1.40 or better)",
@@ -773,7 +773,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-10",
+          "id": "243415648026044-10",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Special case 2: Students of the dentistry program submit the following proofs: According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0) According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
@@ -781,7 +781,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-11",
+          "id": "243415648026044-11",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "According to the Approbationsordnung ZApprO (new): Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0) Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
@@ -789,7 +789,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-12",
+          "id": "243415648026044-12",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Preclinical students: in the first semester a university entrance qualification (Abitur) from the 2nd semester on, a grade overview of the preclinical study section (without grades) and Abitur Apply for the \"Notenübersicht vorklinischer Studienabschnitt\" at the Faculty of Medicine in the Studies and Teaching department (Studium und Lehre) by email at: carmen.klotz spam prevention @med.uni-tuebingen.de from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
@@ -797,7 +797,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-13",
+          "id": "243415648026044-13",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 5th semester on, First Phase of the Dentistry Exam (must have the grade 1.0)",
@@ -805,7 +805,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-14",
+          "id": "243415648026044-14",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Clinical students: from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
@@ -813,7 +813,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-15",
+          "id": "243415648026044-15",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 7th semester on, Second Phase of the Dentistry Exam (must have the grade 1.0)",
@@ -821,7 +821,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-16",
+          "id": "243415648026044-16",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "According to the Approbationsordnung ZÄPrO (old): from the 2nd semester on: pre-Physicum (must have the grade 1.0) from the 5th semester on: Physicum (must have the grade 1.0)",
@@ -829,7 +829,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-17",
+          "id": "243415648026044-17",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 2nd semester on: pre-Physicum (must have the grade 1.0)",
@@ -837,7 +837,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-18",
+          "id": "243415648026044-18",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "from the 5th semester on: Physicum (must have the grade 1.0)",
@@ -845,7 +845,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-19",
+          "id": "243415648026044-19",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "The transcript must not be older than October 15 of the current year and must bear a grade point average (Zählkonto) , a stamp and a signature from the examination office.",
@@ -853,7 +853,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
-          "id": "18174920362636-20",
+          "id": "243415648026044-20",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Applicants with a foreign high school diploma (university entrance qualification) or a foreign bachelor's degree must submit their certificate for conversion to the German grading system to the following email address: study spam prevention @uni-tuebingen.de .",
@@ -868,6 +868,11 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         },
         {
+          "field_name": "application_url",
+          "evidence_text": "https://uni-tuebingen-stipendien.aptecloud.valucon.de/auth/anmelden",
+          "evidence_url": "https://uni-tuebingen.de/en/21268"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "The University of Tübingen will once again be awarding Deutschlandstipendium scholarships for the coming approval period (summer semester 2027 and winter semester 2027/28). These study grants are intended to support especially talented and high-achieving students. Applications can be submitted for the (major) degree programme in which the student is enrolled. The scholarships are awarded for one year at a time. The maximum funding period is generally based on the standard period of study and can only be extended beyond the standard period of study in justified cases. The scholarship amounts to 300 euros per month. The scholarships are awarded regardless of income and can be combined with BAföG funding. The Germany Scholarship does not support doctoral students, part-time students, Come-to-Prepare students, students at the Leibniz Kolleg or guest students. You can find details on the purpose of the scholarships and on how to apply in the official call for applications and the University of Tübingen DStip articles",
           "evidence_url": "https://uni-tuebingen.de/en/21268"
@@ -878,10 +883,10 @@
           "evidence_url": "https://uni-tuebingen.de/en/21268"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:19.419021+00:00"
+      "last_checked_at": "2027-01-02T08:43:07.237231+00:00"
     },
     {
-      "id": 240963514416358,
+      "id": 204218809704846,
       "title": "DAAD STIBET Study Completion Grant",
       "provider_name": "University of Tübingen",
       "country": "Germany",
@@ -893,12 +898,12 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Study Completion Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171631",
       "criteria": [
         {
-          "id": "240963514416358-0",
+          "id": "204218809704846-0",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Current enrollment certificate",
@@ -906,7 +911,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "id": "240963514416358-1",
+          "id": "204218809704846-1",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement) Estimated completion date of thesis",
@@ -914,7 +919,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "id": "240963514416358-2",
+          "id": "204218809704846-2",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Recommendation letter by thesis supervisor including: Time span until completion of thesis Estimation that thesis can be finished successfully during this period Recommendation for a scholarship based on academic merit Recommendation letter needs to be hand-signed, on university letterhead, and include stamp of the supervisor or institute",
@@ -922,7 +927,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "id": "240963514416358-3",
+          "id": "204218809704846-3",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
@@ -930,7 +935,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171631"
         },
         {
-          "id": "240963514416358-4",
+          "id": "204218809704846-4",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
@@ -960,10 +965,10 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:08.308242+00:00"
+      "last_checked_at": "2027-01-02T08:42:41.890716+00:00"
     },
     {
-      "id": 45207014056200,
+      "id": 151510055433726,
       "title": "DAAD STIBET Engagement Grant",
       "provider_name": "University of Tübingen",
       "country": "Germany",
@@ -975,12 +980,12 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Engagement Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171637",
       "criteria": [
         {
-          "id": "45207014056200-0",
+          "id": "151510055433726-0",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Current enrollment certificate",
@@ -988,7 +993,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
         },
         {
-          "id": "45207014056200-1",
+          "id": "151510055433726-1",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Information on voluntary or social engagement Any additional information you would like to share",
@@ -996,7 +1001,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
         },
         {
-          "id": "45207014056200-2",
+          "id": "151510055433726-2",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Proof of outstanding engagement in the international context of this university",
@@ -1004,7 +1009,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
         },
         {
-          "id": "45207014056200-3",
+          "id": "151510055433726-3",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
@@ -1012,7 +1017,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171637"
         },
         {
-          "id": "45207014056200-4",
+          "id": "151510055433726-4",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
@@ -1042,10 +1047,10 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.179777+00:00"
+      "last_checked_at": "2027-01-02T08:42:38.851169+00:00"
     },
     {
-      "id": 63768589484046,
+      "id": 257111315942098,
       "title": "DAAD STIBET Equal Opportunity Grant",
       "provider_name": "University of Tübingen",
       "country": "Germany",
@@ -1057,12 +1062,12 @@
       "application_schedule_text": "The official page lists application deadlines of 15 November, 15 February, 15 May and 15 August.",
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Tübingen – DAAD STIBET Equal Opportunity Grant",
       "source_url": "https://uni-tuebingen.de/en/273324#c2171646",
       "criteria": [
         {
-          "id": "63768589484046-0",
+          "id": "257111315942098-0",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Current enrollment certificate",
@@ -1070,7 +1075,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
         },
         {
-          "id": "63768589484046-1",
+          "id": "257111315942098-1",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Motivation letter including: Full Name Enrollment number Field of study Reasons for financial need / period of financial need Information on current and past funding Any additional information you would like to share (e.g. social engagement)",
@@ -1078,7 +1083,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
         },
         {
-          "id": "63768589484046-2",
+          "id": "257111315942098-2",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Proof of special circumstances which require financial compensation For example: Medical certificate on disability or chronic illness with a description of the associated financial burden (if applicable, also confirmation that these expenses cannot be covered by a third party such as health insurance) Documents for a comprehensible explanation of the necessity of increased expenses due to special circumstances",
@@ -1086,7 +1091,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
         },
         {
-          "id": "63768589484046-3",
+          "id": "257111315942098-3",
           "criterion_type": "required_documents",
           "criterion_label": "Required Documents",
           "requirement_text": "Transcript & degree certificates: Current transcript to evaluate progress and academic merit As a master student submit a copy of Bachelor degree certificate As a PhD student submit a copy of Master degree certificate without transcript.",
@@ -1094,7 +1099,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
         },
         {
-          "id": "63768589484046-4",
+          "id": "257111315942098-4",
           "criterion_type": "target_audience",
           "criterion_label": "Target audience",
           "requirement_text": "The STIBET Opportunity Scholarship is aimed at students and doctoral candidates who are facing particular challenges in their studies that cause them to have increased expenses.",
@@ -1102,7 +1107,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324#c2171646"
         },
         {
-          "id": "63768589484046-5",
+          "id": "257111315942098-5",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Excluded are individuals who have completed their education in Germany (university entrance qualification) and individuals with German citizenship.",
@@ -1132,7 +1137,7 @@
           "evidence_url": "https://uni-tuebingen.de/en/273324"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:12.723986+00:00"
+      "last_checked_at": "2027-01-02T08:42:52.361401+00:00"
     },
     {
       "id": 110708658473706,
@@ -1211,27 +1216,27 @@
           "evidence_url": "https://www.boell.de/en/2025/05/14/financial-support"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.811571+00:00"
+      "last_checked_at": "2027-01-02T08:42:27.238505+00:00"
     },
     {
-      "id": 235480691462395,
+      "id": 253541509531023,
       "title": "FES Scholarship for International Students",
       "provider_name": "Friedrich Ebert Foundation – Study Funding",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
-      "application_url": null,
+      "application_url": "https://www.fes.de/studienfoerderung/bewerbung",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Friedrich Ebert Foundation – Study Funding",
       "source_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen",
       "criteria": [
         {
-          "id": "235480691462395-0",
+          "id": "253541509531023-0",
           "criterion_type": "target_audience",
           "criterion_label": "Target audience",
           "requirement_text": "Die Grundförderung für Ausländer:innen richtet sich an passende internationale Studierende an einer deutschen Hochschule.",
@@ -1239,7 +1244,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-1",
+          "id": "253541509531023-1",
           "criterion_type": "nationality",
           "criterion_label": "Nationality and residence",
           "requirement_text": "Die Grundförderung für Ausländer:innen schließt Bachelor-, Master- und Diplomstudiengänge ein, sowie Studiengänge, die das Staatsexamen zum Ziel haben.",
@@ -1247,7 +1252,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-2",
+          "id": "253541509531023-2",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Voraussetzung für eine Bewerbung sind erste benotete Leistungsnachweise und gute deutsche Sprachkenntnisse.",
@@ -1255,7 +1260,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-3",
+          "id": "253541509531023-3",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "Selbst wenn Sie ein Studium in englischer Sprache absolvieren, müssen Sie mit Ihrer Bewerbung ausreichende deutsche Sprachkenntnisse nachweisen.",
@@ -1263,7 +1268,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-4",
+          "id": "253541509531023-4",
           "criterion_type": "language_requirements",
           "criterion_label": "German language level clarification",
           "requirement_text": "Wir akzeptieren ein Sprachniveau von B2, auch ohne Zertifikat.",
@@ -1271,7 +1276,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-5",
+          "id": "253541509531023-5",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "bereits an einer deutschen, staatlichen oder staatlich anerkannten Hochschule oder Fachhochschule studieren",
@@ -1279,7 +1284,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-6",
+          "id": "253541509531023-6",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "sehr gute deutsche Sprachkenntnisse haben",
@@ -1287,7 +1292,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-7",
+          "id": "253541509531023-7",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "überdurchschnittliche Noten im Studium haben",
@@ -1295,7 +1300,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-8",
+          "id": "253541509531023-8",
           "criterion_type": "selection_criteria",
           "criterion_label": "Selection preference",
           "requirement_text": "gesellschaftspolitisch engagiert sind",
@@ -1303,7 +1308,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-9",
+          "id": "253541509531023-9",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "sich mit den Werten der Sozialen Demokratie identifizieren",
@@ -1311,7 +1316,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-10",
+          "id": "253541509531023-10",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Wir tragen dazu bei, dass unsere Stipendiat:innen sich ohne finanzielle Sorgen auf das Studium konzentrieren können und mehr Zeit für ihr Engagement haben.",
@@ -1319,7 +1324,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         },
         {
-          "id": "235480691462395-11",
+          "id": "253541509531023-11",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Viele der ehemaligen Stipendiat:innen stehen als Mentor:innen bei Fragen rund um das Studium und die Berufsplanung mit Rat und Tat zur Seite.",
@@ -1328,6 +1333,11 @@
         }
       ],
       "evidence": [
+        {
+          "field_name": "application_url",
+          "evidence_text": "https://www.fes.de/studienfoerderung/bewerbung",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
+        },
         {
           "field_name": "funding_summary",
           "evidence_text": "Die finanzielle Förderung beträgt 992 Euro. Die Kosten für die Krankenversicherung werden übernommen. Stipendiat:innen mit Kind erhalten zusätzlich 255 Euro im Monat.",
@@ -1339,7 +1349,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/grundfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:08.588566+00:00"
+      "last_checked_at": "2027-01-02T08:42:40.701464+00:00"
     },
     {
       "id": 244762717886592,
@@ -1348,7 +1358,7 @@
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
-      "application_url": null,
+      "application_url": "https://www.fes.de/studienfoerderung/bewerbung",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
@@ -1457,6 +1467,11 @@
       ],
       "evidence": [
         {
+          "field_name": "application_url",
+          "evidence_text": "https://www.fes.de/studienfoerderung/bewerbung",
+          "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "Stipendiat:innen der Promotionsförderung für Ausländer:innen erhalten monatlich 1.500 Euro und einen Zuschuss zur gesetzlichen Krankenversicherung. Die Dauer der Förderung beträgt in der Regel dreieinhalb Jahre. In begründeten Ausnahmefällen kann die Förderung auch länger gewährt werden, maximal jedoch bis zum Zeitpunkt der Abschlussprüfung. Die finanzielle Förderung ermöglicht es unseren Stipendiat:innen, sich auf ihr Dissertationsvorhaben und ihr Engagement zu konzentrieren. Eine weitere gute Nachricht ist: Das Stipendium muss nicht zurückgezahlt werden.",
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
@@ -1467,10 +1482,10 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/promotionsfoerderung-fuer-auslaender-innen"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:15.478590+00:00"
+      "last_checked_at": "2027-01-02T08:42:48.273842+00:00"
     },
     {
-      "id": 133697754692079,
+      "id": 454052791151,
       "title": "FES Scholarship for Apprentices",
       "provider_name": "Friedrich Ebert Foundation – Study Funding",
       "country": "Germany",
@@ -1482,12 +1497,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Friedrich Ebert Foundation – Study Funding",
       "source_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende",
       "criteria": [
         {
-          "id": "133697754692079-0",
+          "id": "454052791151-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Neben dem ehrenamtlichen Engagement erwarten wir von unseren Stipendiat:innen, dass sie mit Leidenschaft in die Ausbildung gehen oder gestartet sind und dort Leistung zeigen.",
@@ -1495,7 +1510,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         },
         {
-          "id": "133697754692079-1",
+          "id": "454052791151-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "am Anfang des ersten und spätestens am Anfang des zweiten Ausbildungsjahres stehen",
@@ -1503,7 +1518,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         },
         {
-          "id": "133697754692079-2",
+          "id": "454052791151-2",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "einen staatlich anerkannten Ausbildungsberuf erlernen - als Orientierung dient das aktuelle Lexikon der Ausbildungsberufe",
@@ -1511,7 +1526,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         },
         {
-          "id": "133697754692079-3",
+          "id": "454052791151-3",
           "criterion_type": "work_experience",
           "criterion_label": "Work experience",
           "requirement_text": "einen Ausbildungsvertrag oder die schriftliche Zusage für einen Ausbildungsplatz haben",
@@ -1519,7 +1534,7 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/stipendium/stipendien-auszubildende"
         },
         {
-          "id": "133697754692079-4",
+          "id": "454052791151-4",
           "criterion_type": "nationality",
           "criterion_label": "Nationality and residence",
           "requirement_text": "deutsche Staatsangehörige oder Bürger:innen eines EU- oder EWR-Staates oder Geflüchtete oder geduldete Ausländer:innen sind",
@@ -1539,10 +1554,10 @@
           "evidence_url": "https://www.fes.de/studienfoerderung/faq/faq-fuer-bewerber-innen-der-ausbildungsfoerderung"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.476650+00:00"
+      "last_checked_at": "2027-01-02T08:42:35.788246+00:00"
     },
     {
-      "id": 230811351145759,
+      "id": 50013594457421,
       "title": "Friedrich Naumann Foundation Doctoral Scholarship",
       "provider_name": "Friedrich Naumann Foundation – Scholarships",
       "country": "Germany",
@@ -1554,12 +1569,12 @@
       "application_schedule_text": "The official application portal is open from 1 - 30 April and from 1 - 31 October each year.",
       "status": "unverified",
       "application_status": "upcoming",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Friedrich Naumann Foundation – Scholarships",
       "source_url": "https://www.freiheit.org/scholarships-for-doctoral-students",
       "criteria": [
         {
-          "id": "230811351145759-0",
+          "id": "50013594457421-0",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates in human medicine and dentistry",
@@ -1567,7 +1582,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "230811351145759-1",
+          "id": "50013594457421-1",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postdoctoral programmes",
@@ -1575,7 +1590,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "230811351145759-2",
+          "id": "50013594457421-2",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Postgraduate courses",
@@ -1583,7 +1598,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "230811351145759-3",
+          "id": "50013594457421-3",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Doctorates during the final phase",
@@ -1591,7 +1606,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "230811351145759-4",
+          "id": "50013594457421-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Projects (printing subsidies, travel subsidies, etc.).",
@@ -1599,7 +1614,7 @@
           "evidence_url": "https://www.freiheit.org/scholarships-for-doctoral-students"
         },
         {
-          "id": "230811351145759-5",
+          "id": "50013594457421-5",
           "criterion_type": "eligibility",
           "criterion_label": "Eligible applicant group",
           "requirement_text": "around 150 doctoral students from all disciplines annually who are working on a convincing and innovative research project and have been admitted to a doctoral programme at a university",
@@ -1634,7 +1649,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.880316+00:00"
+      "last_checked_at": "2027-01-02T08:42:34.856380+00:00"
     },
     {
       "id": 53999156797771,
@@ -1753,7 +1768,7 @@
           "evidence_url": "https://www.freiheit.org/selection-process-0"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.268754+00:00"
+      "last_checked_at": "2027-01-02T08:42:34.573467+00:00"
     },
     {
       "id": 183767876204310,
@@ -1845,7 +1860,7 @@
           "evidence_url": "https://www.fu-berlin.de/en/sites/deutschlandstipendium/index.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:09.359500+00:00"
+      "last_checked_at": "2027-01-02T08:42:43.758636+00:00"
     },
     {
       "id": 246642645314692,
@@ -1885,30 +1900,30 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:23.193329+00:00",
+      "last_checked_at": "2027-01-02T08:42:59.122473+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
     },
     {
-      "id": 249590011153494,
+      "id": 127372708568649,
       "title": "HAW Kiel – Deutschlandstipendium",
       "provider_name": "HAW Kiel – Deutschlandstipendium",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "At HAW Kiel, the selected scholarship holders receive support of €300 per month for up to two consecutive semesters.",
-      "application_url": null,
+      "application_url": "https://fh-kiel-stipendien.aptecloud.valucon.de/datenabfrage/Deutschlandstipendium_HAW_Kiel_2026",
       "deadline_text": null,
       "deadline_date": null,
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "HAW Kiel – Deutschlandstipendium",
       "source_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/",
       "criteria": [
         {
-          "id": "249590011153494-0",
+          "id": "127372708568649-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "What requirements must students at HAW Kiel fulfill ?",
@@ -1916,7 +1931,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-1",
+          "id": "127372708568649-1",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Applicants and persons transferring to HAW Kiel must have enrolled by the end of the enrolment period.",
@@ -1924,7 +1939,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-2",
+          "id": "127372708568649-2",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "What requirements must students of HAW Kiel fulfill?",
@@ -1932,7 +1947,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-3",
+          "id": "127372708568649-3",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "If you are about to start studying at HAW Kiel or have not yet completed a semester at HAW Kiel, you must have a grade of better than 2.0 in your university entrance qualification .",
@@ -1940,7 +1955,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-4",
+          "id": "127372708568649-4",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "ATTENTION: Applicants must enrol at HAW Kiel within the specified enrolment period in August of each year!",
@@ -1948,7 +1963,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-5",
+          "id": "127372708568649-5",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "All other students must have completed at least half of the ECTS per semester as stipulated in the respective curriculum of the degree program.",
@@ -1956,7 +1971,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-6",
+          "id": "127372708568649-6",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Applicants must not have exceeded the standard period of study for their degree program at the start of the funding period.",
@@ -1964,7 +1979,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-7",
+          "id": "127372708568649-7",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Students must also prove that they are among the top 20% of the respective cohort.",
@@ -1972,7 +1987,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-8",
+          "id": "127372708568649-8",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "All documents must be uploaded to the portal in digital form and will be requested during the application process. - Students enrolled at HAW Kiel:",
@@ -1980,7 +1995,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-9",
+          "id": "127372708568649-9",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "The converted grade must be submitted by the end of the application deadline for the Deutschlandstipendium at the latest.",
@@ -1988,7 +2003,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-10",
+          "id": "127372708568649-10",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "For Master's students: Proof of placement in the year must be submitted in German or English translation.",
@@ -1996,7 +2011,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-11",
+          "id": "127372708568649-11",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "All applicants must also submit the Declaration of application for the Deutschlandstipendium must be submitted.",
@@ -2004,7 +2019,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-12",
+          "id": "127372708568649-12",
           "criterion_type": "eligibility",
           "criterion_label": "Study at HAW Kiel",
           "requirement_text": "At the beginning of the funding period, applicants must be studying or intend to study at HAW Kiel within the standard period of study. Applicants starting or transferring to HAW Kiel must enrol by the end of the stated enrolment period.",
@@ -2012,7 +2027,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-13",
+          "id": "127372708568649-13",
           "criterion_type": "academic_requirements",
           "criterion_label": "Entry qualification grade",
           "requirement_text": "Applicants who are about to start at HAW Kiel or have not yet completed a semester there must have a university entrance qualification grade better than 2.0 in the German grading system.",
@@ -2020,7 +2035,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-14",
+          "id": "127372708568649-14",
           "criterion_type": "academic_requirements",
           "criterion_label": "Study progress",
           "requirement_text": "Continuing HAW Kiel students must have completed at least half of the ECTS credits per semester required by their degree curriculum and must not have exceeded the standard period of study when the funding period begins.",
@@ -2028,7 +2043,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-15",
+          "id": "127372708568649-15",
           "criterion_type": "application_requirements",
           "criterion_label": "Academic ranking evidence",
           "requirement_text": "For applicants transferring from another university and applicants entering a Master's programme, the provider requests evidence of placement within the top 20% of the previous degree cohort. The page says currently enrolled HAW Kiel students do not need to provide this top-20% proof.",
@@ -2036,7 +2051,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-16",
+          "id": "127372708568649-16",
           "criterion_type": "required_documents",
           "criterion_label": "Foreign qualification grade conversion",
           "requirement_text": "Applicants with foreign school or university certificates must submit the grade converted to the German grading system by uni-assist by the scholarship application deadline. Master's applicants must also submit cohort-ranking evidence in German or English.",
@@ -2044,7 +2059,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-17",
+          "id": "127372708568649-17",
           "criterion_type": "required_documents",
           "criterion_label": "Current HAW Kiel students",
           "requirement_text": "Currently enrolled HAW Kiel students must provide a current grade overview from QIS and a current certificate of study. Students who have not completed a full semester at HAW Kiel must also provide their university entrance qualification certificate.",
@@ -2052,7 +2067,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-18",
+          "id": "127372708568649-18",
           "criterion_type": "application_requirements",
           "criterion_label": "Application deadline",
           "requirement_text": "Applications are submitted through the online portal. The current deadline is stated in that portal; no fixed future deadline is confirmed on the programme information page.",
@@ -2060,7 +2075,7 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         },
         {
-          "id": "249590011153494-19",
+          "id": "127372708568649-19",
           "criterion_type": "selection_criteria",
           "criterion_label": "Additional selection factors",
           "requirement_text": "The selection process may also consider awards and achievements from the last two years, previous work, internships or voluntary service lasting at least six months, and current extracurricular engagement lasting at least one year. These are additional selection factors, not universal mandatory requirements.",
@@ -2069,6 +2084,11 @@
         }
       ],
       "evidence": [
+        {
+          "field_name": "application_url",
+          "evidence_text": "https://fh-kiel-stipendien.aptecloud.valucon.de/datenabfrage/Deutschlandstipendium_HAW_Kiel_2026",
+          "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
+        },
         {
           "field_name": "funding_summary",
           "evidence_text": "At HAW Kiel, the selected scholarship holders receive support of €300 per month for up to two consecutive semesters.",
@@ -2120,27 +2140,27 @@
           "evidence_url": "https://www.haw-kiel.de/en/studium/studieninteressierte/studienfinanzierung-stipendien/deutschlandstipendium/stipendiatin-werden/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:09.277884+00:00"
+      "last_checked_at": "2027-01-02T08:42:43.092584+00:00"
     },
     {
-      "id": 272050856768148,
+      "id": 194799453841966,
       "title": "Hanns Seidel Scholarship for Apprentices",
       "provider_name": "Hanns Seidel Foundation – Scholarships",
       "country": "Germany",
       "study_destination": "Germany",
       "funding_summary": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
-      "application_url": null,
+      "application_url": "https://stipendienbewerbung.hss.de/",
       "deadline_text": "Der Zugang zu unserem Bewerbungsportal ist zwischen dem 15.04.-15.06.2026 geöffnet.",
       "deadline_date": "2026-06-15",
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Hanns Seidel Foundation – Scholarships",
       "source_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/",
       "criteria": [
         {
-          "id": "272050856768148-0",
+          "id": "194799453841966-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "eine Ausbildung in einem anerkannten Ausbildungsberuf auf der Grundlage des Berufsbildungsgesetzes (BBiG), der Handwerksordnung (HwO) - einschließlich Ausbildungsregelung der zuständigen Stelle nach § 66 BBiG, bzw. § 42 HwO, in einem bundesgesetzlich geregelten Fachberuf im Gesundheitswesen absolvieren, wenn ihre Begabung und ihre Persönlichkeit besondere Leistungen in Ausbildung und Beruf erwarten lassen.",
@@ -2148,7 +2168,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
-          "id": "272050856768148-1",
+          "id": "194799453841966-1",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "zu dem in § 8 des Berufsausbildungsgesetzes (BAföG) genannten Personenkreis gehören und",
@@ -2156,7 +2176,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
-          "id": "272050856768148-2",
+          "id": "194799453841966-2",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "die Voraussetzungen nach § 10 BAföG entsprechend erfüllen.",
@@ -2164,7 +2184,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
-          "id": "272050856768148-3",
+          "id": "194799453841966-3",
           "criterion_type": "application_requirements",
           "criterion_label": "Previous education or training clarification",
           "requirement_text": "Zur Auslegung der Fördervoraussetzungen nach Ziffer 1 bis 3 gilt Folgendes: Die Förderfähigkeit beschränkt sich nicht auf das Absolvieren einer Erstausbildung.",
@@ -2172,7 +2192,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
-          "id": "272050856768148-4",
+          "id": "194799453841966-4",
           "criterion_type": "application_requirements",
           "criterion_label": "Previous education or training clarification",
           "requirement_text": "Ein vor der Aufnahme in die Förderung erfolgter Studien- oder Ausbildungsabbruch steht einer Aufnahme in die Förderung nicht entgegen.",
@@ -2192,6 +2212,11 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         },
         {
+          "field_name": "application_url",
+          "evidence_text": "https://stipendienbewerbung.hss.de/",
+          "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
+        },
+        {
           "field_name": "funding_summary",
           "evidence_text": "Mit unserem Stipendium für Auszubildende erhalten Auszubildende 300 Euro im Monat. Zusätzlich stehen ihnen vielfältige Seminare zur Verfügung und sie stehen im Austausch mit einer starken Gemeinschaft.",
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
@@ -2202,7 +2227,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/foerderung-auszubildender/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:13.360870+00:00"
+      "last_checked_at": "2027-01-02T08:42:49.392139+00:00"
     },
     {
       "id": 59045265391284,
@@ -2261,7 +2286,7 @@
           "evidence_url": "https://www.hss.de/stipendium/foerderung/journalistisches-foerderprogramm/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:10.474934+00:00"
+      "last_checked_at": "2027-01-02T08:42:48.855454+00:00"
     },
     {
       "id": 176339083247031,
@@ -2376,7 +2401,7 @@
           "evidence_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:02.335000+00:00"
+      "last_checked_at": "2027-01-02T08:42:32.020168+00:00"
     },
     {
       "id": 51469758546366,
@@ -2469,7 +2494,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-1"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.241147+00:00"
+      "last_checked_at": "2027-01-02T08:42:32.536006+00:00"
     },
     {
       "id": 72548574925371,
@@ -2581,7 +2606,7 @@
           "evidence_url": "https://www.kaad.de/en/stipendien/stipendienprogramm-2"
         }
       ],
-      "last_checked_at": "2027-01-02T08:23:59.387640+00:00"
+      "last_checked_at": "2027-01-02T08:42:32.787374+00:00"
     },
     {
       "id": 64942442280833,
@@ -2699,13 +2724,13 @@
           "evidence_url": "https://www.klu.org/about-klu/student-services/scholarships/deutschlandstipendium"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.969038+00:00",
+      "last_checked_at": "2027-01-02T08:42:37.130889+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
     },
     {
-      "id": 26587694336730,
+      "id": 238108207781026,
       "title": "Lux Like Ausbildung – Apprenticeship Scholarship",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
@@ -2717,12 +2742,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "closed",
-      "applicant_category": "unknown",
+      "applicant_category": "apprentice",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "source_url": "https://www.rosalux.de/berufliche-bildung",
       "criteria": [
         {
-          "id": "26587694336730-0",
+          "id": "238108207781026-0",
           "criterion_type": "target_audience",
           "criterion_label": "Target audience",
           "requirement_text": "Das Stipendium für Auszubildende richtet sich an:",
@@ -2730,7 +2755,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         },
         {
-          "id": "26587694336730-1",
+          "id": "238108207781026-1",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Azubis in einer anerkannten Ausbildung (BBiG (Berufsbildungsgesetzes)/HwO (Handwerksordnung), Gesundheitsberufe oder landesrechtlich geregelt) oder die eine beginnen wollen.",
@@ -2738,7 +2763,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         },
         {
-          "id": "26587694336730-2",
+          "id": "238108207781026-2",
           "criterion_type": "age_limit",
           "criterion_label": "Age requirements",
           "requirement_text": "Personen unter 45 Jahre (mit Ausnahmen, z. B. für Zweitausbildung oder mit Kindern), die kein berufsqualifizierendes Studium abgeschlossen haben",
@@ -2746,7 +2771,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         },
         {
-          "id": "26587694336730-3",
+          "id": "238108207781026-3",
           "criterion_type": "nationality",
           "criterion_label": "Nationality and residence",
           "requirement_text": "Bewerber*innen mit ständigem Wohnsitz in Deutschland oder Aufenthaltstitel (§ 8 BAföG-Gesetz) oder deutscher Staatsangehörigkeit",
@@ -2754,7 +2779,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung"
         },
         {
-          "id": "26587694336730-4",
+          "id": "238108207781026-4",
           "criterion_type": "work_experience",
           "criterion_label": "Work experience",
           "requirement_text": "Ausbildungsvertrag / Schulbescheinigung oder Zusage des Betriebes / der Schule",
@@ -2779,7 +2804,7 @@
           "evidence_url": "https://www.rosalux.de/berufliche-bildung/faq-berufliche-bildung"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:10.959016+00:00"
+      "last_checked_at": "2027-01-02T08:43:00.090663+00:00"
     },
     {
       "id": 220001241031910,
@@ -2891,10 +2916,10 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:05.899276+00:00"
+      "last_checked_at": "2027-01-02T08:42:36.376103+00:00"
     },
     {
-      "id": 255622511252811,
+      "id": 190853501312561,
       "title": "Rosa Luxemburg Study Scholarship",
       "provider_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "country": "Germany",
@@ -2906,12 +2931,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "Rosa Luxemburg Foundation – Scholarship Department",
       "source_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium",
       "criteria": [
         {
-          "id": "255622511252811-0",
+          "id": "190853501312561-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Die Hochschule kann eine Universität oder eine Fachhochschule sein und muss entweder staatlich oder staatlich anerkannt sein.",
@@ -2919,7 +2944,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-1",
+          "id": "190853501312561-1",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Bachelor-Studiengang : Förderung möglich, wenn zum Förderbeginn noch mindestens die Hälfte der Regelstudienzeit verbleibt.",
@@ -2927,7 +2952,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-2",
+          "id": "190853501312561-2",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Diplom-, Magister- oder Staatsexamensstudiengang an einer Universitäten: Förderung möglich, wenn zum Förderbeginn noch mindestens 4 Semester der Regelstudienzeit verbleiben.",
@@ -2935,7 +2960,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-3",
+          "id": "190853501312561-3",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Fachhochschule: Förderung möglich, wenn alle weiteren Kriterien erfüllt sind",
@@ -2943,7 +2968,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-4",
+          "id": "190853501312561-4",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "psychotherapeutische Ausbildung",
@@ -2951,7 +2976,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-5",
+          "id": "190853501312561-5",
           "criterion_type": "selection_criteria",
           "criterion_label": "Selection preference",
           "requirement_text": "Sie gesellschaftspolitisch und sozial interessiert oder engagiert sind.",
@@ -2959,7 +2984,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-6",
+          "id": "190853501312561-6",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Sie noch nicht studiert haben und das Studium erst im Semester nach dem Bewerbungstermin beginnt. (z. B. Bewerbung zum 01.05.26 -> Studienbeginn frühestens zum 01.09.26)",
@@ -2967,7 +2992,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-7",
+          "id": "190853501312561-7",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Vorrang haben Bewerber*innen aus DAC-Ländern , die sich zum Zeitpunkt der Bewerbung noch im Herkunftsland aufhalten.",
@@ -2975,7 +3000,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-8",
+          "id": "190853501312561-8",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Immatrikulation (falls noch nicht vorhanden: mindestens eine Zulassung) an einer staatlichen oder staatlich anerkannten Hochschule in Deutschland",
@@ -2983,7 +3008,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-9",
+          "id": "190853501312561-9",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Nachweis eines abgeschlossenen Bachelor-Studiums bzw. abgeschlossenen Grundstudiums, wenn Sie in einem Diplom-, Magister- oder Staatsexamensstudiengang studieren",
@@ -2991,7 +3016,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-10",
+          "id": "190853501312561-10",
           "criterion_type": "language_requirements",
           "criterion_label": "Language requirements",
           "requirement_text": "sehr gute Deutschkenntnisse (B2-Niveau) - Nachweis erforderlich",
@@ -2999,7 +3024,7 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/studienstipendium"
         },
         {
-          "id": "255622511252811-11",
+          "id": "190853501312561-11",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "Sie befinden sich zum Zeitpunkt der Bewerbung nicht länger als 15 Monate in Deutschland. Ausnahme: Sie haben bereits in Deutschland studiert – z. B. Bachelorabschluss - oder sich gezielt auf das Studium vorbereitet.",
@@ -3019,10 +3044,10 @@
           "evidence_url": "https://www.rosalux.de/stiftung/studienwerk/stipendien/foerderprogramm"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:03.148086+00:00"
+      "last_checked_at": "2027-01-02T08:42:34.253529+00:00"
     },
     {
-      "id": 2528515824260,
+      "id": 124417144523806,
       "title": "Emergency Grants for Students in Financial Difficulty",
       "provider_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
       "country": "Germany",
@@ -3034,12 +3059,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Göttingen – Emergency Grants for Students in Financial Difficulty",
       "source_url": "https://www.uni-goettingen.de/en/516678.html",
       "criteria": [
         {
-          "id": "2528515824260-0",
+          "id": "124417144523806-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "International students of Göttingen University, regularly at least in their 3rd semester, who find themselves in unexpected financial difficulty while their studies at Göttingen University and who have financed most their studies on their own can receive short-term support through the Scholarships and Grants Committee (STIBA).",
@@ -3047,7 +3072,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         },
         {
-          "id": "2528515824260-1",
+          "id": "124417144523806-1",
           "criterion_type": "eligibility",
           "criterion_label": "International student status and study stage",
           "requirement_text": "The grant is for international students at the University of Göttingen who are normally at least in their third semester.",
@@ -3055,7 +3080,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         },
         {
-          "id": "2528515824260-2",
+          "id": "124417144523806-2",
           "criterion_type": "eligibility",
           "criterion_label": "Financial circumstances",
           "requirement_text": "Applicants must have financed most of their studies themselves and be experiencing unexpected financial difficulty while studying at Göttingen.",
@@ -3063,7 +3088,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         },
         {
-          "id": "2528515824260-3",
+          "id": "124417144523806-3",
           "criterion_type": "application_requirements",
           "criterion_label": "Contact before applying",
           "requirement_text": "Applicants should contact the University of Göttingen International Office for detailed information and advice before applying.",
@@ -3103,10 +3128,10 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516678.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:07.069213+00:00"
+      "last_checked_at": "2027-01-02T08:42:27.727537+00:00"
     },
     {
-      "id": 185640604294664,
+      "id": 81301650946474,
       "title": "Academic Degree Bursaries for International Students",
       "provider_name": "University of Göttingen – Academic Degree Bursaries for International Students",
       "country": "Germany",
@@ -3118,12 +3143,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Göttingen – Academic Degree Bursaries for International Students",
       "source_url": "https://www.uni-goettingen.de/en/516679.html",
       "criteria": [
         {
-          "id": "185640604294664-0",
+          "id": "81301650946474-0",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility from programme description",
           "requirement_text": "Applicants must have registered the written thesis of their current course of study.",
@@ -3131,7 +3156,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         },
         {
-          "id": "185640604294664-1",
+          "id": "81301650946474-1",
           "criterion_type": "target_audience",
           "criterion_label": "Target audience",
           "requirement_text": "They are intended for students who have financed most their studies on their own and are about to complete their studies at the University of Göttingen at the time of application.",
@@ -3139,7 +3164,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         },
         {
-          "id": "185640604294664-2",
+          "id": "81301650946474-2",
           "criterion_type": "eligibility",
           "criterion_label": "International student status",
           "requirement_text": "The bursaries are partial scholarships for international students at the University of Göttingen.",
@@ -3147,7 +3172,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         },
         {
-          "id": "185640604294664-3",
+          "id": "81301650946474-3",
           "criterion_type": "eligibility",
           "criterion_label": "Study completion and self-financing",
           "requirement_text": "Applicants must have financed most of their studies themselves and be approaching completion of their studies at the University of Göttingen.",
@@ -3155,7 +3180,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         },
         {
-          "id": "185640604294664-4",
+          "id": "81301650946474-4",
           "criterion_type": "eligibility",
           "criterion_label": "Thesis registration",
           "requirement_text": "Applicants must have registered the written thesis for their current course of study.",
@@ -3163,7 +3188,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         },
         {
-          "id": "185640604294664-5",
+          "id": "81301650946474-5",
           "criterion_type": "application_requirements",
           "criterion_label": "Contact for application advice",
           "requirement_text": "Applicants should contact the University of Göttingen International Office for information and advice about the bursary.",
@@ -3208,7 +3233,7 @@
           "evidence_url": "https://www.uni-goettingen.de/en/516679.html"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:06.330522+00:00",
+      "last_checked_at": "2027-01-02T08:42:27.538359+00:00",
       "data_quality_warnings": [
         "Scraped provider wording conflicted with the curated agency attribution; the registry attribution was retained."
       ]
@@ -3357,7 +3382,7 @@
           "evidence_url": "https://www.uni-regensburg.de/en/studies/deutschlandstipendium/information-for-students"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:03.843214+00:00"
+      "last_checked_at": "2027-01-02T08:42:37.891361+00:00"
     },
     {
       "id": 249843355986752,
@@ -3517,7 +3542,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/romana-schott-scholarships/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:23.488054+00:00"
+      "last_checked_at": "2027-01-02T08:43:01.701398+00:00"
     },
     {
       "id": 42537670066505,
@@ -3632,7 +3657,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/equity/wro/scholarships-and-funding-opportunities/scientia-scholarship-programme/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:13.584280+00:00"
+      "last_checked_at": "2027-01-02T08:42:59.574446+00:00"
     },
     {
       "id": 188255353631479,
@@ -3823,10 +3848,10 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/stipendien/nach-zielgruppen/oskar-karl-forster-scholarship/"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:25.343224+00:00"
+      "last_checked_at": "2027-01-02T08:43:08.033784+00:00"
     },
     {
-      "id": 110106798298312,
+      "id": 172777719320770,
       "title": "University of Würzburg – DAAD STIBET I Equal Opportunities Scholarship",
       "provider_name": "University of Würzburg",
       "country": "Germany",
@@ -3838,12 +3863,12 @@
       "application_schedule_text": null,
       "status": "unverified",
       "application_status": "unknown",
-      "applicant_category": "unknown",
+      "applicant_category": "student",
       "source_name": "University of Würzburg – International Student Scholarships (STIBET I)",
       "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789",
       "criteria": [
         {
-          "id": "110106798298312-0",
+          "id": "172777719320770-0",
           "criterion_type": "study_level",
           "criterion_label": "Academic qualification",
           "requirement_text": "The scholarships are intended to help students overcome special challenges and living circumstances , e.g. students who are refugees, students with a disability (with a degree of at least 50%) and/or a chronic illness , students who care for minors in their own household or care for first and second degree relatives .",
@@ -3851,7 +3876,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         },
         {
-          "id": "110106798298312-1",
+          "id": "172777719320770-1",
           "criterion_type": "target_audience",
           "criterion_label": "Target audience",
           "requirement_text": "The scholarships are intended for international students in a higher semester of a Master or state exam course (at least 3rd semester) or doctoral programme.",
@@ -3859,7 +3884,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         },
         {
-          "id": "110106798298312-2",
+          "id": "172777719320770-2",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Students must be in good academic standing and show their personal qualification.",
@@ -3867,7 +3892,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         },
         {
-          "id": "110106798298312-3",
+          "id": "172777719320770-3",
           "criterion_type": "eligibility",
           "criterion_label": "Eligibility",
           "requirement_text": "Eligibility also depends on sufficient proof of indigence",
@@ -3875,7 +3900,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         },
         {
-          "id": "110106798298312-4",
+          "id": "172777719320770-4",
           "criterion_type": "ineligibility",
           "criterion_label": "Ineligibility",
           "requirement_text": "Students who are entitled to apply for BAföG are not eligible.",
@@ -3895,7 +3920,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c1264789"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.669107+00:00"
+      "last_checked_at": "2027-01-02T08:42:43.627638+00:00"
     },
     {
       "id": 156641729266737,
@@ -3948,7 +3973,7 @@
           "evidence_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/information-for-all-foreign-students/find-assistance-1/scholarships-and-financial-support/#c765762"
         }
       ],
-      "last_checked_at": "2027-01-02T08:24:04.997678+00:00"
+      "last_checked_at": "2027-01-02T08:42:43.314079+00:00"
     }
   ]
 }
