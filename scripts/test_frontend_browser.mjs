@@ -416,6 +416,7 @@ try {
       ink: "#e8f1eb", paper: "#111b17", green: "#8bd1a7", mint: "#213a2d", gold: "#e5bd73"
     }, "dark theme must restore the original green, mint and gold palette");
     await page.evaluate(() => applyTheme("dark"));
+    await page.waitForFunction(() => getComputedStyle(document.getElementById("heroSearch")).backgroundColor === "rgb(22, 134, 83)");
     const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
       const style = getComputedStyle(element);
       return {
