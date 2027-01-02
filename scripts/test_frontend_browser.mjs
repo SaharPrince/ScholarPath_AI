@@ -418,10 +418,18 @@ try {
     await page.evaluate(() => applyTheme("dark"));
     const darkHeroCta = await page.locator("#heroSearch").evaluate(element => {
       const style = getComputedStyle(element);
-      return { background: style.backgroundColor, color: style.color };
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        theme: document.documentElement.dataset.theme,
+        inlineStyle: element.getAttribute("style"),
+        rootCta: getComputedStyle(document.documentElement).getPropertyValue("--hero-cta-bg").trim(),
+        matchesDarkRoot: element.matches(':root[data-theme="dark"] #heroSearch'),
+        matchesDarkSearchbox: element.matches(':root[data-theme="dark"] .searchbox #heroSearch')
+      };
     });
     assert.equal(darkHeroCta.background, "rgb(22, 134, 83)",
-      "dark-theme search CTA must use the restored green primary background");
+      "dark-theme search CTA must use the restored green primary background: " + JSON.stringify(darkHeroCta));
     assert.equal(darkHeroCta.color, "rgb(255, 255, 255)",
       "dark-theme Explore CTA must retain white foreground contrast");
     await page.evaluate(theme => {
