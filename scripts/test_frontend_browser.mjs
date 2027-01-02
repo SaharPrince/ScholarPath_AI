@@ -556,6 +556,12 @@ try {
       const item = JSON.parse(localStorage.getItem("scholarpath:saved-scholarships:v1") || "[]")[0];
       return {
         inputValue: control?.value ?? null,
+        inputType: control?.type ?? null,
+        disabled: control?.disabled ?? null,
+        readOnly: control?.readOnly ?? null,
+        visible: control ? control.getBoundingClientRect().width > 0 && control.getBoundingClientRect().height > 0 : null,
+        outerHTML: control?.outerHTML ?? null,
+        validity: control ? {valid:control.validity.valid,badInput:control.validity.badInput,rangeUnderflow:control.validity.rangeUnderflow,rangeOverflow:control.validity.rangeOverflow,stepMismatch:control.validity.stepMismatch} : null,
         valid: control ? validTrackerDate(control.value) : null,
         open: control?.closest("details")?.open ?? null,
         storedDate: item?.nextActionDate ?? null,
