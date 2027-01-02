@@ -1078,6 +1078,17 @@ class ScholarshipPageExtractionTests(unittest.TestCase):
         value = "15. November 2026 bis einschließlich 15. Januar 2027"
         self.assertEqual(_parse_deadline_date(value), "2027-01-15")
 
+    def test_normalizes_german_application_window_with_time_before_year(self) -> None:
+        value = "Bewerbungszeitraum: 01.04. – 15.05. (23:59) 2026"
+        deadline = _parse_deadline_date(value, today=date(2027, 1, 2))
+        self.assertEqual(deadline, "2026-05-15")
+        self.assertEqual(
+            _classify_application_status(
+                value, deadline, today=date(2027, 1, 2),
+            ),
+            "closed",
+        )
+
     def test_normalizes_german_numeric_application_window_closing_date(self) -> None:
         self.assertEqual(
             _parse_deadline_date("Der Zugang zum Bewerbungsportal ist vom 15.04.-15.06.2026 geöffnet."),
